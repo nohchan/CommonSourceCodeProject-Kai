@@ -1,5 +1,5 @@
 retro pc emulator common source code
-								12/31/2023
+								12/13/2026
 
 --- What's this ?
 
@@ -72,11 +72,11 @@ This archive includes the all source codes of emulators listed below:
 		eJR-800		JR-800
 	NEC
 		ePC-2001	PC-2001
-		yaPC-6001	PC-6001 (by Mr.tanam)
-		yaPC-6201	PC-6001mkII (by Mr.tanam)
-		yaPC-6401	PC-6001mkIISR (by Mr.tanam)
-		yaPC-6601	PC-6601 (by Mr.tanam)
-		yaPC-6801	PC-6601SR (by Mr.tanam)
+		PC6001VX	PC-6001 (by eighttails)
+		PC6001VX	PC-6001mkII (by eighttails)
+		PC6001VX	PC-6001mkIISR (by eighttails)
+		PC6001VX	PC-6601 (by eighttails)
+		PC6001VX	PC-6601SR (by eighttails)
 		ePC-8001	PC-8001
 		ePC-8001mkII	PC-8001mkII
 		ePC-8001mkIISR	PC-8001mkIISR
@@ -357,7 +357,7 @@ See also COPYING.txt for more details about the license.
 	MESS PC-8801 driver
 - vm/pc9801/display.*
 	Neko Project 2 by Mr.Yui
-	Improved for EGC by Mr.Ryuji Okamoto (qemu/9821‰ü‘¢”Å)
+	Improved for EGC by Mr.Ryuji Okamoto (qemu/9821ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
 - vm/pcengine/pce.*
 	Ootake (joypad)
 	xpce (psg)
