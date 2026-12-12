@@ -12,6 +12,7 @@
 #define WINDOW_HEIGHT_ASPECT	576
 #define MAX_DRIVE		2
 
+#define NOTIFY_KEY_DOWN
 #define USE_FLOPPY_DISK		2
 #define USE_HARD_DISK		2
 #define USE_COMPACT_DISC	1

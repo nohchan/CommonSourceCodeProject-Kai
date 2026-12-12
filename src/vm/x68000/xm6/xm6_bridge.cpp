@@ -12,6 +12,7 @@
 #include "scsi.h"
 #include "keyboard.h"
 #include "mouse.h"
+#include "ppi.h"
 #include "sram.h"
 #include "memory.h"
 #include "xm6_bridge.h"
@@ -48,6 +49,7 @@ struct XM6Instance {
 	SCSI* scsi;
 	Keyboard* kbd;
 	Mouse* mouse;
+	PPI* ppi;
 	SRAM* sram;
 	Memory* mem;
 	std::vector<DWORD> mix_buf;
@@ -61,7 +63,7 @@ static void init_default_config(Config& cfg, int sound_rate)
 {
 	memset(&cfg, 0, sizeof(cfg));
 	cfg.system_clock = 0;      // 10MHz
-	cfg.ram_size = 0;          // 2MB
+	cfg.ram_size = 2;          // 2MB
 	cfg.ram_sramsync = TRUE;
 	cfg.mpu_fullspeed = FALSE;
 	cfg.vm_fullspeed = FALSE;
@@ -82,7 +84,7 @@ static void init_default_config(Config& cfg, int sound_rate)
 	cfg.kbd_connect = TRUE;
 	cfg.mouse_speed = 5;
 	cfg.mouse_port = 0;
-	cfg.joy_type[0] = 1;
+	cfg.joy_type[0] = 2;
 	cfg.joy_type[1] = 1;
 
 	cfg.sasi_drives = 2;
@@ -127,6 +129,7 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->scsi = nullptr;
 	inst->kbd = nullptr;
 	inst->mouse = nullptr;
+	inst->ppi = nullptr;
 	inst->sram = nullptr;
 	inst->mem = nullptr;
 	inst->cur_w = 768;
@@ -157,12 +160,13 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 
 	inst->render = (Render*)inst->vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	inst->opmif  = (OPMIF*)inst->vm->SearchDevice(MAKEID('O', 'P', 'M', ' '));
-	inst->adpcm  = (ADPCM*)inst->vm->SearchDevice(MAKEID('A', 'D', 'P', 'C'));
+	inst->adpcm  = (ADPCM*)inst->vm->SearchDevice(MAKEID('A', 'P', 'C', 'M'));
 	inst->fdd    = (FDD*)inst->vm->SearchDevice(MAKEID('F', 'D', 'D', ' '));
 	inst->sasi   = (SASI*)inst->vm->SearchDevice(MAKEID('S', 'A', 'S', 'I'));
 	inst->scsi   = (SCSI*)inst->vm->SearchDevice(MAKEID('S', 'C', 'S', 'I'));
 	inst->kbd    = (Keyboard*)inst->vm->SearchDevice(MAKEID('K', 'E', 'Y', 'B'));
 	inst->mouse  = (Mouse*)inst->vm->SearchDevice(MAKEID('M', 'O', 'U', 'S'));
+	inst->ppi    = (PPI*)inst->vm->SearchDevice(MAKEID('P', 'P', 'I', ' '));
 	inst->sram   = (SRAM*)inst->vm->SearchDevice(MAKEID('S', 'R', 'A', 'M'));
 	inst->mem    = (Memory*)inst->vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
 	boot_log("[7] SearchDevice done: render=%p opmif=%p adpcm=%p mem=%p",
@@ -174,12 +178,14 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	boot_log("[8] FM::OPM Init done");
 
 	if (inst->opmif) {
+		inst->opm_engine->SetVolume(inst->cfg.fm_volume);
 		inst->opmif->SetEngine(inst->opm_engine);
 		inst->opmif->InitBuf(rate);
 		inst->opmif->EnableFM(TRUE);
 	}
 	if (inst->adpcm) {
 		inst->adpcm->InitBuf(rate);
+		inst->adpcm->SetVolume(inst->cfg.adpcm_volume);
 		inst->adpcm->EnableADPCM(TRUE);
 	}
 	if (inst->render) {
@@ -291,6 +297,9 @@ void xm6_open_fdd(void* handle, int drv, const char* path, int bank)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->fdd || drv < 0 || drv >= 2) return;
+	if (inst->fdd->GetStatus(drv) & FDST_INSERT) {
+		inst->fdd->Eject(drv, TRUE);
+	}
 	Filepath fp;
 	fp.SetPath(path);
 	inst->fdd->Open(drv, fp, bank);
@@ -398,6 +407,28 @@ void xm6_key_up(void* handle, int scancode)
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->kbd) return;
 	inst->kbd->BreakKey((DWORD)scancode);
+}
+
+void xm6_set_joy(void* handle, int port, uint32_t joy_bits)
+{
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst || !inst->valid || !inst->ppi || port < 0 || port >= 2) return;
+	PPI::joyinfo_t info;
+	memset(&info, 0, sizeof(info));
+	info.axis[0] = 0x00000000;
+	info.axis[1] = 0x00000000;
+	info.axis[2] = 0x00000000;
+	info.axis[3] = 0x00000000;
+	if (joy_bits & 0x04) info.axis[0] = 0xfffff800; // LEFT (-2048)
+	if (joy_bits & 0x08) info.axis[0] = 0x000007ff; // RIGHT (+2047)
+	if (joy_bits & 0x01) info.axis[1] = 0xfffff800; // UP (-2048)
+	if (joy_bits & 0x02) info.axis[1] = 0x000007ff; // DOWN (+2047)
+	info.button[0] = (joy_bits & 0x20) ? TRUE : FALSE; // X -> ~0x40 (Trigger B / Cancel)
+	info.button[1] = (joy_bits & 0x10) ? TRUE : FALSE; // Z/Space -> ~0x20 (Trigger A / Fire / Decide)
+	for (int b = 2; b < 8; b++) {
+		info.button[b] = (joy_bits & (1u << (4 + b))) ? TRUE : FALSE;
+	}
+	inst->ppi->SetJoyInfo(port, &info);
 }
 
 void xm6_mouse_move(void* handle, int dx, int dy, bool left_btn, bool right_btn)

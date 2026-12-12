@@ -28,39 +28,37 @@ bash
 	• ~/build_mac.sh x1turboz
 	• ~/build_mac.sh x68000 rebuild
 
-3. メディアのセット・取り出し操作
+
+3. ショートカットキー＆マウス操作一覧
 
 
-① ドラッグ＆ドロップでセット
+メディア操作（ファイル選択・排出・D&D）
 
-• エミュレータの画面にファイルを直接ドラッグ＆ドロップすると自動でセットされます。
-	• FD1 にセット：そのままドロップ
-	• FD2 にセット：Shift キーを押しながらドロップ
-	• 対応形式：FD（.d88, .dim, .xdf 等）、HDD（.hdf, .hds, .nhd, .vhd, .hdd）、CD（.iso, .cue, .ccd, .mds）、TAPE（.tap, .t88, .p6, .mzt, .cmt, .wav, .cas）、CART（.rom, .bin, .col, .sg, .sms）
+• ドラッグ＆ドロップ：
+	• ウィンドウへ直接ドロップ → FD1（または該当メディア）へ即挿入
+	• Shift を押しながらドロップ → FD2 へ挿入
+• ダイアログから選択して挿入：
+	• Cmd + 1：FD1（フロッピー1）
+	• Cmd + 2：FD2（フロッピー2）
+	• Cmd + 3：HDD（ハードディスク）
+	• Cmd + 4：CD（CD-ROM）
+	• Cmd + 5：TAPE（カセットテープ）
+	• Cmd + 6：CART（カートリッジ）
+• イジェクト（排出）：
+	• Cmd + Option + 1〜6：各スロットのメディアを排出
+• （将来拡張枠）ブランクディスク作成・挿入：
+	• Cmd + Option + Shift + 1〜6
 
-② ショートカットキーで選択・取り出し（Mac標準ファイルダイアログ）
+本体リセット・画面・システム操作
 
-
-操作	セット（ファイル選択）	取り出し（イジェクト）
-FD1（ドライブ1）	Command + 1	Command + Shift + 1
-FD2（ドライブ2）	Command + 2	Command + Shift + 2
-HDD（ハードディスク）	Command + 3	Command + Shift + 3
-CD-ROM	Command + 4	Command + Shift + 4
-TAPE（カセットテープ）	Command + 5	Command + Shift + 5
-CART（カートリッジ）	Command + 6	Command + Shift + 6
-
-
-4. 本体制御ショートカットキー
-
-
-キー操作	機能
-Command + R または Command + Esc	コールドリセット（本体リセット＋スペシャルリセット）
-Command + Shift + R または Command + Shift + Esc	スペシャルリセット（NMI / IPLリセット等）
-Command + Shift + M	モニタータイプ切替（対応機種のみ）＋リセット
-Command + Q	エミュレータ終了（設定を .ini に自動保存）
+• コールドリセット：Cmd + Option + R
+• スペシャルリセット / NMI：Cmd + Option + Shift + R
+• モニタ / ブートモード切替：Cmd + Option + Shift + M
+• メニュー / 設定画面（拡張枠）：マウス右クリック
+• アプリ終了 / ウィンドウ最小化：Cmd + Q / Cmd + M（macOS標準のまま動作）
 
 
-5. 日本語入力（カナ・ローマ字カナ切替）
+4. 日本語入力（カナ・ローマ字カナ切替）
 
 ウィンドウタイトルバーに現在の入力モード（[ABC] / [カナ] / [ローマ字カナ]）が表示されます。
 
@@ -70,3 +68,9 @@ Shift + かな キー	[ローマ字カナ] ON/OFF	ローマ字入力で自動カ
 
 
 - デバッグ（クラッシュ時）：`lldb -o run -o bt -o quit ~/CommonSourceCodeProject/mac/build/x68000_mac`
+
+5. 画面表示の自動調整仕様
+
+• 8bit機など（横幅 640px 以下）：自動的に 2×2 拡大（X1の640×480なら1280×960）でくっきり表示。
+• X68000など（横幅 641px 以上）：画面からはみ出さないよう 1×1（等倍）（768×512）で自動フィット。
+• ウィンドウ端のドラッグによる自由なリサイズにも対応しています。

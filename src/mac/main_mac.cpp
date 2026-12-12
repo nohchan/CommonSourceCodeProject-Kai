@@ -30,8 +30,9 @@ static std::string get_ext_lower(const char* p) {
     return e;
 }
 
+static std::string g_last_media_dir;
 static std::string open_mac_file_dialog(const char* title, const char* def_dir = nullptr) {
-    std::string dir = def_dir ? def_dir : get_application_path();
+    std::string dir = def_dir ? def_dir : (!g_last_media_dir.empty() ? g_last_media_dir : get_application_path());
     while (dir.size() > 1 && dir.back() == '/') dir.pop_back();
     char cmd[2048], buf[1024] = {0};
     snprintf(cmd, sizeof(cmd), "%s/mac_file_dialog.sh \"%s\" \"%s\"", getenv("HOME"), title, dir.c_str());
@@ -42,27 +43,37 @@ static std::string open_mac_file_dialog(const char* title, const char* def_dir =
         while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
     }
     pclose(fp);
+    if (buf[0]) {
+        std::string chosen(buf);
+        size_t pos = chosen.find_last_of("/\\");
+        if (pos != std::string::npos && pos > 0) g_last_media_dir = chosen.substr(0, pos);
+    }
     return buf;
 }
 
-static int sdl_to_vk(SDL_Keycode sym, bool* ext = nullptr) {
+static int sdl_to_vk(SDL_Keycode sym, SDL_Scancode sc = SDL_SCANCODE_UNKNOWN, bool* ext = nullptr) {
     if (ext) *ext = false;
+    // JIS物理スキャンコード優先マッピング (Apple JISキーボード実測値)
+    if (sc == SDL_SCANCODE_EQUALS) return VK_OEM_7;          // JIS ^ / ~ (0xDE -> X68k 0x0D)
+    if (sc == SDL_SCANCODE_INTERNATIONAL3) return VK_OEM_5;  // JIS ¥ / | (0xDC -> X68k 0x0E)
+    if (sc == SDL_SCANCODE_LEFTBRACKET) return VK_OEM_3;     // JIS @ / ` (0xC0 -> X68k 0x1B)
+    if (sc == SDL_SCANCODE_RIGHTBRACKET) return VK_OEM_4;    // JIS [ / { (0xDB -> X68k 0x1C)
+    if (sc == SDL_SCANCODE_BACKSLASH || sc == SDL_SCANCODE_NONUSHASH) return VK_OEM_6; // JIS ] / } (0xDD -> X68k 0x29)
+    if (sc == SDL_SCANCODE_INTERNATIONAL1) return 0xE2;      // JIS ろ / _ (0xE2 -> X68k 0x34)
+    if (sc == SDL_SCANCODE_LANG1) return 0x15;               // JIS かな
+    if (sc == SDL_SCANCODE_LANG2) return 0x19;               // JIS 英数 (全角)
     if (sym >= SDLK_a && sym <= SDLK_z) return 'A' + (sym - SDLK_a);
     if (sym >= SDLK_0 && sym <= SDLK_9) return '0' + (sym - SDLK_0);
     if (sym >= SDLK_KP_0 && sym <= SDLK_KP_9) return VK_NUMPAD0 + (sym - SDLK_KP_0);
-    if (sym == SDLK_F12 || sym == SDLK_RALT) return 0x15;
     if (sym >= SDLK_F1 && sym <= SDLK_F10) return VK_F1 + (sym - SDLK_F1);
     switch (sym) {
-        case SDLK_KP_0: return VK_NUMPAD0;
-        case SDLK_KP_1: return VK_NUMPAD1;
-        case SDLK_KP_2: return VK_NUMPAD2;
-        case SDLK_KP_3: return VK_NUMPAD3;
-        case SDLK_KP_4: return VK_NUMPAD4;
-        case SDLK_KP_5: return VK_NUMPAD5;
-        case SDLK_KP_6: return VK_NUMPAD6;
-        case SDLK_KP_7: return VK_NUMPAD7;
-        case SDLK_KP_8: return VK_NUMPAD8;
-        case SDLK_KP_9: return VK_NUMPAD9;
+        case SDLK_F11: return VK_PAUSE;
+        case SDLK_F12: case SDLK_F15: return VK_F12;
+        case SDLK_F13: return 0x7C;
+        case SDLK_F14: return 0x7D;
+        case SDLK_PAUSE: return VK_PAUSE;
+        case SDLK_PRINTSCREEN: return VK_SNAPSHOT;
+        case SDLK_NUMLOCKCLEAR: return VK_NUMLOCK;
         case SDLK_KP_ENTER: if (ext) *ext = true; return VK_RETURN;
         case SDLK_KP_EQUALS: return 0x92;
         case SDLK_KP_PERIOD: return VK_DECIMAL;
@@ -89,15 +100,19 @@ static int sdl_to_vk(SDL_Keycode sym, bool* ext = nullptr) {
         case SDLK_LCTRL: return VK_CONTROL;
         case SDLK_RCTRL: if (ext) *ext = true; return VK_CONTROL;
         case SDLK_LALT: return VK_MENU;
-        case SDLK_RALT: if (ext) *ext = true; return VK_MENU;
+        case SDLK_RALT: if (ext) *ext = true; return 0xA5;
         case SDLK_CAPSLOCK: return VK_CAPITAL;
         case SDLK_MINUS: return VK_OEM_MINUS;
-        case SDLK_EQUALS: return VK_OEM_PLUS;
+        case SDLK_EQUALS: return VK_OEM_7;
         case SDLK_COMMA: return VK_OEM_COMMA;
         case SDLK_PERIOD: return VK_OEM_PERIOD;
         case SDLK_SLASH: return VK_OEM_2;
-        case SDLK_SEMICOLON: return VK_OEM_1;
-        case SDLK_QUOTE: return VK_OEM_7;
+        case SDLK_SEMICOLON: return VK_OEM_PLUS;
+        case SDLK_COLON: return VK_OEM_1;
+        case SDLK_AT: return VK_OEM_3;
+        case SDLK_CARET: return VK_OEM_7;
+        case SDLK_UNDERSCORE: return 0xE2;
+        case SDLK_QUOTE: return VK_OEM_1;
         case SDLK_BACKQUOTE: return VK_OEM_3;
         case SDLK_LEFTBRACKET: return VK_OEM_4;
         case SDLK_BACKSLASH: return VK_OEM_5;
@@ -123,7 +138,53 @@ static void send_vk_tap(EMU* emu, int vk, bool shift) {
     g_key_queue.push_back({vk, shift, 2});
 }
 
+static const std::map<std::string, std::vector<KanaStroke>>& get_romaji_table_jis() {
+    static const std::map<std::string, std::vector<KanaStroke>> tbl = {
+        {"A",{{0x33,false}}},{"I",{{0x45,false}}},{"U",{{0x34,false}}},{"E",{{0x35,false}}},{"O",{{0x36,false}}},
+        {"KA",{{0x54,false}}},{"KI",{{0x47,false}}},{"KU",{{0x48,false}}},{"KE",{{0xBA,false}}},{"KO",{{0x42,false}}},
+        {"SA",{{0x58,false}}},{"SHI",{{0x44,false}}},{"SI",{{0x44,false}}},{"SU",{{0x52,false}}},{"SE",{{0x50,false}}},{"SO",{{0x43,false}}},
+        {"TA",{{0x51,false}}},{"CHI",{{0x41,false}}},{"TI",{{0x41,false}}},{"TSU",{{0x5A,false}}},{"TU",{{0x5A,false}}},{"TE",{{0x57,false}}},{"TO",{{0x53,false}}},
+        {"NA",{{0x55,false}}},{"NI",{{0x49,false}}},{"NU",{{0x31,false}}},{"NE",{{0xBC,false}}},{"NO",{{0x4B,false}}},
+        {"HA",{{0x46,false}}},{"HI",{{0x56,false}}},{"FU",{{0x32,false}}},{"HU",{{0x32,false}}},{"HE",{{0xDE,false}}},{"HO",{{0xBD,false}}},
+        {"MA",{{0x4A,false}}},{"MI",{{0x4E,false}}},{"MU",{{0xDD,false}}},{"ME",{{0xBF,false}}},{"MO",{{0x4D,false}}},
+        {"YA",{{0x37,false}}},{"YU",{{0x38,false}}},{"YO",{{0x39,false}}},
+        {"RA",{{0x4F,false}}},{"RI",{{0x4C,false}}},{"RU",{{0xBE,false}}},{"RE",{{0xBB,false}}},{"RO",{{0xE2,false}}},
+        {"WA",{{0x30,false}}},{"WO",{{0x30,true}}},{"NN",{{0x59,false}}},{"N'",{{0x59,false}}},{"-",{{0xDC,false}}},
+        {"GA",{{0x54,false},{0xC0,false}}},{"GI",{{0x47,false},{0xC0,false}}},{"GU",{{0x48,false},{0xC0,false}}},{"GE",{{0xBA,false},{0xC0,false}}},{"GO",{{0x42,false},{0xC0,false}}},
+        {"ZA",{{0x58,false},{0xC0,false}}},{"JI",{{0x44,false},{0xC0,false}}},{"ZI",{{0x44,false},{0xC0,false}}},{"ZU",{{0x52,false},{0xC0,false}}},{"ZE",{{0x50,false},{0xC0,false}}},{"ZO",{{0x43,false},{0xC0,false}}},
+        {"DA",{{0x51,false},{0xC0,false}}},{"DI",{{0x41,false},{0xC0,false}}},{"DU",{{0x5A,false},{0xC0,false}}},{"DE",{{0x57,false},{0xC0,false}}},{"DO",{{0x53,false},{0xC0,false}}},
+        {"BA",{{0x46,false},{0xC0,false}}},{"BI",{{0x56,false},{0xC0,false}}},{"BU",{{0x32,false},{0xC0,false}}},{"BE",{{0xDE,false},{0xC0,false}}},{"BO",{{0xBD,false},{0xC0,false}}},
+        {"PA",{{0x46,false},{0xDB,false}}},{"PI",{{0x56,false},{0xDB,false}}},{"PU",{{0x32,false},{0xDB,false}}},{"PE",{{0xDE,false},{0xDB,false}}},{"PO",{{0xBD,false},{0xDB,false}}},
+        {"VU",{{0x34,false},{0xC0,false}}},
+        {"KYA",{{0x47,false},{0x37,true}}},{"KYU",{{0x47,false},{0x38,true}}},{"KYO",{{0x47,false},{0x39,true}}},
+        {"SHA",{{0x44,false},{0x37,true}}},{"SHU",{{0x44,false},{0x38,true}}},{"SHO",{{0x44,false},{0x39,true}}},
+        {"SYA",{{0x44,false},{0x37,true}}},{"SYU",{{0x44,false},{0x38,true}}},{"SYO",{{0x44,false},{0x39,true}}},
+        {"CHA",{{0x41,false},{0x37,true}}},{"CHU",{{0x41,false},{0x38,true}}},{"CHO",{{0x41,false},{0x39,true}}},
+        {"TYA",{{0x41,false},{0x37,true}}},{"TYU",{{0x41,false},{0x38,true}}},{"TYO",{{0x41,false},{0x39,true}}},
+        {"NYA",{{0x49,false},{0x37,true}}},{"NYU",{{0x49,false},{0x38,true}}},{"NYO",{{0x49,false},{0x39,true}}},
+        {"HYA",{{0x56,false},{0x37,true}}},{"HYU",{{0x56,false},{0x38,true}}},{"HYO",{{0x56,false},{0x39,true}}},
+        {"MYA",{{0x4E,false},{0x37,true}}},{"MYU",{{0x4E,false},{0x38,true}}},{"MYO",{{0x4E,false},{0x39,true}}},
+        {"RYA",{{0x4C,false},{0x37,true}}},{"RYU",{{0x4C,false},{0x38,true}}},{"RYO",{{0x4C,false},{0x39,true}}},
+        {"GYA",{{0x47,false},{0xC0,false},{0x37,true}}},{"GYU",{{0x47,false},{0xC0,false},{0x38,true}}},{"GYO",{{0x47,false},{0xC0,false},{0x39,true}}},
+        {"JA",{{0x44,false},{0xC0,false},{0x37,true}}},{"JU",{{0x44,false},{0xC0,false},{0x38,true}}},{"JO",{{0x44,false},{0xC0,false},{0x39,true}}},
+        {"JYA",{{0x44,false},{0xC0,false},{0x37,true}}},{"JYU",{{0x44,false},{0xC0,false},{0x38,true}}},{"JYO",{{0x44,false},{0xC0,false},{0x39,true}}},
+        {"ZYA",{{0x44,false},{0xC0,false},{0x37,true}}},{"ZYU",{{0x44,false},{0xC0,false},{0x38,true}}},{"ZYO",{{0x44,false},{0xC0,false},{0x39,true}}},
+        {"DYA",{{0x41,false},{0xC0,false},{0x37,true}}},{"DYU",{{0x41,false},{0xC0,false},{0x38,true}}},{"DYO",{{0x41,false},{0xC0,false},{0x39,true}}},
+        {"BYA",{{0x56,false},{0xC0,false},{0x37,true}}},{"BYU",{{0x56,false},{0xC0,false},{0x38,true}}},{"BYO",{{0x56,false},{0xC0,false},{0x39,true}}},
+        {"PYA",{{0x56,false},{0xDB,false},{0x37,true}}},{"PYU",{{0x56,false},{0xDB,false},{0x38,true}}},{"PYO",{{0x56,false},{0xDB,false},{0x39,true}}},
+        {"FA",{{0x32,false},{0x33,true}}},{"FI",{{0x32,false},{0x45,true}}},{"FE",{{0x32,false},{0x35,true}}},{"FO",{{0x32,false},{0x36,true}}},
+        {"WI",{{0x34,false},{0x45,true}}},{"WE",{{0x34,false},{0x35,true}}},
+        {"XA",{{0x33,true}}},{"XI",{{0x45,true}}},{"XU",{{0x34,true}}},{"XE",{{0x35,true}}},{"XO",{{0x36,true}}},
+        {"LA",{{0x33,true}}},{"LI",{{0x45,true}}},{"LU",{{0x34,true}}},{"LE",{{0x35,true}}},{"LO",{{0x36,true}}},
+        {"XTSU",{{0x5A,true}}},{"LTSU",{{0x5A,true}}},{"XTU",{{0x5A,true}}},{"LTU",{{0x5A,true}}},
+        {"XYA",{{0x37,true}}},{"XYU",{{0x38,true}}},{"XYO",{{0x39,true}}},
+        {"LYA",{{0x37,true}}},{"LYU",{{0x38,true}}},{"LYO",{{0x39,true}}}
+    };
+    return tbl;
+}
+
 static const std::map<std::string, std::vector<KanaStroke>>& get_romaji_table() {
+    if (strcmp(CONFIG_NAME, "x68000") == 0) return get_romaji_table_jis();
     static const std::map<std::string, std::vector<KanaStroke>> tbl = {
         {"A", {{0x31,false}}},
         {"I", {{0x32,false}}},
@@ -393,10 +454,15 @@ static bool translate_jis_kana_to_x1b(int vk, bool is_shift, KanaStroke& out) {
     return false;
 }
 
+static bool translate_jis_kana_to_vm(int vk, bool is_shift, KanaStroke& out) {
+    if (strcmp(CONFIG_NAME, "x68000") == 0) { out = {vk, is_shift}; return true; }
+    return translate_jis_kana_to_x1b(vk, is_shift, out);
+}
+
 static bool process_romaji_key(EMU* emu, int vk) {
     if (vk == 0xBD) { // '-' 長音
         g_romaji_buf.clear();
-        send_vk_tap(emu, 0xBA, true);
+        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0xDC : 0xBA, strcmp(CONFIG_NAME, "x68000") != 0);
         return true;
     }
     if (vk < 'A' || vk > 'Z') {
@@ -408,12 +474,12 @@ static bool process_romaji_key(EMU* emu, int vk) {
     const auto& tbl = get_romaji_table();
     // 子音重ね (例: KK -> ッ + K)
     if (g_romaji_buf.size() == 1 && g_romaji_buf[0] == ch && ch != 'N' && ch != 'A' && ch != 'I' && ch != 'U' && ch != 'E' && ch != 'O') {
-        send_vk_tap(emu, 0x43, true); // ッ
+        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0x5A : 0x43, true); // ッ
         return true;
     }
     // 撥音 N + 子音 (例: NK -> ン + K)
     if (g_romaji_buf == "N" && ch != 'A' && ch != 'I' && ch != 'U' && ch != 'E' && ch != 'O' && ch != 'Y' && ch != 'N') {
-        send_vk_tap(emu, 0xE2, false); // ン
+        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0x59 : 0xE2, false); // ン
         g_romaji_buf.clear();
     }
     g_romaji_buf.push_back(ch);
@@ -448,6 +514,9 @@ static void focus_sdl_window(SDL_Window* window) {
     system(cmd);
 }
 
+static void open_context_menu(SDL_Window* w) { (void)w; printf("[MENU] Right-click menu\n"); fflush(stdout); }
+static void create_and_insert_blank_disk(int s, SDL_Window* w) { (void)w; printf("[BLANK] Slot %d\n", s+1); fflush(stdout); }
+
 int main(int argc, char* argv[]) {
     const char* home = getenv("HOME");
     if (!home) home = ".";
@@ -472,10 +541,7 @@ int main(int argc, char* argv[]) {
 #ifdef USE_CART
     help += "Cmd+6:CART | ";
 #endif
-#if defined(USE_MONITOR_TYPE) || defined(USE_BOOT_MODE)
-    help += "Cmd+Shift+M:Mode | ";
-#endif
-    help += "Cmd+R:Reset";
+    help += "Cmd+Opt+1..6:Eject | Cmd+Opt+R:Reset | R-Click:Menu";
 
     printf("=== CSCP Mac ===\n%s\n", help.c_str()); fflush(stdout);
     SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "0");
@@ -489,8 +555,8 @@ int main(int argc, char* argv[]) {
     config.romaji_to_kana = false;
     emu = new EMU(nullptr);
 #ifdef USE_FLOPPY_DISK
-    if (argc >= 2) emu->open_floppy_disk(0, argv[1], 0);
-    if (argc >= 3) emu->open_floppy_disk(1, argv[2], 0);
+    if (argc >= 2) { emu->open_floppy_disk(0, argv[1], 0); fd_name[0] = base_name(argv[1]); }
+    if (argc >= 3) { emu->open_floppy_disk(1, argv[2], 0); fd_name[1] = base_name(argv[2]); }
 #endif
 
     std::string title = "CSCP Mac [" + help + "]";
@@ -514,6 +580,7 @@ int main(int argc, char* argv[]) {
                 else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) SDL_StopTextInput();
             } else if (ev.type == SDL_MOUSEBUTTONDOWN) {
                 SDL_RaiseWindow(window); SDL_StopTextInput();
+                if (ev.button.button == SDL_BUTTON_RIGHT) open_context_menu(window);
             } else if (ev.type == SDL_KEYDOWN) {
                 SDL_Scancode sc = ev.key.keysym.scancode;
                 SDL_Keycode sym = ev.key.keysym.sym;
@@ -523,62 +590,74 @@ int main(int argc, char* argv[]) {
 
                 if (sc == SDL_SCANCODE_LGUI || sc == SDL_SCANCODE_RGUI) continue;
 
-                if (is_cmd) {
-                    if (sc == SDL_SCANCODE_Q) { running = false; }
-                    else if (sc == SDL_SCANCODE_R || sc == SDL_SCANCODE_ESCAPE) {
-                        if (is_shift) {
-                            printf("[CMD] Special Reset\n");
-                            emu->special_reset();
-                        } else {
-                            printf("[CMD] Cold Reset\n");
-                            emu->reset();
-                            emu->special_reset();
-                        }
-                    }
-                    else if (sc == SDL_SCANCODE_M && is_shift) {
+                bool is_opt = ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_RALT] || ((ev.key.keysym.mod & KMOD_ALT) != 0);
+                bool is_ctrl = ks[SDL_SCANCODE_LCTRL] || ks[SDL_SCANCODE_RCTRL] || ((ev.key.keysym.mod & KMOD_CTRL) != 0);
+                if (is_cmd && !is_ctrl) {
+                    if (is_opt && sc == SDL_SCANCODE_R) {
+#ifdef USE_SPECIAL_RESET
+                        if (is_shift) { printf("[CMD] Special Reset\n"); emu->special_reset(); }
+                        else { printf("[CMD] Cold Reset\n"); emu->reset(); emu->special_reset(); }
+#else
+                        printf("[CMD] Reset\n"); emu->reset();
+#endif
+                    } else if (is_opt && is_shift && sc == SDL_SCANCODE_M) {
 #ifdef USE_MONITOR_TYPE
                         config.monitor_type = (config.monitor_type + 1) % USE_MONITOR_TYPE; emu->update_config();
 #endif
+#ifdef USE_SPECIAL_RESET
                         emu->special_reset();
-                    }
+#else
+                        emu->reset();
+#endif
+                    } else if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_6) {
+                        int s = sc - SDL_SCANCODE_1;
+                        if (is_opt && is_shift) create_and_insert_blank_disk(s, window);
 #ifdef USE_FLOPPY_DISK
-                    else if (sc == SDL_SCANCODE_1) {
-                        if (is_shift) { emu->close_floppy_disk(0); fd_name[0].clear(); printf("[CMD] FD1 Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("FD1"); focus_sdl_window(window); if (!p.empty()) { emu->open_floppy_disk(0, p.c_str(), 0); fd_name[0] = base_name(p); } }
-                    }
-                    else if (sc == SDL_SCANCODE_2) {
-                        if (is_shift) { emu->close_floppy_disk(1); fd_name[1].clear(); printf("[CMD] FD2 Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("FD2"); focus_sdl_window(window); if (!p.empty()) { emu->open_floppy_disk(1, p.c_str(), 0); fd_name[1] = base_name(p); } }
-                    }
+                        else if (s == 0 || s == 1) {
+                            if (is_opt) { emu->close_floppy_disk(s); fd_name[s].clear(); printf("[CMD] FD%d Ejected\n", s+1); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog(s==0?"FD1":"FD2"); focus_sdl_window(window); if (!p.empty()) { emu->open_floppy_disk(s, p.c_str(), 0); fd_name[s] = base_name(p); } }
+                        }
 #endif
 #ifdef USE_HARD_DISK
-                    else if (sc == SDL_SCANCODE_3) {
-                        if (is_shift) { emu->close_hard_disk(0); hdd_name.clear(); printf("[CMD] HDD Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("HDD"); focus_sdl_window(window); if (!p.empty()) { emu->open_hard_disk(0, p.c_str()); hdd_name = base_name(p); } }
-                    }
+                        else if (s == 2) {
+                            if (is_opt) { emu->close_hard_disk(0); hdd_name.clear(); printf("[CMD] HDD Ejected\n"); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("HDD"); focus_sdl_window(window); if (!p.empty()) { emu->open_hard_disk(0, p.c_str()); hdd_name = base_name(p); } }
+                        }
 #endif
 #ifdef USE_COMPACT_DISC
-                    else if (sc == SDL_SCANCODE_4) {
-                        if (is_shift) { emu->close_compact_disc(0); cd_name.clear(); printf("[CMD] CD Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("CD"); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); } }
-                    }
+                        else if (s == 3) {
+                            if (is_opt) { emu->close_compact_disc(0); cd_name.clear(); printf("[CMD] CD Ejected\n"); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("CD"); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); } }
+                        }
 #endif
 #ifdef USE_TAPE
-                    else if (sc == SDL_SCANCODE_5) {
-                        if (is_shift) { emu->close_tape(0); tape_name.clear(); printf("[CMD] TAPE Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("TAPE"); focus_sdl_window(window); if (!p.empty()) { emu->play_tape(0, p.c_str()); tape_name = base_name(p); } }
-                    }
+                        else if (s == 4) {
+                            if (is_opt) { emu->close_tape(0); tape_name.clear(); printf("[CMD] TAPE Ejected\n"); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("TAPE"); focus_sdl_window(window); if (!p.empty()) { emu->play_tape(0, p.c_str()); tape_name = base_name(p); } }
+                        }
 #endif
 #ifdef USE_CART
-                    else if (sc == SDL_SCANCODE_6) {
-                        if (is_shift) { emu->close_cart(0); cart_name.clear(); printf("[CMD] CART Ejected\n"); }
-                        else { std::string p = open_mac_file_dialog("CART"); focus_sdl_window(window); if (!p.empty()) { emu->open_cart(0, p.c_str()); cart_name = base_name(p); } }
-                    }
+                        else if (s == 5) {
+                            if (is_opt) { emu->close_cart(0); cart_name.clear(); printf("[CMD] CART Ejected\n"); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("CART"); focus_sdl_window(window); if (!p.empty()) { emu->open_cart(0, p.c_str()); cart_name = base_name(p); } }
+                        }
 #endif
+                    }
                     continue;
                 }
                 bool ext = false, rep = (ev.key.repeat != 0);
-                int vk = (sc == SDL_SCANCODE_LANG1) ? 0x15 : sdl_to_vk(sym, &ext);
+                int vk = (sc == SDL_SCANCODE_LANG1) ? 0x15 : sdl_to_vk(sym, sc, &ext);
+                if (is_ctrl && !is_cmd && sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_0) {
+                    emu->key_up(VK_CONTROL, false);
+                    emu->key_up(VK_MENU, false);
+                    vk = VK_F1 + (sc - SDL_SCANCODE_1);
+                } else if (is_opt && !is_cmd && !is_ctrl) {
+                    if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_5) vk = 0x80 + (sc - SDL_SCANCODE_1);
+                    else if (sc == SDL_SCANCODE_ESCAPE) vk = VK_PAUSE;
+                    else if (sc == SDL_SCANCODE_C) vk = VK_SNAPSHOT;
+                    else if (sc == SDL_SCANCODE_H) vk = VK_F12;
+                    else if (sc == SDL_SCANCODE_SPACE) vk = 0x19;
+                }
                 if (vk != 0) {
                     
                     if (vk == 0x15) {
@@ -603,12 +682,12 @@ int main(int argc, char* argv[]) {
                         if (!rep && process_romaji_key(emu, vk)) continue;
                     } else if (g_kana_locked && !is_cmd) {
                         KanaStroke ks_out;
-                        if (translate_jis_kana_to_x1b(vk, is_shift, ks_out)) {
+                        if (translate_jis_kana_to_vm(vk, is_shift, ks_out)) {
                             if (!rep) send_vk_tap(emu, ks_out.vk, ks_out.shift);
                             continue;
                         }
                     }
-                    printf("[KEY_DOWN] sym=%d vk=0x%02X\n", sym, vk);
+                    printf("[KEY_DOWN] sc=%d sym=%d vk=0x%02X\n", sc, sym, vk);
                     emu->key_down(vk, ext, rep);
                 }
             }
@@ -618,20 +697,31 @@ int main(int argc, char* argv[]) {
                     if ((usym >= 'a' && usym <= 'z') || usym == SDLK_MINUS) continue;
                 } else if (g_kana_locked) {
                     bool dummy_ext = false;
-                    int uvk = sdl_to_vk(ev.key.keysym.sym, &dummy_ext);
+                    int uvk = sdl_to_vk(ev.key.keysym.sym, ev.key.keysym.scancode, &dummy_ext);
                     KanaStroke dummy_ks;
-                    if (uvk && (translate_jis_kana_to_x1b(uvk, false, dummy_ks) || translate_jis_kana_to_x1b(uvk, true, dummy_ks))) continue;
+                    if (uvk && (translate_jis_kana_to_vm(uvk, false, dummy_ks) || translate_jis_kana_to_vm(uvk, true, dummy_ks))) continue;
                 }
-                if (ev.key.keysym.scancode == SDL_SCANCODE_LANG1 || ev.key.keysym.sym == SDLK_F12 || ev.key.keysym.sym == SDLK_RALT) continue;
-                bool ext = false, rep = (ev.key.repeat != 0);
-                int vk = sdl_to_vk(ev.key.keysym.sym, &ext);
-                printf("[KEY_DOWN] sym=%d vk=0x%02X\n", (int)ev.key.keysym.sym, vk); fflush(stdout);
+                if (ev.key.keysym.scancode == SDL_SCANCODE_LANG1) continue;
+                bool ext = false;
+                SDL_Scancode usc = ev.key.keysym.scancode;
+                int vk = sdl_to_vk(ev.key.keysym.sym, usc, &ext);
+                const Uint8* uks = SDL_GetKeyboardState(NULL);
+                if ((uks[SDL_SCANCODE_LCTRL] || uks[SDL_SCANCODE_RCTRL]) && usc >= SDL_SCANCODE_1 && usc <= SDL_SCANCODE_0) {
+                    vk = VK_F1 + (usc - SDL_SCANCODE_1);
+                }
+                if ((uks[SDL_SCANCODE_LALT] || uks[SDL_SCANCODE_RALT])) {
+                    if (usc >= SDL_SCANCODE_1 && usc <= SDL_SCANCODE_5) vk = 0x80 + (usc - SDL_SCANCODE_1);
+                    else if (usc == SDL_SCANCODE_ESCAPE) vk = VK_PAUSE;
+                    else if (usc == SDL_SCANCODE_C) vk = VK_SNAPSHOT;
+                    else if (usc == SDL_SCANCODE_H) vk = VK_F12;
+                    else if (usc == SDL_SCANCODE_SPACE) vk = 0x19;
+                }
                 if (vk) {
                     emu->key_up(vk, ext);
                 }
             } else if (ev.type == SDL_DROPFILE) {
                 char* d = ev.drop.file; std::string ext = get_ext_lower(d);
-                int drv = (SDL_GetModState() & KMOD_SHIFT) ? 1 : 0; bool ok = false;
+                const Uint8* dks = SDL_GetKeyboardState(NULL); int drv = (dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT]) ? 1 : 0; bool ok = false;
 #ifdef USE_HARD_DISK
                 if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { emu->open_hard_disk(0, d); hdd_name = base_name(d); ok = true; }
 #endif
@@ -645,7 +735,7 @@ int main(int argc, char* argv[]) {
                 if (!ok && (ext==".rom"||ext==".bin"||ext==".col"||ext==".sg"||ext==".sms")) { emu->open_cart(0, d); cart_name = base_name(d); ok = true; }
 #endif
 #ifdef USE_FLOPPY_DISK
-                if (!ok) { emu->open_floppy_disk(drv, d, 0); ok = true; }
+                if (!ok) { emu->open_floppy_disk(drv, d, 0); fd_name[drv] = base_name(d); ok = true; }
 #endif
                 SDL_free(d);
             }
@@ -658,6 +748,7 @@ int main(int argc, char* argv[]) {
             uint32_t acc = emu->is_floppy_disk_accessed();
             for (int i = 0; i < 2; i++) {
                 bool ins = emu->is_floppy_disk_inserted(i);
+                if (!ins && !fd_name[i].empty()) fd_name[i].clear();
                 bool busy = (acc & (1 << i)) != 0;
                 const char* led = busy ? "🔴LOAD" : (ins ? "🟢" : "⚪");
                 std::string nm = ins ? (fd_name[i].empty() ? "Disk" : fd_name[i]) : "---";
@@ -680,7 +771,6 @@ int main(int argc, char* argv[]) {
                 st += std::string(" | TAPE:[") + led + "]" + (ins ? tape_name : "---");
             }
 #endif
-            st += " | " + help;
             if (g_romaji_mode) {
                 st += g_romaji_buf.empty() ? " | [ローマ字カナ]" : (" | [ローマ字カナ:" + g_romaji_buf + "]");
             } else if (g_kana_locked) {
@@ -688,6 +778,7 @@ int main(int argc, char* argv[]) {
             } else {
                 st += " | [ABC]";
             }
+            // st += " | " + help;
             SDL_SetWindowTitle(window, st.c_str());
         }
         uint64_t frame_start = SDL_GetPerformanceCounter();
@@ -709,6 +800,25 @@ int main(int argc, char* argv[]) {
             if (active_shift) emu->key_down(0x10, false, false);
             emu->key_down(active_vk, false, false);
         }
+        if (emu && emu->get_osd()) {
+            uint32_t* jb = emu->get_osd()->get_joy_buffer();
+            if (jb) {
+                const Uint8* ks = SDL_GetKeyboardState(NULL);
+                bool mod_on = ks[SDL_SCANCODE_LGUI] || ks[SDL_SCANCODE_RGUI] || ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_RALT] || ks[SDL_SCANCODE_LCTRL] || ks[SDL_SCANCODE_RCTRL];
+                uint32_t j0 = 0;
+                if (!mod_on) {
+                    if (ks[SDL_SCANCODE_UP] || ks[SDL_SCANCODE_KP_8] || ks[SDL_SCANCODE_KP_7] || ks[SDL_SCANCODE_KP_9])    j0 |= 0x01;
+                    if (ks[SDL_SCANCODE_DOWN] || ks[SDL_SCANCODE_KP_2] || ks[SDL_SCANCODE_KP_1] || ks[SDL_SCANCODE_KP_3])  j0 |= 0x02;
+                    if (ks[SDL_SCANCODE_LEFT] || ks[SDL_SCANCODE_KP_4] || ks[SDL_SCANCODE_KP_7] || ks[SDL_SCANCODE_KP_1])  j0 |= 0x04;
+                    if (ks[SDL_SCANCODE_RIGHT] || ks[SDL_SCANCODE_KP_6] || ks[SDL_SCANCODE_KP_9] || ks[SDL_SCANCODE_KP_3]) j0 |= 0x08;
+                    if (ks[SDL_SCANCODE_Z] || ks[SDL_SCANCODE_SPACE]) j0 |= 0x10;
+                    if (ks[SDL_SCANCODE_X])     j0 |= 0x20;
+                    if (ks[SDL_SCANCODE_C])     j0 |= 0x40;
+                    if (ks[SDL_SCANCODE_V])     j0 |= 0x80;
+                }
+                jb[0] = j0;
+            }
+        }
         int run_frames = emu->run(); if (run_frames <= 0) run_frames = 1;
         emu->draw_screen();
         OSD* osd = emu->get_osd();
@@ -724,7 +834,7 @@ int main(int argc, char* argv[]) {
                 argb_buf.resize(tex_w * tex_h);
                 int win_w = osd->get_vm_window_width_aspect(), win_h = osd->get_vm_window_height_aspect();
                 if (win_w <= 0) win_w = tex_w; if (win_h <= 0) win_h = tex_h;
-                SDL_SetWindowSize(window, win_w < 800 ? win_w * 2 : win_w, win_h < 600 ? win_h * 2 : win_h);
+                SDL_SetWindowSize(window, win_w <= 640 ? win_w * 2 : win_w, win_w <= 640 ? win_h * 2 : win_h);
                 SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
             }
             for (int y = 0; y < tex_h; y++) {

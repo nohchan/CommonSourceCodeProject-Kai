@@ -199,6 +199,9 @@ void m68k_write32(uint32_t addr, uint32_t val)
 
 uint16_t m68k_fetch16(void)
 {
+	if (s_reset_boot_map && (s68000context.pc & 0xff0000) >= 0xfc0000) {
+		s_reset_boot_map = false;
+	}
 	uint16_t w = m68k_read16(s68000context.pc);
 	s68000context.pc = (s68000context.pc + 2) & 0xffffff;
 	return w;
@@ -229,6 +232,9 @@ void m68k_exception(int vector_num)
 	s68000context.interrupts[0] &= 0xfe;
 	uint16_t old_sr = s68000context.sr;
 	uint32_t old_pc = s68000context.pc & 0xffffff;
+	if (vector_num == 4 || vector_num == 8 || vector_num == 10 || vector_num == 11) {
+		old_pc = (old_pc - 2) & 0xffffff;
+	}
 
 	if (!(s68000context.sr & 0x2000)) {
 		uint32_t tmp = s68000context.areg[7];
