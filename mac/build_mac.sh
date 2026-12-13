@@ -17,6 +17,10 @@ mkdir -p "$ROM_DIR"
 # まだ実行ファイルが無い、または "rebuild" 指定の時だけビルドする
 if [ ! -f "$BIN_PATH" ] || [ "$2" = "rebuild" ]; then
     cd "$BUILD_DIR" || exit 1
+    if [ "$2" = "rebuild" ]; then
+        echo "🧹 ${MACHINE}_mac の中間ファイル(.o)を全削除中..."
+        find "CMakeFiles/${MACHINE}_mac.dir" -name "*.o" -delete 2>/dev/null; rm -f "$BIN_PATH"
+    fi
     echo "🔨 ${MACHINE}_mac をビルド中..."
     make -j4 "${MACHINE}_mac" || exit 1
 fi
