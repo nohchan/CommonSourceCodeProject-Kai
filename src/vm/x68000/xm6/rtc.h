@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ RTC(RP5C15) ]
 //
 //---------------------------------------------------------------------------
@@ -22,103 +22,103 @@ class RTC : public MemDevice
 {
 public:
 	typedef struct {
-		DWORD sec;						// •b
-		DWORD min;						// •ª
-		DWORD hour;						// ŠÔ
-		DWORD week;						// T‚Ì—j“ú
-		DWORD day;						// “ú
-		DWORD month;					// Œ
-		DWORD year;						// ”N
-		BOOL carry;						// •bƒLƒƒƒŠ[
+		DWORD sec;						// ç§’
+		DWORD min;						// åˆ†
+		DWORD hour;						// æ™‚é–“
+		DWORD week;						// é€±ã®æ›œæ—¥
+		DWORD day;						// æ—¥
+		DWORD month;					// æœˆ
+		DWORD year;						// å¹´
+		BOOL carry;						// ç§’ã‚­ãƒ£ãƒªãƒ¼
 
-		BOOL timer_en;					// ƒ^ƒCƒ}[“®ì‹–‰Â
-		BOOL alarm_en;					// ƒAƒ‰[ƒ€“®ì‹–‰Â
-		DWORD bank;						// ƒoƒ“ƒN”Ô†
-		DWORD test;						// TESTƒŒƒWƒXƒ^
-		BOOL alarm_1hz;					// 1Hzƒpƒ‹ƒXo—Í§Œä
-		BOOL alarm_16hz;				// 16Hzƒpƒ‹ƒXo—Í§Œä
-		BOOL under_reset;				// •bƒAƒ“ƒ_[ƒŠƒZƒbƒg
-		BOOL alarm_reset;				// ƒAƒ‰[ƒ€ƒŠƒZƒbƒg
+		BOOL timer_en;					// ã‚¿ã‚¤ãƒãƒ¼å‹•ä½œè¨±å¯
+		BOOL alarm_en;					// ã‚¢ãƒ©ãƒ¼ãƒ å‹•ä½œè¨±å¯
+		DWORD bank;						// ãƒãƒ³ã‚¯ç•ªå·
+		DWORD test;						// TESTãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL alarm_1hz;					// 1Hzãƒ‘ãƒ«ã‚¹å‡ºåŠ›åˆ¶å¾¡
+		BOOL alarm_16hz;				// 16Hzãƒ‘ãƒ«ã‚¹å‡ºåŠ›åˆ¶å¾¡
+		BOOL under_reset;				// ç§’ã‚¢ãƒ³ãƒ€ãƒ¼ãƒªã‚»ãƒƒãƒˆ
+		BOOL alarm_reset;				// ã‚¢ãƒ©ãƒ¼ãƒ ãƒªã‚»ãƒƒãƒˆ
 
-		DWORD clkout;					// CLKOUTƒŒƒWƒXƒ^
-		BOOL adjust;					// ƒAƒWƒƒƒXƒg
+		DWORD clkout;					// CLKOUTãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL adjust;					// ã‚¢ã‚¸ãƒ£ã‚¹ãƒˆ
 
-		DWORD alarm_min;				// •ª
-		DWORD alarm_hour;				// ŠÔ
-		DWORD alarm_week;				// T‚Ì—j“ú
-		DWORD alarm_day;				// “ú
+		DWORD alarm_min;				// åˆ†
+		DWORD alarm_hour;				// æ™‚é–“
+		DWORD alarm_week;				// é€±ã®æ›œæ—¥
+		DWORD alarm_day;				// æ—¥
 
-		BOOL fullhour;					// 24ŠÔƒtƒ‰ƒO
-		DWORD leap;						// ‰[”NƒJƒEƒ“ƒ^
+		BOOL fullhour;					// 24æ™‚é–“ãƒ•ãƒ©ã‚°
+		DWORD leap;						// é–å¹´ã‚«ã‚¦ãƒ³ã‚¿
 
-		BOOL signal_1hz;				// 1HzƒVƒOƒiƒ‹(500ms‚¨‚«‚É•Ï‰»)
-		BOOL signal_16hz;				// 16HzƒVƒOƒiƒ‹(31.25ms‚¨‚«‚É•Ï‰»)
-		DWORD signal_count;				// 16HzƒJƒEƒ“ƒ^(0`15)
-		DWORD signal_blink;				// “_–ÅƒVƒOƒiƒ‹(781.25ms‚¨‚«‚É•Ï‰»)
-		BOOL alarm;						// ƒAƒ‰[ƒ€M†
+		BOOL signal_1hz;				// 1Hzã‚·ã‚°ãƒŠãƒ«(500msãŠãã«å¤‰åŒ–)
+		BOOL signal_16hz;				// 16Hzã‚·ã‚°ãƒŠãƒ«(31.25msãŠãã«å¤‰åŒ–)
+		DWORD signal_count;				// 16Hzã‚«ã‚¦ãƒ³ã‚¿(0ï½15)
+		DWORD signal_blink;				// ç‚¹æ»…ã‚·ã‚°ãƒŠãƒ«(781.25msãŠãã«å¤‰åŒ–)
+		BOOL alarm;						// ã‚¢ãƒ©ãƒ¼ãƒ ä¿¡å·
 		BOOL alarmout;					// ALARM OUT
 	} rtc_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	RTC(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetRTC(rtc_t *buffer);
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	BOOL FASTCALL GetTimerLED() const;
-										// ƒ^ƒCƒ}[LEDæ“¾
+										// ã‚¿ã‚¤ãƒãƒ¼LEDå–å¾—
 	BOOL FASTCALL GetAlarmOut() const;
-										// ALARMM†æ“¾
+										// ALARMä¿¡å·å–å¾—
 	BOOL FASTCALL GetBlink(int drive) const;
-										// FDD—p“_–ÅM†æ“¾
+										// FDDç”¨ç‚¹æ»…ä¿¡å·å–å¾—
 	void FASTCALL Adjust(BOOL alarm);
-										// Œ»İ‚ğİ’è
+										// ç¾åœ¨æ™‚åˆ»ã‚’è¨­å®š
 
 private:
 	void FASTCALL AlarmOut();
-										// ALARMM†o—Í
+										// ALARMä¿¡å·å‡ºåŠ›
 	void FASTCALL SecUp();
-										// •bƒAƒbƒv
+										// ç§’ã‚¢ãƒƒãƒ—
 	void FASTCALL MinUp();
-										// •ªƒAƒbƒv
+										// åˆ†ã‚¢ãƒƒãƒ—
 	void FASTCALL AlarmCheck();
-										// ƒAƒ‰[ƒ€ƒ`ƒFƒbƒN
+										// ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯
 	MFP *mfp;
 										// MFP
 	rtc_t rtc;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	static const DWORD DayTable[];
-										// “ú•tƒe[ƒuƒ‹
+										// æ—¥ä»˜ãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 #endif	// rtc_h

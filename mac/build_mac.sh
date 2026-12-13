@@ -9,7 +9,7 @@ fi
 
 MACHINE=$(echo "$1" | tr '[:upper:]' '[:lower:]')
 ROM_DIR="$HOME/Downloads/emulator/${MACHINE}ROM"
-BUILD_DIR="$HOME/CommonSourceCodeProject/mac/build"
+BUILD_DIR="$HOME/CommonSourceCodeProject-Kai/mac/build"
 BIN_PATH="$BUILD_DIR/${MACHINE}_mac"
 
 mkdir -p "$ROM_DIR"

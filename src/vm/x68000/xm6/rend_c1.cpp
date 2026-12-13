@@ -70,22 +70,24 @@ void RendTextCopy(const BYTE *src, const BYTE *dst, DWORD plane, BOOL *textmem, 
 	for (int i = 0; i < 4; i++) textflag[i] = TRUE;
 }
 
-static inline int rend1024_all(const BYTE *gvrm, DWORD *buf, const DWORD *pal, int half, int shift_hi)
+static inline int rend1024_all(const BYTE *gvrm, DWORD *buf, const DWORD *pal, int half, int page)
 {
 	int diff = 0;
+	int shift = page * 4;
 	const WORD *w = (const WORD*)gvrm;
 	DWORD *dst = buf + (half ? 512 : 0);
 	for (int x = 0; x < 512; x++) {
 		WORD v = w[x];
-		BYTE c = shift_hi ? ((v >> 4) & 0x0f) : (v & 0x0f);
+		BYTE c = (v >> shift) & 0x0f;
 		DWORD col = pal[c];
 		if (dst[x] != col) { dst[x] = col; diff = 1; }
 	}
 	return diff;
 }
 
-static inline void rend1024_part(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal, int half, int shift_hi)
+static inline void rend1024_part(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal, int half, int page)
 {
+	int shift = page * 4;
 	const WORD *w = (const WORD*)gvrm;
 	DWORD *dst = buf + (half ? 512 : 0);
 	for (int blk = 0; blk < 32; blk++) {
@@ -94,18 +96,18 @@ static inline void rend1024_part(const BYTE *gvrm, DWORD *buf, BOOL *flag, const
 		int base = blk * 16;
 		for (int i = 0; i < 16; i++) {
 			WORD v = w[base + i];
-			BYTE c = shift_hi ? ((v >> 4) & 0x0f) : (v & 0x0f);
+			BYTE c = (v >> shift) & 0x0f;
 			dst[base + i] = pal[c];
 		}
 	}
 }
 
 int Rend1024A(const BYTE *gvrm, DWORD *buf, const DWORD *pal) { return rend1024_all(gvrm, buf, pal, 0, 0) | rend1024_all(gvrm, buf, pal, 1, 1); }
-int Rend1024B(const BYTE *gvrm, DWORD *buf, const DWORD *pal) { return rend1024_all(gvrm, buf, pal, 0, 0) | rend1024_all(gvrm, buf, pal, 1, 1); }
+int Rend1024B(const BYTE *gvrm, DWORD *buf, const DWORD *pal) { return rend1024_all(gvrm, buf, pal, 0, 2) | rend1024_all(gvrm, buf, pal, 1, 3); }
 void Rend1024C(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 0, 0); }
 void Rend1024D(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 1, 1); }
-void Rend1024E(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 0, 0); }
-void Rend1024F(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 1, 1); }
+void Rend1024E(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 0, 2); }
+void Rend1024F(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { rend1024_part(gvrm, buf, flag, pal, 1, 3); }
 
 static inline int rend16_all(const BYTE *gvrm, DWORD *buf, const DWORD *pal, int page)
 {

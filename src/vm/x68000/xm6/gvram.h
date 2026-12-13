@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒOƒ‰ƒtƒBƒbƒNVRAM ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM ]
 //
 //---------------------------------------------------------------------------
 
@@ -15,232 +15,232 @@
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©
 //
 //===========================================================================
 class GVRAMHandler
 {
 public:
 	GVRAMHandler(Render *rend, BYTE *mem, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual DWORD FASTCALL ReadByte(DWORD addr) = 0;
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	virtual DWORD FASTCALL ReadWord(DWORD addr) = 0;
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	virtual void FASTCALL WriteByte(DWORD addr, DWORD data) = 0;
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	virtual void FASTCALL WriteWord(DWORD addr, DWORD data) = 0;
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	virtual DWORD FASTCALL ReadOnly(DWORD addr) const = 0;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
 protected:
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	BYTE *gvram;
-										// ƒOƒ‰ƒtƒBƒbƒNVRAM
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
 	CPU *cpu;
 										// CPU
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(1024)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(1024)
 //
 //===========================================================================
 class GVRAM1024 : public GVRAMHandler
 {
 public:
 	GVRAM1024(Render *render, BYTE *gvram, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(16F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(16è‰²)
 //
 //===========================================================================
 class GVRAM16 : public GVRAMHandler
 {
 public:
 	GVRAM16(Render *render, BYTE *gvram, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(256F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(256è‰²)
 //
 //===========================================================================
 class GVRAM256 : public GVRAMHandler
 {
 public:
 	GVRAM256(Render *render, BYTE *gvram, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(–³Œø)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(ç„¡åŠ¹)
 //
 //===========================================================================
 class GVRAMNDef : public GVRAMHandler
 {
 public:
 	GVRAMNDef(Render *render, BYTE *gvram, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(65536F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(65536è‰²)
 //
 //===========================================================================
 class GVRAM64K : public GVRAMHandler
 {
 public:
 	GVRAM64K(Render *render, BYTE *gvram, CPU *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 };
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAM
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
 //
 //===========================================================================
 class GVRAM : public MemDevice
 {
 public:
-	// “à•”ƒ[ƒN’è‹`
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å®šç¾©
 	typedef struct {
-		BOOL mem;						// 512KB’Pƒƒƒ‚ƒŠƒtƒ‰ƒO
-		DWORD siz;						// 1024~1024ƒtƒ‰ƒO
-		DWORD col;						// 16, 256, –¢’è‹`, 65536
-		int type;						// ƒnƒ“ƒhƒ‰ƒ^ƒCƒv(0`4)
-		DWORD mask[4];					// ‚‘¬ƒNƒŠƒA ƒ}ƒXƒN
-		BOOL plane[4];					// ‚‘¬ƒNƒŠƒA ƒvƒŒ[ƒ“
+		BOOL mem;						// 512KBå˜ç´”ãƒ¡ãƒ¢ãƒªãƒ•ãƒ©ã‚°
+		DWORD siz;						// 1024Ã—1024ãƒ•ãƒ©ã‚°
+		DWORD col;						// 16, 256, æœªå®šç¾©, 65536
+		int type;						// ãƒãƒ³ãƒ‰ãƒ©ã‚¿ã‚¤ãƒ—(0ï½ž4)
+		DWORD mask[4];					// é«˜é€Ÿã‚¯ãƒªã‚¢ ãƒžã‚¹ã‚¯
+		BOOL plane[4];					// é«˜é€Ÿã‚¯ãƒªã‚¢ ãƒ—ãƒ¬ãƒ¼ãƒ³
 	} gvram_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	GVRAM(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL SetType(DWORD type);
-										// GVRAMƒ^ƒCƒvÝ’è
+										// GVRAMã‚¿ã‚¤ãƒ—è¨­å®š
 	void FASTCALL FastSet(DWORD mask);
-										// ‚‘¬ƒNƒŠƒAÝ’è
+										// é«˜é€Ÿã‚¯ãƒªã‚¢è¨­å®š
 	void FASTCALL FastClr(const CRTC::crtc_t *p);
-										// ‚‘¬ƒNƒŠƒA
+										// é«˜é€Ÿã‚¯ãƒªã‚¢
 	const BYTE* FASTCALL GetGVRAM() const;
-										// GVRAMŽæ“¾
+										// GVRAMå–å¾—
 
 private:
 	void FASTCALL FastClr768(const CRTC::crtc_t *p);
-										// ‚‘¬ƒNƒŠƒA 1024x1024 512/768
+										// é«˜é€Ÿã‚¯ãƒªã‚¢ 1024x1024 512/768
 	void FASTCALL FastClr256(const CRTC::crtc_t *p);
-										// ‚‘¬ƒNƒŠƒA 1024x1024 256
+										// é«˜é€Ÿã‚¯ãƒªã‚¢ 1024x1024 256
 	void FASTCALL FastClr512(const CRTC::crtc_t *p);
-										// ‚‘¬ƒNƒŠƒA 512x512
+										// é«˜é€Ÿã‚¯ãƒªã‚¢ 512x512
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	BYTE *gvram;
-										// ƒOƒ‰ƒtƒBƒbƒNVRAM
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
 	GVRAMHandler *handler;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(ƒJƒŒƒ“ƒg)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(ã‚«ãƒ¬ãƒ³ãƒˆ)
 	GVRAM1024 *hand1024;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(1024)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(1024)
 	GVRAM16 *hand16;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(16F)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(16è‰²)
 	GVRAM256 *hand256;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(256F)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(256è‰²)
 	GVRAMNDef *handNDef;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(–³Œø)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(ç„¡åŠ¹)
 	GVRAM64K *hand64K;
-										// ƒƒ‚ƒŠƒnƒ“ƒhƒ‰(64KF)
+										// ãƒ¡ãƒ¢ãƒªãƒãƒ³ãƒ‰ãƒ©(64Kè‰²)
 	gvram_t gvdata;
-										// “à•”ƒ[ƒN
+										// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯
 	DWORD gvcount;
-										// GVRAMƒAƒNƒZƒXƒJƒEƒ“ƒg(version2.04ˆÈ~)
+										// GVRAMã‚¢ã‚¯ã‚»ã‚¹ã‚«ã‚¦ãƒ³ãƒˆ(version2.04ä»¥é™)
 };
 
 #endif	// gvram_h

@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒtƒƒbƒs[ƒfƒBƒXƒNƒCƒ[ƒW ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ•ãƒ­ãƒƒãƒ”ãƒ¼ãƒ‡ã‚£ã‚¹ã‚¯ã‚¤ãƒ¡ãƒ¼ã‚¸ ]
 //
 //---------------------------------------------------------------------------
 
@@ -16,13 +16,13 @@
 
 //===========================================================================
 //
-//	FDIƒZƒNƒ^
+//	FDIã‚»ã‚¯ã‚¿
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDISector::FDISector(BOOL mfm, const DWORD *chrn)
@@ -31,13 +31,13 @@ FDISector::FDISector(BOOL mfm, const DWORD *chrn)
 
 	ASSERT(chrn);
 
-	// CHRN,MFM‹L‰¯
+	// CHRN,MFMè¨˜æ†¶
 	for (i=0; i<4; i++) {
 		sec.chrn[i] = chrn[i];
 	}
 	sec.mfm = mfm;
 
-	// ‚»‚Ì‘¼‰Šú‰»
+	// ãã®ä»–åˆæœŸåŒ–
 	sec.error = FDD_NODATA;
 	sec.length = 0;
 	sec.gap3 = 0;
@@ -49,12 +49,12 @@ FDISector::FDISector(BOOL mfm, const DWORD *chrn)
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDISector::~FDISector()
 {
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	if (sec.buffer) {
 		delete[] sec.buffer;
 		sec.buffer = NULL;
@@ -63,7 +63,7 @@ FDISector::~FDISector()
 
 //---------------------------------------------------------------------------
 //
-//	‰Šúƒ[ƒh
+//	åˆæœŸãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDISector::Load(const BYTE *buf, int len, int gap, int err)
@@ -75,10 +75,10 @@ void FASTCALL FDISector::Load(const BYTE *buf, int len, int gap, int err)
 	ASSERT(len > 0);
 	ASSERT(gap > 0);
 
-	// ƒŒƒ“ƒOƒX‚¾‚¯æ‚Éİ’è
+	// ãƒ¬ãƒ³ã‚°ã‚¹ã ã‘å…ˆã«è¨­å®š
 	sec.length = len;
 
-	// ƒoƒbƒtƒ@Šm•Û
+	// ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	try {
 		sec.buffer = new BYTE[len];
 	}
@@ -90,10 +90,10 @@ void FASTCALL FDISector::Load(const BYTE *buf, int len, int gap, int err)
 		sec.length = 0;
 	}
 
-	// “]‘—
+	// è»¢é€
 	memcpy(sec.buffer, buf, sec.length);
 
-	// ƒ[ƒNİ’è
+	// ãƒ¯ãƒ¼ã‚¯è¨­å®š
 	sec.gap3 = gap;
 	sec.error = err;
 	sec.changed = FALSE;
@@ -101,7 +101,7 @@ void FASTCALL FDISector::Load(const BYTE *buf, int len, int gap, int err)
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^ƒ}ƒbƒ`‚·‚é‚©
+//	ã‚»ã‚¯ã‚¿ãƒãƒƒãƒã™ã‚‹ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDISector::IsMatch(BOOL mfm, const DWORD *chrn) const
@@ -111,19 +111,19 @@ BOOL FASTCALL FDISector::IsMatch(BOOL mfm, const DWORD *chrn) const
 	ASSERT(this);
 	ASSERT(chrn);
 
-	// MFM‚ğ”äŠr
+	// MFMã‚’æ¯”è¼ƒ
 	if (sec.mfm != mfm) {
 		return FALSE;
 	}
 
-	// CHR‚ğ”äŠr
+	// CHRã‚’æ¯”è¼ƒ
 	for (i=0; i<3; i++) {
 		if (chrn[i] != sec.chrn[i]) {
 			return FALSE;
 		}
 	}
 
-	// ˆø”‚ÌN‚ª!=0‚Ìê‡‚Ì‚İAN”äŠr
+	// å¼•æ•°ã®NãŒ!=0ã®å ´åˆã®ã¿ã€Næ¯”è¼ƒ
 	if (chrn[3] != 0) {
 		if (chrn[3] != sec.chrn[3]) {
 			return FALSE;
@@ -135,7 +135,7 @@ BOOL FASTCALL FDISector::IsMatch(BOOL mfm, const DWORD *chrn) const
 
 //---------------------------------------------------------------------------
 //
-//	CHRN‚ğæ“¾
+//	CHRNã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDISector::GetCHRN(DWORD *chrn) const
@@ -152,7 +152,7 @@ void FASTCALL FDISector::GetCHRN(DWORD *chrn) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒh
+//	ãƒªãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDISector::Read(BYTE *buf) const
@@ -160,19 +160,19 @@ int FASTCALL FDISector::Read(BYTE *buf) const
 	ASSERT(this);
 	ASSERT(buf);
 
-	// ƒZƒNƒ^ƒoƒbƒtƒ@‚ª‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã‚»ã‚¯ã‚¿ãƒãƒƒãƒ•ã‚¡ãŒãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!sec.buffer) {
 		return sec.error;
 	}
 
-	// “]‘—{ƒGƒ‰[‚ğ•Ô‚·
+	// è»¢é€ï¼‹ã‚¨ãƒ©ãƒ¼ã‚’è¿”ã™
 	memcpy(buf, sec.buffer, sec.length);
 	return sec.error;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒg
+//	ãƒ©ã‚¤ãƒˆ
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDISector::Write(const BYTE *buf, BOOL deleted)
@@ -180,34 +180,34 @@ int FASTCALL FDISector::Write(const BYTE *buf, BOOL deleted)
 	ASSERT(this);
 	ASSERT(buf);
 
-	// ƒZƒNƒ^ƒoƒbƒtƒ@‚ª‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã‚»ã‚¯ã‚¿ãƒãƒƒãƒ•ã‚¡ãŒãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!sec.buffer) {
 		return sec.error;
 	}
 
-	// ƒGƒ‰[ˆ—‚ğæ‚És‚¤
+	// ã‚¨ãƒ©ãƒ¼å‡¦ç†ã‚’å…ˆã«è¡Œã†
 	sec.error &= ~FDD_DATACRC;
 	sec.error &= ~FDD_DDAM;
 	if (deleted) {
 		sec.error |= FDD_DDAM;
 	}
 
-	// ˆê’v‚·‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ä¸€è‡´ã™ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (memcmp(sec.buffer, buf, sec.length) == 0) {
 		return sec.error;
 	}
 
-	// “]‘—
+	// è»¢é€
 	memcpy(sec.buffer, buf, sec.length);
 
-	// XVƒtƒ‰ƒO‚ğ‚½‚ÄAƒGƒ‰[‚ğ•Ô‚·
+	// æ›´æ–°ãƒ•ãƒ©ã‚°ã‚’ãŸã¦ã€ã‚¨ãƒ©ãƒ¼ã‚’è¿”ã™
 	sec.changed = TRUE;
 	return sec.error;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒBƒ‹
+//	ãƒ•ã‚£ãƒ«
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDISector::Fill(DWORD d)
@@ -217,26 +217,26 @@ int FASTCALL FDISector::Fill(DWORD d)
 
 	ASSERT(this);
 
-	// ƒZƒNƒ^ƒoƒbƒtƒ@‚ª‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã‚»ã‚¯ã‚¿ãƒãƒƒãƒ•ã‚¡ãŒãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!sec.buffer) {
 		return sec.error;
 	}
 
-	// ”äŠr‚µ‚È‚ª‚ç‘‚«‚İ
+	// æ¯”è¼ƒã—ãªãŒã‚‰æ›¸ãè¾¼ã¿
 	changed = FALSE;
 	for (i=0; i<sec.length; i++) {
 		if (sec.buffer[i] != (BYTE)d) {
-			// 1‰ñ‚Å‚àˆá‚Á‚½‚çAƒtƒBƒ‹‚µ‚Äbreak
+			// 1å›ã§ã‚‚é•ã£ãŸã‚‰ã€ãƒ•ã‚£ãƒ«ã—ã¦break
 			memset(sec.buffer, d, sec.length);
 			changed = TRUE;
 			break;
 		}
 	}
 
-	// ‘‚«‚İ‚Å‚Íƒf[ƒ^CRC‚Í”­¶‚µ‚È‚¢‚à‚Ì‚Æ‚·‚é
+	// æ›¸ãè¾¼ã¿ã§ã¯ãƒ‡ãƒ¼ã‚¿CRCã¯ç™ºç”Ÿã—ãªã„ã‚‚ã®ã¨ã™ã‚‹
 	sec.error &= ~FDD_DATACRC;
 
-	// XVƒtƒ‰ƒO‚ğ‚½‚ÄAƒGƒ‰[‚ğ•Ô‚·
+	// æ›´æ–°ãƒ•ãƒ©ã‚°ã‚’ãŸã¦ã€ã‚¨ãƒ©ãƒ¼ã‚’è¿”ã™
 	if (changed) {
 		sec.changed = TRUE;
 	}
@@ -245,13 +245,13 @@ int FASTCALL FDISector::Fill(DWORD d)
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN
+//	FDIãƒˆãƒ©ãƒƒã‚¯
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrack::FDITrack(FDIDisk *disk, int track, BOOL hd)
@@ -259,11 +259,11 @@ FDITrack::FDITrack(FDIDisk *disk, int track, BOOL hd)
 	ASSERT(disk);
 	ASSERT((track >= 0) && (track <= 163));
 
-	// ƒfƒBƒXƒNAƒgƒ‰ƒbƒN‹L‰¯
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã€ãƒˆãƒ©ãƒƒã‚¯è¨˜æ†¶
 	trk.disk = disk;
 	trk.track = track;
 
-	// ‚»‚Ì‘¼ƒ[ƒNƒGƒŠƒA
+	// ãã®ä»–ãƒ¯ãƒ¼ã‚¯ã‚¨ãƒªã‚¢
 	trk.init = FALSE;
 	trk.sectors[0] = 0;
 	trk.sectors[1] = 0;
@@ -276,19 +276,19 @@ FDITrack::FDITrack(FDIDisk *disk, int track, BOOL hd)
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrack::~FDITrack()
 {
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	ClrSector();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
-//	¦2HD,DIM‚È‚Ç‚ÌƒZƒNƒ^˜A‘±‘‚«‚İƒ^ƒCƒvŒü‚¯
+//	ã‚»ãƒ¼ãƒ–
+//	â€»2HD,DIMãªã©ã®ã‚»ã‚¯ã‚¿é€£ç¶šæ›¸ãè¾¼ã¿ã‚¿ã‚¤ãƒ—å‘ã‘
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack::Save(const Filepath& path, DWORD offset)
@@ -299,12 +299,12 @@ BOOL FASTCALL FDITrack::Save(const Filepath& path, DWORD offset)
 
 	ASSERT(this);
 
-	// ‰Šú‰»‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î‘‚«‚Ş•K—v‚È‚µ
+	// åˆæœŸåŒ–ã•ã‚Œã¦ã„ãªã‘ã‚Œã°æ›¸ãè¾¼ã‚€å¿…è¦ãªã—
 	if (!IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ğ‚Ü‚í‚Á‚ÄA‘‚«‚Ü‚ê‚Ä‚¢‚éƒZƒNƒ^‚ª‚ ‚é‚©
+	// ã‚»ã‚¯ã‚¿ã‚’ã¾ã‚ã£ã¦ã€æ›¸ãè¾¼ã¾ã‚Œã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã‹
 	sector = GetFirst();
 	changed = FALSE;
 	while (sector) {
@@ -314,55 +314,55 @@ BOOL FASTCALL FDITrack::Save(const Filepath& path, DWORD offset)
 		sector = sector->GetNext();
 	}
 
-	// ‚Ç‚ê‚à‘‚«‚Ü‚ê‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã©ã‚Œã‚‚æ›¸ãè¾¼ã¾ã‚Œã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!changed) {
 		return TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒI[ƒvƒ“
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadWrite)) {
 		return FALSE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	sector = GetFirst();
 	while (sector) {
-		// •ÏX‚³‚ê‚Ä‚¢‚È‚¯‚ê‚ÎAŸ‚Ö
+		// å¤‰æ›´ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ã€æ¬¡ã¸
 		if (!sector->IsChanged()) {
 			offset += sector->GetLength();
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// ƒV[ƒN
+		// ã‚·ãƒ¼ã‚¯
 		if (!fio.Seek(offset)) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!fio.Write(sector->GetSector(), sector->GetLength())) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// ƒtƒ‰ƒO‚ğ—‚Æ‚·
+		// ãƒ•ãƒ©ã‚°ã‚’è½ã¨ã™
 		sector->ClrChanged();
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += sector->GetLength();
 		sector = sector->GetNext();
 	}
 
-	// I—¹
+	// çµ‚äº†
 	fio.Close();
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
-//	¦2HD,DIM‚È‚Ç‚ÌƒZƒNƒ^˜A‘±‘‚«‚İƒ^ƒCƒvŒü‚¯
+//	ã‚»ãƒ¼ãƒ–
+//	â€»2HD,DIMãªã©ã®ã‚»ã‚¯ã‚¿é€£ç¶šæ›¸ãè¾¼ã¿ã‚¿ã‚¤ãƒ—å‘ã‘
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack::Save(Fileio *fio, DWORD offset)
@@ -373,12 +373,12 @@ BOOL FASTCALL FDITrack::Save(Fileio *fio, DWORD offset)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// ‰Šú‰»‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î‘‚«‚Ş•K—v‚È‚µ
+	// åˆæœŸåŒ–ã•ã‚Œã¦ã„ãªã‘ã‚Œã°æ›¸ãè¾¼ã‚€å¿…è¦ãªã—
 	if (!IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ğ‚Ü‚í‚Á‚ÄA‘‚«‚Ü‚ê‚Ä‚¢‚éƒZƒNƒ^‚ª‚ ‚é‚©
+	// ã‚»ã‚¯ã‚¿ã‚’ã¾ã‚ã£ã¦ã€æ›¸ãè¾¼ã¾ã‚Œã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã‹
 	sector = GetFirst();
 	changed = FALSE;
 	while (sector) {
@@ -388,64 +388,64 @@ BOOL FASTCALL FDITrack::Save(Fileio *fio, DWORD offset)
 		sector = sector->GetNext();
 	}
 
-	// ‚Ç‚ê‚à‘‚«‚Ü‚ê‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã©ã‚Œã‚‚æ›¸ãè¾¼ã¾ã‚Œã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!changed) {
 		return TRUE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	sector = GetFirst();
 	while (sector) {
-		// •ÏX‚³‚ê‚Ä‚¢‚È‚¯‚ê‚ÎAŸ‚Ö
+		// å¤‰æ›´ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ã€æ¬¡ã¸
 		if (!sector->IsChanged()) {
 			offset += sector->GetLength();
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// ƒV[ƒN
+		// ã‚·ãƒ¼ã‚¯
 		if (!fio->Seek(offset)) {
 			return FALSE;
 		}
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!fio->Write(sector->GetSector(), sector->GetLength())) {
 			return FALSE;
 		}
 
-		// ƒtƒ‰ƒO‚ğ—‚Æ‚·
+		// ãƒ•ãƒ©ã‚°ã‚’è½ã¨ã™
 		sector->ClrChanged();
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += sector->GetLength();
 		sector = sector->GetNext();
 	}
 
-	// I—¹
+	// çµ‚äº†
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg
-//	¦ƒZ[ƒu‚Í•Ê‚És‚¤‚±‚Æ
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//	â€»ã‚»ãƒ¼ãƒ–ã¯åˆ¥ã«è¡Œã†ã“ã¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create(DWORD phyfmt)
 {
 	ASSERT(this);
 
-	// ‚·‚×‚Ä‚ÌƒZƒNƒ^‚ğíœ
+	// ã™ã¹ã¦ã®ã‚»ã‚¯ã‚¿ã‚’å‰Šé™¤
 	ClrSector();
 
-	// •¨—ƒtƒH[ƒ}ƒbƒg•Ê
+	// ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆåˆ¥
 	switch (phyfmt) {
-		// •W€2HD
+		// æ¨™æº–2HD
 		case FDI_2HD:
 			Create2HD(153);
 			break;
 
-		// ƒI[ƒoƒgƒ‰ƒbƒN2HD
+		// ã‚ªãƒ¼ãƒãƒˆãƒ©ãƒƒã‚¯2HD
 		case FDI_2HDA:
 			Create2HD(159);
 			break;
@@ -485,13 +485,13 @@ void FASTCALL FDITrack::Create(DWORD phyfmt)
 			Create2DD();
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			ASSERT(FALSE);
 			return;
 	}
 
-	// ƒZƒNƒ^‚ª‚ ‚é‚È‚çAŒã‚Å•K‚¸ƒZ[ƒu‚³‚¹‚é‚½‚ß‚ÉA‰Šú‰»•‘S•ÏXó‘Ô‚Æ‚·‚é
+	// ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ãªã‚‰ã€å¾Œã§å¿…ãšã‚»ãƒ¼ãƒ–ã•ã›ã‚‹ãŸã‚ã«ã€åˆæœŸåŒ–ï¼†å…¨å¤‰æ›´çŠ¶æ…‹ã¨ã™ã‚‹
 	if (GetAllSectors() > 0) {
 		trk.init = TRUE;
 		ForceChanged();
@@ -500,7 +500,7 @@ void FASTCALL FDITrack::Create(DWORD phyfmt)
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2HD, 2HDA)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HD, 2HDA)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2HD(int lim)
@@ -513,38 +513,38 @@ void FASTCALL FDITrack::Create2HD(int lim)
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Íw’è”‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯æŒ‡å®šæ•°ã¾ã§
 	if (trk.track > lim) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 0x03;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX3~8ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹3Ã—8ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<8; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x400, 0x74, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2HS)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HS)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2HS()
@@ -557,22 +557,22 @@ void FASTCALL FDITrack::Create2HS()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í159‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯159ã¾ã§
 	if (trk.track > 159) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 0x03;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX3~9ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹3Ã—9ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<9; i++) {
-		// Rì¬(“Á—á‚ ‚è)
+		// Rä½œæˆ(ç‰¹ä¾‹ã‚ã‚Š)
 		if ((trk.track == 0) && (i == 0)) {
 			chrn[2] = 0x01;
 		}
@@ -580,20 +580,20 @@ void FASTCALL FDITrack::Create2HS()
 			chrn[2] = 10 + i;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x400, 0x39, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2HC)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HC)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2HC()
@@ -606,38 +606,38 @@ void FASTCALL FDITrack::Create2HC()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í159‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯159ã¾ã§
 	if (trk.track > 159) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 0x02;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX2~15ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹2Ã—15ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<15; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x200, 0x54, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2HDE)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HDE)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2HDE()
@@ -650,43 +650,43 @@ void FASTCALL FDITrack::Create2HDE()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í159‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯159ã¾ã§
 	if (trk.track > 159) {
 		return;
 	}
 
-	// C,Nì¬
+	// C,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[3] = 0x03;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX3~9ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹3Ã—9ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<9; i++) {
-		// Hì¬(“Á—á‚ ‚è)
+		// Hä½œæˆ(ç‰¹ä¾‹ã‚ã‚Š)
 		chrn[1] = 0x80 + (trk.track & 1);
 		if ((trk.track == 0) && (i == 0)) {
 			chrn[1] = 0x00;
 		}
 
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x400, 0x39, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2HQ)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HQ)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2HQ()
@@ -699,38 +699,38 @@ void FASTCALL FDITrack::Create2HQ()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í159‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯159ã¾ã§
 	if (trk.track > 159) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 0x02;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX2~18ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹2Ã—18ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<18; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x200, 0x54, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(N88-BASIC)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(N88-BASIC)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::CreateN88B()
@@ -743,58 +743,58 @@ void FASTCALL FDITrack::CreateN88B()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í153‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯153ã¾ã§
 	if (trk.track > 153) {
 		return;
 	}
 
-	// C,Hì¬
+	// C,Hä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒgƒ‰ƒbƒN0‚Í—áŠO
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¯ä¾‹å¤–
 	if (trk.track == 0) {
-		// ƒŒƒ“ƒOƒX0~26ƒZƒNƒ^(FM)
+		// ãƒ¬ãƒ³ã‚°ã‚¹0Ã—26ã‚»ã‚¯ã‚¿(FM)
 		chrn[3] = 0;
 		for (i=0; i<26; i++) {
-			// Rì¬
+			// Rä½œæˆ
 			chrn[2] = i + 1;
 
-			// ƒZƒNƒ^ì¬
+			// ã‚»ã‚¯ã‚¿ä½œæˆ
 			sector = new FDISector(FALSE, chrn);
 
-			// ƒf[ƒ^ƒ[ƒh
+			// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 			sector->Load(buf, 0x80, 0x1a, FDD_NOERROR);
 
-			// ’Ç‰Á
+			// è¿½åŠ 
 			AddSector(sector);
 		}
 		return;
 	}
 
-	// ƒŒƒ“ƒOƒX1~26ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹1Ã—26ã‚»ã‚¯ã‚¿(MFM)
 	chrn[3] = 1;
 	for (i=0; i<26; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x100, 0x33, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(OS-9/68000)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(OS-9/68000)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::CreateOS9()
@@ -807,38 +807,38 @@ void FASTCALL FDITrack::CreateOS9()
 	ASSERT(this);
 	ASSERT(trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í153‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯153ã¾ã§
 	if (trk.track > 153) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 1;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX1~26ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹1Ã—26ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<26; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x100, 0x33, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	•¨—ƒtƒH[ƒ}ƒbƒg(2DD)
+//	ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2DD)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::Create2DD()
@@ -851,43 +851,43 @@ void FASTCALL FDITrack::Create2DD()
 	ASSERT(this);
 	ASSERT(!trk.hd);
 
-	// ƒgƒ‰ƒbƒN‚Í159‚Ü‚Å
+	// ãƒˆãƒ©ãƒƒã‚¯ã¯159ã¾ã§
 	if (trk.track > 159) {
 		return;
 	}
 
-	// C,H,Nì¬
+	// C,H,Nä½œæˆ
 	chrn[0] = trk.track >> 1;
 	chrn[1] = trk.track & 0x01;
 	chrn[3] = 0x02;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	memset(buf, 0xe5, sizeof(buf));
 
-	// ƒŒƒ“ƒOƒX2~9ƒZƒNƒ^(MFM)
+	// ãƒ¬ãƒ³ã‚°ã‚¹2Ã—9ã‚»ã‚¯ã‚¿(MFM)
 	for (i=0; i<9; i++) {
-		// Rì¬
+		// Rä½œæˆ
 		chrn[2] = i + 1;
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(TRUE, chrn);
 
-		// ƒf[ƒ^ƒ[ƒh
+		// ãƒ‡ãƒ¼ã‚¿ãƒ­ãƒ¼ãƒ‰
 		sector->Load(buf, 0x200, 0x54, FDD_NOERROR);
 
-		// ’Ç‰Á
+		// è¿½åŠ 
 		AddSector(sector);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚·‚×‚ÄID CRC
+//	ãƒªãƒ¼ãƒ‰ID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã™ã¹ã¦ID CRC
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
@@ -902,10 +902,10 @@ int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
 	ASSERT(buf);
 	ASSERT(trk.disk);
 
-	// ƒXƒe[ƒ^ƒX‰Šú‰»
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹åˆæœŸåŒ–
 	status = FDD_NOERROR;
 
-	// HDƒtƒ‰ƒO‚ª‡‚í‚È‚¯‚ê‚ÎAƒGƒ‰[ˆ—‚·‚é
+	// HDãƒ•ãƒ©ã‚°ãŒåˆã‚ãªã‘ã‚Œã°ã€ã‚¨ãƒ©ãƒ¼å‡¦ç†ã™ã‚‹
 	if (GetDisk()->IsHD() != trk.hd) {
 		status |= FDD_MAM;
 		status |= FDD_NODATA;
@@ -915,16 +915,16 @@ int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
 		return status;
 	}
 
-	// –§“x‚ª‡‚¢AID CRC‚Ì‚È‚¢ƒZƒNƒ^‚ÌŒÂ”‚ğ”‚¦‚é
+	// å¯†åº¦ãŒåˆã„ã€ID CRCã®ãªã„ã‚»ã‚¯ã‚¿ã®å€‹æ•°ã‚’æ•°ãˆã‚‹
 	num = 0;
 	match = 0;
 	sector = GetFirst();
 	while (sector) {
-		// –§“x‚ªƒ}ƒbƒ`‚·‚é‚©
+		// å¯†åº¦ãŒãƒãƒƒãƒã™ã‚‹ã‹
 		if (sector->IsMFM() == mfm) {
 			match++;
 
-			// ID CRCƒGƒ‰[‚ª‚È‚¢‚©
+			// ID CRCã‚¨ãƒ©ãƒ¼ãŒãªã„ã‹
 			if (!(sector->GetError() & FDD_IDCRC)) {
 				num++;
 			}
@@ -932,17 +932,17 @@ int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
 		sector = sector->GetNext();
 	}
 
-	// –§“x‚ªƒ}ƒbƒ`‚·‚éƒf[ƒ^‚ª‚È‚¢
+	// å¯†åº¦ãŒãƒãƒƒãƒã™ã‚‹ãƒ‡ãƒ¼ã‚¿ãŒãªã„
 	if (match == 0) {
 		status |= FDD_MAM;
 	}
 
-	// ID CRC‚Ì‚È‚¢ƒZƒNƒ^‚ª‚È‚¢
+	// ID CRCã®ãªã„ã‚»ã‚¯ã‚¿ãŒãªã„
 	if (num == 0) {
 		status |= FDD_NODATA;
 	}
 
-	// ‚Ç‚¿‚ç‚Å‚à¸”sBŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹‚Q‰ñŒŸo
+	// ã©ã¡ã‚‰ã§ã‚‚å¤±æ•—ã€‚æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«ï¼’å›æ¤œå‡º
 	if (status != FDD_NOERROR) {
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
@@ -950,7 +950,7 @@ int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
 		return status;
 	}
 
-	// ƒJƒŒƒ“ƒgƒ|ƒWƒVƒ‡ƒ“ˆÈ~‚ÌÅ‰‚ÌƒZƒNƒ^‚ğæ“¾B‚½‚¾‚µ–§“x‚ª‡‚¤‚±‚Æ
+	// ã‚«ãƒ¬ãƒ³ãƒˆãƒã‚¸ã‚·ãƒ§ãƒ³ä»¥é™ã®æœ€åˆã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—ã€‚ãŸã ã—å¯†åº¦ãŒåˆã†ã“ã¨
 	sector = GetCurSector();
 	ASSERT(sector);
 	for (;;) {
@@ -959,46 +959,46 @@ int FASTCALL FDITrack::ReadID(DWORD *buf, BOOL mfm)
 		}
 		ASSERT(sector);
 
-		// –§“x‚ªˆê’v‚µ‚È‚¯‚ê‚ÎƒXƒLƒbƒv
+		// å¯†åº¦ãŒä¸€è‡´ã—ãªã‘ã‚Œã°ã‚¹ã‚­ãƒƒãƒ—
 		if (sector->IsMFM() != mfm) {
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// ID CRC‚È‚çƒXƒLƒbƒv
+		// ID CRCãªã‚‰ã‚¹ã‚­ãƒƒãƒ—
 		if (sector->GetError() & FDD_IDCRC) {
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// I—¹
+		// çµ‚äº†
 		break;
 	}
 
-	// CHRN‚ğæ“¾
+	// CHRNã‚’å–å¾—
 	sector->GetCHRN(buf);
 
-	// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+	// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 	pos = sector->GetPos();
 	GetDisk()->CalcSearch(pos);
 
-	// ƒGƒ‰[–³‚µ
+	// ã‚¨ãƒ©ãƒ¼ç„¡ã—
 	return status;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		DATAƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		DATAãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn)
@@ -1014,7 +1014,7 @@ int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *ch
 	ASSERT(len);
 	ASSERT(chrn);
 
-	// –§“x‚ª‡‚¤ƒZƒNƒ^”‚ğæ“¾
+	// å¯†åº¦ãŒåˆã†ã‚»ã‚¯ã‚¿æ•°ã‚’å–å¾—
 	if (mfm) {
 		num = GetMFMSectors();
 	}
@@ -1022,24 +1022,24 @@ int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *ch
 		num = GetFMSectors();
 	}
 
-	// HDƒtƒ‰ƒO‚ª‡‚í‚È‚¯‚ê‚ÎA‹­§“I‚ÉƒZƒNƒ^”0‚Æ‚·‚é
+	// HDãƒ•ãƒ©ã‚°ãŒåˆã‚ãªã‘ã‚Œã°ã€å¼·åˆ¶çš„ã«ã‚»ã‚¯ã‚¿æ•°0ã¨ã™ã‚‹
 	if (GetDisk()->IsHD() != trk.hd) {
 		num = 0;
 	}
 
-	// 0‚È‚çMAM,NODATA(ƒZƒNƒ^‚Í‚P‚Â‚à‚È‚¢)
+	// 0ãªã‚‰MAM,NODATA(ã‚»ã‚¯ã‚¿ã¯ï¼‘ã¤ã‚‚ãªã„)
 	if (num == 0) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹‚Q‰ñŒŸo
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«ï¼’å›æ¤œå‡º
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
 		GetDisk()->SetSearch(pos);
 		return FDD_NODATA | FDD_MAM;
 	}
 
-	// ƒJƒŒƒ“ƒgƒ|ƒWƒVƒ‡ƒ“ˆÈ~‚ÌÅ‰‚ÌƒZƒNƒ^‚ğæ“¾
+	// ã‚«ãƒ¬ãƒ³ãƒˆãƒã‚¸ã‚·ãƒ§ãƒ³ä»¥é™ã®æœ€åˆã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—
 	sector = GetCurSector();
 
-	// Number‚¾‚¯ƒ‹[ƒvAƒZƒNƒ^ŒŸõ(R‚µ‚©Œ©‚È‚¢)
+	// Numberã ã‘ãƒ«ãƒ¼ãƒ—ã€ã‚»ã‚¯ã‚¿æ¤œç´¢(Rã—ã‹è¦‹ãªã„)
 	status = FDD_NOERROR;
 	num = GetAllSectors();
 	for (i=0; i<num; i++) {
@@ -1048,13 +1048,13 @@ int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *ch
 		}
 		ASSERT(sector);
 
-		// –§“x‚ªƒ}ƒbƒ`‚µ‚È‚¯‚ê‚ÎŒJ‚è•Ô‚·
+		// å¯†åº¦ãŒãƒãƒƒãƒã—ãªã‘ã‚Œã°ç¹°ã‚Šè¿”ã™
 		if (sector->IsMFM() != mfm) {
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// CHRN‚ğæ“¾AC‚ğƒ`ƒFƒbƒN
+		// CHRNã‚’å–å¾—ã€Cã‚’ãƒã‚§ãƒƒã‚¯
 		sector->GetCHRN(work);
 		if (work[0] != chrn[0]) {
 			if (work[0] == 0xff) {
@@ -1065,31 +1065,31 @@ int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *ch
 			}
 		}
 
-		// Rˆê’v‚Å”²‚¯‚é
+		// Rä¸€è‡´ã§æŠœã‘ã‚‹
 		if (work[2] == chrn[2]) {
 			break;
 		}
 
-		// Ÿ‚ÌƒZƒNƒ^‚Ö
+		// æ¬¡ã®ã‚»ã‚¯ã‚¿ã¸
 		sector = sector->GetNext();
 	}
 
-	// Rˆê’v‚µ‚È‚¯‚ê‚ÎANODATA‚Å•Ô‚·
+	// Rä¸€è‡´ã—ãªã‘ã‚Œã°ã€NODATAã§è¿”ã™
 	if (work[2] != chrn[2]) {
 		status |= FDD_NODATA;
 
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹‚Q‰ñŒŸo
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«ï¼’å›æ¤œå‡º
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
 		GetDisk()->SetSearch(pos);
 		return status;
 	}
 
-	// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+	// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 	pos = sector->GetPos();
 	GetDisk()->CalcSearch(pos);
 
-	// buf‚ªw’è‚³‚ê‚Ä‚¢‚éê‡‚Ì‚İAƒoƒbƒtƒ@‚Öƒf[ƒ^‚ğ“ü‚ê‚éBNULL‚È‚çƒXƒe[ƒ^ƒX‚Ì‚İ
+	// bufãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚‹å ´åˆã®ã¿ã€ãƒãƒƒãƒ•ã‚¡ã¸ãƒ‡ãƒ¼ã‚¿ã‚’å…¥ã‚Œã‚‹ã€‚NULLãªã‚‰ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã®ã¿
 	*len = sector->GetLength();
 	if (buf) {
 		status = sector->Read(buf);
@@ -1098,23 +1098,23 @@ int FASTCALL FDITrack::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *ch
 		status = sector->GetError();
 	}
 
-	// ƒXƒe[ƒ^ƒX‚ğƒ}ƒXƒN
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’ãƒã‚¹ã‚¯
 	status &= (FDD_IDCRC | FDD_DATACRC | FDD_DDAM);
 	return status;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄCHRN‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦CHRNãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, BOOL deleted)
@@ -1130,7 +1130,7 @@ int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DW
 	ASSERT(len);
 	ASSERT(chrn);
 
-	// –§“x‚ª‡‚¤ƒZƒNƒ^”‚ğæ“¾
+	// å¯†åº¦ãŒåˆã†ã‚»ã‚¯ã‚¿æ•°ã‚’å–å¾—
 	if (mfm) {
 		num = GetMFMSectors();
 	}
@@ -1138,24 +1138,24 @@ int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DW
 		num = GetFMSectors();
 	}
 
-	// HDƒtƒ‰ƒO‚ª‡‚í‚È‚¯‚ê‚ÎA‹­§“I‚ÉƒZƒNƒ^”0‚Æ‚·‚é
+	// HDãƒ•ãƒ©ã‚°ãŒåˆã‚ãªã‘ã‚Œã°ã€å¼·åˆ¶çš„ã«ã‚»ã‚¯ã‚¿æ•°0ã¨ã™ã‚‹
 	if (GetDisk()->IsHD() != trk.hd) {
 		num = 0;
 	}
 
-	// 0‚È‚çMAM,NODATA(ƒZƒNƒ^‚Í‚P‚Â‚à‚È‚¢)
+	// 0ãªã‚‰MAM,NODATA(ã‚»ã‚¯ã‚¿ã¯ï¼‘ã¤ã‚‚ãªã„)
 	if (num == 0) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹‚Q‰ñŒŸo
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«ï¼’å›æ¤œå‡º
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
 		GetDisk()->SetSearch(pos);
 		return FDD_NODATA | FDD_MAM;
 	}
 
-	// ƒJƒŒƒ“ƒgƒ|ƒWƒVƒ‡ƒ“ˆÈ~‚ÌÅ‰‚ÌƒZƒNƒ^‚ğæ“¾
+	// ã‚«ãƒ¬ãƒ³ãƒˆãƒã‚¸ã‚·ãƒ§ãƒ³ä»¥é™ã®æœ€åˆã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—
 	sector = GetCurSector();
 
-	// Number‚¾‚¯ƒ‹[ƒvAƒZƒNƒ^ŒŸõ(CHRNƒ`ƒFƒbƒN)
+	// Numberã ã‘ãƒ«ãƒ¼ãƒ—ã€ã‚»ã‚¯ã‚¿æ¤œç´¢(CHRNãƒã‚§ãƒƒã‚¯)
 	status = FDD_NOERROR;
 	num = GetAllSectors();
 	for (i=0; i<num; i++) {
@@ -1164,13 +1164,13 @@ int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DW
 		}
 		ASSERT(sector);
 
-		// –§“x‚ªƒ}ƒbƒ`‚µ‚È‚¯‚ê‚ÎŒJ‚è•Ô‚·
+		// å¯†åº¦ãŒãƒãƒƒãƒã—ãªã‘ã‚Œã°ç¹°ã‚Šè¿”ã™
 		if (sector->IsMFM() != mfm) {
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// CHRN‚ğæ“¾AC‚ğƒ`ƒFƒbƒN
+		// CHRNã‚’å–å¾—ã€Cã‚’ãƒã‚§ãƒƒã‚¯
 		sector->GetCHRN(work);
 		if (work[0] != chrn[0]) {
 			if (work[0] == 0xff) {
@@ -1181,31 +1181,31 @@ int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DW
 			}
 		}
 
-		// CHRNˆê’v‚Å”²‚¯‚é
+		// CHRNä¸€è‡´ã§æŠœã‘ã‚‹
 		if (sector->IsMatch(mfm, chrn)) {
 			break;
 		}
 
-		// Ÿ‚ÌƒZƒNƒ^‚Ö
+		// æ¬¡ã®ã‚»ã‚¯ã‚¿ã¸
 		sector = sector->GetNext();
 	}
 
-	// ƒZƒNƒ^‚ªŒ©‚Â‚©‚ç‚È‚¯‚ê‚ÎANODATA
+	// ã‚»ã‚¯ã‚¿ãŒè¦‹ã¤ã‹ã‚‰ãªã‘ã‚Œã°ã€NODATA
 	if (i >= num) {
 		status |= FDD_NODATA;
 
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹‚Q‰ñŒŸo
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«ï¼’å›æ¤œå‡º
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
 		GetDisk()->SetSearch(pos);
 		return status;
 	}
 
-	// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+	// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 	pos = sector->GetPos();
 	GetDisk()->CalcSearch(pos);
 
-	// buf‚ªw’è‚³‚ê‚Ä‚¢‚éê‡‚Ì‚İA‘‚«‚ŞBNULL‚È‚çƒXƒe[ƒ^ƒX‚Ì‚İ
+	// bufãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚‹å ´åˆã®ã¿ã€æ›¸ãè¾¼ã‚€ã€‚NULLãªã‚‰ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã®ã¿
 	*len = sector->GetLength();
 	if (buf) {
 		status = sector->Write(buf, deleted);
@@ -1214,22 +1214,22 @@ int FASTCALL FDITrack::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DW
 		status = sector->GetError();
 	}
 
-	// ƒXƒe[ƒ^ƒX‚ğƒ}ƒXƒN
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’ãƒã‚¹ã‚¯
 	status &= (FDD_IDCRC | FDD_DDAM);
 	return status;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒ_ƒCƒAƒO
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		ƒf[ƒ^ƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚°
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		ãƒ‡ãƒ¼ã‚¿ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn)
@@ -1250,7 +1250,7 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 	ASSERT(len);
 	ASSERT(chrn);
 
-	// –§“x‚ª‡‚¤ƒZƒNƒ^”‚ğæ“¾
+	// å¯†åº¦ãŒåˆã†ã‚»ã‚¯ã‚¿æ•°ã‚’å–å¾—
 	if (mfm) {
 		num = GetMFMSectors();
 	}
@@ -1258,21 +1258,21 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 		num = GetFMSectors();
 	}
 
-	// HDƒtƒ‰ƒO‚ª‡‚í‚È‚¯‚ê‚ÎA‹­§“I‚ÉƒZƒNƒ^”0‚Æ‚·‚é
+	// HDãƒ•ãƒ©ã‚°ãŒåˆã‚ãªã‘ã‚Œã°ã€å¼·åˆ¶çš„ã«ã‚»ã‚¯ã‚¿æ•°0ã¨ã™ã‚‹
 	if (GetDisk()->IsHD() != trk.hd) {
 		num = 0;
 	}
 
-	// 0‚È‚çMAM,NODATA(ƒZƒNƒ^‚Í‚P‚Â‚à‚È‚¢)
+	// 0ãªã‚‰MAM,NODATA(ã‚»ã‚¯ã‚¿ã¯ï¼‘ã¤ã‚‚ãªã„)
 	if (num == 0) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ÍƒCƒ“ƒfƒbƒNƒXƒz[ƒ‹2‰ñŒŸo
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ›ãƒ¼ãƒ«2å›æ¤œå‡º
 		pos = GetDisk()->GetRotationTime();
 		pos = (pos * 2) - GetDisk()->GetRotationPos();
 		GetDisk()->SetSearch(pos);
 		return FDD_NODATA | FDD_MAM;
 	}
 
-	// ƒ[ƒNŠm•Û
+	// ãƒ¯ãƒ¼ã‚¯ç¢ºä¿
 	try {
 		ptr = new BYTE[0x4000];
 	}
@@ -1283,40 +1283,40 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 		return FDD_NODATA | FDD_MAM;
 	}
 
-	// ƒŒƒ“ƒOƒX‚ğŒˆ‚ß‚éBÅ‘åN=7(4000h)
+	// ãƒ¬ãƒ³ã‚°ã‚¹ã‚’æ±ºã‚ã‚‹ã€‚æœ€å¤§N=7(4000h)
 	length = chrn[3];
 	if (length > 7) {
 		length = 7;
 	}
 	length = 1 << (length + 7);
 
-	// ŒŸõ‚É‚©‚©‚éŠÔ‚Íæ“ªƒZƒNƒ^æ“¾ŠÔ
+	// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã¯å…ˆé ­ã‚»ã‚¯ã‚¿å–å¾—æ™‚é–“
 	sector = GetFirst();
 	pos = sector->GetPos();
 	GetDisk()->SetSearch(pos);
 
-	// ƒXƒe[ƒ^ƒX‰Šú‰»
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹åˆæœŸåŒ–
 	status = FDD_NOERROR;
 
-	// GAP1ì¬
+	// GAP1ä½œæˆ
 	total = MakeGAP1(ptr, 0);
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	found = FALSE;
 	while (sector) {
-		// ƒZƒNƒ^‚ÌMFM‚ªˆê’v‚µ‚È‚¯‚ê‚ÎAcontinue
+		// ã‚»ã‚¯ã‚¿ã®MFMãŒä¸€è‡´ã—ãªã‘ã‚Œã°ã€continue
 		if (sector->IsMFM() != mfm) {
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// ƒZƒNƒ^ƒf[ƒ^‚ğì¬
+		// ã‚»ã‚¯ã‚¿ãƒ‡ãƒ¼ã‚¿ã‚’ä½œæˆ
 		total = MakeSector(ptr, total, sector);
 
-		// CHRNæ“¾
+		// CHRNå–å¾—
 		sector->GetCHRN(work);
 
-		// R, N‚Æ‚à‚Éˆê’v‚µ‚½ê‡‚Ì‚İAfound
+		// R, Nã¨ã‚‚ã«ä¸€è‡´ã—ãŸå ´åˆã®ã¿ã€found
 		if (work[2] == chrn[2]) {
 			if (work[3] == chrn[3]) {
 				found = TRUE;
@@ -1328,27 +1328,27 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 		error &= (FDD_IDCRC | FDD_DATACRC | FDD_DDAM);
 		status |= error;
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		sector = sector->GetNext();
 	}
 
-	// Œ‹‰Ê‚ğŒ©‚é
+	// çµæœã‚’è¦‹ã‚‹
 	if (!found) {
-		// (ƒOƒ[ƒfƒBƒAŒn)
+		// (ã‚°ãƒ­ãƒ¼ãƒ‡ã‚£ã‚¢ç³»)
 		status |= (FDD_NODATA | FDD_DATAERR);
 	}
 
-	// GAP4ì¬
+	// GAP4ä½œæˆ
 	total = MakeGAP4(ptr, total);
 
-	// ƒoƒbƒtƒ@‚ª—^‚¦‚ç‚ê‚Ä‚¢‚È‚¯‚ê‚ÎA‚±‚±‚ÅI—¹
+	// ãƒãƒƒãƒ•ã‚¡ãŒä¸ãˆã‚‰ã‚Œã¦ã„ãªã‘ã‚Œã°ã€ã“ã“ã§çµ‚äº†
 	if (!buf) {
 		*len = 0;
 		delete[] ptr;
 		return status;
 	}
 
-	// ƒXƒ^[ƒgˆÊ’u‚ğŒˆ‚ß‚é(Å‰‚ÌƒZƒNƒ^‚Ìƒf[ƒ^’¼‘O‚Ü‚ÅƒXƒLƒbƒv)
+	// ã‚¹ã‚¿ãƒ¼ãƒˆä½ç½®ã‚’æ±ºã‚ã‚‹(æœ€åˆã®ã‚»ã‚¯ã‚¿ã®ãƒ‡ãƒ¼ã‚¿ç›´å‰ã¾ã§ã‚¹ã‚­ãƒƒãƒ—)
 	if (mfm) {
 		start = 60 + GetGAP1();
 	}
@@ -1356,7 +1356,7 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 		start = 31 + GetGAP1();
 	}
 
-	// ‚P‰ñ‚ÅI‚í‚éê‡
+	// ï¼‘å›ã§çµ‚ã‚ã‚‹å ´åˆ
 	if (length <= (total - start)) {
 		memcpy(buf, &ptr[start], length);
 		*len = length;
@@ -1364,41 +1364,41 @@ int FASTCALL FDITrack::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn
 		return status;
 	}
 
-	// Å‰‚Ì1‰ñ‚ğˆ—
+	// æœ€åˆã®1å›ã‚’å‡¦ç†
 	memcpy(buf, &ptr[start], (total - start));
 	*len = (total - start);
 	length -= (total - start);
 	buf += (total - start);
 
-	// Ÿ‚Ìƒ‹[ƒv
+	// æ¬¡ã®ãƒ«ãƒ¼ãƒ—
 	while (length > 0) {
 		if (length <= total) {
-			// û‚Ü‚é
+			// åã¾ã‚‹
 			memcpy(buf, ptr, length);
 			*len += length;
 			break;
 		}
-		// ‘S‚Ä“ü‚ê‚é
+		// å…¨ã¦å…¥ã‚Œã‚‹
 		memcpy(buf, ptr, total);
 		*len += total;
 		length -= total;
 		buf += total;
 	}
 
-	// ptr‰ğ•ú
+	// ptrè§£æ”¾
 	delete[] ptr;
 
-	// I—¹
+	// çµ‚äº†
 	return status;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgID
-//	¦2HD,DIM‚È‚Ç‚ÌƒZƒNƒ^ŒÅ’èƒ^ƒCƒvŒü‚¯
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTWRITE	‘‚«‚İ‹Ö~
+//	ãƒ©ã‚¤ãƒˆID
+//	â€»2HD,DIMãªã©ã®ã‚»ã‚¯ã‚¿å›ºå®šã‚¿ã‚¤ãƒ—å‘ã‘
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTWRITE	æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int /*gpl*/)
@@ -1412,7 +1412,7 @@ int FASTCALL FDITrack::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int /
 	ASSERT(this);
 	ASSERT(sc > 0);
 
-	// Œ»İ‚ÌƒZƒNƒ^‚ğæ“¾
+	// ç¾åœ¨ã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—
 	if (IsMFM()) {
 		num = GetMFMSectors();
 	}
@@ -1420,35 +1420,35 @@ int FASTCALL FDITrack::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int /
 		num = GetFMSectors();
 	}
 
-	// HDƒtƒ‰ƒO‚ª‡‚í‚È‚¯‚ê‚ÎA‹­§“I‚ÉƒZƒNƒ^”0‚Æ‚·‚é
+	// HDãƒ•ãƒ©ã‚°ãŒåˆã‚ãªã‘ã‚Œã°ã€å¼·åˆ¶çš„ã«ã‚»ã‚¯ã‚¿æ•°0ã¨ã™ã‚‹
 	if (GetDisk()->IsHD() != trk.hd) {
 		num = 0;
 	}
 
-	// ƒZƒNƒ^”‚ªˆê’v‚µ‚Ä‚¢‚é‚±‚Æ‚ª•K—v
+	// ã‚»ã‚¯ã‚¿æ•°ãŒä¸€è‡´ã—ã¦ã„ã‚‹ã“ã¨ãŒå¿…è¦
 	if (num != sc) {
 		return FDD_NOTWRITE;
 	}
 
-	// ’P”{¬İ‚Í•s‰Â
+	// å˜å€æ··åœ¨ã¯ä¸å¯
 	if (GetAllSectors() != num) {
 		return FDD_NOTWRITE;
 	}
 
-	// ŠÔ‚ğİ’è(index‚Ü‚Å)
+	// æ™‚é–“ã‚’è¨­å®š(indexã¾ã§)
 	pos = GetDisk()->GetRotationTime();
 	pos -= GetDisk()->GetRotationPos();
 	GetDisk()->SetSearch(pos);
 
-	// buf‚ª—^‚¦‚ç‚ê‚Ä‚¢‚È‚¯‚ê‚Î‚±‚±‚Ü‚Å
+	// bufãŒä¸ãˆã‚‰ã‚Œã¦ã„ãªã‘ã‚Œã°ã“ã“ã¾ã§
 	if (!buf) {
 		return FDD_NOERROR;
 	}
 
-	// CHRN‚ªd•¡‚È‚­Aˆê’v‚µ‚Ä‚¢‚é‚±‚Æ
+	// CHRNãŒé‡è¤‡ãªãã€ä¸€è‡´ã—ã¦ã„ã‚‹ã“ã¨
 	sector = GetFirst();
 	while (sector) {
-		// buf‚Ì’†‚©‚ç’²‚×‚é
+		// bufã®ä¸­ã‹ã‚‰èª¿ã¹ã‚‹
 		for (i=0; i<sc; i++) {
 			chrn[0] = (DWORD)buf[i * 4 + 0];
 			chrn[1] = (DWORD)buf[i * 4 + 1];
@@ -1459,17 +1459,17 @@ int FASTCALL FDITrack::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int /
 			}
 		}
 
-		// ˆê’v‚·‚é‚à‚Ì‚ª‚È‚©‚Á‚½
+		// ä¸€è‡´ã™ã‚‹ã‚‚ã®ãŒãªã‹ã£ãŸ
 		if (i >= sc) {
 			ASSERT(i == sc);
 			return FDD_NOTWRITE;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		sector = sector->GetNext();
 	}
 
-	// ‘‚«‚İƒ‹[ƒv(‘SƒZƒNƒ^‚ğ–„‚ß‚é)
+	// æ›¸ãè¾¼ã¿ãƒ«ãƒ¼ãƒ—(å…¨ã‚»ã‚¯ã‚¿ã‚’åŸ‹ã‚ã‚‹)
 	sector = GetFirst();
 	while (sector) {
 		sector->Fill(d);
@@ -1481,7 +1481,7 @@ int FASTCALL FDITrack::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int /
 
 //---------------------------------------------------------------------------
 //
-//	•ÏXƒ`ƒFƒbƒN
+//	å¤‰æ›´ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack::IsChanged() const
@@ -1491,11 +1491,11 @@ BOOL FASTCALL FDITrack::IsChanged() const
 
 	ASSERT(this);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	changed = FALSE;
 	sector = GetFirst();
 
-	// OR‚Å
+	// ORã§
 	while (sector) {
 		if (sector->IsChanged()) {
 			changed = TRUE;
@@ -1508,7 +1508,7 @@ BOOL FASTCALL FDITrack::IsChanged() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^ƒŒƒ“ƒOƒX—İŒvZo
+//	ã‚»ã‚¯ã‚¿ãƒ¬ãƒ³ã‚°ã‚¹ç´¯è¨ˆç®—å‡º
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDITrack::GetTotalLength() const
@@ -1518,11 +1518,11 @@ DWORD FASTCALL FDITrack::GetTotalLength() const
 
 	ASSERT(this);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	total = 0;
 	sector = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (sector) {
 		total += sector->GetLength();
 		sector = sector->GetNext();
@@ -1533,7 +1533,7 @@ DWORD FASTCALL FDITrack::GetTotalLength() const
 
 //---------------------------------------------------------------------------
 //
-//	‹­§•ÏX
+//	å¼·åˆ¶å¤‰æ›´
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::ForceChanged()
@@ -1542,10 +1542,10 @@ void FASTCALL FDITrack::ForceChanged()
 
 	ASSERT(this);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	sector = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (sector) {
 		sector->ForceChanged();
 		sector = sector->GetNext();
@@ -1554,7 +1554,7 @@ void FASTCALL FDITrack::ForceChanged()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^’Ç‰Á
+//	ã‚»ã‚¯ã‚¿è¿½åŠ 
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::AddSector(FDISector *sector)
@@ -1564,27 +1564,27 @@ void FASTCALL FDITrack::AddSector(FDISector *sector)
 	ASSERT(this);
 	ASSERT(sector);
 
-	// ƒZƒNƒ^‚ğ‚Á‚Ä‚¢‚È‚¯‚ê‚ÎA‚»‚Ì‚Ü‚Ü’Ç‰Á
+	// ã‚»ã‚¯ã‚¿ã‚’æŒã£ã¦ã„ãªã‘ã‚Œã°ã€ãã®ã¾ã¾è¿½åŠ 
 	if (!trk.first) {
 		trk.first = sector;
 		sector->SetNext(NULL);
 
-		// MFMŒˆ’è
+		// MFMæ±ºå®š
 		trk.mfm = sector->IsMFM();
 	}
 	else {
-		// ÅIƒZƒNƒ^‚ğ“¾‚é
+		// æœ€çµ‚ã‚»ã‚¯ã‚¿ã‚’å¾—ã‚‹
 		ptr = trk.first;
 			while (ptr->GetNext()) {
 			ptr = ptr->GetNext();
 		}
 
-		// ÅIƒZƒNƒ^‚É’Ç‰Á
+		// æœ€çµ‚ã‚»ã‚¯ã‚¿ã«è¿½åŠ 
 		ptr->SetNext(sector);
 		sector->SetNext(NULL);
 	}
 
-	// ŒÂ”‰ÁZ
+	// å€‹æ•°åŠ ç®—
 	trk.sectors[0]++;
 	if (sector->IsMFM()) {
 		trk.sectors[1]++;
@@ -1596,7 +1596,7 @@ void FASTCALL FDITrack::AddSector(FDISector *sector)
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^‘Síœ
+//	ã‚»ã‚¯ã‚¿å…¨å‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::ClrSector()
@@ -1605,14 +1605,14 @@ void FASTCALL FDITrack::ClrSector()
 
 	ASSERT(this);
 
-	// ƒZƒNƒ^‚ğ‚·‚×‚Äíœ
+	// ã‚»ã‚¯ã‚¿ã‚’ã™ã¹ã¦å‰Šé™¤
 	while (trk.first) {
 		sector = trk.first->GetNext();
 		delete trk.first;
 		trk.first = sector;
 	}
 
-	// ŒÂ”0
+	// å€‹æ•°0
 	trk.sectors[0] = 0;
 	trk.sectors[1] = 0;
 	trk.sectors[2] = 0;
@@ -1620,7 +1620,7 @@ void FASTCALL FDITrack::ClrSector()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^ŒŸõ
+//	ã‚»ã‚¯ã‚¿æ¤œç´¢
 //
 //---------------------------------------------------------------------------
 FDISector* FASTCALL FDITrack::Search(BOOL mfm, const DWORD *chrn)
@@ -1630,12 +1630,12 @@ FDISector* FASTCALL FDITrack::Search(BOOL mfm, const DWORD *chrn)
 	ASSERT(this);
 	ASSERT(chrn);
 
-	// Å‰‚ÌƒZƒNƒ^‚ğæ“¾
+	// æœ€åˆã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—
 	sector = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (sector) {
-		// ƒ}ƒbƒ`‚·‚ê‚Î‚»‚ÌƒZƒNƒ^‚ğ•Ô‚·
+		// ãƒãƒƒãƒã™ã‚Œã°ãã®ã‚»ã‚¯ã‚¿ã‚’è¿”ã™
 		if (sector->IsMatch(mfm, chrn)) {
 			return sector;
 		}
@@ -1643,13 +1643,13 @@ FDISector* FASTCALL FDITrack::Search(BOOL mfm, const DWORD *chrn)
 		sector = sector->GetNext();
 	}
 
-	// ƒ}ƒbƒ`‚µ‚È‚¢
+	// ãƒãƒƒãƒã—ãªã„
 	return NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	GAP1‚Ì’·‚³‚ğæ“¾
+//	GAP1ã®é•·ã•ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::GetGAP1() const
@@ -1657,27 +1657,27 @@ int FASTCALL FDITrack::GetGAP1() const
 	ASSERT(this);
 
 	if (IsMFM()) {
-		// GAP4a 80ƒoƒCƒgASYNC12ƒoƒCƒgAIAM4ƒoƒCƒgAGAP1 50ƒoƒCƒg
+		// GAP4a 80ãƒã‚¤ãƒˆã€SYNC12ãƒã‚¤ãƒˆã€IAM4ãƒã‚¤ãƒˆã€GAP1 50ãƒã‚¤ãƒˆ
 		return 146;
 	}
 	else {
-		// GAP4a 40ƒoƒCƒgASYNC6ƒoƒCƒgAIAM1ƒoƒCƒgAGAP1 26ƒoƒCƒg
+		// GAP4a 40ãƒã‚¤ãƒˆã€SYNC6ãƒã‚¤ãƒˆã€IAM1ãƒã‚¤ãƒˆã€GAP1 26ãƒã‚¤ãƒˆ
 		return 73;
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒg[ƒ^ƒ‹‚Ì’·‚³‚ğæ“¾
+//	ãƒˆãƒ¼ã‚¿ãƒ«ã®é•·ã•ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::GetTotal() const
 {
 	ASSERT(this);
 
-	// 2DD‚Í•Êˆµ‚¢
+	// 2DDã¯åˆ¥æ‰±ã„
 	if (!trk.hd) {
-		// PC-9801BX4‚Å‚ÌÀ‘ª’l
+		// PC-9801BX4ã§ã®å®Ÿæ¸¬å€¤
 		if (IsMFM()) {
 			return 6034 + GetGAP1() + 60;
 		}
@@ -1686,7 +1686,7 @@ int FASTCALL FDITrack::GetTotal() const
 		}
 	}
 
-	// XVI‚Å‚ÌÀ‘ª’l
+	// XVIã§ã®å®Ÿæ¸¬å€¤
 	if (IsMFM()) {
 		return 10193 + GetGAP1() + 60;
 	}
@@ -1697,7 +1697,7 @@ int FASTCALL FDITrack::GetTotal() const
 
 //---------------------------------------------------------------------------
 //
-//	ŠeƒZƒNƒ^æ“ª‚ÌˆÊ’u‚ğZo
+//	å„ã‚»ã‚¯ã‚¿å…ˆé ­ã®ä½ç½®ã‚’ç®—å‡º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDITrack::CalcPos()
@@ -1710,27 +1710,27 @@ void FASTCALL FDITrack::CalcPos()
 
 	ASSERT(this);
 
-	// Å‰‚ÌƒZƒNƒ^‚ğƒZƒbƒg
+	// æœ€åˆã®ã‚»ã‚¯ã‚¿ã‚’ã‚»ãƒƒãƒˆ
 	sector = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (sector) {
 		// GAP1
 		prev = GetGAP1();
 
-		// ‘S‚Ä‚ÌƒZƒNƒ^‚ğ‚Ü‚í‚Á‚ÄAƒTƒCƒY‚ğ“¾‚é
+		// å…¨ã¦ã®ã‚»ã‚¯ã‚¿ã‚’ã¾ã‚ã£ã¦ã€ã‚µã‚¤ã‚ºã‚’å¾—ã‚‹
 		p = GetFirst();
 		while (p) {
 			if (p == sector) {
 				break;
 			}
 
-			// ‚Ü‚¾Œ»‚ê‚Ä‚¢‚È‚¯‚ê‚ÎAprev‚ğ‰ÁZ
+			// ã¾ã ç¾ã‚Œã¦ã„ãªã‘ã‚Œã°ã€prevã‚’åŠ ç®—
 			prev += GetSize(p);
 			p = p->GetNext();
 		}
 
-		// IDƒtƒB[ƒ‹ƒh‚ÆSYNC‚Ì•”•ª‚ğ‰Á‚¦‚é
+		// IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã¨SYNCã®éƒ¨åˆ†ã‚’åŠ ãˆã‚‹
 		if (sector->IsMFM()) {
 			prev += 60;
 		}
@@ -1738,10 +1738,10 @@ void FASTCALL FDITrack::CalcPos()
 			prev += 31;
 		}
 
-		// GAP4‚ğ‰Á‚¦‚½ƒg[ƒ^ƒ‹‚Ì’l‚ğ“¾‚é
+		// GAP4ã‚’åŠ ãˆãŸãƒˆãƒ¼ã‚¿ãƒ«ã®å€¤ã‚’å¾—ã‚‹
 		total = GetTotal();
 
-		// prev‚Ætotal‚Ì”ä‚ğZoB‚Pü‚ÅGetDisk()->GetRotationTime()‚É‚È‚é‚æ‚¤‚É
+		// prevã¨totalã®æ¯”ã‚’ç®—å‡ºã€‚ï¼‘å‘¨ã§GetDisk()->GetRotationTime()ã«ãªã‚‹ã‚ˆã†ã«
 		if (prev >= total) {
 			prev = total;
 		}
@@ -1755,17 +1755,17 @@ void FASTCALL FDITrack::CalcPos()
 			prev = hus - 1;
 		}
 
-		// Ši”[
+		// æ ¼ç´
 		sector->SetPos(prev);
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		sector = sector->GetNext();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^‚ÌƒTƒCƒY‚ğ“¾‚é
+//	ã‚»ã‚¯ã‚¿ã®ã‚µã‚¤ã‚ºã‚’å¾—ã‚‹
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDITrack::GetSize(FDISector *sector) const
@@ -1775,29 +1775,29 @@ DWORD FASTCALL FDITrack::GetSize(FDISector *sector) const
 	ASSERT(this);
 	ASSERT(sector);
 
-	// ‚Ü‚¸ƒZƒNƒ^‚ÌÀƒf[ƒ^—Ìˆæ+CRC+GAP3
+	// ã¾ãšã‚»ã‚¯ã‚¿ã®å®Ÿãƒ‡ãƒ¼ã‚¿é ˜åŸŸ+CRC+GAP3
 	len = sector->GetLength();
 	len += 2;
 	len += sector->GetGAP3();
 
 	if (sector->IsMFM()) {
-		// SYNC12ƒoƒCƒg
+		// SYNC12ãƒã‚¤ãƒˆ
 		len += 12;
 
-		// IDƒAƒhƒŒƒXƒ}[ƒNACHRNACRC2ƒoƒCƒg
+		// IDã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ¼ã‚¯ã€CHRNã€CRC2ãƒã‚¤ãƒˆ
 		len += 10;
 
-		// GAP2ASYNCAƒf[ƒ^ƒ}[ƒN
+		// GAP2ã€SYNCã€ãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ã‚¯
 		len += 38;
 	}
 	else {
-		// SYNC6ƒoƒCƒg
+		// SYNC6ãƒã‚¤ãƒˆ
 		len += 6;
 
-		// IDƒAƒhƒŒƒXƒ}[ƒNACHRNACRC2ƒoƒCƒg
+		// IDã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ¼ã‚¯ã€CHRNã€CRC2ãƒã‚¤ãƒˆ
 		len += 7;
 
-		// GAP2ASYNCAƒf[ƒ^ƒ}[ƒN
+		// GAP2ã€SYNCã€ãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ã‚¯
 		len += 18;
 	}
 
@@ -1806,7 +1806,7 @@ DWORD FASTCALL FDITrack::GetSize(FDISector *sector) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒJƒŒƒ“ƒgƒ|ƒWƒVƒ‡ƒ“ˆÈ~‚ÌƒZƒNƒ^‚ğæ“¾
+//	ã‚«ãƒ¬ãƒ³ãƒˆãƒã‚¸ã‚·ãƒ§ãƒ³ä»¥é™ã®ã‚»ã‚¯ã‚¿ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 FDISector* FASTCALL FDITrack::GetCurSector() const
@@ -1817,16 +1817,16 @@ FDISector* FASTCALL FDITrack::GetCurSector() const
 
 	ASSERT(this);
 
-	// ƒJƒŒƒ“ƒgƒ|ƒWƒVƒ‡ƒ“‚ğ“¾‚é
+	// ã‚«ãƒ¬ãƒ³ãƒˆãƒã‚¸ã‚·ãƒ§ãƒ³ã‚’å¾—ã‚‹
 	cur = GetDisk()->GetRotationPos();
 
-	// æ“ªƒZƒNƒ^‚ğ“¾‚é
+	// å…ˆé ­ã‚»ã‚¯ã‚¿ã‚’å¾—ã‚‹
 	sector = GetFirst();
 	if (!sector) {
 		return NULL;
 	}
 
-	// ƒZƒNƒ^‚ğ“ª‚©‚çŒ©‚ÄAˆÈã‚Å‚ ‚ê‚Îok
+	// ã‚»ã‚¯ã‚¿ã‚’é ­ã‹ã‚‰è¦‹ã¦ã€ä»¥ä¸Šã§ã‚ã‚Œã°ok
 	while (sector) {
 		pos = sector->GetPos();
 		if (pos >= cur) {
@@ -1835,13 +1835,13 @@ FDISector* FASTCALL FDITrack::GetCurSector() const
 		sector = sector->GetNext();
 	}
 
-	// ÅIƒZƒNƒ^‚ÌˆÊ’u‚ğ’´‚¦‚é‚Æ‚±‚ë‚ªw’è‚³‚ê‚Ä‚¢‚é‚Ì‚ÅAæ“ª‚É–ß‚·
+	// æœ€çµ‚ã‚»ã‚¯ã‚¿ã®ä½ç½®ã‚’è¶…ãˆã‚‹ã¨ã“ã‚ãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚‹ã®ã§ã€å…ˆé ­ã«æˆ»ã™
 	return GetFirst();
 }
 
 //---------------------------------------------------------------------------
 //
-//	GAP1ì¬
+//	GAP1ä½œæˆ
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::MakeGAP1(BYTE *buf, int offset) const
@@ -1850,11 +1850,11 @@ int FASTCALL FDITrack::MakeGAP1(BYTE *buf, int offset) const
 	ASSERT(buf);
 	ASSERT(offset >= 0);
 
-	// MFM‚©
+	// MFMã‹
 	if (IsMFM()) {
 		ASSERT(GetMFMSectors() > 0);
 
-		// GAP1ì¬
+		// GAP1ä½œæˆ
 		offset = MakeData(buf, offset, 0x4e, 80);
 		offset = MakeData(buf, offset, 0x00, 12);
 		offset = MakeData(buf, offset, 0xc2, 3);
@@ -1866,7 +1866,7 @@ int FASTCALL FDITrack::MakeGAP1(BYTE *buf, int offset) const
 	// FM
 	ASSERT(GetFMSectors() > 0);
 
-	// GAP1ì¬
+	// GAP1ä½œæˆ
 	offset = MakeData(buf, offset, 0xff, 40);
 	offset = MakeData(buf, offset, 0x00, 6);
 	offset = MakeData(buf, offset, 0xfc, 1);
@@ -1876,7 +1876,7 @@ int FASTCALL FDITrack::MakeGAP1(BYTE *buf, int offset) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒNƒ^ƒf[ƒ^ì¬
+//	ã‚»ã‚¯ã‚¿ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) const
@@ -1892,14 +1892,14 @@ int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) cons
 	ASSERT(offset >= 0);
 	ASSERT(sector);
 
-	// CHRNAƒZƒNƒ^ƒf[ƒ^AƒŒƒ“ƒOƒXæ“¾
+	// CHRNã€ã‚»ã‚¯ã‚¿ãƒ‡ãƒ¼ã‚¿ã€ãƒ¬ãƒ³ã‚°ã‚¹å–å¾—
 	sector->GetCHRN(chrn);
 	ptr = sector->GetSector();
 	len = sector->GetLength();
 
-	// MFM‚©
+	// MFMã‹
 	if (sector->IsMFM()) {
-		// MFM(ID•”)
+		// MFM(IDéƒ¨)
 		offset = MakeData(buf, offset, 0x00, 12);
 		offset = MakeData(buf, offset, 0xa1, 3);
 		offset = MakeData(buf, offset, 0xfe, 1);
@@ -1913,7 +1913,7 @@ int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) cons
 		offset += 2;
 		offset = MakeData(buf, offset, 0x4e, 22);
 
-		// MFM(ƒf[ƒ^•”)
+		// MFM(ãƒ‡ãƒ¼ã‚¿éƒ¨)
 		offset = MakeData(buf, offset, 0x00, 12);
 		offset = MakeData(buf, offset, 0xa1, 3);
 		if (sector->GetError() & FDD_DDAM) {
@@ -1932,7 +1932,7 @@ int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) cons
 		return offset;
 	}
 
-	// FM(ID•”)
+	// FM(IDéƒ¨)
 	offset = MakeData(buf, offset, 0x00, 6);
 	offset = MakeData(buf, offset, 0xfe, 1);
 	for (i=0; i<4; i++) {
@@ -1945,7 +1945,7 @@ int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) cons
 	offset += 2;
 	offset = MakeData(buf, offset, 0xff, 11);
 
-	// FM(ƒf[ƒ^•”)
+	// FM(ãƒ‡ãƒ¼ã‚¿éƒ¨)
 	offset = MakeData(buf, offset, 0x00, 6);
 	if (sector->GetError() & FDD_DDAM) {
 		offset = MakeData(buf, offset, 0xf8, 1);
@@ -1966,7 +1966,7 @@ int FASTCALL FDITrack::MakeSector(BYTE *buf, int offset, FDISector *sector) cons
 
 //---------------------------------------------------------------------------
 //
-//	GAP4ì¬
+//	GAP4ä½œæˆ
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::MakeGAP4(BYTE *buf, int offset) const
@@ -1985,7 +1985,7 @@ int FASTCALL FDITrack::MakeGAP4(BYTE *buf, int offset) const
 
 //---------------------------------------------------------------------------
 //
-//	CRCZo
+//	CRCç®—å‡º
 //
 //---------------------------------------------------------------------------
 WORD FASTCALL FDITrack::CalcCRC(BYTE *ptr, int len) const
@@ -1997,10 +1997,10 @@ WORD FASTCALL FDITrack::CalcCRC(BYTE *ptr, int len) const
 	ASSERT(ptr);
 	ASSERT(len >= 0);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	crc = 0xffff;
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<len; i++) {
 		crc = (WORD)((crc << 8) ^ CRCTable[ (BYTE)(crc >> 8) ^ (BYTE)*ptr++ ]);
 	}
@@ -2010,7 +2010,7 @@ WORD FASTCALL FDITrack::CalcCRC(BYTE *ptr, int len) const
 
 //---------------------------------------------------------------------------
 //
-//	CRCZoƒe[ƒuƒ‹
+//	CRCç®—å‡ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const WORD FDITrack::CRCTable[0x100] = {
@@ -2050,7 +2050,7 @@ const WORD FDITrack::CRCTable[0x100] = {
 
 //---------------------------------------------------------------------------
 //
-//	Diagƒf[ƒ^ì¬
+//	Diagãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrack::MakeData(BYTE *buf, int offset, BYTE data, int length) const
@@ -2071,62 +2071,62 @@ int FASTCALL FDITrack::MakeData(BYTE *buf, int offset, BYTE data, int length) co
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk::FDIDisk(int index, FDI *fdi)
 {
 	ASSERT((index >= 0) && (index < 0x10));
 
-	// ƒCƒ“ƒfƒbƒNƒXAIDw’è
+	// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã€IDæŒ‡å®š
 	disk.index = index;
 	disk.fdi = fdi;
 	disk.id = MAKEID('I', 'N', 'I', 'T');
 
-	// ó‘Ô
+	// çŠ¶æ…‹
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// –¼Ì‚È‚µ
+	// åç§°ãªã—
 	disk.name[0] = '\0';
 	disk.offset = 0;
 
-	// •Ûƒgƒ‰ƒbƒN‚È‚µ
+	// ä¿æŒãƒˆãƒ©ãƒƒã‚¯ãªã—
 	disk.first = NULL;
 	disk.head[0] = NULL;
 	disk.head[1] = NULL;
 
-	// ƒ|ƒWƒVƒ‡ƒ“
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³
 	disk.search = 0;
 
-	// ƒŠƒ“ƒN‚È‚µ
+	// ãƒªãƒ³ã‚¯ãªã—
 	disk.next = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
-//	¦”h¶ƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		Œ»İ‚Ìhead[]‚ğƒtƒ@ƒCƒ‹‚É‘‚«–ß‚·
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+//	â€»æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		ç¾åœ¨ã®head[]ã‚’ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãæˆ»ã™
 //
 //---------------------------------------------------------------------------
 FDIDisk::~FDIDisk()
 {
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	ClrTrack();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ì¬
-//	¦”h¶ƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		•¨—ƒtƒH[ƒ}ƒbƒg‚ğs‚¤(‰¼‘zŠÖ”‚ÌÅŒã‚ÅA‚±‚±‚ğŒÄ‚Ô‚±‚Æ)
+//	ä½œæˆ
+//	â€»æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‚’è¡Œã†(ä»®æƒ³é–¢æ•°ã®æœ€å¾Œã§ã€ã“ã“ã‚’å‘¼ã¶ã“ã¨)
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk::Create(const Filepath& /*path*/, const option_t *opt)
@@ -2134,12 +2134,12 @@ BOOL FASTCALL FDIDisk::Create(const Filepath& /*path*/, const option_t *opt)
 	ASSERT(this);
 	ASSERT(opt);
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg‚ª•K—v‚È‚¯‚ê‚ÎI—¹
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆãŒå¿…è¦ãªã‘ã‚Œã°çµ‚äº†
 	if (!opt->logfmt) {
 		return TRUE;
 	}
 
-	// •¨—ƒtƒH[ƒ}ƒbƒg•Ê‚ÉA˜_—ƒtƒH[ƒ}ƒbƒg‚ğs‚¤
+	// ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆåˆ¥ã«ã€è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‚’è¡Œã†
 	switch (opt->phyfmt) {
 		// 2HD
 		case FDI_2HD:
@@ -2176,7 +2176,7 @@ BOOL FASTCALL FDIDisk::Create(const Filepath& /*path*/, const option_t *opt)
 			Create2DD();
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			return FALSE;
 	}
@@ -2186,7 +2186,7 @@ BOOL FASTCALL FDIDisk::Create(const Filepath& /*path*/, const option_t *opt)
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2HD,2HDA)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HD,2HDA)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
@@ -2199,10 +2199,10 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ƒgƒ‰ƒbƒN0ƒZƒNƒ^1`8‚Ö‚·‚×‚Ä‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯0ã‚»ã‚¯ã‚¿1ï½8ã¸ã™ã¹ã¦æ›¸ãè¾¼ã‚€
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -2215,7 +2215,7 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN1ƒZƒNƒ^1`3‚Ö‚·‚×‚Ä‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯1ã‚»ã‚¯ã‚¿1ï½3ã¸ã™ã¹ã¦æ›¸ãè¾¼ã‚€
 	track = Search(1);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -2228,14 +2228,14 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‘‚«‚İ
+	// IPLæ›¸ãè¾¼ã¿
 	memcpy(buf, IPL2HD, 0x200);
 	if (!flag2hd) {
-		// 2HDA‚Í˜_—ƒZƒNƒ^”=1280ƒZƒNƒ^
+		// 2HDAã¯è«–ç†ã‚»ã‚¯ã‚¿æ•°=1280ã‚»ã‚¯ã‚¿
 		buf[0x13] = 0x00;
 		buf[0x14] = 0x05;
 	}
@@ -2247,13 +2247,13 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 	buf[0] = 0xfe;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// ‘æ1FAT‘‚«‚İ
+	// ç¬¬1FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 2;
@@ -2262,7 +2262,7 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ‘æ2FAT‘‚«‚İ
+	// ç¬¬2FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 4;
@@ -2275,7 +2275,7 @@ void FASTCALL FDIDisk::Create2HD(BOOL flag2hd)
 //---------------------------------------------------------------------------
 //
 //	IPL(2HD,2HDA)
-//	¦FORMAT.x v2.31‚æ‚èæ“¾‚µ‚½‚à‚Ì
+//	â€»FORMAT.x v2.31ã‚ˆã‚Šå–å¾—ã—ãŸã‚‚ã®
 //
 //---------------------------------------------------------------------------
 const BYTE FDIDisk::IPL2HD[0x200] = {
@@ -2347,7 +2347,7 @@ const BYTE FDIDisk::IPL2HD[0x200] = {
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2HS)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HS)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2HS()
@@ -2360,10 +2360,10 @@ void FASTCALL FDIDisk::Create2HS()
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ‡Œv10ƒZƒNƒ^‚Ö‘‚«‚Ş(1ƒgƒ‰ƒbƒN‚ ‚½‚è9ƒZƒNƒ^)
+	// åˆè¨ˆ10ã‚»ã‚¯ã‚¿ã¸æ›¸ãè¾¼ã‚€(1ãƒˆãƒ©ãƒƒã‚¯ã‚ãŸã‚Š9ã‚»ã‚¯ã‚¿)
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -2385,11 +2385,11 @@ void FASTCALL FDIDisk::Create2HS()
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‘‚«‚İ(1)
+	// IPLæ›¸ãè¾¼ã¿(1)
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 1;
@@ -2398,7 +2398,7 @@ void FASTCALL FDIDisk::Create2HS()
 	ASSERT(sector);
 	sector->Write(&IPL2HS[0x000], FALSE);
 
-	// IPL‘‚«‚İ(2)
+	// IPLæ›¸ãè¾¼ã¿(2)
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 13;
@@ -2407,12 +2407,12 @@ void FASTCALL FDIDisk::Create2HS()
 	ASSERT(sector);
 	sector->Write(&IPL2HS[0x400], FALSE);
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	buf[0] = 0xfb;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// FAT‘‚«‚İ
+	// FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 11;
@@ -2425,7 +2425,7 @@ void FASTCALL FDIDisk::Create2HS()
 //---------------------------------------------------------------------------
 //
 //	IPL(2HS)
-//	¦9scdrv.x v3.00‚æ‚èæ“¾‚µ‚½‚à‚Ì
+//	â€»9scdrv.x v3.00ã‚ˆã‚Šå–å¾—ã—ãŸã‚‚ã®
 //
 //---------------------------------------------------------------------------
 const BYTE FDIDisk::IPL2HS[0x800] = {
@@ -2689,7 +2689,7 @@ const BYTE FDIDisk::IPL2HS[0x800] = {
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2HC)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HC)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2HC()
@@ -2702,10 +2702,10 @@ void FASTCALL FDIDisk::Create2HC()
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ‡Œv29ƒZƒNƒ^‚Ö‘‚«‚Ş(1ƒgƒ‰ƒbƒN‚ ‚½‚è15ƒZƒNƒ^)
+	// åˆè¨ˆ29ã‚»ã‚¯ã‚¿ã¸æ›¸ãè¾¼ã‚€(1ãƒˆãƒ©ãƒƒã‚¯ã‚ãŸã‚Š15ã‚»ã‚¯ã‚¿)
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -2729,11 +2729,11 @@ void FASTCALL FDIDisk::Create2HC()
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‘‚«‚İ
+	// IPLæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 1;
@@ -2742,12 +2742,12 @@ void FASTCALL FDIDisk::Create2HC()
 	ASSERT(sector);
 	sector->Write(IPL2HC, FALSE);
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	buf[0] = 0xf9;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// ‘æ1FAT‘‚«‚İ
+	// ç¬¬1FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 2;
@@ -2756,7 +2756,7 @@ void FASTCALL FDIDisk::Create2HC()
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ‘æ2FAT‘‚«‚İ
+	// ç¬¬2FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 9;
@@ -2769,7 +2769,7 @@ void FASTCALL FDIDisk::Create2HC()
 //---------------------------------------------------------------------------
 //
 //	IPL(2HC)
-//	¦FORMAT.x v2.31‚æ‚èæ“¾‚µ‚½‚à‚Ì
+//	â€»FORMAT.x v2.31ã‚ˆã‚Šå–å¾—ã—ãŸã‚‚ã®
 //
 //---------------------------------------------------------------------------
 const BYTE FDIDisk::IPL2HC[0x200] = {
@@ -2841,7 +2841,7 @@ const BYTE FDIDisk::IPL2HC[0x200] = {
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2HDE)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HDE)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2HDE()
@@ -2854,10 +2854,10 @@ void FASTCALL FDIDisk::Create2HDE()
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ‡Œv13ƒZƒNƒ^‚Ö‘‚«‚Ş(1ƒgƒ‰ƒbƒN‚ ‚½‚è9ƒZƒNƒ^)
+	// åˆè¨ˆ13ã‚»ã‚¯ã‚¿ã¸æ›¸ãè¾¼ã‚€(1ãƒˆãƒ©ãƒƒã‚¯ã‚ãŸã‚Š9ã‚»ã‚¯ã‚¿)
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -2881,11 +2881,11 @@ void FASTCALL FDIDisk::Create2HDE()
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‘‚«‚İ(1)
+	// IPLæ›¸ãè¾¼ã¿(1)
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 1;
@@ -2894,7 +2894,7 @@ void FASTCALL FDIDisk::Create2HDE()
 	ASSERT(sector);
 	sector->Write(&IPL2HDE[0x000], FALSE);
 
-	// IPL‘‚«‚İ(2)
+	// IPLæ›¸ãè¾¼ã¿(2)
 	chrn[0] = 0;
 	chrn[1] = 0x80;
 	chrn[2] = 4;
@@ -2903,12 +2903,12 @@ void FASTCALL FDIDisk::Create2HDE()
 	ASSERT(sector);
 	sector->Write(&IPL2HDE[0x400], FALSE);
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	buf[0] = 0xf8;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// ‘æ1FAT‘‚«‚İ
+	// ç¬¬1FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0x80;
 	chrn[2] = 2;
@@ -2917,7 +2917,7 @@ void FASTCALL FDIDisk::Create2HDE()
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ‘æ2FAT‘‚«‚İ
+	// ç¬¬2FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0x80;
 	chrn[2] = 5;
@@ -2930,7 +2930,7 @@ void FASTCALL FDIDisk::Create2HDE()
 //---------------------------------------------------------------------------
 //
 //	IPL(2HDE)
-//	¦9scdrv.x v3.00‚æ‚èæ“¾‚µ‚½‚à‚Ì
+//	â€»9scdrv.x v3.00ã‚ˆã‚Šå–å¾—ã—ãŸã‚‚ã®
 //
 //---------------------------------------------------------------------------
 const BYTE FDIDisk::IPL2HDE[0x800] = {
@@ -3194,7 +3194,7 @@ const BYTE FDIDisk::IPL2HDE[0x800] = {
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2HQ)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2HQ)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2HQ()
@@ -3207,10 +3207,10 @@ void FASTCALL FDIDisk::Create2HQ()
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ‡Œv33ƒZƒNƒ^‚Ö‘‚«‚Ş(1ƒgƒ‰ƒbƒN‚ ‚½‚è18ƒZƒNƒ^)
+	// åˆè¨ˆ33ã‚»ã‚¯ã‚¿ã¸æ›¸ãè¾¼ã‚€(1ãƒˆãƒ©ãƒƒã‚¯ã‚ãŸã‚Š18ã‚»ã‚¯ã‚¿)
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -3234,11 +3234,11 @@ void FASTCALL FDIDisk::Create2HQ()
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‘‚«‚İ
+	// IPLæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 1;
@@ -3247,12 +3247,12 @@ void FASTCALL FDIDisk::Create2HQ()
 	ASSERT(sector);
 	sector->Write(IPL2HQ, FALSE);
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	buf[0] = 0xf0;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// ‘æ1FAT‘‚«‚İ
+	// ç¬¬1FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 2;
@@ -3261,7 +3261,7 @@ void FASTCALL FDIDisk::Create2HQ()
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ‘æ2FAT‘‚«‚İ
+	// ç¬¬2FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 11;
@@ -3274,7 +3274,7 @@ void FASTCALL FDIDisk::Create2HQ()
 //---------------------------------------------------------------------------
 //
 //	IPL(2HQ)
-//	¦FORMAT.x v2.31‚æ‚èæ“¾‚µ‚½‚à‚Ì
+//	â€»FORMAT.x v2.31ã‚ˆã‚Šå–å¾—ã—ãŸã‚‚ã®
 //
 //---------------------------------------------------------------------------
 const BYTE FDIDisk::IPL2HQ[0x200] = {
@@ -3346,7 +3346,7 @@ const BYTE FDIDisk::IPL2HQ[0x200] = {
 
 //---------------------------------------------------------------------------
 //
-//	˜_—ƒtƒH[ƒ}ƒbƒg(2DD)
+//	è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(2DD)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Create2DD()
@@ -3359,10 +3359,10 @@ void FASTCALL FDIDisk::Create2DD()
 
 	ASSERT(this);
 
-	// ’Êí‰Šú‰»
+	// é€šå¸¸åˆæœŸåŒ–
 	memset(buf, 0, sizeof(buf));
 
-	// ‡Œv14ƒZƒNƒ^‚Ö‘‚«‚Ş(1ƒgƒ‰ƒbƒN‚ ‚½‚è18ƒZƒNƒ^)
+	// åˆè¨ˆ14ã‚»ã‚¯ã‚¿ã¸æ›¸ãè¾¼ã‚€(1ãƒˆãƒ©ãƒƒã‚¯ã‚ãŸã‚Š18ã‚»ã‚¯ã‚¿)
 	track = Search(0);
 	ASSERT(track);
 	chrn[0] = 0;
@@ -3386,11 +3386,11 @@ void FASTCALL FDIDisk::Create2DD()
 		sector->Write(buf, FALSE);
 	}
 
-	// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+	// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 	track = Search(0);
 	ASSERT(track);
 
-	// IPL‰ÁH(2HQ—p‚ğƒx[ƒX‚Éì¬)
+	// IPLåŠ å·¥(2HQç”¨ã‚’ãƒ™ãƒ¼ã‚¹ã«ä½œæˆ)
 	memcpy(buf, IPL2HQ, sizeof(buf));
 	buf[0] = 0x60;
 	buf[1] = 0x3c;
@@ -3406,7 +3406,7 @@ void FASTCALL FDIDisk::Create2DD()
 	buf[0x16b] = 0x09;
 	buf[0x16f] = 0x0c;
 
-	// IPL‘‚«‚İ
+	// IPLæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 1;
@@ -3416,12 +3416,12 @@ void FASTCALL FDIDisk::Create2DD()
 	sector->Write(buf, FALSE);
 	memset(buf, 0, sizeof(buf));
 
-	// FATæ“ªƒZƒNƒ^‰Šú‰»
+	// FATå…ˆé ­ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	buf[0] = 0xf9;
 	buf[1] = 0xff;
 	buf[2] = 0xff;
 
-	// ‘æ1FAT‘‚«‚İ
+	// ç¬¬1FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 2;
@@ -3430,7 +3430,7 @@ void FASTCALL FDIDisk::Create2DD()
 	ASSERT(sector);
 	sector->Write(buf, FALSE);
 
-	// ‘æ2FAT‘‚«‚İ
+	// ç¬¬2FATæ›¸ãè¾¼ã¿
 	chrn[0] = 0;
 	chrn[1] = 0;
 	chrn[2] = 5;
@@ -3442,56 +3442,56 @@ void FASTCALL FDIDisk::Create2DD()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
-//	¦”h¶ƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		writep, readonly‚ğ“KØ‚Éİ’è‚·‚é
-//		path, name‚ğ“KØ‚Éİ’è‚·‚é
-//	¦ãˆÊƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		ŒÄ‚Ño‚µ‚½Œã‚ÅAŒ»İ‚ÌƒVƒŠƒ“ƒ_‚ÖƒV[ƒN‚·‚é
+//	ã‚ªãƒ¼ãƒ—ãƒ³
+//	â€»æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		writep, readonlyã‚’é©åˆ‡ã«è¨­å®šã™ã‚‹
+//		path, nameã‚’é©åˆ‡ã«è¨­å®šã™ã‚‹
+//	â€»ä¸Šä½ã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		å‘¼ã³å‡ºã—ãŸå¾Œã§ã€ç¾åœ¨ã®ã‚·ãƒªãƒ³ãƒ€ã¸ã‚·ãƒ¼ã‚¯ã™ã‚‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk::Open(const Filepath& /*path*/, DWORD /*offset*/)
 {
-	// ƒˆ‰¼‘zƒNƒ‰ƒX“I
+	// ç´”ç²‹ä»®æƒ³ã‚¯ãƒ©ã‚¹çš„
 	ASSERT(FALSE);
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹Ö~İ’è
+//	æ›¸ãè¾¼ã¿ç¦æ­¢è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::WriteP(BOOL flag)
 {
 	ASSERT(this);
 
-	// ReadOnly‚È‚çAí‚É‘‚«‚İ‹Ö~
+	// ReadOnlyãªã‚‰ã€å¸¸ã«æ›¸ãè¾¼ã¿ç¦æ­¢
 	if (IsReadOnly()) {
 		disk.writep = TRUE;
 		return;
 	}
 
-	// İ’è
+	// è¨­å®š
 	disk.writep = flag;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk::Flush()
 {
 	ASSERT(this);
 
-	// ‰½‚à‚µ‚È‚¢
+	// ä½•ã‚‚ã—ãªã„
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN–¼æ“¾
+//	ãƒ‡ã‚£ã‚¹ã‚¯åå–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::GetName(char *buf) const
@@ -3504,22 +3504,22 @@ void FASTCALL FDIDisk::GetName(char *buf) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒpƒX–¼æ“¾
+//	ãƒ‘ã‚¹åå–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::GetPath(Filepath& path) const
 {
 	ASSERT(this);
 
-	// ‘ã“ü
+	// ä»£å…¥
 	path = disk.path;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
-//	¦”h¶ƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		Œ»İ‚Ìhead[]‚ğƒtƒ@ƒCƒ‹‚É‘‚«–ß‚µAV‚µ‚¢ƒgƒ‰ƒbƒN‚ğƒ[ƒhAhead[]‚ÖƒZƒbƒg
+//	ã‚·ãƒ¼ã‚¯
+//	â€»æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		ç¾åœ¨ã®head[]ã‚’ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãæˆ»ã—ã€æ–°ã—ã„ãƒˆãƒ©ãƒƒã‚¯ã‚’ãƒ­ãƒ¼ãƒ‰ã€head[]ã¸ã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::Seek(int /*c*/)
@@ -3529,12 +3529,12 @@ void FASTCALL FDIDisk::Seek(int /*c*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚·‚×‚ÄID CRC
+//	ãƒªãƒ¼ãƒ‰ID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã™ã¹ã¦ID CRC
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDisk::ReadID(DWORD *buf, BOOL mfm, int hd)
@@ -3546,7 +3546,7 @@ int FASTCALL FDIDisk::ReadID(DWORD *buf, BOOL mfm, int hd)
 	ASSERT(buf);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒgƒ‰ƒbƒNæ“¾
+	// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	if (hd == 0) {
 		track = GetHead(0);
 	}
@@ -3554,32 +3554,32 @@ int FASTCALL FDIDisk::ReadID(DWORD *buf, BOOL mfm, int hd)
 		track = GetHead(1);
 	}
 
-	// NULL‚È‚çNODATA
+	// NULLãªã‚‰NODATA
 	if (!track) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 		pos = GetRotationTime();
 		pos = (pos * 2) - GetRotationPos();
 		SetSearch(pos);
 		return FDD_MAM | FDD_NODATA;
 	}
 
-	// ƒgƒ‰ƒbƒN‚É”C‚¹‚é
+	// ãƒˆãƒ©ãƒƒã‚¯ã«ä»»ã›ã‚‹
 	return track->ReadID(buf, mfm);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		DATAƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		DATAãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDisk::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd)
@@ -3592,7 +3592,7 @@ int FASTCALL FDIDisk::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chr
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒgƒ‰ƒbƒNæ“¾
+	// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	if (hd == 0) {
 		track = GetHead(0);
 	}
@@ -3600,32 +3600,32 @@ int FASTCALL FDIDisk::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chr
 		track = GetHead(1);
 	}
 
-	// NULL‚È‚çNODATA
+	// NULLãªã‚‰NODATA
 	if (!track) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 		pos = GetRotationTime();
 		pos = (pos * 2) - GetRotationPos();
 		SetSearch(pos);
 		return FDD_MAM | FDD_NODATA;
 	}
 
-	// ƒgƒ‰ƒbƒN‚É”C‚¹‚é
+	// ãƒˆãƒ©ãƒƒã‚¯ã«ä»»ã›ã‚‹
 	return track->ReadSector(buf, len, mfm, chrn);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTWRITE	ƒƒfƒBƒA‚Í‘‚«‚İ‹Ö~
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTWRITE	ãƒ¡ãƒ‡ã‚£ã‚¢ã¯æ›¸ãè¾¼ã¿ç¦æ­¢
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDisk::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd, BOOL deleted)
@@ -3638,12 +3638,12 @@ int FASTCALL FDIDisk::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWO
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ‘‚«‚İƒ`ƒFƒbƒN
+	// æ›¸ãè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (IsWriteP()) {
 		return FDD_NOTWRITE;
 	}
 
-	// ƒgƒ‰ƒbƒNæ“¾
+	// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	if (hd == 0) {
 		track = GetHead(0);
 	}
@@ -3651,30 +3651,30 @@ int FASTCALL FDIDisk::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWO
 		track = GetHead(1);
 	}
 
-	// NULL‚È‚çNODATA
+	// NULLãªã‚‰NODATA
 	if (!track) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 		pos = GetRotationTime();
 		pos = (pos * 2) - GetRotationPos();
 		SetSearch(pos);
 		return FDD_MAM | FDD_NODATA;
 	}
 
-	// ƒgƒ‰ƒbƒN‚É”C‚¹‚é
+	// ãƒˆãƒ©ãƒƒã‚¯ã«ä»»ã›ã‚‹
 	return track->WriteSector(buf, len, mfm, chrn, deleted);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒ_ƒCƒAƒO
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		ƒf[ƒ^ƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚°
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		ãƒ‡ãƒ¼ã‚¿ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDisk::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd)
@@ -3687,7 +3687,7 @@ int FASTCALL FDIDisk::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn,
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒgƒ‰ƒbƒNæ“¾
+	// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	if (hd == 0) {
 		track = GetHead(0);
 	}
@@ -3695,25 +3695,25 @@ int FASTCALL FDIDisk::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn,
 		track = GetHead(1);
 	}
 
-	// NULL‚È‚çNODATA
+	// NULLãªã‚‰NODATA
 	if (!track) {
-		// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+		// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 		pos = GetRotationTime();
 		pos = (pos * 2) - GetRotationPos();
 		SetSearch(pos);
 		return FDD_MAM | FDD_NODATA;
 	}
 
-	// ƒgƒ‰ƒbƒN‚É”C‚¹‚é
+	// ãƒˆãƒ©ãƒƒã‚¯ã«ä»»ã›ã‚‹
 	return track->ReadDiag(buf, len, mfm, chrn);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTWRITE	ƒƒfƒBƒA‚Í‘‚«‚İ‹Ö~
+//	ãƒ©ã‚¤ãƒˆID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTWRITE	ãƒ¡ãƒ‡ã‚£ã‚¢ã¯æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDisk::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, int gpl)
@@ -3723,12 +3723,12 @@ int FASTCALL FDIDisk::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd
 	ASSERT(this);
 	ASSERT(sc > 0);
 
-	// ‘‚«‚İƒ`ƒFƒbƒN
+	// æ›¸ãè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (IsWriteP()) {
 		return FDD_NOTWRITE;
 	}
 
-	// ƒgƒ‰ƒbƒNæ“¾
+	// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	if (hd == 0) {
 		track = GetHead(0);
 	}
@@ -3736,18 +3736,18 @@ int FASTCALL FDIDisk::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd
 		track = GetHead(1);
 	}
 
-	// NULL‚È‚çNo Error‚Æ‚·‚é(format.x v2.20‚Å154ƒgƒ‰ƒbƒN‚ÉWrite ID)
+	// NULLãªã‚‰No Errorã¨ã™ã‚‹(format.x v2.20ã§154ãƒˆãƒ©ãƒƒã‚¯ã«Write ID)
 	if (!track) {
 		return FDD_NOERROR;
 	}
 
-	// ƒgƒ‰ƒbƒN‚É”C‚¹‚é
+	// ãƒˆãƒ©ãƒƒã‚¯ã«ä»»ã›ã‚‹
 	return track->WriteID(buf, d, sc, mfm, gpl);
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ˆÊ’uæ“¾
+//	å›è»¢ä½ç½®å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDIDisk::GetRotationPos() const
@@ -3755,13 +3755,13 @@ DWORD FASTCALL FDIDisk::GetRotationPos() const
 	ASSERT(this);
 	ASSERT(GetFDI());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDI()->GetRotationPos();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ŠÔæ“¾
+//	å›è»¢æ™‚é–“å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDIDisk::GetRotationTime() const
@@ -3770,13 +3770,13 @@ DWORD FASTCALL FDIDisk::GetRotationTime() const
 
 	ASSERT(GetFDI());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDI()->GetRotationTime();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ŒŸõ’·‚³Zo
+//	æ¤œç´¢é•·ã•ç®—å‡º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::CalcSearch(DWORD pos)
@@ -3786,17 +3786,17 @@ void FASTCALL FDIDisk::CalcSearch(DWORD pos)
 
 	ASSERT(this);
 
-	// æ“¾
+	// å–å¾—
 	cur = GetRotationPos();
 	hus = GetRotationTime();
 
-	// ƒJƒŒƒ“ƒg<ƒ|ƒWƒVƒ‡ƒ“‚È‚çA·‚ğo‚·‚Ì‚İ
+	// ã‚«ãƒ¬ãƒ³ãƒˆ<ãƒã‚¸ã‚·ãƒ§ãƒ³ãªã‚‰ã€å·®ã‚’å‡ºã™ã®ã¿
 	if (cur < pos) {
 		SetSearch(pos - cur);
 		return;
 	}
 
-	// ƒ|ƒWƒVƒ‡ƒ“ < ƒJƒŒƒ“ƒg‚ÍA‚Pü‚ğ’´‚¦‚Ä‚¢‚é
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³ < ã‚«ãƒ¬ãƒ³ãƒˆã¯ã€ï¼‘å‘¨ã‚’è¶…ãˆã¦ã„ã‚‹
 	ASSERT(cur <= hus);
 	pos += (hus - cur);
 	SetSearch(pos);
@@ -3804,7 +3804,7 @@ void FASTCALL FDIDisk::CalcSearch(DWORD pos)
 
 //---------------------------------------------------------------------------
 //
-//	HDƒtƒ‰ƒOæ“¾
+//	HDãƒ•ãƒ©ã‚°å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk::IsHD() const
@@ -3812,13 +3812,13 @@ BOOL FASTCALL FDIDisk::IsHD() const
 	ASSERT(this);
 	ASSERT(GetFDI());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDI()->IsHD();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒgƒ‰ƒbƒN’Ç‰Á
+//	ãƒˆãƒ©ãƒƒã‚¯è¿½åŠ 
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::AddTrack(FDITrack *track)
@@ -3828,27 +3828,27 @@ void FASTCALL FDIDisk::AddTrack(FDITrack *track)
 	ASSERT(this);
 	ASSERT(track);
 
-	// ƒgƒ‰ƒbƒN‚ğ‚Á‚Ä‚¢‚È‚¯‚ê‚ÎA‚»‚Ì‚Ü‚Ü’Ç‰Á
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’æŒã£ã¦ã„ãªã‘ã‚Œã°ã€ãã®ã¾ã¾è¿½åŠ 
 	if (!disk.first) {
 		disk.first = track;
 		disk.first->SetNext(NULL);
 		return;
 	}
 
-	// ÅIƒgƒ‰ƒbƒN‚ğ“¾‚é
+	// æœ€çµ‚ãƒˆãƒ©ãƒƒã‚¯ã‚’å¾—ã‚‹
 	ptr = disk.first;
 	while (ptr->GetNext()) {
 		ptr = ptr->GetNext();
 	}
 
-	// ÅIƒgƒ‰ƒbƒN‚É’Ç‰Á
+	// æœ€çµ‚ãƒˆãƒ©ãƒƒã‚¯ã«è¿½åŠ 
 	ptr->SetNext(track);
 	track->SetNext(NULL);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒgƒ‰ƒbƒN‘Síœ
+//	ãƒˆãƒ©ãƒƒã‚¯å…¨å‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk::ClrTrack()
@@ -3857,7 +3857,7 @@ void FASTCALL FDIDisk::ClrTrack()
 
 	ASSERT(this);
 
-	// ƒgƒ‰ƒbƒN‚ğ‚·‚×‚Äíœ
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ã™ã¹ã¦å‰Šé™¤
 	while (disk.first) {
 		track = disk.first->GetNext();
 		delete disk.first;
@@ -3867,7 +3867,7 @@ void FASTCALL FDIDisk::ClrTrack()
 
 //---------------------------------------------------------------------------
 //
-//	ƒgƒ‰ƒbƒNƒT[ƒ`
+//	ãƒˆãƒ©ãƒƒã‚¯ã‚µãƒ¼ãƒ
 //
 //---------------------------------------------------------------------------
 FDITrack* FASTCALL FDIDisk::Search(int track) const
@@ -3877,10 +3877,10 @@ FDITrack* FASTCALL FDIDisk::Search(int track) const
 	ASSERT(this);
 	ASSERT((track >= 0) && (track <= 163));
 
-	// Å‰‚Ìƒgƒ‰ƒbƒN‚ğæ“¾
+	// æœ€åˆã®ãƒˆãƒ©ãƒƒã‚¯ã‚’å–å¾—
 	p = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (p) {
 		if (p->GetTrack() == track) {
 			return p;
@@ -3888,7 +3888,7 @@ FDITrack* FASTCALL FDIDisk::Search(int track) const
 		p = p->GetNext();
 	}
 
-	// Œ©‚Â‚©‚ç‚È‚¢
+	// è¦‹ã¤ã‹ã‚‰ãªã„
 	return NULL;
 }
 
@@ -3900,14 +3900,14 @@ FDITrack* FASTCALL FDIDisk::Search(int track) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDI::FDI(FDD *fdd)
 {
 	ASSERT(fdd);
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	fdi.fdd = fdd;
 	fdi.disks = 0;
 	fdi.first = NULL;
@@ -3916,7 +3916,7 @@ FDI::FDI(FDD *fdd)
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDI::~FDI()
@@ -3926,9 +3926,9 @@ FDI::~FDI()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
-//	¦ãˆÊƒNƒ‰ƒX‚Ì’ˆÓ“_F
-//		ŒÄ‚Ño‚µ‚½Œã‚ÅAŒ»İ‚ÌƒVƒŠƒ“ƒ_‚ÖƒV[ƒN‚·‚é
+//	ã‚ªãƒ¼ãƒ—ãƒ³
+//	â€»ä¸Šä½ã‚¯ãƒ©ã‚¹ã®æ³¨æ„ç‚¹ï¼š
+//		å‘¼ã³å‡ºã—ãŸå¾Œã§ã€ç¾åœ¨ã®ã‚·ãƒªãƒ³ãƒ€ã¸ã‚·ãƒ¼ã‚¯ã™ã‚‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
@@ -3946,36 +3946,36 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	ASSERT(this);
 	ASSERT((media >= 0) && (media < 0x10));
 
-	// Šù‚ÉƒI[ƒvƒ“‚³‚ê‚Ä‚¢‚é‚È‚ç‚¨‚©‚µ‚¢
+	// æ—¢ã«ã‚ªãƒ¼ãƒ—ãƒ³ã•ã‚Œã¦ã„ã‚‹ãªã‚‰ãŠã‹ã—ã„
 	ASSERT(!GetDisk());
 	ASSERT(!GetFirst());
 	ASSERT(fdi.disks == 0);
 
-	// DIMƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC
+	// DIMãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤
 	diskdim = new FDIDiskDIM(0, this);
 	if (diskdim->Open(path, 0)) {
 		AddDisk(diskdim);
 		fdi.disk = diskdim;
 		return TRUE;
 	}
-	// ¸”s
+	// å¤±æ•—
 	delete diskdim;
 
-	// D68ƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC(–‡”‚ğ”‚¦‚é)
+	// D68ãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤(æšæ•°ã‚’æ•°ãˆã‚‹)
 	num = FDIDiskD68::CheckDisks(path, offset);
 	if (num > 0) {
-		// D68ƒfƒBƒXƒNì¬ƒ‹[ƒv(–‡”•ª‚¾‚¯’Ç‰Á)
+		// D68ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆãƒ«ãƒ¼ãƒ—(æšæ•°åˆ†ã ã‘è¿½åŠ )
 		for (i=0; i<num; i++) {
 			diskd68 = new FDIDiskD68(i, this);
 			if (!diskd68->Open(path, offset[i])) {
-				// ¸”s
+				// å¤±æ•—
 				delete diskd68;
 				ClrDisk();
 				return FALSE;
 			}
 			AddDisk(diskd68);
 		}
-		// ƒƒfƒBƒAƒZƒŒƒNƒg
+		// ãƒ¡ãƒ‡ã‚£ã‚¢ã‚»ãƒ¬ã‚¯ãƒˆ
 		fdi.disk = Search(media);
 		if (!fdi.disk) {
 			ClrDisk();
@@ -3984,78 +3984,78 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 		return TRUE;
 	}
 
-	// 2HDƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC
+	// 2HDãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤
 	disk2hd = new FDIDisk2HD(0, this);
 	if (disk2hd->Open(path, 0)) {
 		AddDisk(disk2hd);
 		fdi.disk = disk2hd;
 		return TRUE;
 	}
-	// ¸”s
+	// å¤±æ•—
 	delete disk2hd;
 
-	// 2DDƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC
+	// 2DDãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤
 	disk2dd = new FDIDisk2DD(0, this);
 	if (disk2dd->Open(path, 0)) {
 		AddDisk(disk2dd);
 		fdi.disk = disk2dd;
 		return TRUE;
 	}
-	// ¸”s
+	// å¤±æ•—
 	delete disk2dd;
 
-	// 2HQƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC
+	// 2HQãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤
 	disk2hq = new FDIDisk2HQ(0, this);
 	if (disk2hq->Open(path, 0)) {
 		AddDisk(disk2hq);
 		fdi.disk = disk2hq;
 		return TRUE;
 	}
-	// ¸”s
+	// å¤±æ•—
 	delete disk2hq;
 
-	// BADƒtƒ@ƒCƒ‹‚Æ‚µ‚Äƒgƒ‰ƒC
+	// BADãƒ•ã‚¡ã‚¤ãƒ«ã¨ã—ã¦ãƒˆãƒ©ã‚¤
 	diskbad = new FDIDiskBAD(0, this);
 	if (diskbad->Open(path, 0)) {
 		AddDisk(diskbad);
 		fdi.disk = diskbad;
 		return TRUE;
 	}
-	// ¸”s
+	// å¤±æ•—
 	delete diskbad;
 
-	// ƒGƒ‰[
+	// ã‚¨ãƒ©ãƒ¼
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	IDæ“¾
+//	IDå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDI::GetID() const
 {
 	ASSERT(this);
 
-	// ƒmƒbƒgƒŒƒfƒB‚È‚çNULL
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰NULL
 	if (!IsReady()) {
 		return MAKEID('N', 'U', 'L', 'L');
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èã
 	return GetDisk()->GetID();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ}ƒ‹ƒ`ƒfƒBƒXƒN‚©
+//	ãƒãƒ«ãƒãƒ‡ã‚£ã‚¹ã‚¯ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::IsMulti() const
 {
 	ASSERT(this);
 
-	// ƒfƒBƒXƒN‚ª2–‡ˆÈã‚È‚çTRUE
+	// ãƒ‡ã‚£ã‚¹ã‚¯ãŒ2æšä»¥ä¸Šãªã‚‰TRUE
 	if (GetDisks() >= 2) {
 		return TRUE;
 	}
@@ -4064,25 +4064,25 @@ BOOL FASTCALL FDI::IsMulti() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒfƒBƒA”Ô†‚ğæ“¾
+//	ãƒ¡ãƒ‡ã‚£ã‚¢ç•ªå·ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::GetMedia() const
 {
 	ASSERT(this);
 
-	// ƒfƒBƒXƒN‚ª‚È‚¯‚ê‚Î0
+	// ãƒ‡ã‚£ã‚¹ã‚¯ãŒãªã‘ã‚Œã°0
 	if (!GetDisk()) {
 		return 0;
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­‚¾‚¯
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èãã ã‘
 	return GetDisk()->GetIndex();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN–¼æ“¾
+//	ãƒ‡ã‚£ã‚¹ã‚¯åå–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::GetName(char *buf, int index) const
@@ -4094,20 +4094,20 @@ void FASTCALL FDI::GetName(char *buf, int index) const
 	ASSERT(index >= -1);
 	ASSERT(index < GetDisks());
 
-	// -1‚Ì‚ÍAƒJƒŒƒ“ƒg‚ğˆÓ–¡‚·‚é
+	// -1ã®æ™‚ã¯ã€ã‚«ãƒ¬ãƒ³ãƒˆã‚’æ„å‘³ã™ã‚‹
 	if (index < 0) {
-		// ƒmƒbƒgƒŒƒfƒB‚È‚çA‹ó•¶š—ñ
+		// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰ã€ç©ºæ–‡å­—åˆ—
 		if (!IsReady()) {
 			buf[0] = '\0';
 			return;
 		}
 
-		// ƒJƒŒƒ“ƒg‚É•·‚­
+		// ã‚«ãƒ¬ãƒ³ãƒˆã«èã
 		GetDisk()->GetName(buf);
 		return;
 	}
 
-	// ƒCƒ“ƒfƒbƒNƒX‚Â‚«‚È‚Ì‚ÅAŒŸõ
+	// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã¤ããªã®ã§ã€æ¤œç´¢
 	disk = Search(index);
 	if (!disk) {
 		buf[0] = '\0';
@@ -4118,33 +4118,33 @@ void FASTCALL FDI::GetName(char *buf, int index) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒpƒXæ“¾
+//	ãƒ‘ã‚¹å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::GetPath(Filepath& path) const
 {
 	ASSERT(this);
 
-	// ƒmƒbƒgƒŒƒfƒB‚È‚çA‹ó•¶š—ñ
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰ã€ç©ºæ–‡å­—åˆ—
 	if (!IsReady()) {
 		path.Clear();
 		return;
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èã
 	GetDisk()->GetPath(path);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒfƒBƒ`ƒFƒbƒN
+//	ãƒ¬ãƒ‡ã‚£ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::IsReady() const
 {
 	ASSERT(this);
 
-	// ƒJƒŒƒ“ƒgƒƒfƒBƒA‚ª‚ ‚ê‚ÎTRUEA‚È‚¯‚ê‚ÎFALSE
+	// ã‚«ãƒ¬ãƒ³ãƒˆãƒ¡ãƒ‡ã‚£ã‚¢ãŒã‚ã‚Œã°TRUEã€ãªã‘ã‚Œã°FALSE
 	if (GetDisk()) {
 		return TRUE;
 	}
@@ -4153,46 +4153,46 @@ BOOL FASTCALL FDI::IsReady() const
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹Ö~‚©
+//	æ›¸ãè¾¼ã¿ç¦æ­¢ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::IsWriteP() const
 {
-	// ƒmƒbƒgƒŒƒfƒB‚È‚çFALSE
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰FALSE
 	if (!IsReady()) {
 		return FALSE;
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èã
 	return GetDisk()->IsWriteP();
 }
 
 //---------------------------------------------------------------------------
 //
-//	Read OnlyƒfƒBƒXƒNƒCƒ[ƒW‚©
+//	Read Onlyãƒ‡ã‚£ã‚¹ã‚¯ã‚¤ãƒ¡ãƒ¼ã‚¸ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::IsReadOnly() const
 {
-	// ƒmƒbƒgƒŒƒfƒB‚È‚çFALSE
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰FALSE
 	if (!IsReady()) {
 		return FALSE;
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èã
 	return GetDisk()->IsReadOnly();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹Ö~ƒZƒbƒg
+//	æ›¸ãè¾¼ã¿ç¦æ­¢ã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::WriteP(BOOL flag)
 {
 	ASSERT(this);
 
-	// ƒŒƒfƒB‚È‚çAw¦
+	// ãƒ¬ãƒ‡ã‚£ãªã‚‰ã€æŒ‡ç¤º
 	if (IsReady()) {
 		GetDisk()->WriteP(flag);
 	}
@@ -4200,14 +4200,14 @@ void FASTCALL FDI::WriteP(BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒbƒtƒ@‚ğƒtƒ‰ƒbƒVƒ…
+//	ãƒãƒƒãƒ•ã‚¡ã‚’ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::Flush()
 {
 	ASSERT(this);
 
-	// ƒŒƒfƒB‚È‚çAw¦
+	// ãƒ¬ãƒ‡ã‚£ãªã‚‰ã€æŒ‡ç¤º
 	if (IsReady()) {
 		return GetDisk()->Flush();
 	}
@@ -4217,7 +4217,7 @@ BOOL FASTCALL FDI::Flush()
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::Seek(int c)
@@ -4225,24 +4225,24 @@ void FASTCALL FDI::Seek(int c)
 	ASSERT(this);
 	ASSERT((c >= 0) && (c < 82));
 
-	// ƒmƒbƒgƒŒƒfƒB‚È‚ç‰½‚à‚µ‚È‚¢
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (!IsReady()) {
 		return;
 	}
 
-	// ƒfƒBƒXƒN‚É’Ê’m
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«é€šçŸ¥
 	GetDisk()->Seek(c);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚·‚×‚ÄID CRC
+//	ãƒªãƒ¼ãƒ‰ID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã™ã¹ã¦ID CRC
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::ReadID(DWORD *buf, BOOL mfm, int hd)
@@ -4251,29 +4251,29 @@ int FASTCALL FDI::ReadID(DWORD *buf, BOOL mfm, int hd)
 	ASSERT(buf);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒmƒbƒgƒŒƒfƒB”»’è
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£åˆ¤å®š
 	if (!IsReady()) {
 		return FDD_NOTREADY;
 	}
 
-	// ƒfƒBƒXƒN‚É”C‚¹‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«ä»»ã›ã‚‹
 	return GetDisk()->ReadID(buf, mfm, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		DATAƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		DATAãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd)
@@ -4283,29 +4283,29 @@ int FASTCALL FDI::ReadSector(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, i
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒmƒbƒgƒŒƒfƒB”»’è
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£åˆ¤å®š
 	if (!IsReady()) {
 		return FDD_NOTREADY;
 	}
 
-	// ƒfƒBƒXƒN‚É”C‚¹‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«ä»»ã›ã‚‹
 	return GetDisk()->ReadSector(buf, len, mfm, chrn, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_NOTWRITE	ƒƒfƒBƒA‚Í‘‚«‚İ‹Ö~
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_NOTWRITE	ãƒ¡ãƒ‡ã‚£ã‚¢ã¯æ›¸ãè¾¼ã¿ç¦æ­¢
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd, BOOL deleted)
@@ -4315,26 +4315,26 @@ int FASTCALL FDI::WriteSector(const BYTE *buf, int *len, BOOL mfm, const DWORD *
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒmƒbƒgƒŒƒfƒB”»’è
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£åˆ¤å®š
 	if (!IsReady()) {
 		return FDD_NOTREADY;
 	}
 
-	// ƒfƒBƒXƒN‚É”C‚¹‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«ä»»ã›ã‚‹
 	return GetDisk()->WriteSector(buf, len, mfm, chrn, hd, deleted);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒ_ƒCƒAƒO
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		ƒf[ƒ^ƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚°
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		ãƒ‡ãƒ¼ã‚¿ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int hd)
@@ -4344,22 +4344,22 @@ int FASTCALL FDI::ReadDiag(BYTE *buf, int *len, BOOL mfm, const DWORD *chrn, int
 	ASSERT(chrn);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒmƒbƒgƒŒƒfƒB”»’è
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£åˆ¤å®š
 	if (!IsReady()) {
 		return FDD_NOTREADY;
 	}
 
-	// ƒfƒBƒXƒN‚É”C‚¹‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«ä»»ã›ã‚‹
 	return GetDisk()->ReadDiag(buf, len, mfm, chrn, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_NOTWRITE	ƒƒfƒBƒA‚Í‘‚«‚İ‹Ö~
+//	ãƒ©ã‚¤ãƒˆID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_NOTWRITE	ãƒ¡ãƒ‡ã‚£ã‚¢ã¯æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDI::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, int gpl)
@@ -4368,18 +4368,18 @@ int FASTCALL FDI::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, in
 	ASSERT(sc > 0);
 	ASSERT((hd == 0) || (hd == 4));
 
-	// ƒmƒbƒgƒŒƒfƒB”»’è
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£åˆ¤å®š
 	if (!IsReady()) {
 		return FDD_NOTREADY;
 	}
 
-	// ƒfƒBƒXƒN‚É”C‚¹‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«ä»»ã›ã‚‹
 	return GetDisk()->WriteID(buf, d, sc, mfm, hd, gpl);
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ˆÊ’uæ“¾
+//	å›è»¢ä½ç½®å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDI::GetRotationPos() const
@@ -4387,13 +4387,13 @@ DWORD FASTCALL FDI::GetRotationPos() const
 	ASSERT(this);
 	ASSERT(GetFDD());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDD()->GetRotationPos();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ŠÔæ“¾
+//	å›è»¢æ™‚é–“å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDI::GetRotationTime() const
@@ -4401,13 +4401,13 @@ DWORD FASTCALL FDI::GetRotationTime() const
 	ASSERT(this);
 	ASSERT(GetFDD());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDD()->GetRotationTime();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ŒŸõŠÔæ“¾
+//	æ¤œç´¢æ™‚é–“å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDI::GetSearch() const
@@ -4416,19 +4416,19 @@ DWORD FASTCALL FDI::GetSearch() const
 
 	ASSERT(this);
 
-	// ƒmƒbƒgƒŒƒfƒB‚È‚çí‚É0
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ãªã‚‰å¸¸ã«0
 	disk = GetDisk();
 	if (!disk) {
 		return 0;
 	}
 
-	// ƒfƒBƒXƒN‚É•·‚­
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã«èã
 	return disk->GetSearch();
 }
 
 //---------------------------------------------------------------------------
 //
-//	HDƒtƒ‰ƒOæ“¾
+//	HDãƒ•ãƒ©ã‚°å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::IsHD() const
@@ -4436,13 +4436,13 @@ BOOL FASTCALL FDI::IsHD() const
 	ASSERT(this);
 	ASSERT(GetFDD());
 
-	// e‚É•·‚­
+	// è¦ªã«èã
 	return GetFDD()->IsHD();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN’Ç‰Á
+//	ãƒ‡ã‚£ã‚¹ã‚¯è¿½åŠ 
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::AddDisk(FDIDisk *disk)
@@ -4452,33 +4452,33 @@ void FASTCALL FDI::AddDisk(FDIDisk *disk)
 	ASSERT(this);
 	ASSERT(disk);
 
-	// ƒfƒBƒXƒN‚ğ‚Á‚Ä‚¢‚È‚¯‚ê‚ÎA‚»‚Ì‚Ü‚Ü’Ç‰Á
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’æŒã£ã¦ã„ãªã‘ã‚Œã°ã€ãã®ã¾ã¾è¿½åŠ 
 	if (!fdi.first) {
 		fdi.first = disk;
 		fdi.first->SetNext(NULL);
 
-		// ƒJƒEƒ“ƒ^Up
+		// ã‚«ã‚¦ãƒ³ã‚¿Up
 		fdi.disks++;
 		return;
 	}
 
-	// ÅIƒfƒBƒXƒN‚ğ“¾‚é
+	// æœ€çµ‚ãƒ‡ã‚£ã‚¹ã‚¯ã‚’å¾—ã‚‹
 	ptr = fdi.first;
 	while (ptr->GetNext()) {
 		ptr = ptr->GetNext();
 	}
 
-	// ÅIƒfƒBƒXƒN‚É’Ç‰Á
+	// æœ€çµ‚ãƒ‡ã‚£ã‚¹ã‚¯ã«è¿½åŠ 
 	ptr->SetNext(disk);
 	disk->SetNext(NULL);
 
-	// ƒJƒEƒ“ƒ^Up
+	// ã‚«ã‚¦ãƒ³ã‚¿Up
 	fdi.disks++;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN‘Síœ
+//	ãƒ‡ã‚£ã‚¹ã‚¯å…¨å‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::ClrDisk()
@@ -4487,20 +4487,20 @@ void FASTCALL FDI::ClrDisk()
 
 	ASSERT(this);
 
-	// ƒfƒBƒXƒN‚ğ‚·‚×‚Äíœ
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ã™ã¹ã¦å‰Šé™¤
 	while (fdi.first) {
 		disk = fdi.first->GetNext();
 		delete fdi.first;
 		fdi.first = disk;
 	}
 
-	// ƒJƒEƒ“ƒ^0
+	// ã‚«ã‚¦ãƒ³ã‚¿0
 	fdi.disks = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒNŒŸõ
+//	ãƒ‡ã‚£ã‚¹ã‚¯æ¤œç´¢
 //
 //---------------------------------------------------------------------------
 FDIDisk* FASTCALL FDI::Search(int index) const
@@ -4511,26 +4511,26 @@ FDIDisk* FASTCALL FDI::Search(int index) const
 	ASSERT(index >= 0);
 	ASSERT(index < GetDisks());
 
-	// Å‰‚ÌƒfƒBƒXƒN‚ğæ“¾
+	// æœ€åˆã®ãƒ‡ã‚£ã‚¹ã‚¯ã‚’å–å¾—
 	disk = GetFirst();
 
-	// ”äŠrƒ‹[ƒv
+	// æ¯”è¼ƒãƒ«ãƒ¼ãƒ—
 	while (disk) {
 		if (disk->GetIndex() == index) {
 			return disk;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		disk = disk->GetNext();
 	}
 
-	// Œ©‚Â‚©‚ç‚È‚¢
+	// è¦‹ã¤ã‹ã‚‰ãªã„
 	return NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::Save(Fileio *fio, int ver)
@@ -4545,18 +4545,18 @@ BOOL FASTCALL FDI::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// ƒŒƒfƒBƒtƒ‰ƒO‚ğ‘‚«‚Ş
+	// ãƒ¬ãƒ‡ã‚£ãƒ•ãƒ©ã‚°ã‚’æ›¸ãè¾¼ã‚€
 	ready = IsReady();
 	if (!fio->Write(&ready, sizeof(ready))) {
 		return FALSE;
 	}
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚ÎI—¹
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°çµ‚äº†
 	if (!ready) {
 		return TRUE;
 	}
 
-	// ‘SƒƒfƒBƒA‚ğƒtƒ‰ƒbƒVƒ…
+	// å…¨ãƒ¡ãƒ‡ã‚£ã‚¢ã‚’ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 	disks = GetDisks();
 	for (i=0; i<disks; i++) {
 		disk = Search(i);
@@ -4566,13 +4566,13 @@ BOOL FASTCALL FDI::Save(Fileio *fio, int ver)
 		}
 	}
 
-	// ƒƒfƒBƒA‚ğ‘‚«‚Ş
+	// ãƒ¡ãƒ‡ã‚£ã‚¢ã‚’æ›¸ãè¾¼ã‚€
 	media = GetMedia();
 	if (!fio->Write(&media, sizeof(media))) {
 		return FALSE;
 	}
 
-	// ƒpƒX‚ğ‘‚«‚Ş
+	// ãƒ‘ã‚¹ã‚’æ›¸ãè¾¼ã‚€
 	GetPath(path);
 	if (!path.Save(fio, ver)) {
 		return FALSE;
@@ -4583,7 +4583,7 @@ BOOL FASTCALL FDI::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDI::Load(Fileio *fio, int ver, BOOL *ready, int *media, Filepath& path)
@@ -4595,22 +4595,22 @@ BOOL FASTCALL FDI::Load(Fileio *fio, int ver, BOOL *ready, int *media, Filepath&
 	ASSERT(!IsReady());
 	ASSERT(GetDisks() == 0);
 
-	// ƒŒƒfƒBƒtƒ‰ƒO‚ğ“Ç‚İ‚Ş
+	// ãƒ¬ãƒ‡ã‚£ãƒ•ãƒ©ã‚°ã‚’èª­ã¿è¾¼ã‚€
 	if (!fio->Read(ready, sizeof(BOOL))) {
 		return FALSE;
 	}
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚ÎI—¹
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°çµ‚äº†
 	if (!(*ready)) {
 		return TRUE;
 	}
 
-	// ƒƒfƒBƒA‚ğ“Ç‚İ‚Ş
+	// ãƒ¡ãƒ‡ã‚£ã‚¢ã‚’èª­ã¿è¾¼ã‚€
 	if (!fio->Read(media, sizeof(int))) {
 		return FALSE;
 	}
 
-	// ƒpƒX‚ğ“Ç‚İ‚Ş
+	// ãƒ‘ã‚¹ã‚’èª­ã¿è¾¼ã‚€
 	if (!path.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -4620,7 +4620,7 @@ BOOL FASTCALL FDI::Load(Fileio *fio, int ver, BOOL *ready, int *media, Filepath&
 
 //---------------------------------------------------------------------------
 //
-//	’²®(“Áê)
+//	èª¿æ•´(ç‰¹æ®Š)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDI::Adjust()
@@ -4630,14 +4630,14 @@ void FASTCALL FDI::Adjust()
 
 	ASSERT(this);
 
-	// •¡”ƒCƒ[ƒW‚Ìê‡‚Ì‚İ
+	// è¤‡æ•°ã‚¤ãƒ¡ãƒ¼ã‚¸ã®å ´åˆã®ã¿
 	if (!IsMulti()) {
 		return;
 	}
 
 	disk = GetFirst();
 	while (disk) {
-		// D68‚Ìê‡‚Ì‚İ
+		// D68ã®å ´åˆã®ã¿
 		if (disk->GetID() == MAKEID('D', '6', '8', ' ')) {
 			disk68 = (FDIDiskD68*)disk;
 			disk68->AdjustOffset();
@@ -4649,13 +4649,13 @@ void FASTCALL FDI::Adjust()
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(2HD)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(2HD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrack2HD::FDITrack2HD(FDIDisk *disk, int track) : FDITrack(disk, track)
@@ -4665,7 +4665,7 @@ FDITrack2HD::FDITrack2HD(FDIDisk *disk, int track) : FDITrack(disk, track)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack2HD::Load(const Filepath& path, DWORD offset)
@@ -4680,83 +4680,83 @@ BOOL FASTCALL FDITrack2HD::Load(const Filepath& path, DWORD offset)
 	ASSERT((offset & 0x1fff) == 0);
 	ASSERT(offset < 0x134000);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// CEHENŒˆ’è
+	// Cãƒ»Hãƒ»Næ±ºå®š
 	chrn[0] = GetTrack() >> 1;
 	chrn[1] = GetTrack() & 1;
 	chrn[3] = 3;
 
-	// “Ç‚İ‚İƒI[ƒvƒ“
+	// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒN
+	// ã‚·ãƒ¼ã‚¯
 	if (!fio.Seek(offset)) {
 		fio.Close();
 		return FALSE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<8; i++) {
-		// ƒf[ƒ^“Ç‚İ‚İ
+		// ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿
 		if (!fio.Read(buf, sizeof(buf))) {
-			// “r’†‚Ü‚Å’Ç‰Á‚µ‚½•ª‚ğíœ‚·‚é
+			// é€”ä¸­ã¾ã§è¿½åŠ ã—ãŸåˆ†ã‚’å‰Šé™¤ã™ã‚‹
 			ClrSector();
 			fio.Close();
 			return FALSE;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		chrn[2] = i + 1;
 		sector = new FDISector(TRUE, chrn);
 		sector->Load(buf, sizeof(buf), 0x74, FDD_NOERROR);
 
-		// ƒZƒNƒ^’Ç‰Á
+		// ã‚»ã‚¯ã‚¿è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒNƒ[ƒY
+	// ã‚¯ãƒ­ãƒ¼ã‚º
 	fio.Close();
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(2HD)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(2HD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2HD::FDIDisk2HD(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('2', 'H', 'D', ' ');
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2HD::~FDIDisk2HD()
@@ -4765,19 +4765,19 @@ FDIDisk2HD::~FDIDisk2HD()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 		disk.head[i] = NULL;
 	}
@@ -4785,7 +4785,7 @@ FDIDisk2HD::~FDIDisk2HD()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HD::Open(const Filepath& path, DWORD offset)
@@ -4801,23 +4801,23 @@ BOOL FASTCALL FDIDisk2HD::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ª1261568‚Å‚ ‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºãŒ1261568ã§ã‚ã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	size = fio.GetFileSize();
 	if (size != 1261568) {
 		fio.Close();
@@ -4825,26 +4825,26 @@ BOOL FASTCALL FDIDisk2HD::Open(const Filepath& path, DWORD offset)
 	}
 	fio.Close();
 
-	// ƒpƒXAƒIƒtƒZƒbƒg‚ğ‹L‰¯
+	// ãƒ‘ã‚¹ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜æ†¶
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`76ƒVƒŠƒ“ƒ_‚Ü‚ÅA77*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½76ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€77*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<154; i++) {
 		track = new FDITrack2HD(this, i);
 		AddTrack(track);
 	}
 
-	// I—¹
+	// çµ‚äº†
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk2HD::Seek(int c)
@@ -4856,48 +4856,48 @@ void FASTCALL FDIDisk2HD::Seek(int c)
 	ASSERT(this);
 	ASSERT((c >= 0) && (c < 82));
 
-	// ƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = (FDITrack2HD*)GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 	}
 
-	// c‚Í75‚Ü‚Å‹–‰ÂB”ÍˆÍŠO‚Å‚ ‚ê‚Îhead[i]=NULL‚Æ‚·‚é
+	// cã¯75ã¾ã§è¨±å¯ã€‚ç¯„å›²å¤–ã§ã‚ã‚Œã°head[i]=NULLã¨ã™ã‚‹
 	if ((c < 0) || (c > 76)) {
 		disk.head[0] = NULL;
 		disk.head[1] = NULL;
 		return;
 	}
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrack2HD*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ƒ[ƒh
+		// ãƒ­ãƒ¼ãƒ‰
 		track->Load(disk.path, offset);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	V‹KƒfƒBƒXƒNì¬
+//	æ–°è¦ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HD::Create(const Filepath& path, const option_t *opt)
@@ -4910,63 +4910,63 @@ BOOL FASTCALL FDIDisk2HD::Create(const Filepath& path, const option_t *opt)
 	ASSERT(this);
 	ASSERT(opt);
 
-	// •¨—ƒtƒH[ƒ}ƒbƒg‚Í2HD‚Ì‚İ‹–‰Â
+	// ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã¯2HDã®ã¿è¨±å¯
 	if (opt->phyfmt != FDI_2HD) {
 		return FALSE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ì¬‚ğ‚İ‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ä½œæˆã‚’è©¦ã¿ã‚‹
 	if (!fio.Open(path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒpƒX–¼AƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = 0;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// 0`153‚ÉŒÀ‚èAƒgƒ‰ƒbƒN‚ğì¬‚µ‚Ä•¨—ƒtƒH[ƒ}ƒbƒg
+	// 0ï½153ã«é™ã‚Šã€ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆã—ã¦ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	for (i=0; i<154; i++) {
 		track = new FDITrack2HD(this, i);
 		track->Create(opt->phyfmt);
 		AddTrack(track);
 	}
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	FDIDisk::Create(path, opt);
 
-	// ‘‚«‚İƒ‹[ƒv
+	// æ›¸ãè¾¼ã¿ãƒ«ãƒ¼ãƒ—
 	offset = 0;
 	for (i=0; i<154; i++) {
-		// ƒgƒ‰ƒbƒNæ“¾
+		// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 		track = (FDITrack2HD*)Search(i);
 		ASSERT(track);
 		ASSERT(track->IsChanged());
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(&fio, offset)) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += (0x400 * 8);
 	}
 
-	// ¬Œ÷
+	// æˆåŠŸ
 	fio.Close();
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HD::Flush()
@@ -4977,19 +4977,19 @@ BOOL FASTCALL FDIDisk2HD::Flush()
 
 	ASSERT(this);
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(disk.path, offset)) {
 			return FALSE;
 		}
@@ -5000,55 +5000,55 @@ BOOL FASTCALL FDIDisk2HD::Flush()
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(DIM)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(DIM)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrackDIM::FDITrackDIM(FDIDisk *disk, int track, int type) : FDITrack(disk, track)
 {
-	// ƒ^ƒCƒv‚É‰‚¶‚Ädim_mfm, dim_secs, dim_n‚ğŒˆ‚ß‚é
+	// ã‚¿ã‚¤ãƒ—ã«å¿œã˜ã¦dim_mfm, dim_secs, dim_nã‚’æ±ºã‚ã‚‹
 	switch (type) {
-		// 2HD (N=3,8ƒZƒNƒ^)
+		// 2HD (N=3,8ã‚»ã‚¯ã‚¿)
 		case 0:
 			dim_mfm = TRUE;
 			dim_secs = 8;
 			dim_n = 3;
 			break;
 
-		// 2HS (N=3,9ƒZƒNƒ^)
+		// 2HS (N=3,9ã‚»ã‚¯ã‚¿)
 		case 1:
 			dim_mfm = TRUE;
 			dim_secs = 9;
 			dim_n = 3;
 			break;
 
-		// 2HC (N=2,15ƒZƒNƒ^)
+		// 2HC (N=2,15ã‚»ã‚¯ã‚¿)
 		case 2:
 			dim_mfm = TRUE;
 			dim_secs = 15;
 			dim_n = 2;
 			break;
 
-		// 2HDE (N=3,9ƒZƒNƒ^)
+		// 2HDE (N=3,9ã‚»ã‚¯ã‚¿)
 		case 3:
 			dim_mfm = TRUE;
 			dim_secs = 9;
 			dim_n = 3;
 			break;
 
-		// 2HQ (N=2,18ƒZƒNƒ^)
+		// 2HQ (N=2,18ã‚»ã‚¯ã‚¿)
 		case 9:
 			dim_mfm = TRUE;
 			dim_secs = 18;
 			dim_n = 2;
 			break;
 
-		// N88-BASIC (26ƒZƒNƒ^Aƒgƒ‰ƒbƒN0‚Ì‚İ’P–§)
+		// N88-BASIC (26ã‚»ã‚¯ã‚¿ã€ãƒˆãƒ©ãƒƒã‚¯0ã®ã¿å˜å¯†)
 		case 17:
 			dim_secs = 26;
 			if (track == 0) {
@@ -5061,7 +5061,7 @@ FDITrackDIM::FDITrackDIM(FDIDisk *disk, int track, int type) : FDITrack(disk, tr
 			}
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			ASSERT(FALSE);
 			break;
@@ -5072,7 +5072,7 @@ FDITrackDIM::FDITrackDIM(FDIDisk *disk, int track, int type) : FDITrack(disk, tr
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackDIM::Load(const Filepath& path, DWORD offset, BOOL load)
@@ -5088,35 +5088,35 @@ BOOL FASTCALL FDITrackDIM::Load(const Filepath& path, DWORD offset, BOOL load)
 
 	ASSERT(this);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// CEHENŒˆ’è
+	// Cãƒ»Hãƒ»Næ±ºå®š
 	chrn[0] = GetTrack() >> 1;
 	chrn[3] = GetDIMN();
 
-	// “Ç‚İ‚İƒI[ƒvƒ“
+	// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³
 	if (load) {
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// ƒV[ƒN
+		// ã‚·ãƒ¼ã‚¯
 		if (!fio.Seek(offset)) {
 			fio.Close();
 			return FALSE;
 		}
 	}
 
-	// ƒ[ƒh€”õ
+	// ãƒ­ãƒ¼ãƒ‰æº–å‚™
 	num = GetDIMSectors();
 	len = 1 << (GetDIMN() + 7);
 	ASSERT(len <= sizeof(buf));
@@ -5144,22 +5144,22 @@ BOOL FASTCALL FDITrackDIM::Load(const Filepath& path, DWORD offset, BOOL load)
 			return FALSE;
 	}
 
-	// ‰Šúƒf[ƒ^ì¬(load==FALSE‚Ìê‡)
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿ä½œæˆ(load==FALSEã®å ´åˆ)
 	memset(buf, 0xe5, len);
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<num; i++) {
-		// ƒf[ƒ^“Ç‚İ‚İ
+		// ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿
 		if (load) {
 			if (!fio.Read(buf, len)) {
-				// “r’†‚Ü‚Å’Ç‰Á‚µ‚½•ª‚ğíœ‚·‚é
+				// é€”ä¸­ã¾ã§è¿½åŠ ã—ãŸåˆ†ã‚’å‰Šé™¤ã™ã‚‹
 				ClrSector();
 				fio.Close();
 				return FALSE;
 			}
 		}
 
-		// H‚ÆR‚ğŒˆ‚ß‚é (2HS, 2HDE‚Å“Á—á‚ ‚è)
+		// Hã¨Rã‚’æ±ºã‚ã‚‹ (2HS, 2HDEã§ç‰¹ä¾‹ã‚ã‚Š)
 		chrn[1] = GetTrack() & 1;
 		chrn[2] = i + 1;
 		if (dim_type == 1) {
@@ -5175,58 +5175,58 @@ BOOL FASTCALL FDITrackDIM::Load(const Filepath& path, DWORD offset, BOOL load)
 			}
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		sector = new FDISector(IsDIMMFM(), chrn);
 		sector->Load(buf, len, gap, FDD_NOERROR);
 
-		// ƒZƒNƒ^’Ç‰Á
+		// ã‚»ã‚¯ã‚¿è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒNƒ[ƒY
+	// ã‚¯ãƒ­ãƒ¼ã‚º
 	if (load) {
 		fio.Close();
 	}
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(DIM)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(DIM)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskDIM::FDIDiskDIM(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('D', 'I', 'M', ' ');
 
-	// ƒwƒbƒ_‚ğƒNƒŠƒA
+	// ãƒ˜ãƒƒãƒ€ã‚’ã‚¯ãƒªã‚¢
 	memset(dim_hdr, 0, sizeof(dim_hdr));
 
-	// ƒ[ƒh‚È‚µ
+	// ãƒ­ãƒ¼ãƒ‰ãªã—
 	dim_load = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskDIM::~FDIDiskDIM()
 {
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚ê‚Î‘‚«‚İ
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æ›¸ãè¾¼ã¿
 	if (dim_load) {
 		Save();
 	}
@@ -5234,7 +5234,7 @@ FDIDiskDIM::~FDIDiskDIM()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskDIM::Open(const Filepath& path, DWORD offset)
@@ -5250,65 +5250,65 @@ BOOL FASTCALL FDIDiskDIM::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ª256ˆÈã‚ ‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºãŒ256ä»¥ä¸Šã‚ã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	size = fio.GetFileSize();
 	if (size < 0x100) {
 		fio.Close();
 		return FALSE;
 	}
 
-	// ƒwƒbƒ_“Ç‚İ‚İA”F¯•¶š—ñƒ`ƒFƒbƒN
+	// ãƒ˜ãƒƒãƒ€èª­ã¿è¾¼ã¿ã€èªè­˜æ–‡å­—åˆ—ãƒã‚§ãƒƒã‚¯
 	fio.Read(dim_hdr, sizeof(dim_hdr));
 	fio.Close();
 	if (strcmp((char*)&dim_hdr[171], "DIFC HEADER  ") != 0) {
 		return FALSE;
 	}
 
-	// ƒpƒX–¼{ƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åï¼‹ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒRƒƒ“ƒg‚ª‚ ‚é‚©
+	// ã‚³ãƒ¡ãƒ³ãƒˆãŒã‚ã‚‹ã‹
 	if (dim_hdr[0xc2] != '\0') {
-		// ƒfƒBƒXƒN–¼‚ÍƒRƒƒ“ƒg‚Æ‚·‚é(•K‚¸60•¶š‚ÅØ‚é)
+		// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ã‚³ãƒ¡ãƒ³ãƒˆã¨ã™ã‚‹(å¿…ãš60æ–‡å­—ã§åˆ‡ã‚‹)
 		dim_hdr[0xc2 + 60] = '\0';
 		strcpy(disk.name, (char*)&dim_hdr[0xc2]);
 	}
 	else {
-		// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+		// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 		strcpy(disk.name, path.GetShort());
 	}
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`81ƒVƒŠƒ“ƒ_‚Ü‚ÅA82*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½81ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€82*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<164; i++) {
 		track = new FDITrackDIM(this, i, dim_hdr[0]);
 		AddTrack(track);
 	}
 
-	// ƒtƒ‰ƒOUpAI—¹
+	// ãƒ•ãƒ©ã‚°Upã€çµ‚äº†
 	dim_load = TRUE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDiskDIM::Seek(int c)
@@ -5322,30 +5322,30 @@ void FASTCALL FDIDiskDIM::Seek(int c)
 	ASSERT((c >= 0) && (c < 82));
 	ASSERT(dim_load);
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrackDIM*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒ}ƒbƒv‚ğŒ©‚ÄA—LŒøƒgƒ‰ƒbƒN‚È‚çƒ[ƒh
+		// ãƒãƒƒãƒ—ã‚’è¦‹ã¦ã€æœ‰åŠ¹ãƒˆãƒ©ãƒƒã‚¯ãªã‚‰ãƒ­ãƒ¼ãƒ‰
 		flag = FALSE;
 		offset = 0;
 		if (GetDIMMap(c * 2 + i)) {
-			// ƒIƒtƒZƒbƒgŒvZ
+			// ã‚ªãƒ•ã‚»ãƒƒãƒˆè¨ˆç®—
 			offset = GetDIMOffset(c * 2 + i);
 			flag = TRUE;
 		}
 
-		// ƒ[ƒh‚Ü‚½‚Íì¬
+		// ãƒ­ãƒ¼ãƒ‰ã¾ãŸã¯ä½œæˆ
 		track->Load(disk.path, offset, flag);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	DIMƒgƒ‰ƒbƒNƒ}ƒbƒv‚ğæ“¾
+//	DIMãƒˆãƒ©ãƒƒã‚¯ãƒãƒƒãƒ—ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskDIM::GetDIMMap(int track) const
@@ -5362,7 +5362,7 @@ BOOL FASTCALL FDIDiskDIM::GetDIMMap(int track) const
 
 //---------------------------------------------------------------------------
 //
-//	DIMƒgƒ‰ƒbƒNƒIƒtƒZƒbƒg‚ğæ“¾
+//	DIMãƒˆãƒ©ãƒƒã‚¯ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDIDiskDIM::GetDIMOffset(int track) const
@@ -5376,12 +5376,12 @@ DWORD FASTCALL FDIDiskDIM::GetDIMOffset(int track) const
 	ASSERT((track >= 0) && (track <= 163));
 	ASSERT(dim_load);
 
-	// ƒx[ƒX‚Í256
+	// ãƒ™ãƒ¼ã‚¹ã¯256
 	offset = 0x100;
 
-	// ‘O‚ÌƒZƒNƒ^‚Ü‚Å‚Ì‡Z‚Æ‚·‚é
+	// å‰ã®ã‚»ã‚¯ã‚¿ã¾ã§ã®åˆç®—ã¨ã™ã‚‹
 	for (i=0; i<track; i++) {
-		// —LŒøƒgƒ‰ƒbƒN‚È‚ç‡Z
+		// æœ‰åŠ¹ãƒˆãƒ©ãƒƒã‚¯ãªã‚‰åˆç®—
 		if (GetDIMMap(i)) {
 			dim = (FDITrackDIM*)Search(track);
 			ASSERT(dim);
@@ -5396,7 +5396,7 @@ DWORD FASTCALL FDIDiskDIM::GetDIMOffset(int track) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskDIM::Save()
@@ -5412,11 +5412,11 @@ BOOL FASTCALL FDIDiskDIM::Save()
 	ASSERT(this);
 	ASSERT(dim_load);
 
-	// ƒ}ƒbƒvˆÈŠO‚Ìƒgƒ‰ƒbƒN‚Å•ÏX‚³‚ê‚½‚à‚Ì‚ª‚ ‚é‚©A‚Ü‚¸’²‚×‚é
+	// ãƒãƒƒãƒ—ä»¥å¤–ã®ãƒˆãƒ©ãƒƒã‚¯ã§å¤‰æ›´ã•ã‚ŒãŸã‚‚ã®ãŒã‚ã‚‹ã‹ã€ã¾ãšèª¿ã¹ã‚‹
 	changed = FALSE;
 	for (i=0; i<164; i++) {
 		if (!GetDIMMap(i)) {
-			// ƒ}ƒbƒv‚É‚È‚¢ƒgƒ‰ƒbƒNB•ÏX‚ ‚é‚©
+			// ãƒãƒƒãƒ—ã«ãªã„ãƒˆãƒ©ãƒƒã‚¯ã€‚å¤‰æ›´ã‚ã‚‹ã‹
 			track = (FDITrackDIM*)Search(i);
 			ASSERT(track);
 			if (track->IsChanged()) {
@@ -5425,13 +5425,13 @@ BOOL FASTCALL FDIDiskDIM::Save()
 		}
 	}
 
-	// •ÏX‚ªƒ}ƒbƒv‚Ì‚İ‚È‚çAŒÂ•Ê‘Î‰
+	// å¤‰æ›´ãŒãƒãƒƒãƒ—ã®ã¿ãªã‚‰ã€å€‹åˆ¥å¯¾å¿œ
 	if (!changed) {
 		for (i=0; i<164; i++) {
 			track = (FDITrackDIM*)Search(i);
 			ASSERT(track);
 			if (track->IsChanged()) {
-				// ƒ}ƒbƒvÏ‚İ‚Ìƒgƒ‰ƒbƒN
+				// ãƒãƒƒãƒ—æ¸ˆã¿ã®ãƒˆãƒ©ãƒƒã‚¯
 				ASSERT(GetDIMMap(i));
 				offset = GetDIMOffset(i);
 				if (!track->Save(disk.path, offset)) {
@@ -5439,11 +5439,11 @@ BOOL FASTCALL FDIDiskDIM::Save()
 				}
 			}
 		}
-		// ‘Sƒgƒ‰ƒbƒNI—¹
+		// å…¨ãƒˆãƒ©ãƒƒã‚¯çµ‚äº†
 		return TRUE;
 	}
 
-	// ƒ}ƒbƒvÏ‚İƒgƒ‰ƒbƒN‚ğ‚·‚×‚Äƒ[ƒh
+	// ãƒãƒƒãƒ—æ¸ˆã¿ãƒˆãƒ©ãƒƒã‚¯ã‚’ã™ã¹ã¦ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<164; i++) {
 		if (GetDIMMap(i)) {
 			track = (FDITrackDIM*)Search(i);
@@ -5455,25 +5455,25 @@ BOOL FASTCALL FDIDiskDIM::Save()
 		}
 	}
 
-	// ƒ}ƒbƒv‚³‚ê‚Ä‚¢‚È‚­‚Ä¡‰ñ’Ç‰Á‚³‚ê‚½‚Æ‚±‚ë‚ğƒ}ƒbƒvB“¯‚Éƒg[ƒ^ƒ‹ƒTƒCƒY‚ğ“¾‚é
+	// ãƒãƒƒãƒ—ã•ã‚Œã¦ã„ãªãã¦ä»Šå›è¿½åŠ ã•ã‚ŒãŸã¨ã“ã‚ã‚’ãƒãƒƒãƒ—ã€‚åŒæ™‚ã«ãƒˆãƒ¼ã‚¿ãƒ«ã‚µã‚¤ã‚ºã‚’å¾—ã‚‹
 	total = 0;
 	for (i=0; i<164; i++) {
 		track = (FDITrackDIM*)Search(i);
 		ASSERT(track);
 		if (!GetDIMMap(i)) {
 			if (track->IsChanged()) {
-				// V‚µ‚­ƒ}ƒbƒv‚É’Ç‰Á
+				// æ–°ã—ããƒãƒƒãƒ—ã«è¿½åŠ 
 				dim_hdr[i + 1] = 0x01;
 				total += track->GetTotalLength();
 			}
 		}
 		else {
-			// Šù‚Éƒ}ƒbƒv‚³‚ê‚Ä‚¢‚é
+			// æ—¢ã«ãƒãƒƒãƒ—ã•ã‚Œã¦ã„ã‚‹
 			total += track->GetTotalLength();
 		}
 	}
 
-	// 2HD‚Å154ƒgƒ‰ƒbƒNˆÈ~‚ªg‚í‚ê‚Ä‚¢‚ê‚ÎAOverTrackƒtƒ‰ƒO‚ğ—§‚Ä‚é
+	// 2HDã§154ãƒˆãƒ©ãƒƒã‚¯ä»¥é™ãŒä½¿ã‚ã‚Œã¦ã„ã‚Œã°ã€OverTrackãƒ•ãƒ©ã‚°ã‚’ç«‹ã¦ã‚‹
 	dim_hdr[0xff] = 0x00;
 	if (dim_hdr[0] == 0x00) {
 		for (i=154; i<164; i++) {
@@ -5483,7 +5483,7 @@ BOOL FASTCALL FDIDiskDIM::Save()
 		}
 	}
 
-	// V‹KƒZ[ƒu(ƒTƒCƒY‚ğ‚Â‚­‚é)
+	// æ–°è¦ã‚»ãƒ¼ãƒ–(ã‚µã‚¤ã‚ºã‚’ã¤ãã‚‹)
 	if (!fio.Open(disk.path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
@@ -5492,7 +5492,7 @@ BOOL FASTCALL FDIDiskDIM::Save()
 		return FALSE;
 	}
 
-	// 256ƒoƒCƒg‚Ìƒwƒbƒ_ˆÈ~‚ÍAE5ƒf[ƒ^‚ğÅ‰‚ÉƒZ[ƒu
+	// 256ãƒã‚¤ãƒˆã®ãƒ˜ãƒƒãƒ€ä»¥é™ã¯ã€E5ãƒ‡ãƒ¼ã‚¿ã‚’æœ€åˆã«ã‚»ãƒ¼ãƒ–
 	try {
 		ptr = new BYTE[total];
 	}
@@ -5512,7 +5512,7 @@ BOOL FASTCALL FDIDiskDIM::Save()
 	}
 	delete[] ptr;
 
-	// ‘S‚Ä‘‚«‚Ş(ƒtƒ@ƒCƒ‹‚ÍŠJ‚¢‚½‚Ü‚Ü)
+	// å…¨ã¦æ›¸ãè¾¼ã‚€(ãƒ•ã‚¡ã‚¤ãƒ«ã¯é–‹ã„ãŸã¾ã¾)
 	for (i=0; i<164; i++) {
 		if (GetDIMMap(i)) {
 			track = (FDITrackDIM*)Search(i);
@@ -5531,7 +5531,7 @@ BOOL FASTCALL FDIDiskDIM::Save()
 
 //---------------------------------------------------------------------------
 //
-//	V‹KƒfƒBƒXƒNì¬
+//	æ–°è¦ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskDIM::Create(const Filepath& path, const option_t *opt)
@@ -5546,12 +5546,12 @@ BOOL FASTCALL FDIDiskDIM::Create(const Filepath& path, const option_t *opt)
 	ASSERT(this);
 	ASSERT(opt);
 
-	// ƒwƒbƒ_‚ğƒNƒŠƒA
+	// ãƒ˜ãƒƒãƒ€ã‚’ã‚¯ãƒªã‚¢
 	memset(dim_hdr, 0, sizeof(dim_hdr));
 
-	// ƒtƒH[ƒ}ƒbƒg‚Ìƒ`ƒFƒbƒN‚Æƒ^ƒCƒv‘‚«‚İ
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã®ãƒã‚§ãƒƒã‚¯ã¨ã‚¿ã‚¤ãƒ—æ›¸ãè¾¼ã¿
 	switch (opt->phyfmt) {
-		// 2HD(ƒI[ƒo[ƒgƒ‰ƒbƒNg—p‚ğŠÜ‚Ş)
+		// 2HD(ã‚ªãƒ¼ãƒãƒ¼ãƒˆãƒ©ãƒƒã‚¯ä½¿ç”¨ã‚’å«ã‚€)
 		case FDI_2HD:
 		case FDI_2HDA:
 			dim_hdr[0] = 0x00;
@@ -5582,12 +5582,12 @@ BOOL FASTCALL FDIDiskDIM::Create(const Filepath& path, const option_t *opt)
 			dim_hdr[0] = 0x11;
 			break;
 
-		// ƒTƒ|[ƒg‚µ‚Ä‚¢‚È‚¢•¨—ƒtƒH[ƒ}ƒbƒg
+		// ã‚µãƒãƒ¼ãƒˆã—ã¦ã„ãªã„ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 		default:
 			return FALSE;
 	}
 
-	// ƒwƒbƒ_c‚è(“ú•t‚Í2001-03-22 00:00:00‚Æ‚·‚é; XM6ŠJ”­ŠJn“ú)
+	// ãƒ˜ãƒƒãƒ€æ®‹ã‚Š(æ—¥ä»˜ã¯2001-03-22 00:00:00ã¨ã™ã‚‹; XM6é–‹ç™ºé–‹å§‹æ—¥)
 	strcpy((char*)&dim_hdr[0xab], "DIFC HEADER  ");
 	dim_hdr[0xfe] = 0x19;
 	if (opt->phyfmt == FDI_2HDA) {
@@ -5597,7 +5597,7 @@ BOOL FASTCALL FDIDiskDIM::Create(const Filepath& path, const option_t *opt)
 	ASSERT(strlen(opt->name) < 60);
 	strcpy((char*)&dim_hdr[0xc2], opt->name);
 
-	// ƒwƒbƒ_‘‚«‚İ
+	// ãƒ˜ãƒƒãƒ€æ›¸ãè¾¼ã¿
 	if (!fio.Open(path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
@@ -5606,75 +5606,75 @@ BOOL FASTCALL FDIDiskDIM::Create(const Filepath& path, const option_t *opt)
 	}
 	fio.Close();
 
-	// ƒtƒ‰ƒOİ’è
+	// ãƒ•ãƒ©ã‚°è¨­å®š
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 	dim_load = TRUE;
 
-	// ƒpƒX–¼{ƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åï¼‹ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = 0;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// ƒgƒ‰ƒbƒN‚ğì¬‚µ‚Ä•¨—ƒtƒH[ƒ}ƒbƒg
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆã—ã¦ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	for (i=0; i<164; i++) {
 		track = new FDITrackDIM(this, i, dim_hdr[0x00]);
 		track->Create(opt->phyfmt);
 		AddTrack(track);
 	}
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	FDIDisk::Create(path, opt);
 
-	// •Û‘¶
+	// ä¿å­˜
 	if (!Save()) {
 		return FALSE;
 	}
 
-	// ¬Œ÷
+	// æˆåŠŸ
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskDIM::Flush()
 {
 	ASSERT(this);
 
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚ê‚Î‘‚«‚İ
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æ›¸ãè¾¼ã¿
 	if (dim_load) {
 		return Save();
 	}
 
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(D68)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(D68)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrackD68::FDITrackD68(FDIDisk *disk, int track, BOOL hd) : FDITrack(disk, track, hd)
 {
-	// ƒtƒH[ƒ}ƒbƒg•ÏX‚È‚µ
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆå¤‰æ›´ãªã—
 	d68_format = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
@@ -5696,18 +5696,18 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 	ASSERT(this);
 	ASSERT(offset > 0);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// ƒI[ƒvƒ“‚ÆƒV[ƒN
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã¨ã‚·ãƒ¼ã‚¯
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
@@ -5715,16 +5715,16 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 		return FALSE;
 	}
 
-	// Å’á1‚Â‚ÍƒZƒNƒ^‚ª‚ ‚é‚Æ‰¼’è(ƒIƒtƒZƒbƒg!=0‚Ì‚½‚ß)
+	// æœ€ä½1ã¤ã¯ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã¨ä»®å®š(ã‚ªãƒ•ã‚»ãƒƒãƒˆ!=0ã®ãŸã‚)
 	i = 0;
 	num = 1;
 	while (i < num) {
-		// ƒwƒbƒ_“Ç‚İ
+		// ãƒ˜ãƒƒãƒ€èª­ã¿
 		if (!fio.Read(header, sizeof(header))) {
 			break;
 		}
 
-		// ‰‰ñ‚ÍƒZƒNƒ^”‚ğæ“¾
+		// åˆå›ã¯ã‚»ã‚¯ã‚¿æ•°ã‚’å–å¾—
 		if (i == 0) {
 			ptr = &header[0x04];
 			num = (int)ptr[1];
@@ -5738,17 +5738,17 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 			mfm = FALSE;
 		}
 
-		// ƒŒƒ“ƒOƒX
+		// ãƒ¬ãƒ³ã‚°ã‚¹
 		ptr = &header[0x0e];
 		len = (int)ptr[1];
 		len <<= 8;
 		len |= (int)ptr[0];
 
-		// GAP3(D68ƒtƒ@ƒCƒ‹‚É‚Íî•ñ‚ª‚È‚¢‚Ì‚ÅA‚æ‚­‚ ‚éƒpƒ^[ƒ“‚ğ—pˆÓ)
+		// GAP3(D68ãƒ•ã‚¡ã‚¤ãƒ«ã«ã¯æƒ…å ±ãŒãªã„ã®ã§ã€ã‚ˆãã‚ã‚‹ãƒ‘ã‚¿ãƒ¼ãƒ³ã‚’ç”¨æ„)
 		gap = 0x12;
 		table = &Gap3Table[0];
 		while (table[0] != 0) {
-			// GAPƒe[ƒuƒ‹ŒŸõ
+			// GAPãƒ†ãƒ¼ãƒ–ãƒ«æ¤œç´¢
 			if ((table[0] == num) && (table[1] == (int)header[3])) {
 				gap = table[2];
 				break;
@@ -5756,7 +5756,7 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 			table += 3;
 		}
 
-		// DELETED SECTOR‚ğŠÜ‚ŞƒXƒe[ƒ^ƒX
+		// DELETED SECTORã‚’å«ã‚€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 		stat = FDD_NOERROR;
 		if (header[0x07] != 0) {
 			stat |= FDD_DDAM;
@@ -5765,7 +5765,7 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 			stat |= FDD_DATACRC;
 		}
 
-		// ƒoƒbƒtƒ@‚Öƒf[ƒ^‚ğƒ[ƒh
+		// ãƒãƒƒãƒ•ã‚¡ã¸ãƒ‡ãƒ¼ã‚¿ã‚’ãƒ­ãƒ¼ãƒ‰
 		if (sizeof(buf) < len) {
 			break;
 		}
@@ -5773,7 +5773,7 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 			break;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		chrn[0] = (DWORD)header[0];
 		chrn[1] = (DWORD)header[1];
 		chrn[2] = (DWORD)header[2];
@@ -5781,24 +5781,24 @@ BOOL FASTCALL FDITrackD68::Load(const Filepath& path, DWORD offset)
 		sector = new FDISector(mfm, chrn);
 		sector->Load(buf, len, gap, stat);
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		AddSector(sector);
 		i++;
 	}
 
 	fio.Close();
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackD68::Save(const Filepath& path, DWORD offset)
@@ -5814,19 +5814,19 @@ BOOL FASTCALL FDITrackD68::Save(const Filepath& path, DWORD offset)
 	ASSERT(this);
 	ASSERT(offset > 0);
 
-	// ƒZƒNƒ^‰Šú‰»
+	// ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	sector = GetFirst();
 
 	while (sector) {
 		if (!sector->IsChanged()) {
-			// •ÏX‚³‚ê‚Ä‚¢‚È‚¢‚Ì‚ÅƒXƒLƒbƒv
+			// å¤‰æ›´ã•ã‚Œã¦ã„ãªã„ã®ã§ã‚¹ã‚­ãƒƒãƒ—
 			offset += 0x10;
 			offset += sector->GetLength();
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// •ÏX‚³‚ê‚Ä‚¢‚éBƒwƒbƒ_‚ğì‚é
+		// å¤‰æ›´ã•ã‚Œã¦ã„ã‚‹ã€‚ãƒ˜ãƒƒãƒ€ã‚’ä½œã‚‹
 		memset(header, 0, sizeof(header));
 		sector->GetCHRN(chrn);
 		header[0] = (BYTE)chrn[0];
@@ -5854,9 +5854,9 @@ BOOL FASTCALL FDITrackD68::Save(const Filepath& path, DWORD offset)
 		ptr[1] = (BYTE)(len >> 8);
 		ptr[0] = (BYTE)len;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!fio.IsValid()) {
-			// ‰‰ñ‚È‚çƒtƒ@ƒCƒ‹ƒI[ƒvƒ“
+			// åˆå›ãªã‚‰ãƒ•ã‚¡ã‚¤ãƒ«ã‚ªãƒ¼ãƒ—ãƒ³
 			if (!fio.Open(path, Fileio::ReadWrite)) {
 				return FALSE;
 			}
@@ -5874,28 +5874,28 @@ BOOL FASTCALL FDITrackD68::Save(const Filepath& path, DWORD offset)
 			return FALSE;
 		}
 
-		// ‘‚«‚İŠ®—¹
+		// æ›¸ãè¾¼ã¿å®Œäº†
 		sector->ClrChanged();
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += 0x10;
 		offset += sector->GetLength();
 		sector = sector->GetNext();
 	}
 
-	// —LŒø‚È‚çƒtƒ@ƒCƒ‹ƒNƒ[ƒY
+	// æœ‰åŠ¹ãªã‚‰ãƒ•ã‚¡ã‚¤ãƒ«ã‚¯ãƒ­ãƒ¼ã‚º
 	if (fio.IsValid()) {
 		fio.Close();
 	}
 
-	// ƒtƒH[ƒ}ƒbƒgƒtƒ‰ƒO‚à~‚ë‚µ‚Ä‚¨‚­
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆãƒ•ãƒ©ã‚°ã‚‚é™ã‚ã—ã¦ãŠã
 	d68_format = FALSE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackD68::Save(Fileio *fio, DWORD offset)
@@ -5911,19 +5911,19 @@ BOOL FASTCALL FDITrackD68::Save(Fileio *fio, DWORD offset)
 	ASSERT(fio);
 	ASSERT(offset > 0);
 
-	// ƒZƒNƒ^‰Šú‰»
+	// ã‚»ã‚¯ã‚¿åˆæœŸåŒ–
 	sector = GetFirst();
 
 	while (sector) {
 		if (!sector->IsChanged()) {
-			// •ÏX‚³‚ê‚Ä‚¢‚È‚¢‚Ì‚ÅƒXƒLƒbƒv
+			// å¤‰æ›´ã•ã‚Œã¦ã„ãªã„ã®ã§ã‚¹ã‚­ãƒƒãƒ—
 			offset += 0x10;
 			offset += sector->GetLength();
 			sector = sector->GetNext();
 			continue;
 		}
 
-		// •ÏX‚³‚ê‚Ä‚¢‚éBƒwƒbƒ_‚ğì‚é
+		// å¤‰æ›´ã•ã‚Œã¦ã„ã‚‹ã€‚ãƒ˜ãƒƒãƒ€ã‚’ä½œã‚‹
 		memset(header, 0, sizeof(header));
 		sector->GetCHRN(chrn);
 		header[0] = (BYTE)chrn[0];
@@ -5951,7 +5951,7 @@ BOOL FASTCALL FDITrackD68::Save(Fileio *fio, DWORD offset)
 		ptr[1] = (BYTE)(len >> 8);
 		ptr[0] = (BYTE)len;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		fio->Seek(offset);
 		if (!fio->Write(header, sizeof(header))) {
 			return FALSE;
@@ -5960,26 +5960,26 @@ BOOL FASTCALL FDITrackD68::Save(Fileio *fio, DWORD offset)
 			return FALSE;
 		}
 
-		// ‘‚«‚İŠ®—¹
+		// æ›¸ãè¾¼ã¿å®Œäº†
 		sector->ClrChanged();
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += 0x10;
 		offset += sector->GetLength();
 		sector = sector->GetNext();
 	}
 
-	// ƒtƒH[ƒ}ƒbƒgƒtƒ‰ƒO‚à~‚ë‚µ‚Ä‚¨‚­
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆãƒ•ãƒ©ã‚°ã‚‚é™ã‚ã—ã¦ãŠã
 	d68_format = FALSE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTWRITE	‘‚«‚İ‹Ö~
+//	ãƒ©ã‚¤ãƒˆID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTWRITE	æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDITrackD68::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int gpl)
@@ -5994,39 +5994,39 @@ int FASTCALL FDITrackD68::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, in
 	ASSERT(this);
 	ASSERT(sc > 0);
 
-	// ƒIƒŠƒWƒiƒ‹‚ğŒÄ‚Ô(ƒ‰ƒCƒgƒvƒƒeƒNƒg‚Ìƒ`ƒFƒbƒN‚ÍFDIDisk‚ÅŠù‚És‚í‚ê‚Ä‚¢‚é)
+	// ã‚ªãƒªã‚¸ãƒŠãƒ«ã‚’å‘¼ã¶(ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆã®ãƒã‚§ãƒƒã‚¯ã¯FDIDiskã§æ—¢ã«è¡Œã‚ã‚Œã¦ã„ã‚‹)
 	stat = FDITrack::WriteID(buf, d, sc, mfm, gpl);
 	if (stat == FDD_NOERROR) {
-		// ƒtƒH[ƒ}ƒbƒg¬Œ÷(ˆÈ‘O‚Æ“¯ˆê‚Ì•¨—ƒtƒH[ƒ}ƒbƒg)
+		// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆæˆåŠŸ(ä»¥å‰ã¨åŒä¸€ã®ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ)
 		return stat;
 	}
 
-	// ˆÙ‚È‚éƒtƒH[ƒ}ƒbƒg
+	// ç•°ãªã‚‹ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	d68_format = TRUE;
 
-	// ŠÔ‚ğİ’è(index‚Ü‚Å)
+	// æ™‚é–“ã‚’è¨­å®š(indexã¾ã§)
 	pos = GetDisk()->GetRotationTime();
 	pos -= GetDisk()->GetRotationPos();
 	GetDisk()->SetSearch(pos);
 
-	// buf‚ª—^‚¦‚ç‚ê‚Ä‚¢‚È‚¯‚ê‚Î‚±‚±‚Ü‚Å
+	// bufãŒä¸ãˆã‚‰ã‚Œã¦ã„ãªã‘ã‚Œã°ã“ã“ã¾ã§
 	if (!buf) {
 		return FDD_NOERROR;
 	}
 
-	// ƒZƒNƒ^‚ğƒNƒŠƒA
+	// ã‚»ã‚¯ã‚¿ã‚’ã‚¯ãƒªã‚¢
 	ClrSector();
 	memset(fillbuf, d, sizeof(fillbuf));
 
-	// ‡‚ÉƒZƒNƒ^‚ğì¬
+	// é †ã«ã‚»ã‚¯ã‚¿ã‚’ä½œæˆ
 	for (i=0; i<sc; i++) {
-		// ƒŒƒ“ƒOƒX>=7‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
+		// ãƒ¬ãƒ³ã‚°ã‚¹>=7ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 		if (buf[i * 4 + 3] >= 0x07) {
 			ClrSector();
 			return FDD_NOERROR;
 		}
 
-		// ƒZƒNƒ^‚ğì¬
+		// ã‚»ã‚¯ã‚¿ã‚’ä½œæˆ
 		chrn[0] = (DWORD)buf[i * 4 + 0];
 		chrn[1] = (DWORD)buf[i * 4 + 1];
 		chrn[2] = (DWORD)buf[i * 4 + 2];
@@ -6034,11 +6034,11 @@ int FASTCALL FDITrackD68::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, in
 		sector = new FDISector(mfm, chrn);
 		sector->Load(fillbuf, 1 << (buf[i * 4 + 3] + 7), gpl, FDD_NOERROR);
 
-		// ƒZƒNƒ^‚ğ’Ç‰Á
+		// ã‚»ã‚¯ã‚¿ã‚’è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
 	return FDD_NOERROR;
@@ -6046,7 +6046,7 @@ int FASTCALL FDITrackD68::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, in
 
 //---------------------------------------------------------------------------
 //
-//	D68‚Å‚Ì’·‚³æ“¾
+//	D68ã§ã®é•·ã•å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDITrackD68::GetD68Length() const
@@ -6056,11 +6056,11 @@ DWORD FASTCALL FDITrackD68::GetD68Length() const
 
 	ASSERT(this);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	length = 0;
 	sector = GetFirst();
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (sector) {
 		length += 0x10;
 		length += sector->GetLength();
@@ -6072,7 +6072,7 @@ DWORD FASTCALL FDITrackD68::GetD68Length() const
 
 //---------------------------------------------------------------------------
 //
-//	GAP3ƒe[ƒuƒ‹
+//	GAP3ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const int FDITrackD68::Gap3Table[] = {
@@ -6092,35 +6092,35 @@ const int FDITrackD68::Gap3Table[] = {
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(D68)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(D68)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskD68::FDIDiskD68(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('D', '6', '8', ' ');
 
-	// ƒwƒbƒ_‚ğƒNƒŠƒA
+	// ãƒ˜ãƒƒãƒ€ã‚’ã‚¯ãƒªã‚¢
 	memset(d68_hdr, 0, sizeof(d68_hdr));
 
-	// ƒ[ƒh‚È‚µ
+	// ãƒ­ãƒ¼ãƒ‰ãªã—
 	d68_load = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskD68::~FDIDiskD68()
 {
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚ê‚Î‘‚«‚İ
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æ›¸ãè¾¼ã¿
 	if (d68_load) {
 		Save();
 	}
@@ -6128,7 +6128,7 @@ FDIDiskD68::~FDIDiskD68()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskD68::Open(const Filepath& path, DWORD offset)
@@ -6143,23 +6143,23 @@ BOOL FASTCALL FDIDiskD68::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒV[ƒNAƒwƒbƒ_“Ç‚İ‚İ
+	// ã‚·ãƒ¼ã‚¯ã€ãƒ˜ãƒƒãƒ€èª­ã¿è¾¼ã¿
 	if (!fio.Seek(offset)) {
 		fio.Close();
 		return FALSE;
@@ -6170,14 +6170,14 @@ BOOL FASTCALL FDIDiskD68::Open(const Filepath& path, DWORD offset)
 	}
 	fio.Close();
 
-	// ƒpƒX–¼{ƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åï¼‹ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒfƒBƒXƒN–¼(•K‚¸16•¶š‚ÅØ‚é)
+	// ãƒ‡ã‚£ã‚¹ã‚¯å(å¿…ãš16æ–‡å­—ã§åˆ‡ã‚‹)
 	d68_hdr[0x10] = 0;
 	strcpy(disk.name, (char*)d68_hdr);
-	// ‚½‚¾‚µƒVƒ“ƒOƒ‹ƒfƒBƒXƒN‚ÅANULL‚©Default‚È‚çƒtƒ@ƒCƒ‹–¼+Šg’£q
+	// ãŸã ã—ã‚·ãƒ³ã‚°ãƒ«ãƒ‡ã‚£ã‚¹ã‚¯ã§ã€NULLã‹Defaultãªã‚‰ãƒ•ã‚¡ã‚¤ãƒ«å+æ‹¡å¼µå­
 	if (!GetFDI()->IsMulti()) {
 		if (strcmp(disk.name, "Default") == 0) {
 			strcpy(disk.name, path.GetShort());
@@ -6187,12 +6187,12 @@ BOOL FASTCALL FDIDiskD68::Open(const Filepath& path, DWORD offset)
 		}
 	}
 
-	// ƒ‰ƒCƒgƒvƒƒeƒNƒg
+	// ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆ
 	if (d68_hdr[0x1a] != 0) {
 		disk.writep = TRUE;
 	}
 
-	// HDƒtƒ‰ƒO
+	// HDãƒ•ãƒ©ã‚°
 	switch (d68_hdr[0x1b]) {
 		// 2D,2DD
 		case 0x00:
@@ -6207,20 +6207,20 @@ BOOL FASTCALL FDIDiskD68::Open(const Filepath& path, DWORD offset)
 			return FALSE;
 	}
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`81ƒVƒŠƒ“ƒ_‚Ü‚ÅA82*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½81ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€82*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<164; i++) {
 		track = new FDITrackD68(this, i, hd);
 		AddTrack(track);
 	}
 
-	// ƒtƒ‰ƒOUpAI—¹
+	// ãƒ•ãƒ©ã‚°Upã€çµ‚äº†
 	d68_load = TRUE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDiskD68::Seek(int c)
@@ -6233,14 +6233,14 @@ void FASTCALL FDIDiskD68::Seek(int c)
 	ASSERT((c >= 0) && (c < 82));
 	ASSERT(d68_load);
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrackD68*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒIƒtƒZƒbƒgæ“¾A—LŒøƒgƒ‰ƒbƒN‚È‚çƒ[ƒh
+		// ã‚ªãƒ•ã‚»ãƒƒãƒˆå–å¾—ã€æœ‰åŠ¹ãƒˆãƒ©ãƒƒã‚¯ãªã‚‰ãƒ­ãƒ¼ãƒ‰
 		if (d68_hdr[0x1b] == 0x00) {
 			// 2D
 			if (c == 0) {
@@ -6248,11 +6248,11 @@ void FASTCALL FDIDiskD68::Seek(int c)
 			}
 			else {
 				if (c & 1) {
-					// 1,3,5...Šï”ƒVƒŠƒ“ƒ_‚Í‚»‚ê‚¼‚ê1,2,3ƒVƒŠƒ“ƒ_
+					// 1,3,5...å¥‡æ•°ã‚·ãƒªãƒ³ãƒ€ã¯ãã‚Œãã‚Œ1,2,3ã‚·ãƒªãƒ³ãƒ€
 					offset = GetD68Offset(c + 1 + i);
 				}
 				else {
-					// 2,4,6...‹ô”ƒVƒŠƒ“ƒ_‚ÍUnformat
+					// 2,4,6...å¶æ•°ã‚·ãƒªãƒ³ãƒ€ã¯Unformat
 					offset = 0;
 				}
 			}
@@ -6269,8 +6269,8 @@ void FASTCALL FDIDiskD68::Seek(int c)
 
 //---------------------------------------------------------------------------
 //
-//	D68ƒgƒ‰ƒbƒNƒIƒtƒZƒbƒg‚ğæ“¾
-//	¦–³Œøƒgƒ‰ƒbƒN‚Í0
+//	D68ãƒˆãƒ©ãƒƒã‚¯ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å–å¾—
+//	â€»ç„¡åŠ¹ãƒˆãƒ©ãƒƒã‚¯ã¯0
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDIDiskD68::GetD68Offset(int track) const
@@ -6282,10 +6282,10 @@ DWORD FASTCALL FDIDiskD68::GetD68Offset(int track) const
 	ASSERT((track >= 0) && (track <= 163));
 	ASSERT(d68_load);
 
-	// ƒ|ƒCƒ“ƒ^æ“¾
+	// ãƒã‚¤ãƒ³ã‚¿å–å¾—
 	ptr = &d68_hdr[0x20 + (track << 2)];
 
-	// ƒIƒtƒZƒbƒgæ“¾(ƒŠƒgƒ‹ƒGƒ“ƒfƒBƒAƒ“)
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆå–å¾—(ãƒªãƒˆãƒ«ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³)
 	offset = (DWORD)ptr[2];
 	offset <<= 8;
 	offset |= (DWORD)ptr[1];
@@ -6297,7 +6297,7 @@ DWORD FASTCALL FDIDiskD68::GetD68Offset(int track) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskD68::Save()
@@ -6315,17 +6315,17 @@ BOOL FASTCALL FDIDiskD68::Save()
 
 	ASSERT(this);
 
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!d68_load) {
 		return TRUE;
 	}
 
-	// ƒIƒtƒZƒbƒg‚ğÄæ“¾‚·‚é
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å†å–å¾—ã™ã‚‹
 	memset(diskoff, 0, sizeof(diskoff));
 	CheckDisks(disk.path, diskoff);
 	disk.offset = diskoff[disk.index];
 
-	// ƒtƒH[ƒ}ƒbƒg‚Ì•ÏX‚ª¶‚¶‚Ä‚¢‚é‚©‚Ç‚¤‚©’²‚×‚é
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã®å¤‰æ›´ãŒç”Ÿã˜ã¦ã„ã‚‹ã‹ã©ã†ã‹èª¿ã¹ã‚‹
 	format = FALSE;
 	for (i=0; i<164; i++) {
 		track = (FDITrackD68*)Search(i);
@@ -6335,7 +6335,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 		}
 	}
 
-	// ¶‚¶‚Ä‚¢‚È‚¯‚ê‚ÎAƒgƒ‰ƒbƒN’PˆÊ‚Å•Û‘¶
+	// ç”Ÿã˜ã¦ã„ãªã‘ã‚Œã°ã€ãƒˆãƒ©ãƒƒã‚¯å˜ä½ã§ä¿å­˜
 	if (!format) {
 		for (i=0; i<164; i++) {
 			track = (FDITrackD68*)Search(i);
@@ -6348,7 +6348,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 			}
 		}
 
-		// ƒ‰ƒCƒgƒvƒƒeƒNƒg‚ÌH‚¢ˆá‚¢‚ª‚ ‚ê‚ÎA‚»‚±‚¾‚¯•Û‘¶
+		// ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆã®é£Ÿã„é•ã„ãŒã‚ã‚Œã°ã€ãã“ã ã‘ä¿å­˜
 		i = 0;
 		if (IsWriteP()) {
 			i = 0x10;
@@ -6371,7 +6371,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 		return TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹‚ğ‘S‚Äƒƒ‚ƒŠ‚É—‚Æ‚·
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’å…¨ã¦ãƒ¡ãƒ¢ãƒªã«è½ã¨ã™
 	if (!fio.Open(disk.path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
@@ -6394,7 +6394,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 	}
 	fio.Close();
 
-	// ƒwƒbƒ_‚ğÄ\’z
+	// ãƒ˜ãƒƒãƒ€ã‚’å†æ§‹ç¯‰
 	offset = sizeof(d68_hdr);
 	for (i=0; i<164; i++) {
 		track = (FDITrackD68*)Search(i);
@@ -6422,7 +6422,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 	ptr[1] = (BYTE)(offset >> 8);
 	ptr[0] = (BYTE)offset;
 
-	// ƒtƒ@ƒCƒ‹‚Ì‘O‚ğ•Û‘¶
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã®å‰ã‚’ä¿å­˜
 	if (!fio.Open(disk.path, Fileio::WriteOnly)) {
 		delete[] fileptr;
 		return FALSE;
@@ -6435,7 +6435,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 		}
 	}
 
-	// ƒwƒbƒ_‚ğ•Û‘¶
+	// ãƒ˜ãƒƒãƒ€ã‚’ä¿å­˜
 	if (!fio.Write(d68_hdr, sizeof(d68_hdr))) {
 		delete[] fileptr;
 		fio.Close();
@@ -6443,9 +6443,9 @@ BOOL FASTCALL FDIDiskD68::Save()
 	}
 	offset -= sizeof(d68_hdr);
 
-	// ƒTƒCƒY•ª‚ğ‚Â‚­‚é
+	// ã‚µã‚¤ã‚ºåˆ†ã‚’ã¤ãã‚‹
 	while (offset > 0) {
-		// 1‰ñ‚Å‘‚«‚İ‚ªÏ‚Şê‡
+		// 1å›ã§æ›¸ãè¾¼ã¿ãŒæ¸ˆã‚€å ´åˆ
 		if (offset < filelen) {
 			if (!fio.Write(fileptr, offset)) {
 				delete[] fileptr;
@@ -6455,7 +6455,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 			break;
 		}
 
-		// •¡”‰ñ‚É‚í‚½‚éê‡
+		// è¤‡æ•°å›ã«ã‚ãŸã‚‹å ´åˆ
 		if (!fio.Write(fileptr, filelen)) {
 			delete[] fileptr;
 			fio.Close();
@@ -6464,7 +6464,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 		offset -= filelen;
 	}
 
-	// ƒtƒ@ƒCƒ‹‚ÌŒã‚ğ•Û‘¶
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã®å¾Œã‚’ä¿å­˜
 	if (diskoff[disk.index + 1] != 0) {
 		ASSERT(filelen >= diskoff[disk.index + 1]);
 		if (!fio.Write(&fileptr[ diskoff[disk.index + 1] ],
@@ -6476,7 +6476,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 	}
 	delete[] fileptr;
 
-	// ƒŒƒ“ƒOƒX!=0‚É‚Â‚¢‚Ä‘S‚ÄƒZ[ƒu(‹­§•ÏXAƒtƒ@ƒCƒ‹‚ÍŠJ‚¢‚½‚Ü‚Ü)
+	// ãƒ¬ãƒ³ã‚°ã‚¹!=0ã«ã¤ã„ã¦å…¨ã¦ã‚»ãƒ¼ãƒ–(å¼·åˆ¶å¤‰æ›´ã€ãƒ•ã‚¡ã‚¤ãƒ«ã¯é–‹ã„ãŸã¾ã¾)
 	for (i=0; i<164; i++) {
 		track = (FDITrackD68*)Search(i);
 		ASSERT(track);
@@ -6497,7 +6497,7 @@ BOOL FASTCALL FDIDiskD68::Save()
 
 //---------------------------------------------------------------------------
 //
-//	V‹KƒfƒBƒXƒNì¬
+//	æ–°è¦ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
@@ -6513,7 +6513,7 @@ BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ƒwƒbƒ_‚ğì‚é
+	// ãƒ˜ãƒƒãƒ€ã‚’ä½œã‚‹
 	memset(&d68_hdr, 0, sizeof(d68_hdr));
 	ASSERT(strlen(opt->name) <= 16);
 	strcpy((char*)d68_hdr, opt->name);
@@ -6526,7 +6526,7 @@ BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
 		d68_hdr[0x1b] = 0x20;
 	}
 
-	// ƒwƒbƒ_‚ğ‘‚«‚Ş
+	// ãƒ˜ãƒƒãƒ€ã‚’æ›¸ãè¾¼ã‚€
 	if (!fio.Open(path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
@@ -6536,12 +6536,12 @@ BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
 	}
 	fio.Close();
 
-	// ƒpƒXAƒfƒBƒXƒN–¼AƒIƒtƒZƒbƒg
+	// ãƒ‘ã‚¹ã€ãƒ‡ã‚£ã‚¹ã‚¯åã€ã‚ªãƒ•ã‚»ãƒƒãƒˆ
 	disk.path = path;
 	strcpy(disk.name, opt->name);
 	disk.offset = 0;
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`81ƒVƒŠƒ“ƒ_‚Ü‚ÅA82*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½81ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€82*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<164; i++) {
 		track = new FDITrackD68(this, i, hd);
 		track->Create(opt->phyfmt);
@@ -6549,15 +6549,15 @@ BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
 		AddTrack(track);
 	}
 
-	// ƒtƒ‰ƒOİ’è
+	// ãƒ•ãƒ©ã‚°è¨­å®š
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 	d68_load = TRUE;
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	FDIDisk::Create(path, opt);
 
-	// •Û‘¶
+	// ä¿å­˜
 	if (!Save()) {
 		return FALSE;
 	}
@@ -6567,7 +6567,7 @@ BOOL FASTCALL FDIDiskD68::Create(const Filepath& path, const option_t *opt)
 
 //---------------------------------------------------------------------------
 //
-//	D68ƒtƒ@ƒCƒ‹‚ÌŒŸ¸
+//	D68ãƒ•ã‚¡ã‚¤ãƒ«ã®æ¤œæŸ»
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
@@ -6585,11 +6585,11 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 
 	ASSERT(offbuf);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	disks = 0;
 	base = 0;
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒYæ“¾
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºå–å¾—
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return 0;
 	}
@@ -6599,14 +6599,14 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 		return 0;
 	}
 
-	// ƒfƒBƒXƒNƒ‹[ƒv
+	// ãƒ‡ã‚£ã‚¹ã‚¯ãƒ«ãƒ¼ãƒ—
 	while (disks < 16) {
-		// ƒTƒCƒYƒI[ƒo‚È‚çI—¹
+		// ã‚µã‚¤ã‚ºã‚ªãƒ¼ãƒãªã‚‰çµ‚äº†
 		if (base >= fsize) {
 			break;
 		}
 
-		// ƒwƒbƒ_‚ğ“Ç‚Ş
+		// ãƒ˜ãƒƒãƒ€ã‚’èª­ã‚€
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return 0;
 		}
@@ -6620,7 +6620,7 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 		}
 		fio.Close();
 
-		// –§“x‚ğƒ`ƒFƒbƒN
+		// å¯†åº¦ã‚’ãƒã‚§ãƒƒã‚¯
 		switch (header[0x1b]) {
 			case 0x00:
 			case 0x10:
@@ -6630,7 +6630,7 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 				return 0;
 		}
 
-		// ‚±‚ÌƒfƒBƒXƒNƒTƒCƒY‚ğæ“¾(0x200ˆÈãA1.92MBˆÈ‰º‚ÆŒÀ’è)
+		// ã“ã®ãƒ‡ã‚£ã‚¹ã‚¯ã‚µã‚¤ã‚ºã‚’å–å¾—(0x200ä»¥ä¸Šã€1.92MBä»¥ä¸‹ã¨é™å®š)
 		ptr = &header[0x1c];
 		dsize = (DWORD)ptr[3];
 		dsize <<= 8;
@@ -6650,17 +6650,17 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 			return 0;
 		}
 
-		// ƒIƒtƒZƒbƒg‚ğŒŸ¸Bdsize‚ğ’´‚¦‚Ä‚¢‚È‚­‚Ä’P’²‘‰Á‚Å‚ ‚é‚±‚Æ
+		// ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’æ¤œæŸ»ã€‚dsizeã‚’è¶…ãˆã¦ã„ãªãã¦å˜èª¿å¢—åŠ ã§ã‚ã‚‹ã“ã¨
 		prev = 0;
 		for (i=0; i<164; i++) {
-			// 2DƒCƒ[ƒW‚Å‚ ‚ê‚Î84ƒgƒ‰ƒbƒNˆÈã‚ÍŒŸ¸‚µ‚È‚¢(•Ï‚È’l‚ª‘‚«‚Ü‚ê‚Ä‚¢‚éê‡‚ª‚ ‚é)
+			// 2Dã‚¤ãƒ¡ãƒ¼ã‚¸ã§ã‚ã‚Œã°84ãƒˆãƒ©ãƒƒã‚¯ä»¥ä¸Šã¯æ¤œæŸ»ã—ãªã„(å¤‰ãªå€¤ãŒæ›¸ãè¾¼ã¾ã‚Œã¦ã„ã‚‹å ´åˆãŒã‚ã‚‹)
 			if (header[0x1b] == 0x00) {
 				if (i >= 84) {
 					break;
 				}
 			}
 
-			// ‚±‚Ìƒgƒ‰ƒbƒN‚ÌƒIƒtƒZƒbƒg‚ğ“¾‚é
+			// ã“ã®ãƒˆãƒ©ãƒƒã‚¯ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å¾—ã‚‹
 			ptr = &header[0x20 + (i << 2)];
 			offset = (DWORD)ptr[3];
 			offset <<= 8;
@@ -6670,26 +6670,26 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 			offset <<= 8;
 			offset |= (DWORD)ptr[0];
 
-			// ƒIƒtƒZƒbƒg‚ª0x10‚ÅŠ„‚èØ‚ê‚È‚¯‚ê‚ÎƒGƒ‰[
+			// ã‚ªãƒ•ã‚»ãƒƒãƒˆãŒ0x10ã§å‰²ã‚Šåˆ‡ã‚Œãªã‘ã‚Œã°ã‚¨ãƒ©ãƒ¼
 			if (offset & 0x0f) {
 				return 0;
 			}
 
-			// 0‚ÍA‚»‚Ìƒgƒ‰ƒbƒN‚ªƒAƒ“ƒtƒH[ƒ}ƒbƒg‚Å‚ ‚é‚±‚Æ‚ğ¦‚·
+			// 0ã¯ã€ãã®ãƒˆãƒ©ãƒƒã‚¯ãŒã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã§ã‚ã‚‹ã“ã¨ã‚’ç¤ºã™
 			if (offset != 0) {
-				// 0‚Å‚È‚¯‚ê‚Î
+				// 0ã§ãªã‘ã‚Œã°
 				if (prev == 0) {
-					// Å‰‚Ìƒgƒ‰ƒbƒN‚Í2X0‚©‚çn‚Ü‚é‚±‚Æ
+					// æœ€åˆã®ãƒˆãƒ©ãƒƒã‚¯ã¯2X0ã‹ã‚‰å§‹ã¾ã‚‹ã“ã¨
 					if ((offset & 0xffffff0f) != 0x200) {
 						return 0;
 					}
 				}
 				else {
-					// ’P’²‘‰Á‚Å
+					// å˜èª¿å¢—åŠ ã§
 					if (offset <= prev) {
 						return 0;
 					}
-					// ƒfƒBƒXƒNƒTƒCƒY‚ğ’´‚¦‚Ä‚¢‚È‚¢‚±‚Æ
+					// ãƒ‡ã‚£ã‚¹ã‚¯ã‚µã‚¤ã‚ºã‚’è¶…ãˆã¦ã„ãªã„ã“ã¨
 					if (offset > dsize) {
 						return 0;
 					}
@@ -6698,7 +6698,7 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 			}
 		}
 
-		// –‡”UpAƒoƒbƒtƒ@‚É“o˜^AŸ‚Ö
+		// æšæ•°Upã€ãƒãƒƒãƒ•ã‚¡ã«ç™»éŒ²ã€æ¬¡ã¸
 		offbuf[disks] = base;
 		disks++;
 		base += dsize;
@@ -6709,7 +6709,7 @@ int FASTCALL FDIDiskD68::CheckDisks(const Filepath& path, DWORD *offbuf)
 
 //---------------------------------------------------------------------------
 //
-//	ƒIƒtƒZƒbƒgXV
+//	ã‚ªãƒ•ã‚»ãƒƒãƒˆæ›´æ–°
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDiskD68::AdjustOffset()
@@ -6725,44 +6725,44 @@ void FASTCALL FDIDiskD68::AdjustOffset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskD68::Flush()
 {
 	ASSERT(this);
 
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚ê‚Î‘‚«‚İ
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æ›¸ãè¾¼ã¿
 	if (d68_load) {
 		return Save();
 	}
 
-	// ƒ[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// ãƒ­ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(BAD)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(BAD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrackBAD::FDITrackBAD(FDIDisk *disk, int track) : FDITrack(disk, track)
 {
 	ASSERT(disk);
 
-	// ƒtƒ@ƒCƒ‹—LŒøƒZƒNƒ^”0
+	// ãƒ•ã‚¡ã‚¤ãƒ«æœ‰åŠ¹ã‚»ã‚¯ã‚¿æ•°0
 	bad_secs = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackBAD::Load(const Filepath& path, DWORD offset)
@@ -6775,36 +6775,36 @@ BOOL FASTCALL FDITrackBAD::Load(const Filepath& path, DWORD offset)
 
 	ASSERT(this);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// ƒtƒ@ƒCƒ‹—LŒøƒZƒNƒ^”0
+	// ãƒ•ã‚¡ã‚¤ãƒ«æœ‰åŠ¹ã‚»ã‚¯ã‚¿æ•°0
 	bad_secs = 0;
 
-	// CEHENŒˆ’è
+	// Cãƒ»Hãƒ»Næ±ºå®š
 	chrn[0] = GetTrack() >> 1;
 	chrn[1] = GetTrack() & 1;
 	chrn[3] = 3;
 
-	// “Ç‚İ‚İƒI[ƒvƒ“
+	// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒN(¸”s‚Å‚à‚æ‚¢)
+	// ã‚·ãƒ¼ã‚¯(å¤±æ•—ã§ã‚‚ã‚ˆã„)
 	if (!fio.Seek(offset)) {
-		// ƒV[ƒN¸”s‚È‚Ì‚ÅAE5‚Å–„‚ß‚é
+		// ã‚·ãƒ¼ã‚¯å¤±æ•—ãªã®ã§ã€E5ã§åŸ‹ã‚ã‚‹
 		memset(buf, 0xe5, sizeof(buf));
 
-		// ƒZƒNƒ^ƒ‹[ƒv
+		// ã‚»ã‚¯ã‚¿ãƒ«ãƒ¼ãƒ—
 		for (i=0; i<8; i++) {
 			chrn[2] = i + 1;
 			sector = new FDISector(TRUE, chrn);
@@ -6812,46 +6812,46 @@ BOOL FASTCALL FDITrackBAD::Load(const Filepath& path, DWORD offset)
 			AddSector(sector);
 		}
 
-		// ƒNƒ[ƒYA‰Šú‰»OK
+		// ã‚¯ãƒ­ãƒ¼ã‚ºã€åˆæœŸåŒ–OK
 		fio.Close();
 		trk.init = TRUE;
 		return TRUE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<8; i++) {
-		// ƒoƒbƒtƒ@‚ğ–ˆ‰ñE5‚Å–„‚ß‚é
+		// ãƒãƒƒãƒ•ã‚¡ã‚’æ¯å›E5ã§åŸ‹ã‚ã‚‹
 		memset(buf, 0xe5, sizeof(buf));
 
-		// ƒf[ƒ^“Ç‚İ‚İ(¸”s‚µ‚Ä‚à‚æ‚¢)
+		// ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿(å¤±æ•—ã—ã¦ã‚‚ã‚ˆã„)
 		if (fio.Read(buf, sizeof(buf))) {
-			// ƒtƒ@ƒCƒ‹—LŒøƒZƒNƒ^‚ğ‘‚â‚·(0`8)
+			// ãƒ•ã‚¡ã‚¤ãƒ«æœ‰åŠ¹ã‚»ã‚¯ã‚¿ã‚’å¢—ã‚„ã™(0ï½8)
 			bad_secs++;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		chrn[2] = i + 1;
 		sector = new FDISector(TRUE, chrn);
 		sector->Load(buf, sizeof(buf), 0x74, FDD_NOERROR);
 
-		// ƒZƒNƒ^’Ç‰Á
+		// ã‚»ã‚¯ã‚¿è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒNƒ[ƒY
+	// ã‚¯ãƒ­ãƒ¼ã‚º
 	fio.Close();
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrackBAD::Save(const Filepath& path, DWORD offset)
@@ -6863,12 +6863,12 @@ BOOL FASTCALL FDITrackBAD::Save(const Filepath& path, DWORD offset)
 
 	ASSERT(this);
 
-	// ‰Šú‰»‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î‘‚«‚Ş•K—v‚È‚µ
+	// åˆæœŸåŒ–ã•ã‚Œã¦ã„ãªã‘ã‚Œã°æ›¸ãè¾¼ã‚€å¿…è¦ãªã—
 	if (!IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ğ‚Ü‚í‚Á‚ÄA‘‚«‚Ü‚ê‚Ä‚¢‚éƒZƒNƒ^‚ª‚ ‚é‚©
+	// ã‚»ã‚¯ã‚¿ã‚’ã¾ã‚ã£ã¦ã€æ›¸ãè¾¼ã¾ã‚Œã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã‹
 	sector = GetFirst();
 	changed = FALSE;
 	while (sector) {
@@ -6878,21 +6878,21 @@ BOOL FASTCALL FDITrackBAD::Save(const Filepath& path, DWORD offset)
 		sector = sector->GetNext();
 	}
 
-	// ‚Ç‚ê‚à‘‚«‚Ü‚ê‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ã©ã‚Œã‚‚æ›¸ãè¾¼ã¾ã‚Œã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!changed) {
 		return TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒI[ƒvƒ“
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadWrite)) {
 		return FALSE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	sector = GetFirst();
 	index = 1;
 	while (sector) {
-		// •ÏX‚³‚ê‚Ä‚¢‚È‚¯‚ê‚ÎAŸ‚Ö
+		// å¤‰æ›´ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ã€æ¬¡ã¸
 		if (!sector->IsChanged()) {
 			offset += sector->GetLength();
 			sector = sector->GetNext();
@@ -6900,9 +6900,9 @@ BOOL FASTCALL FDITrackBAD::Save(const Filepath& path, DWORD offset)
 			continue;
 		}
 
-		// —LŒø”ÍˆÍ“à‚©
+		// æœ‰åŠ¹ç¯„å›²å†…ã‹
 		if (index > bad_secs) {
-			// ƒtƒ@ƒCƒ‹‚ğ’´‚¦‚Ä‚¢‚é‚Ì‚ÅAƒ_ƒ~[ˆ—
+			// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’è¶…ãˆã¦ã„ã‚‹ã®ã§ã€ãƒ€ãƒŸãƒ¼å‡¦ç†
 			sector->ClrChanged();
 			offset += sector->GetLength();
 			sector = sector->GetNext();
@@ -6910,52 +6910,52 @@ BOOL FASTCALL FDITrackBAD::Save(const Filepath& path, DWORD offset)
 			continue;
 		}
 
-		// ƒV[ƒN
+		// ã‚·ãƒ¼ã‚¯
 		if (!fio.Seek(offset)) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!fio.Write(sector->GetSector(), sector->GetLength())) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// ƒtƒ‰ƒO‚ğ—‚Æ‚·
+		// ãƒ•ãƒ©ã‚°ã‚’è½ã¨ã™
 		sector->ClrChanged();
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += sector->GetLength();
 		sector = sector->GetNext();
 		index++;
 	}
 
-	// I—¹
+	// çµ‚äº†
 	fio.Close();
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(BAD)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(BAD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskBAD::FDIDiskBAD(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('B', 'A', 'D', ' ');
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDiskBAD::~FDIDiskBAD()
@@ -6964,19 +6964,19 @@ FDIDiskBAD::~FDIDiskBAD()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 		disk.head[i] = NULL;
 	}
@@ -6984,7 +6984,7 @@ FDIDiskBAD::~FDIDiskBAD()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskBAD::Open(const Filepath& path, DWORD offset)
@@ -7000,23 +7000,23 @@ BOOL FASTCALL FDIDiskBAD::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ª1024‚ÅŠ„‚èØ‚ê‚é‚±‚ÆA1280KBˆÈ‰º‚Å‚ ‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºãŒ1024ã§å‰²ã‚Šåˆ‡ã‚Œã‚‹ã“ã¨ã€1280KBä»¥ä¸‹ã§ã‚ã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	size = fio.GetFileSize();
 	if (size & 0x3ff) {
 		fio.Close();
@@ -7028,26 +7028,26 @@ BOOL FASTCALL FDIDiskBAD::Open(const Filepath& path, DWORD offset)
 	}
 	fio.Close();
 
-	// ƒpƒXAƒIƒtƒZƒbƒg‚ğ‹L‰¯
+	// ãƒ‘ã‚¹ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜æ†¶
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`76ƒVƒŠƒ“ƒ_‚Ü‚ÅA77*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½76ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€77*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<154; i++) {
 		track = new FDITrackBAD(this, i);
 		AddTrack(track);
 	}
 
-	// I—¹
+	// çµ‚äº†
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDiskBAD::Seek(int c)
@@ -7059,48 +7059,48 @@ void FASTCALL FDIDiskBAD::Seek(int c)
 	ASSERT(this);
 	ASSERT((c >= 0) && (c < 82));
 
-	// ƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = (FDITrackBAD*)GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 	}
 
-	// c‚Í76‚Ü‚Å‹–‰ÂB”ÍˆÍŠO‚Å‚ ‚ê‚Îhead[i]=NULL‚Æ‚·‚é
+	// cã¯76ã¾ã§è¨±å¯ã€‚ç¯„å›²å¤–ã§ã‚ã‚Œã°head[i]=NULLã¨ã™ã‚‹
 	if ((c < 0) || (c > 76)) {
 		disk.head[0] = NULL;
 		disk.head[1] = NULL;
 		return;
 	}
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrackBAD*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ƒ[ƒh
+		// ãƒ­ãƒ¼ãƒ‰
 		track->Load(disk.path, offset);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDiskBAD::Flush()
@@ -7111,19 +7111,19 @@ BOOL FASTCALL FDIDiskBAD::Flush()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x8KB)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x8KB)
 		offset = track->GetTrack();
 		offset <<= 13;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if(!track->Save(disk.path, offset)) {
 			return FALSE;
 		}
@@ -7134,13 +7134,13 @@ BOOL FASTCALL FDIDiskBAD::Flush()
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(2DD)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(2DD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrack2DD::FDITrack2DD(FDIDisk *disk, int track) : FDITrack(disk, track, FALSE)
@@ -7150,7 +7150,7 @@ FDITrack2DD::FDITrack2DD(FDIDisk *disk, int track) : FDITrack(disk, track, FALSE
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack2DD::Load(const Filepath& path, DWORD offset)
@@ -7165,83 +7165,83 @@ BOOL FASTCALL FDITrack2DD::Load(const Filepath& path, DWORD offset)
 	ASSERT((offset % 0x1200) == 0);
 	ASSERT(offset < 0xb4000);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// CEHENŒˆ’è
+	// Cãƒ»Hãƒ»Næ±ºå®š
 	chrn[0] = GetTrack() >> 1;
 	chrn[1] = GetTrack() & 1;
 	chrn[3] = 2;
 
-	// “Ç‚İ‚İƒI[ƒvƒ“
+	// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒN
+	// ã‚·ãƒ¼ã‚¯
 	if (!fio.Seek(offset)) {
 		fio.Close();
 		return FALSE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<9; i++) {
-		// ƒf[ƒ^“Ç‚İ‚İ
+		// ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿
 		if (!fio.Read(buf, sizeof(buf))) {
-			// “r’†‚Ü‚Å’Ç‰Á‚µ‚½•ª‚ğíœ‚·‚é
+			// é€”ä¸­ã¾ã§è¿½åŠ ã—ãŸåˆ†ã‚’å‰Šé™¤ã™ã‚‹
 			ClrSector();
 			fio.Close();
 			return FALSE;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		chrn[2] = i + 1;
 		sector = new FDISector(TRUE, chrn);
 		sector->Load(buf, sizeof(buf), 0x54, FDD_NOERROR);
 
-		// ƒZƒNƒ^’Ç‰Á
+		// ã‚»ã‚¯ã‚¿è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒNƒ[ƒY
+	// ã‚¯ãƒ­ãƒ¼ã‚º
 	fio.Close();
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(2DD)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(2DD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2DD::FDIDisk2DD(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('2', 'D', 'D', ' ');
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2DD::~FDIDisk2DD()
@@ -7250,19 +7250,19 @@ FDIDisk2DD::~FDIDisk2DD()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x1200)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x1200)
 		offset = track->GetTrack();
 		offset *= 0x1200;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 		disk.head[i] = NULL;
 	}
@@ -7270,7 +7270,7 @@ FDIDisk2DD::~FDIDisk2DD()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2DD::Open(const Filepath& path, DWORD offset)
@@ -7286,23 +7286,23 @@ BOOL FASTCALL FDIDisk2DD::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ª737280‚Å‚ ‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºãŒ737280ã§ã‚ã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	size = fio.GetFileSize();
 	if (size != 0xb4000) {
 		fio.Close();
@@ -7310,26 +7310,26 @@ BOOL FASTCALL FDIDisk2DD::Open(const Filepath& path, DWORD offset)
 	}
 	fio.Close();
 
-	// ƒpƒXAƒIƒtƒZƒbƒg‚ğ‹L‰¯
+	// ãƒ‘ã‚¹ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜æ†¶
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`79ƒVƒŠƒ“ƒ_‚Ü‚ÅA80*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½79ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€80*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<160; i++) {
 		track = new FDITrack2DD(this, i);
 		AddTrack(track);
 	}
 
-	// I—¹
+	// çµ‚äº†
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk2DD::Seek(int c)
@@ -7341,48 +7341,48 @@ void FASTCALL FDIDisk2DD::Seek(int c)
 	ASSERT(this);
 	ASSERT((c >= 0) && (c < 82));
 
-	// ƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = (FDITrack2DD*)GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x1200)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x1200)
 		offset = track->GetTrack();
 		offset *= 0x1200;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 	}
 
-	// c‚Í79‚Ü‚Å‹–‰ÂB”ÍˆÍŠO‚Å‚ ‚ê‚Îhead[i]=NULL‚Æ‚·‚é
+	// cã¯79ã¾ã§è¨±å¯ã€‚ç¯„å›²å¤–ã§ã‚ã‚Œã°head[i]=NULLã¨ã™ã‚‹
 	if ((c < 0) || (c > 79)) {
 		disk.head[0] = NULL;
 		disk.head[1] = NULL;
 		return;
 	}
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrack2DD*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x1200)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x1200)
 		offset = track->GetTrack();
 		offset *= 0x1200;
 
-		// ƒ[ƒh
+		// ãƒ­ãƒ¼ãƒ‰
 		track->Load(disk.path, offset);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	V‹KƒfƒBƒXƒNì¬
+//	æ–°è¦ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2DD::Create(const Filepath& path, const option_t *opt)
@@ -7395,63 +7395,63 @@ BOOL FASTCALL FDIDisk2DD::Create(const Filepath& path, const option_t *opt)
 	ASSERT(this);
 	ASSERT(opt);
 
-	// •¨—ƒtƒH[ƒ}ƒbƒg‚Í2DD‚Ì‚İ‹–‰Â
+	// ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã¯2DDã®ã¿è¨±å¯
 	if (opt->phyfmt != FDI_2DD) {
 		return FALSE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ì¬‚ğ‚İ‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ä½œæˆã‚’è©¦ã¿ã‚‹
 	if (!fio.Open(path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒpƒX–¼AƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = 0;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// 0`159‚ÉŒÀ‚èAƒgƒ‰ƒbƒN‚ğì¬‚µ‚Ä•¨—ƒtƒH[ƒ}ƒbƒg
+	// 0ï½159ã«é™ã‚Šã€ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆã—ã¦ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	for (i=0; i<160; i++) {
 		track = new FDITrack2DD(this, i);
 		track->Create(opt->phyfmt);
 		AddTrack(track);
 	}
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	FDIDisk::Create(path, opt);
 
-	// ‘‚«‚İƒ‹[ƒv
+	// æ›¸ãè¾¼ã¿ãƒ«ãƒ¼ãƒ—
 	offset = 0;
 	for (i=0; i<160; i++) {
-		// ƒgƒ‰ƒbƒNæ“¾
+		// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 		track = (FDITrack2DD*)Search(i);
 		ASSERT(track);
 		ASSERT(track->IsChanged());
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(&fio, offset)) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += (0x200 * 9);
 	}
 
-	// ¬Œ÷
+	// æˆåŠŸ
 	fio.Close();
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2DD::Flush()
@@ -7462,19 +7462,19 @@ BOOL FASTCALL FDIDisk2DD::Flush()
 
 	ASSERT(this);
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x1200)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x1200)
 		offset = track->GetTrack();
 		offset *= 0x1200;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(disk.path, offset)) {
 			return FALSE;
 		}
@@ -7485,13 +7485,13 @@ BOOL FASTCALL FDIDisk2DD::Flush()
 
 //===========================================================================
 //
-//	FDIƒgƒ‰ƒbƒN(2HQ)
+//	FDIãƒˆãƒ©ãƒƒã‚¯(2HQ)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDITrack2HQ::FDITrack2HQ(FDIDisk *disk, int track) : FDITrack(disk, track)
@@ -7501,7 +7501,7 @@ FDITrack2HQ::FDITrack2HQ(FDIDisk *disk, int track) : FDITrack(disk, track)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDITrack2HQ::Load(const Filepath& path, DWORD offset)
@@ -7516,83 +7516,83 @@ BOOL FASTCALL FDITrack2HQ::Load(const Filepath& path, DWORD offset)
 	ASSERT((offset % 0x2400) == 0);
 	ASSERT(offset < 0x168000);
 
-	// ‰Šú‰»Ï‚İ‚È‚ç•s—v(ƒV[ƒN–ˆ‚ÉŒÄ‚Î‚ê‚é‚Ì‚ÅA‚P“x‚¾‚¯“Ç‚ñ‚ÅƒLƒƒƒbƒVƒ…‚·‚é)
+	// åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä¸è¦(ã‚·ãƒ¼ã‚¯æ¯ã«å‘¼ã°ã‚Œã‚‹ã®ã§ã€ï¼‘åº¦ã ã‘èª­ã‚“ã§ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹)
 	if (IsInit()) {
 		return TRUE;
 	}
 
-	// ƒZƒNƒ^‚ª‘¶İ‚µ‚È‚¢‚±‚Æ
+	// ã‚»ã‚¯ã‚¿ãŒå­˜åœ¨ã—ãªã„ã“ã¨
 	ASSERT(!GetFirst());
 	ASSERT(GetAllSectors() == 0);
 	ASSERT(GetMFMSectors() == 0);
 	ASSERT(GetFMSectors() == 0);
 
-	// CEHENŒˆ’è
+	// Cãƒ»Hãƒ»Næ±ºå®š
 	chrn[0] = GetTrack() >> 1;
 	chrn[1] = GetTrack() & 1;
 	chrn[3] = 2;
 
-	// “Ç‚İ‚İƒI[ƒvƒ“
+	// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³
 	if (!fio.Open(path, Fileio::ReadOnly)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒN
+	// ã‚·ãƒ¼ã‚¯
 	if (!fio.Seek(offset)) {
 		fio.Close();
 		return FALSE;
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<18; i++) {
-		// ƒf[ƒ^“Ç‚İ‚İ
+		// ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿
 		if (!fio.Read(buf, sizeof(buf))) {
-			// “r’†‚Ü‚Å’Ç‰Á‚µ‚½•ª‚ğíœ‚·‚é
+			// é€”ä¸­ã¾ã§è¿½åŠ ã—ãŸåˆ†ã‚’å‰Šé™¤ã™ã‚‹
 			ClrSector();
 			fio.Close();
 			return FALSE;
 		}
 
-		// ƒZƒNƒ^ì¬
+		// ã‚»ã‚¯ã‚¿ä½œæˆ
 		chrn[2] = i + 1;
 		sector = new FDISector(TRUE, chrn);
 		sector->Load(buf, sizeof(buf), 0x54, FDD_NOERROR);
 
-		// ƒZƒNƒ^’Ç‰Á
+		// ã‚»ã‚¯ã‚¿è¿½åŠ 
 		AddSector(sector);
 	}
 
-	// ƒNƒ[ƒY
+	// ã‚¯ãƒ­ãƒ¼ã‚º
 	fio.Close();
 
-	// ƒ|ƒWƒVƒ‡ƒ“ŒvZ
+	// ãƒã‚¸ã‚·ãƒ§ãƒ³è¨ˆç®—
 	CalcPos();
 
-	// ‰Šú‰»ok
+	// åˆæœŸåŒ–ok
 	trk.init = TRUE;
 	return TRUE;
 }
 
 //===========================================================================
 //
-//	FDIƒfƒBƒXƒN(2HQ)
+//	FDIãƒ‡ã‚£ã‚¹ã‚¯(2HQ)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2HQ::FDIDisk2HQ(int index, FDI *fdi) : FDIDisk(index, fdi)
 {
-	// IDİ’è
+	// IDè¨­å®š
 	disk.id = MAKEID('2', 'H', 'Q', ' ');
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDIDisk2HQ::~FDIDisk2HQ()
@@ -7601,19 +7601,19 @@ FDIDisk2HQ::~FDIDisk2HQ()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x2400)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x2400)
 		offset = track->GetTrack();
 		offset *= 0x2400;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 		disk.head[i] = NULL;
 	}
@@ -7621,7 +7621,7 @@ FDIDisk2HQ::~FDIDisk2HQ()
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HQ::Open(const Filepath& path, DWORD offset)
@@ -7637,23 +7637,23 @@ BOOL FASTCALL FDIDisk2HQ::Open(const Filepath& path, DWORD offset)
 	ASSERT(!GetHead(0));
 	ASSERT(!GetHead(1));
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒI[ƒvƒ“‚Å‚«‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ã‚ªãƒ¼ãƒ—ãƒ³ã§ãã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	if (!fio.Open(path, Fileio::ReadWrite)) {
-		// “Ç‚İ‚İƒI[ƒvƒ“‚ğ‚İ‚é
+		// èª­ã¿è¾¼ã¿ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		if (!fio.Open(path, Fileio::ReadOnly)) {
 			return FALSE;
 		}
 
-		// “Ç‚İ‚İ‚Í‰Â”\
+		// èª­ã¿è¾¼ã¿ã¯å¯èƒ½
 		disk.writep = TRUE;
 		disk.readonly = TRUE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ƒTƒCƒY‚ª1474560‚Å‚ ‚é‚±‚Æ‚ğŠm‚©‚ß‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚µã‚¤ã‚ºãŒ1474560ã§ã‚ã‚‹ã“ã¨ã‚’ç¢ºã‹ã‚ã‚‹
 	size = fio.GetFileSize();
 	if (size != 0x168000) {
 		fio.Close();
@@ -7661,26 +7661,26 @@ BOOL FASTCALL FDIDisk2HQ::Open(const Filepath& path, DWORD offset)
 	}
 	fio.Close();
 
-	// ƒpƒXAƒIƒtƒZƒbƒg‚ğ‹L‰¯
+	// ãƒ‘ã‚¹ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜æ†¶
 	disk.path = path;
 	disk.offset = offset;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// ƒgƒ‰ƒbƒN‚ğì¬(0`79ƒVƒŠƒ“ƒ_‚Ü‚ÅA80*2ƒgƒ‰ƒbƒN)
+	// ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆ(0ï½79ã‚·ãƒªãƒ³ãƒ€ã¾ã§ã€80*2ãƒˆãƒ©ãƒƒã‚¯)
 	for (i=0; i<160; i++) {
 		track = new FDITrack2HQ(this, i);
 		AddTrack(track);
 	}
 
-	// I—¹
+	// çµ‚äº†
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN
+//	ã‚·ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDIDisk2HQ::Seek(int c)
@@ -7692,48 +7692,48 @@ void FASTCALL FDIDisk2HQ::Seek(int c)
 	ASSERT(this);
 	ASSERT((c >= 0) && (c < 82));
 
-	// ƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = (FDITrack2HQ*)GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x2400)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x2400)
 		offset = track->GetTrack();
 		offset *= 0x2400;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		track->Save(disk.path, offset);
 	}
 
-	// c‚Í79‚Ü‚Å‹–‰ÂB”ÍˆÍŠO‚Å‚ ‚ê‚Îhead[i]=NULL‚Æ‚·‚é
+	// cã¯79ã¾ã§è¨±å¯ã€‚ç¯„å›²å¤–ã§ã‚ã‚Œã°head[i]=NULLã¨ã™ã‚‹
 	if ((c < 0) || (c > 79)) {
 		disk.head[0] = NULL;
 		disk.head[1] = NULL;
 		return;
 	}
 
-	// ŠY“–‚·‚éƒgƒ‰ƒbƒN‚ğŒŸõ‚µAƒ[ƒh
+	// è©²å½“ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢ã—ã€ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ğŒŸõ
+		// ãƒˆãƒ©ãƒƒã‚¯ã‚’æ¤œç´¢
 		track = (FDITrack2HQ*)Search(c * 2 + i);
 		ASSERT(track);
 		disk.head[i] = track;
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x2400)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x2400)
 		offset = track->GetTrack();
 		offset *= 0x2400;
 
-		// ƒ[ƒh
+		// ãƒ­ãƒ¼ãƒ‰
 		track->Load(disk.path, offset);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	V‹KƒfƒBƒXƒNì¬
+//	æ–°è¦ãƒ‡ã‚£ã‚¹ã‚¯ä½œæˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HQ::Create(const Filepath& path, const option_t *opt)
@@ -7746,63 +7746,63 @@ BOOL FASTCALL FDIDisk2HQ::Create(const Filepath& path, const option_t *opt)
 	ASSERT(this);
 	ASSERT(opt);
 
-	// •¨—ƒtƒH[ƒ}ƒbƒg‚Í2HQ‚Ì‚İ‹–‰Â
+	// ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã¯2HQã®ã¿è¨±å¯
 	if (opt->phyfmt != FDI_2HQ) {
 		return FALSE;
 	}
 
-	// ƒtƒ@ƒCƒ‹ì¬‚ğ‚İ‚é
+	// ãƒ•ã‚¡ã‚¤ãƒ«ä½œæˆã‚’è©¦ã¿ã‚‹
 	if (!fio.Open(path, Fileio::WriteOnly)) {
 		return FALSE;
 	}
 
-	// ‘‚«‚İ‰Â”\‚Æ‚µ‚Ä‰Šú‰»
+	// æ›¸ãè¾¼ã¿å¯èƒ½ã¨ã—ã¦åˆæœŸåŒ–
 	disk.writep = FALSE;
 	disk.readonly = FALSE;
 
-	// ƒpƒX–¼AƒIƒtƒZƒbƒg‚ğ‹L˜^
+	// ãƒ‘ã‚¹åã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’è¨˜éŒ²
 	disk.path = path;
 	disk.offset = 0;
 
-	// ƒfƒBƒXƒN–¼‚Íƒtƒ@ƒCƒ‹–¼{Šg’£q‚Æ‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯åã¯ãƒ•ã‚¡ã‚¤ãƒ«åï¼‹æ‹¡å¼µå­ã¨ã™ã‚‹
 	strcpy(disk.name, path.GetShort());
 
-	// 0`159‚ÉŒÀ‚èAƒgƒ‰ƒbƒN‚ğì¬‚µ‚Ä•¨—ƒtƒH[ƒ}ƒbƒg
+	// 0ï½159ã«é™ã‚Šã€ãƒˆãƒ©ãƒƒã‚¯ã‚’ä½œæˆã—ã¦ç‰©ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	for (i=0; i<160; i++) {
 		track = new FDITrack2HQ(this, i);
 		track->Create(opt->phyfmt);
 		AddTrack(track);
 	}
 
-	// ˜_—ƒtƒH[ƒ}ƒbƒg
+	// è«–ç†ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	FDIDisk::Create(path, opt);
 
-	// ‘‚«‚İƒ‹[ƒv
+	// æ›¸ãè¾¼ã¿ãƒ«ãƒ¼ãƒ—
 	offset = 0;
 	for (i=0; i<160; i++) {
-		// ƒgƒ‰ƒbƒNæ“¾
+		// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 		track = (FDITrack2HQ*)Search(i);
 		ASSERT(track);
 		ASSERT(track->IsChanged());
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(&fio, offset)) {
 			fio.Close();
 			return FALSE;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		offset += (0x200 * 18);
 	}
 
-	// ¬Œ÷
+	// æˆåŠŸ
 	fio.Close();
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒ‰ƒbƒVƒ…
+//	ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDIDisk2HQ::Flush()
@@ -7813,19 +7813,19 @@ BOOL FASTCALL FDIDisk2HQ::Flush()
 	DWORD offset;
 	FDITrack *track;
 
-	// ÅŒã‚Ìƒgƒ‰ƒbƒNƒf[ƒ^‚ğ‘‚«‚Ş
+	// æœ€å¾Œã®ãƒˆãƒ©ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	for (i=0; i<2; i++) {
-		// ƒgƒ‰ƒbƒN‚ª‚ ‚é‚©
+		// ãƒˆãƒ©ãƒƒã‚¯ãŒã‚ã‚‹ã‹
 		track = GetHead(i);
 		if (!track) {
 			continue;
 		}
 
-		// ƒgƒ‰ƒbƒNƒiƒ“ƒo‚©‚çAƒIƒtƒZƒbƒg‚ğZo(x0x2400)
+		// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒã‹ã‚‰ã€ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’ç®—å‡º(x0x2400)
 		offset = track->GetTrack();
 		offset *= 0x2400;
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (!track->Save(disk.path, offset)) {
 			return FALSE;
 		}

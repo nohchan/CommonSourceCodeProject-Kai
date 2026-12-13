@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒXƒ^ƒeƒBƒbƒNRAM ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¹ã‚¿ãƒ†ã‚£ãƒƒã‚¯RAM ]
 //
 //---------------------------------------------------------------------------
 
@@ -21,27 +21,27 @@
 
 //===========================================================================
 //
-//	ƒXƒ^ƒeƒBƒbƒNRAM
+//	ã‚¹ã‚¿ãƒ†ã‚£ãƒƒã‚¯RAM
 //
 //===========================================================================
 //#define SRAM_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 SRAM::SRAM(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'R', 'A', 'M');
 	dev.desc = "Static RAM";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xed0000;
 	memdev.last = 0xedffff;
 
-	// ‚»‚Ì‘¼‰Šú‰»
+	// ãã®ä»–åˆæœŸåŒ–
 	sram_size = 16;
 	write_en = FALSE;
 	mem_sync = TRUE;
@@ -50,7 +50,7 @@ SRAM::SRAM(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SRAM::Init()
@@ -61,26 +61,26 @@ BOOL FASTCALL SRAM::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	memset(sram, 0xff, sizeof(sram));
 
-	// ƒpƒXì¬A“Ç‚İ‚İ
+	// ãƒ‘ã‚¹ä½œæˆã€èª­ã¿è¾¼ã¿
 	sram_path.SysFile(Filepath::SRAM);
 	fio.Load(sram_path, sram, sizeof(sram));
 
-	// ƒGƒ“ƒfƒBƒAƒ“”½“]
+	// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³åè»¢
 	for (i=0; i<sizeof(sram); i+=2) {
 		data = sram[i];
 		sram[i] = sram[i + 1];
 		sram[i + 1] = data;
 	}
 
-	// •ÏX‚È‚µ
+	// å¤‰æ›´ãªã—
 	ASSERT(!changed);
 
 	return TRUE;
@@ -88,7 +88,7 @@ BOOL FASTCALL SRAM::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::Cleanup()
@@ -99,26 +99,26 @@ void FASTCALL SRAM::Cleanup()
 
 	ASSERT(this);
 
-	// •ÏX‚ ‚ê‚Î
+	// å¤‰æ›´ã‚ã‚Œã°
 	if (changed) {
-		// ƒGƒ“ƒfƒBƒAƒ“”½“]
+		// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³åè»¢
 		for (i=0; i<sizeof(sram); i+=2) {
 			data = sram[i];
 			sram[i] = sram[i + 1];
 			sram[i + 1] = data;
 		}
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		fio.Save(sram_path, sram, sram_size << 10);
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::Reset()
@@ -126,15 +126,15 @@ void FASTCALL SRAM::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ‘‚«‚İ‹Ö~‚É‰Šú‰»
+	// æ›¸ãè¾¼ã¿ç¦æ­¢ã«åˆæœŸåŒ–
 	write_en = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SRAM::Save(Fileio *fio, int /*ver*/)
@@ -143,24 +143,24 @@ BOOL FASTCALL SRAM::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// SRAMƒTƒCƒY
+	// SRAMã‚µã‚¤ã‚º
 	if (!fio->Write(&sram_size, sizeof(sram_size))) {
 		return FALSE;
 	}
 
-	// SRAM–{‘Ì(64KB‚Ü‚Æ‚ß‚Ä)
+	// SRAMæœ¬ä½“(64KBã¾ã¨ã‚ã¦)
 	if (!fio->Write(&sram, sizeof(sram))) {
 		return FALSE;
 	}
 
-	// ‘‚«‚İ‹–‰Âƒtƒ‰ƒO
+	// æ›¸ãè¾¼ã¿è¨±å¯ãƒ•ãƒ©ã‚°
 	if (!fio->Write(&write_en, sizeof(write_en))) {
 		return FALSE;
 	}
 
-	// “¯Šúƒtƒ‰ƒO
+	// åŒæœŸãƒ•ãƒ©ã‚°
 	if (!fio->Write(&mem_sync, sizeof(mem_sync))) {
 		return FALSE;
 	}
@@ -170,7 +170,7 @@ BOOL FASTCALL SRAM::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SRAM::Load(Fileio *fio, int /*ver*/)
@@ -181,9 +181,9 @@ BOOL FASTCALL SRAM::Load(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒoƒbƒtƒ@Šm•Û
+	// ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	try {
 		buf = new BYTE[sizeof(sram)];
 	}
@@ -194,34 +194,34 @@ BOOL FASTCALL SRAM::Load(Fileio *fio, int /*ver*/)
 		return FALSE;
 	}
 
-	// SRAMƒTƒCƒY
+	// SRAMã‚µã‚¤ã‚º
 	if (!fio->Read(&sram_size, sizeof(sram_size))) {
 		delete[] buf;
 		return FALSE;
 	}
 
-	// SRAM–{‘Ì(64KB‚Ü‚Æ‚ß‚Ä)
+	// SRAMæœ¬ä½“(64KBã¾ã¨ã‚ã¦)
 	if (!fio->Read(buf, sizeof(sram))) {
 		delete[] buf;
 		return FALSE;
 	}
 
-	// ”äŠr‚Æ“]‘—
+	// æ¯”è¼ƒã¨è»¢é€
 	if (memcmp(sram, buf, sizeof(sram)) != 0) {
 		memcpy(sram, buf, sizeof(sram));
 		changed = TRUE;
 	}
 
-	// æ‚Éƒoƒbƒtƒ@‰ğ•ú
+	// å…ˆã«ãƒãƒƒãƒ•ã‚¡è§£æ”¾
 	delete[] buf;
 	buf = NULL;
 
-	// ‘‚«‚İ‹–‰Âƒtƒ‰ƒO
+	// æ›¸ãè¾¼ã¿è¨±å¯ãƒ•ãƒ©ã‚°
 	if (!fio->Read(&write_en, sizeof(write_en))) {
 		return FALSE;
 	}
 
-	// “¯Šúƒtƒ‰ƒO
+	// åŒæœŸãƒ•ãƒ©ã‚°
 	if (!fio->Read(&mem_sync, sizeof(mem_sync))) {
 		return FALSE;
 	}
@@ -231,7 +231,7 @@ BOOL FASTCALL SRAM::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::ApplyCfg(const Config *config)
@@ -240,32 +240,32 @@ void FASTCALL SRAM::ApplyCfg(const Config *config)
 	ASSERT(config);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// SRAMƒTƒCƒY
+	// SRAMã‚µã‚¤ã‚º
 	if (config->sram_64k) {
 		sram_size = 64;
 #if defined(SRAM_LOG)
-		LOG0(Log::Detail, "ƒƒ‚ƒŠƒTƒCƒY 64KB");
+		LOG0(Log::Detail, "ãƒ¡ãƒ¢ãƒªã‚µã‚¤ã‚º 64KB");
 #endif	// SRAM_LOG
 	}
 	else {
 		sram_size = 16;
 	}
 
-	// ƒƒ‚ƒŠƒXƒCƒbƒ`‘‚«‚İ
+	// ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒæ›¸ãè¾¼ã¿
 	mem_sync = config->ram_sramsync;
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -281,7 +281,7 @@ void FASTCALL SRAM::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SRAM::ReadByte(DWORD addr)
@@ -292,27 +292,27 @@ DWORD FASTCALL SRAM::ReadByte(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr -= memdev.first;
 	size = (DWORD)(sram_size << 10);
 
-	// –¢À‘•ƒ`ƒFƒbƒN
+	// æœªå®Ÿè£…ãƒã‚§ãƒƒã‚¯
 	if (size <= addr) {
-		// ƒoƒXƒGƒ‰[
+		// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 		cpu->BusErr(memdev.first + addr, TRUE);
 		return 0xff;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// “Ç‚İ‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+	// èª­ã¿è¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 	return (DWORD)sram[addr ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SRAM::ReadWord(DWORD addr)
@@ -324,27 +324,27 @@ DWORD FASTCALL SRAM::ReadWord(DWORD addr)
 	ASSERT((addr & 1) == 0);
 	ASSERT_DIAG();
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr -= memdev.first;
 	size = (DWORD)(sram_size << 10);
 
-	// –¢À‘•ƒ`ƒFƒbƒN
+	// æœªå®Ÿè£…ãƒã‚§ãƒƒã‚¯
 	if (size <= addr) {
-		// ƒoƒXƒGƒ‰[
+		// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 		cpu->BusErr(memdev.first + addr, TRUE);
 		return 0xff;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// “Ç‚İ‚İ(ƒGƒ“ƒfƒBƒAƒ“‚É’ˆÓ)
+	// èª­ã¿è¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã«æ³¨æ„)
 	return (DWORD)(*(WORD *)&sram[addr]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::WriteByte(DWORD addr, DWORD data)
@@ -356,40 +356,40 @@ void FASTCALL SRAM::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr -= memdev.first;
 	size = (DWORD)(sram_size << 10);
 
-	// –¢À‘•ƒ`ƒFƒbƒN
+	// æœªå®Ÿè£…ãƒã‚§ãƒƒã‚¯
 	if (size <= addr) {
-		// ƒoƒXƒGƒ‰[
+		// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 		cpu->BusErr(memdev.first + addr, FALSE);
 		return;
 	}
 
-	// ‘‚«‚İ‰Â”\ƒ`ƒFƒbƒN
+	// æ›¸ãè¾¼ã¿å¯èƒ½ãƒã‚§ãƒƒã‚¯
 	if (!write_en) {
-		LOG1(Log::Warning, "‘‚«‚İ‹Ö~ $%06X", memdev.first + addr);
+		LOG1(Log::Warning, "æ›¸ãè¾¼ã¿ç¦æ­¢ $%06X", memdev.first + addr);
 		return;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒAƒhƒŒƒX$09‚É$00 or $10‚ª‘‚«‚Ü‚ê‚éê‡Aƒƒ‚ƒŠƒXƒCƒbƒ`©“®XV‚Å‚ ‚ê‚ÎƒXƒLƒbƒv‚³‚¹‚é
-	// (ƒŠƒZƒbƒg‚ÉMemory::Reset‚©‚ç‘‚«‚Ü‚ê‚Ä‚¢‚é‚½‚ßAã‘‚«‚É‚æ‚é”j‰ó‚ğ–h‚®)
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹$09ã«$00 or $10ãŒæ›¸ãè¾¼ã¾ã‚Œã‚‹å ´åˆã€ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè‡ªå‹•æ›´æ–°ã§ã‚ã‚Œã°ã‚¹ã‚­ãƒƒãƒ—ã•ã›ã‚‹
+	// (ãƒªã‚»ãƒƒãƒˆæ™‚ã«Memory::Resetã‹ã‚‰æ›¸ãè¾¼ã¾ã‚Œã¦ã„ã‚‹ãŸã‚ã€ä¸Šæ›¸ãã«ã‚ˆã‚‹ç ´å£Šã‚’é˜²ã)
 	if ((addr == 0x09) && (data == 0x10)) {
 		if (cpu->GetPC() == 0xff03a8) {
 			if (mem_sync) {
-				LOG2(Log::Warning, "ƒXƒCƒbƒ`•ÏX—}§ $%06X <- $%02X", memdev.first + addr, data);
+				LOG2(Log::Warning, "ã‚¹ã‚¤ãƒƒãƒå¤‰æ›´æŠ‘åˆ¶ $%06X <- $%02X", memdev.first + addr, data);
 				return;
 			}
 		}
 	}
 
-	// ‘‚«‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+	// æ›¸ãè¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 	if (addr < 0x100) {
-		LOG2(Log::Detail, "ƒƒ‚ƒŠƒXƒCƒbƒ`•ÏX $%06X <- $%02X", memdev.first + addr, data);
+		LOG2(Log::Detail, "ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒå¤‰æ›´ $%06X <- $%02X", memdev.first + addr, data);
 	}
 	if (sram[addr ^ 1] != (BYTE)data) {
 		sram[addr ^ 1] = (BYTE)data;
@@ -399,7 +399,7 @@ void FASTCALL SRAM::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::WriteWord(DWORD addr, DWORD data)
@@ -412,29 +412,29 @@ void FASTCALL SRAM::WriteWord(DWORD addr, DWORD data)
 	ASSERT(data < 0x10000);
 	ASSERT_DIAG();
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr -= memdev.first;
 	size = (DWORD)(sram_size << 10);
 
-	// –¢À‘•ƒ`ƒFƒbƒN
+	// æœªå®Ÿè£…ãƒã‚§ãƒƒã‚¯
 	if (size <= addr) {
-		// ƒoƒXƒGƒ‰[
+		// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 		cpu->BusErr(memdev.first + addr, FALSE);
 		return;
 	}
 
-	// ‘‚«‚İ‰Â”\ƒ`ƒFƒbƒN
+	// æ›¸ãè¾¼ã¿å¯èƒ½ãƒã‚§ãƒƒã‚¯
 	if (!write_en) {
-		LOG1(Log::Warning, "‘‚«‚İ‹Ö~ $%06X", memdev.first + addr);
+		LOG1(Log::Warning, "æ›¸ãè¾¼ã¿ç¦æ­¢ $%06X", memdev.first + addr);
 		return;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ‘‚«‚İ(ƒGƒ“ƒfƒBƒAƒ“‚É’ˆÓ)
+	// æ›¸ãè¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã«æ³¨æ„)
 	if (addr < 0x100) {
-		LOG2(Log::Detail, "ƒƒ‚ƒŠƒXƒCƒbƒ`•ÏX $%06X <- $%04X", memdev.first + addr, data);
+		LOG2(Log::Detail, "ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒå¤‰æ›´ $%06X <- $%04X", memdev.first + addr, data);
 	}
 	if (*(WORD *)&sram[addr] != (WORD)data) {
 		*(WORD *)&sram[addr] = (WORD)data;
@@ -444,7 +444,7 @@ void FASTCALL SRAM::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SRAM::ReadOnly(DWORD addr) const
@@ -455,22 +455,22 @@ DWORD FASTCALL SRAM::ReadOnly(DWORD addr) const
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr -= memdev.first;
 	size = (DWORD)(sram_size << 10);
 
-	// –¢À‘•ƒ`ƒFƒbƒN
+	// æœªå®Ÿè£…ãƒã‚§ãƒƒã‚¯
 	if (size <= addr) {
 		return 0xff;
 	}
 
-	// “Ç‚İ‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+	// èª­ã¿è¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 	return (DWORD)sram[addr ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	SRAMƒAƒhƒŒƒXæ“¾
+//	SRAMã‚¢ãƒ‰ãƒ¬ã‚¹å–å¾—
 //
 //---------------------------------------------------------------------------
 const BYTE* FASTCALL SRAM::GetSRAM() const
@@ -483,7 +483,7 @@ const BYTE* FASTCALL SRAM::GetSRAM() const
 
 //---------------------------------------------------------------------------
 //
-//	SRAMƒTƒCƒYæ“¾
+//	SRAMã‚µã‚¤ã‚ºå–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL SRAM::GetSize() const
@@ -496,7 +496,7 @@ int FASTCALL SRAM::GetSize() const
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹–‰Â
+//	æ›¸ãè¾¼ã¿è¨±å¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::WriteEnable(BOOL enable)
@@ -507,16 +507,16 @@ void FASTCALL SRAM::WriteEnable(BOOL enable)
 	write_en = enable;
 
 	if (write_en) {
-		LOG0(Log::Detail, "SRAM‘‚«‚İ‹–‰Â");
+		LOG0(Log::Detail, "SRAMæ›¸ãè¾¼ã¿è¨±å¯");
 	}
 	else {
-		LOG0(Log::Detail, "SRAM‘‚«‚İ‹Ö~");
+		LOG0(Log::Detail, "SRAMæ›¸ãè¾¼ã¿ç¦æ­¢");
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒ‚ƒŠƒXƒCƒbƒ`İ’è
+//	ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::SetMemSw(DWORD offset, DWORD data)
@@ -526,7 +526,7 @@ void FASTCALL SRAM::SetMemSw(DWORD offset, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	LOG2(Log::Detail, "ƒƒ‚ƒŠƒXƒCƒbƒ`İ’è $%06X <- $%02X", memdev.first + offset, data);
+	LOG2(Log::Detail, "ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè¨­å®š $%06X <- $%02X", memdev.first + offset, data);
 	if (sram[offset ^ 1] != (BYTE)data) {
 		sram[offset ^ 1] = (BYTE)data;
 		changed = TRUE;
@@ -535,7 +535,7 @@ void FASTCALL SRAM::SetMemSw(DWORD offset, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒ‚ƒŠƒXƒCƒbƒ`æ“¾
+//	ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SRAM::GetMemSw(DWORD offset) const
@@ -549,7 +549,7 @@ DWORD FASTCALL SRAM::GetMemSw(DWORD offset) const
 
 //---------------------------------------------------------------------------
 //
-//	‹N“®ƒJƒEƒ“ƒ^XV
+//	èµ·å‹•ã‚«ã‚¦ãƒ³ã‚¿æ›´æ–°
 //
 //---------------------------------------------------------------------------
 void FASTCALL SRAM::UpdateBoot()
@@ -559,19 +559,19 @@ void FASTCALL SRAM::UpdateBoot()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// í‚É•ÏX‚ ‚è
+	// å¸¸ã«å¤‰æ›´ã‚ã‚Š
 	changed = TRUE;
 
-	// ƒ|ƒCƒ“ƒ^İ’è($ED0044)
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š($ED0044)
 	ptr = (WORD *)&sram[0x0044];
 
-	// ƒCƒ“ƒNƒŠƒƒ“ƒg(Low)
+	// ã‚¤ãƒ³ã‚¯ãƒªãƒ¡ãƒ³ãƒˆ(Low)
 	if (ptr[1] != 0xffff) {
 		ptr[1] = (WORD)(ptr[1] + 1);
 		return;
 	}
 
-	// ƒCƒ“ƒNƒŠƒƒ“ƒg(High)
+	// ã‚¤ãƒ³ã‚¯ãƒªãƒ¡ãƒ³ãƒˆ(High)
 	ptr[1] = 0x0000;
 	ptr[0] = WORD(ptr[0] + 1);
 }

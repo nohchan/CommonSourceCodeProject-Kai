@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ SCC(Z8530) ]
 //
 //---------------------------------------------------------------------------
@@ -27,35 +27,35 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 SCC::SCC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'C', 'C', ' ');
 	dev.desc = "SCC (Z8530)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe98000;
 	memdev.last = 0xe99fff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒ[ƒNƒNƒŠƒA(ƒn[ƒhƒEƒFƒAƒŠƒZƒbƒg‚Å‚àˆê•”ó‘Ô‚Íc‚é)
+	// ãƒ¯ãƒ¼ã‚¯ã‚¯ãƒªã‚¢(ãƒãƒ¼ãƒ‰ã‚¦ã‚§ã‚¢ãƒªã‚»ãƒƒãƒˆã§ã‚‚ä¸€éƒ¨çŠ¶æ…‹ã¯æ®‹ã‚‹)
 	memset(&scc, 0, sizeof(scc));
 	scc.ch[0].index = 0;
 	scc.ch[1].index = 1;
@@ -63,11 +63,11 @@ BOOL FASTCALL SCC::Init()
 	scc.vector = -1;
 	clkup = FALSE;
 
-	// ƒ}ƒEƒXæ“¾
+	// ãƒã‚¦ã‚¹å–å¾—
 	mouse = (Mouse*)vm->SearchDevice(MAKEID('M', 'O', 'U', 'S'));
 	ASSERT(mouse);
 
-	// ƒCƒxƒ“ƒg’Ç‰Á
+	// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 	event[0].SetDevice(this);
 	event[0].SetDesc("Channel-A");
 	event[0].SetUser(0);
@@ -84,18 +84,18 @@ BOOL FASTCALL SCC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::Cleanup()
 {
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::Reset()
@@ -103,14 +103,14 @@ void FASTCALL SCC::Reset()
 	int i;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// RESETM†‚É‚æ‚éƒŠƒZƒbƒg(ƒ`ƒƒƒlƒ‹ƒŠƒZƒbƒg‚Æ‚Í•Ê)
+	// RESETä¿¡å·ã«ã‚ˆã‚‹ãƒªã‚»ãƒƒãƒˆ(ãƒãƒ£ãƒãƒ«ãƒªã‚»ãƒƒãƒˆã¨ã¯åˆ¥)
 	ResetSCC(&scc.ch[0]);
 	ResetSCC(&scc.ch[1]);
 	ResetSCC(NULL);
 
-	// ‘¬“x
+	// é€Ÿåº¦
 	for (i=0; i<2; i++ ){
 		scc.ch[i].brgen = FALSE;
 		scc.ch[i].speed = 0;
@@ -120,7 +120,7 @@ void FASTCALL SCC::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::Save(Fileio *fio, int ver)
@@ -128,9 +128,9 @@ BOOL FASTCALL SCC::Save(Fileio *fio, int ver)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(scc_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
@@ -139,7 +139,7 @@ BOOL FASTCALL SCC::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event[0].Save(fio, ver)) {
 		return FALSE;
 	}
@@ -152,7 +152,7 @@ BOOL FASTCALL SCC::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::Load(Fileio *fio, int ver)
@@ -160,9 +160,9 @@ BOOL FASTCALL SCC::Load(Fileio *fio, int ver)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -173,7 +173,7 @@ BOOL FASTCALL SCC::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg
+	// ã‚¤ãƒ™ãƒ³ãƒˆ
 	if (!event[0].Load(fio, ver)) {
 		return FALSE;
 	}
@@ -181,7 +181,7 @@ BOOL FASTCALL SCC::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ‘¬“xÄŒvZ
+	// é€Ÿåº¦å†è¨ˆç®—
 	ClockSCC(&scc.ch[0]);
 	ClockSCC(&scc.ch[1]);
 
@@ -190,21 +190,21 @@ BOOL FASTCALL SCC::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::ApplyCfg(const Config *config)
 {
 	ASSERT(this);
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// SCCƒNƒƒbƒN
+	// SCCã‚¯ãƒ­ãƒƒã‚¯
 	if (clkup != config->scc_clkup) {
-		// ˆá‚Á‚Ä‚¢‚é‚Ì‚Åİ’è‚µ‚Ä
+		// é•ã£ã¦ã„ã‚‹ã®ã§è¨­å®šã—ã¦
 		clkup = config->scc_clkup;
 
-		// ‘¬“xÄŒvZ
+		// é€Ÿåº¦å†è¨ˆç®—
 		ClockSCC(&scc.ch[0]);
 		ClockSCC(&scc.ch[1]);
 	}
@@ -212,7 +212,7 @@ void FASTCALL SCC::ApplyCfg(const Config *config)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadByte(DWORD addr)
@@ -225,20 +225,20 @@ DWORD FASTCALL SCC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 7;
 		addr >>= 1;
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(3);
 
-		// ƒŒƒWƒXƒ^U‚è•ª‚¯
+		// ãƒ¬ã‚¸ã‚¹ã‚¿æŒ¯ã‚Šåˆ†ã‘
 		switch (addr) {
-			// ƒ`ƒƒƒlƒ‹BƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 0:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[1].reg <= 7);
 				if (scc.ch[1].ph) {
 					reg = table[scc.ch[1].reg + 8];
@@ -247,20 +247,20 @@ DWORD FASTCALL SCC::ReadByte(DWORD addr)
 					reg = table[scc.ch[1].reg];
 				}
 
-				// ƒZƒŒƒNƒg•ƒnƒCƒ|ƒCƒ“ƒg
+				// ã‚»ãƒ¬ã‚¯ãƒˆï¼†ãƒã‚¤ãƒã‚¤ãƒ³ãƒˆ
 				scc.ch[1].reg = 0;
 				scc.ch[1].ph = FALSE;
 
-				// ƒf[ƒ^ƒŠ[ƒh
+				// ãƒ‡ãƒ¼ã‚¿ãƒªãƒ¼ãƒ‰
 				return (BYTE)ReadSCC(&scc.ch[1], reg);
 
-			// ƒ`ƒƒƒlƒ‹Bƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 1:
 				return (BYTE)ReadRR8(&scc.ch[1]);
 
-			// ƒ`ƒƒƒlƒ‹AƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 2:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[0].reg <= 7);
 				if (scc.ch[0].ph) {
 					reg = table[scc.ch[0].reg + 8];
@@ -269,30 +269,30 @@ DWORD FASTCALL SCC::ReadByte(DWORD addr)
 					reg = table[scc.ch[0].reg];
 				}
 
-				// ƒZƒŒƒNƒg•ƒnƒCƒ|ƒCƒ“ƒg
+				// ã‚»ãƒ¬ã‚¯ãƒˆï¼†ãƒã‚¤ãƒã‚¤ãƒ³ãƒˆ
 				scc.ch[0].reg = 0;
 				scc.ch[0].ph = FALSE;
 
-				// ƒf[ƒ^ƒŠ[ƒh
+				// ãƒ‡ãƒ¼ã‚¿ãƒªãƒ¼ãƒ‰
 				return (BYTE)ReadSCC(&scc.ch[0], reg);
 
-			// ƒ`ƒƒƒlƒ‹Aƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 3:
 				return (BYTE)ReadRR8(&scc.ch[0]);
 		}
 
-		// ‚±‚±‚É‚Í—ˆ‚È‚¢
+		// ã“ã“ã«ã¯æ¥ãªã„
 		ASSERT(FALSE);
 		return 0xff;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚Í$FF‚ğ•Ô‚·
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯$FFã‚’è¿”ã™
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadWord(DWORD addr)
@@ -306,7 +306,7 @@ DWORD FASTCALL SCC::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteByte(DWORD addr, DWORD data)
@@ -316,73 +316,73 @@ void FASTCALL SCC::WriteByte(DWORD addr, DWORD data)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 7;
 		addr >>= 1;
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(3);
 
-		// ƒŒƒWƒXƒ^U‚è•ª‚¯
+		// ãƒ¬ã‚¸ã‚¹ã‚¿æŒ¯ã‚Šåˆ†ã‘
 		switch (addr) {
-			// ƒ`ƒƒƒlƒ‹BƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 0:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[1].reg <= 7);
 				reg = scc.ch[1].reg;
 				if (scc.ch[1].ph) {
 					reg += 8;
 				}
 
-				// ƒZƒŒƒNƒg•ƒnƒCƒ|ƒCƒ“ƒg
+				// ã‚»ãƒ¬ã‚¯ãƒˆï¼†ãƒã‚¤ãƒã‚¤ãƒ³ãƒˆ
 				scc.ch[1].reg = 0;
 				scc.ch[1].ph = FALSE;
 
-				// ƒf[ƒ^ƒ‰ƒCƒg
+				// ãƒ‡ãƒ¼ã‚¿ãƒ©ã‚¤ãƒˆ
 				WriteSCC(&scc.ch[1], reg, (DWORD)data);
 				return;
 
-			// ƒ`ƒƒƒlƒ‹Bƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 1:
 				WriteWR8(&scc.ch[1], (DWORD)data);
 				return;
 
-			// ƒ`ƒƒƒlƒ‹AƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 2:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[0].reg <= 7);
 				reg = scc.ch[0].reg;
 				if (scc.ch[0].ph) {
 					reg += 8;
 				}
 
-				// ƒZƒŒƒNƒg•ƒnƒCƒ|ƒCƒ“ƒg
+				// ã‚»ãƒ¬ã‚¯ãƒˆï¼†ãƒã‚¤ãƒã‚¤ãƒ³ãƒˆ
 				scc.ch[0].reg = 0;
 				scc.ch[0].ph = FALSE;
 
-				// ƒf[ƒ^ƒ‰ƒCƒg
+				// ãƒ‡ãƒ¼ã‚¿ãƒ©ã‚¤ãƒˆ
 				WriteSCC(&scc.ch[0], reg, (DWORD)data);
 				return;
 
-			// ƒ`ƒƒƒlƒ‹Aƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 3:
 				WriteWR8(&scc.ch[0], (DWORD)data);
 				return;
 		}
 
-		// ‚±‚±‚É‚Í—ˆ‚È‚¢
+		// ã“ã“ã«ã¯æ¥ãªã„
 		ASSERT(FALSE);
 		return;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWord(DWORD addr, DWORD data)
@@ -396,7 +396,7 @@ void FASTCALL SCC::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadOnly(DWORD addr) const
@@ -409,17 +409,17 @@ DWORD FASTCALL SCC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 7;
 		addr >>= 1;
 
-		// ƒŒƒWƒXƒ^U‚è•ª‚¯
+		// ãƒ¬ã‚¸ã‚¹ã‚¿æŒ¯ã‚Šåˆ†ã‘
 		switch (addr) {
-			// ƒ`ƒƒƒlƒ‹BƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 0:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[1].reg <= 7);
 				if (scc.ch[1].ph) {
 					reg = table[scc.ch[1].reg + 8];
@@ -428,16 +428,16 @@ DWORD FASTCALL SCC::ReadOnly(DWORD addr) const
 					reg = table[scc.ch[1].reg];
 				}
 
-				// ƒf[ƒ^ƒŠ[ƒh
+				// ãƒ‡ãƒ¼ã‚¿ãƒªãƒ¼ãƒ‰
 				return (BYTE)ROSCC(&scc.ch[1], reg);
 
-			// ƒ`ƒƒƒlƒ‹Bƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Bãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 1:
 				return (BYTE)ROSCC(&scc.ch[1], 8);
 
-			// ƒ`ƒƒƒlƒ‹AƒRƒ}ƒ“ƒhƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aã‚³ãƒãƒ³ãƒ‰ãƒãƒ¼ãƒˆ
 			case 2:
-				// ƒŒƒWƒXƒ^Œˆ’è
+				// ãƒ¬ã‚¸ã‚¹ã‚¿æ±ºå®š
 				ASSERT(scc.ch[0].reg <= 7);
 				if (scc.ch[0].ph) {
 					reg = table[scc.ch[0].reg + 8];
@@ -446,26 +446,26 @@ DWORD FASTCALL SCC::ReadOnly(DWORD addr) const
 					reg = table[scc.ch[0].reg];
 				}
 
-				// ƒf[ƒ^ƒŠ[ƒh
+				// ãƒ‡ãƒ¼ã‚¿ãƒªãƒ¼ãƒ‰
 				return (BYTE)ROSCC(&scc.ch[0], reg);
 
-			// ƒ`ƒƒƒlƒ‹Aƒf[ƒ^ƒ|[ƒg
+			// ãƒãƒ£ãƒãƒ«Aãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆ
 			case 3:
 				return (BYTE)ROSCC(&scc.ch[0], 8);
 		}
 
-		// ‚±‚±‚É‚Í—ˆ‚È‚¢
+		// ã“ã“ã«ã¯æ¥ãªã„
 		ASSERT(FALSE);
 		return 0xff;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚Í$FF‚ğ•Ô‚·
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯$FFã‚’è¿”ã™
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::GetSCC(scc_t *buffer) const
@@ -473,26 +473,26 @@ void FASTCALL SCC::GetSCC(scc_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = scc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒ[ƒNæ“¾
+//	å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å–å¾—
 //
 //---------------------------------------------------------------------------
 const SCC::scc_t* FASTCALL SCC::GetWork() const
 {
 	ASSERT(this);
 
-	// “à•”ƒ[ƒN‚ğ•Ô‚·
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’è¿”ã™
 	return (const scc_t*)&scc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒxƒNƒ^æ“¾
+//	ãƒ™ã‚¯ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::GetVector(int type) const
@@ -502,15 +502,15 @@ DWORD FASTCALL SCC::GetVector(int type) const
 	ASSERT(this);
 	ASSERT((type >= 0) && (type < 8));
 
-	// NV=1‚È‚çA0ŒÅ’è
+	// NV=1ãªã‚‰ã€0å›ºå®š
 	if (scc.nv) {
 		return 0;
 	}
 
-	// Šî€ƒxƒNƒ^‚ğİ’è
+	// åŸºæº–ãƒ™ã‚¯ã‚¿ã‚’è¨­å®š
 	vector = scc.vbase;
 
-	// bit3-1‚©Abit6-4‚©
+	// bit3-1ã‹ã€bit6-4ã‹
 	if (scc.vis) {
 		if (scc.shsl) {
 			// bit6-4
@@ -529,7 +529,7 @@ DWORD FASTCALL SCC::GetVector(int type) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ`ƒƒƒlƒ‹ƒŠƒZƒbƒg
+//	ãƒãƒ£ãƒãƒ«ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::ResetSCC(ch_t *p)
@@ -538,10 +538,10 @@ void FASTCALL SCC::ResetSCC(ch_t *p)
 
 	ASSERT(this);
 
-	// NULL‚ğ—^‚¦‚é‚Æƒn[ƒhƒEƒFƒAƒŠƒZƒbƒg
+	// NULLã‚’ä¸ãˆã‚‹ã¨ãƒãƒ¼ãƒ‰ã‚¦ã‚§ã‚¢ãƒªã‚»ãƒƒãƒˆ
 	if (p == NULL) {
 #if defined(SCC_LOG)
-		LOG0(Log::Normal, "ƒn[ƒhƒEƒFƒAƒŠƒZƒbƒg");
+		LOG0(Log::Normal, "ãƒãƒ¼ãƒ‰ã‚¦ã‚§ã‚¢ãƒªã‚»ãƒƒãƒˆ");
 #endif	// SCC_LOG
 
 		// WR9
@@ -554,7 +554,7 @@ void FASTCALL SCC::ResetSCC(ch_t *p)
 	}
 
 #if defined(SCC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒŠƒZƒbƒg", p->index);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒªã‚»ãƒƒãƒˆ", p->index);
 #endif	// SCC_LOG
 
 	// RR0
@@ -613,16 +613,16 @@ void FASTCALL SCC::ResetSCC(ch_t *p)
 	p->dcdie = TRUE;
 	p->zcie = FALSE;
 
-	// óMFIFO
+	// å—ä¿¡FIFO
 	p->rxfifo = 0;
 
-	// óMƒoƒbƒtƒ@
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 	p->rxnum = 0;
 	p->rxread = 0;
 	p->rxwrite = 0;
 	p->rxtotal = 0;
 
-	// ‘—Mƒoƒbƒtƒ@
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡
 	p->txnum = 0;
 	p->txread = 0;
 	p->txwrite = 0;
@@ -630,13 +630,13 @@ void FASTCALL SCC::ResetSCC(ch_t *p)
 	p->txtotal = 0;
 	p->txwait = FALSE;
 
-	// Š„‚è‚İ
+	// å‰²ã‚Šè¾¼ã¿
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ`ƒƒƒlƒ‹“Ç‚İo‚µ
+//	ãƒãƒ£ãƒãƒ«èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadSCC(ch_t *p, DWORD reg)
@@ -647,49 +647,49 @@ DWORD FASTCALL SCC::ReadSCC(ch_t *p, DWORD reg)
 
 
 #if defined(SCC_LOG)
-	LOG2(Log::Normal, "ƒ`ƒƒƒlƒ‹%d“Ç‚İo‚µ R%d", p->index, reg);
+	LOG2(Log::Normal, "ãƒãƒ£ãƒãƒ«%dèª­ã¿å‡ºã— R%d", p->index, reg);
 #endif	// SCC_LOG
 
 	switch (reg) {
-		// RR0 - Šg’£ƒXƒe[ƒ^ƒX
+		// RR0 - æ‹¡å¼µã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 		case 0:
 			return ReadRR0(p);
 
-		// RR1 - ƒXƒyƒVƒƒƒ‹RxƒRƒ“ƒfƒBƒVƒ‡ƒ“
+		// RR1 - ã‚¹ãƒšã‚·ãƒ£ãƒ«Rxã‚³ãƒ³ãƒ‡ã‚£ã‚·ãƒ§ãƒ³
 		case 1:
 			return ReadRR1(p);
 
-		// RR2 - ƒxƒNƒ^
+		// RR2 - ãƒ™ã‚¯ã‚¿
 		case 2:
 			return ReadRR2(p);
 
-		// RR3 - Š„‚è‚İƒyƒ“ƒfƒBƒ“ƒO
+		// RR3 - å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°
 		case 3:
 			return ReadRR3(p);
 
-		// RR8 - óMƒf[ƒ^
+		// RR8 - å—ä¿¡ãƒ‡ãƒ¼ã‚¿
 		case 8:
 			return ReadRR8(p);
 
-		// RR10 - SDLCƒ‹[ƒvƒ‚[ƒh
+		// RR10 - SDLCãƒ«ãƒ¼ãƒ—ãƒ¢ãƒ¼ãƒ‰
 		case 10:
 			return 0;
 
-		// RR12 - ƒ{[ƒŒ[ƒg‰ºˆÊ
+		// RR12 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸‹ä½
 		case 12:
 			return p->tc;
 
-		// RR13 - ƒ{[ƒŒ[ƒgãˆÊ
+		// RR13 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸Šä½
 		case 13:
 			return (p->tc >> 8);
 
-		// RR15 - ŠO•”ƒXƒe[ƒ^ƒXŠ„‚è‚İ§Œä
+		// RR15 - å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å‰²ã‚Šè¾¼ã¿åˆ¶å¾¡
 		case 15:
 			return ReadRR15(p);
 	}
 
 #if defined(SCC_LOG)
-	LOG1(Log::Normal, "–¢À‘•ƒŒƒWƒXƒ^“Ç‚İo‚µ R%d", reg);
+	LOG1(Log::Normal, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã— R%d", reg);
 #endif	// SCC_LOG
 
 	return 0xff;
@@ -697,7 +697,7 @@ DWORD FASTCALL SCC::ReadSCC(ch_t *p, DWORD reg)
 
 //---------------------------------------------------------------------------
 //
-//	RR0“Ç‚İo‚µ
+//	RR0èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR0(const ch_t *p) const
@@ -708,48 +708,48 @@ DWORD FASTCALL SCC::ReadRR0(const ch_t *p) const
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	data = 0;
 
-	// bit7 : Break/AbortƒXƒe[ƒ^ƒX
+	// bit7 : Break/Abortã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->ba) {
 		data |= 0x80;
 	}
 
-	// bit6 : ‘—MƒAƒ“ƒ_[ƒ‰ƒ“ƒXƒe[ƒ^ƒX
+	// bit6 : é€ä¿¡ã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->tu) {
 		data |= 0x40;
 	}
 
-	// bit5 : CTSƒXƒe[ƒ^ƒX
+	// bit5 : CTSã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->cts) {
 		data |= 0x20;
 	}
 
-	// bit5 : Sync/HuntƒXƒe[ƒ^ƒX
+	// bit5 : Sync/Huntã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->sync) {
 		data |= 0x10;
 	}
 
-	// bit3 : DCDƒXƒe[ƒ^ƒX
+	// bit3 : DCDã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->dcd) {
 		data |= 0x08;
 	}
 
-	// bit2 : ‘—Mƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒBƒXƒe[ƒ^ƒX
+	// bit2 : é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (!p->txwait) {
-		// ‘—MƒEƒFƒCƒg‚Íí‚Éƒoƒbƒtƒ@ƒtƒ‹
+		// é€ä¿¡ã‚¦ã‚§ã‚¤ãƒˆæ™‚ã¯å¸¸ã«ãƒãƒƒãƒ•ã‚¡ãƒ•ãƒ«
 		if (!p->tdf) {
 			data |= 0x04;
 		}
 	}
 
-	// bit1 : ƒ[ƒƒJƒEƒ“ƒgƒXƒe[ƒ^ƒX
+	// bit1 : ã‚¼ãƒ­ã‚«ã‚¦ãƒ³ãƒˆã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->zc) {
 		data |= 0x02;
 	}
 
-	// bit0 : óMƒoƒbƒtƒ@—LŒøƒXƒe[ƒ^ƒX
+	// bit0 : å—ä¿¡ãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	if (p->rxfifo > 0) {
 		data |= 0x01;
 	}
@@ -759,7 +759,7 @@ DWORD FASTCALL SCC::ReadRR0(const ch_t *p) const
 
 //---------------------------------------------------------------------------
 //
-//	RR1“Ç‚İo‚µ
+//	RR1èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR1(const ch_t *p) const
@@ -770,25 +770,25 @@ DWORD FASTCALL SCC::ReadRR1(const ch_t *p) const
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	data = 0x06;
 
-	// bit6 : ƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[
+	// bit6 : ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (p->framing) {
 		data |= 0x40;
 	}
 
-	// bit5 : ƒI[ƒo[ƒ‰ƒ“ƒGƒ‰[
+	// bit5 : ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³ã‚¨ãƒ©ãƒ¼
 	if (p->overrun) {
 		data |= 0x20;
 	}
 
-	// bit4 : ƒpƒŠƒeƒBƒGƒ‰[
+	// bit4 : ãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼
 	if (p->parerr) {
 		data |= 0x10;
 	}
 
-	// bit0 : ‘—MŠ®—¹
+	// bit0 : é€ä¿¡å®Œäº†
 	if (p->txsent) {
 		data |= 0x01;
 	}
@@ -798,7 +798,7 @@ DWORD FASTCALL SCC::ReadRR1(const ch_t *p) const
 
 //---------------------------------------------------------------------------
 //
-//	RR2“Ç‚İo‚µ
+//	RR2èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR2(ch_t *p)
@@ -809,22 +809,22 @@ DWORD FASTCALL SCC::ReadRR2(ch_t *p)
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ƒ`ƒƒƒlƒ‹”»•Ê
+	// ãƒãƒ£ãƒãƒ«åˆ¤åˆ¥
 	if (p->index == 0) {
-		// ƒ`ƒƒƒlƒ‹A‚ÍWR2‚Ì“à—e‚ğ‚»‚Ì‚Ü‚Ü•Ô‚·
+		// ãƒãƒ£ãƒãƒ«Aã¯WR2ã®å†…å®¹ã‚’ãã®ã¾ã¾è¿”ã™
 		data = scc.vbase;
 	}
 	else {
-		// ƒ`ƒƒƒlƒ‹B‚ÍŒ»İ—v‹‚µ‚Ä‚¢‚éŠ„‚è‚İƒxƒNƒ^
+		// ãƒãƒ£ãƒãƒ«Bã¯ç¾åœ¨è¦æ±‚ã—ã¦ã„ã‚‹å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿
 		data = scc.request;
 	}
 
-	// Š„‚è‚İ—v‹’†‚Å‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// å‰²ã‚Šè¾¼ã¿è¦æ±‚ä¸­ã§ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (scc.ireq < 0) {
 		return data;
 	}
 
-	// ‚±‚±‚ÅAŸ‚ÌŠ„‚è‚İ‚ÉˆÚ‚é(MacƒGƒ~ƒ…ƒŒ[ƒ^)
+	// ã“ã“ã§ã€æ¬¡ã®å‰²ã‚Šè¾¼ã¿ã«ç§»ã‚‹(Macã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿)
 	ASSERT((scc.ireq >= 0) && (scc.ireq <= 7));
 	if (scc.ireq >= 4) {
 		p = &scc.ch[1];
@@ -852,16 +852,16 @@ DWORD FASTCALL SCC::ReadRR2(ch_t *p)
 	}
 	scc.ireq = -1;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 
-	// ƒf[ƒ^•Ô‚·
+	// ãƒ‡ãƒ¼ã‚¿è¿”ã™
 	return data;
 }
 
 //---------------------------------------------------------------------------
 //
-//	RR3“Ç‚İo‚µ
+//	RR3èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR3(const ch_t *p) const
@@ -873,19 +873,19 @@ DWORD FASTCALL SCC::ReadRR3(const ch_t *p) const
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ƒ`ƒƒƒlƒ‹A‚Ì‚İ—LŒøBƒ`ƒƒƒlƒ‹B‚Í0‚ğ•Ô‚·
+	// ãƒãƒ£ãƒãƒ«Aã®ã¿æœ‰åŠ¹ã€‚ãƒãƒ£ãƒãƒ«Bã¯0ã‚’è¿”ã™
 	if (p->index == 1) {
 		return 0;
 	}
 
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	data = 0;
 
-	// bit0‚©‚çext,tx,rx‚ÅAƒ`ƒƒƒlƒ‹B¨ƒ`ƒƒƒlƒ‹A‚Ì‡
+	// bit0ã‹ã‚‰ext,tx,rxã§ã€ãƒãƒ£ãƒãƒ«Bâ†’ãƒãƒ£ãƒãƒ«Aã®é †
 	for (i=0; i<2; i++) {
 		data <<= 3;
 
-		// —LŒø‚È(—v‹‚µ‚½‚¢)Š„‚è‚İƒrƒbƒg‚ğ‚·‚×‚Ä—§‚Ä‚é
+		// æœ‰åŠ¹ãª(è¦æ±‚ã—ãŸã„)å‰²ã‚Šè¾¼ã¿ãƒ“ãƒƒãƒˆã‚’ã™ã¹ã¦ç«‹ã¦ã‚‹
 		if (scc.ch[i].extip) {
 			data |= 0x01;
 		}
@@ -905,7 +905,7 @@ DWORD FASTCALL SCC::ReadRR3(const ch_t *p) const
 
 //---------------------------------------------------------------------------
 //
-//	RR8“Ç‚İo‚µ
+//	RR8èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR8(ch_t *p)
@@ -916,32 +916,32 @@ DWORD FASTCALL SCC::ReadRR8(ch_t *p)
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// óMƒf[ƒ^‚ª‚ ‚é‚©
+	// å—ä¿¡ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ã‹
 	if (p->rxfifo == 0) {
 		if (p->index == 0) {
-			LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d óMƒf[ƒ^‹ó“Ç‚İ", p->index);
+			LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d å—ä¿¡ãƒ‡ãƒ¼ã‚¿ç©ºèª­ã¿", p->index);
 		}
 		return 0;
 	}
 
-	// •K‚¸ÅŒã”ö‚Éƒf[ƒ^‚ª‚ ‚é
+	// å¿…ãšæœ€å¾Œå°¾ã«ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹
 #if defined(SCC_LOG)
-	LOG2(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒf[ƒ^ˆø‚«æ‚è$%02X", p->index, p->rxdata[2]);
+	LOG2(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ‡ãƒ¼ã‚¿å¼•ãå–ã‚Š$%02X", p->index, p->rxdata[2]);
 #endif
 	data = p->rxdata[2];
 
-	// óMFIFOˆÚ“®
+	// å—ä¿¡FIFOç§»å‹•
 	p->rxdata[2] = p->rxdata[1];
 	p->rxdata[1] = p->rxdata[0];
 
-	// ŒÂ”‚ğ‰º‚°‚é
+	// å€‹æ•°ã‚’ä¸‹ã’ã‚‹
 	p->rxfifo--;
 
-	// ˆê’UŠ„‚è‚İ‚ğ—‚Æ‚·BFIFO‚Ìc‚è‚ª‚ ‚ê‚ÎŸ‚ÌƒCƒxƒ“ƒg‚Å
+	// ä¸€æ—¦å‰²ã‚Šè¾¼ã¿ã‚’è½ã¨ã™ã€‚FIFOã®æ®‹ã‚ŠãŒã‚ã‚Œã°æ¬¡ã®ã‚¤ãƒ™ãƒ³ãƒˆã§
 	IntSCC(p, rxi, FALSE);
 
 #if defined(SCC_LOG)
-	LOG2(Log::Normal, "c‚èFIFO=%d c‚èRxNum=%d", p->rxfifo, p->rxnum);
+	LOG2(Log::Normal, "æ®‹ã‚ŠFIFO=%d æ®‹ã‚ŠRxNum=%d", p->rxfifo, p->rxnum);
 #endif
 
 	return data;
@@ -949,7 +949,7 @@ DWORD FASTCALL SCC::ReadRR8(ch_t *p)
 
 //---------------------------------------------------------------------------
 //
-//	RR15“Ç‚İo‚µ
+//	RR15èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ReadRR15(const ch_t *p) const
@@ -960,35 +960,35 @@ DWORD FASTCALL SCC::ReadRR15(const ch_t *p) const
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	data = 0;
 
-	// bit7 - Break/AbortŠ„‚è‚İ
+	// bit7 - Break/Abortå‰²ã‚Šè¾¼ã¿
 	if (p->baie) {
 		data |= 0x80;
 	}
 
-	// bit6 - TxƒAƒ“ƒ_[ƒ‰ƒ“Š„‚è‚İ
+	// bit6 - Txã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³å‰²ã‚Šè¾¼ã¿
 	if (p->tuie) {
 		data |= 0x40;
 	}
 
-	// bit5 - CTSŠ„‚è‚İ
+	// bit5 - CTSå‰²ã‚Šè¾¼ã¿
 	if (p->ctsie) {
 		data |= 0x20;
 	}
 
-	// bit4 - SYNCŠ„‚è‚İ
+	// bit4 - SYNCå‰²ã‚Šè¾¼ã¿
 	if (p->syncie) {
 		data |= 0x10;
 	}
 
-	// bit3 - DCDŠ„‚è‚İ
+	// bit3 - DCDå‰²ã‚Šè¾¼ã¿
 	if (p->dcdie) {
 		data |= 0x08;
 	}
 
-	// bit1 - ƒ[ƒƒJƒEƒ“ƒgŠ„‚è‚İ
+	// bit1 - ã‚¼ãƒ­ã‚«ã‚¦ãƒ³ãƒˆå‰²ã‚Šè¾¼ã¿
 	if (p->zcie) {
 		data |= 0x02;
 	}
@@ -998,7 +998,7 @@ DWORD FASTCALL SCC::ReadRR15(const ch_t *p) const
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İo‚µ‚Ì‚İ
+//	èª­ã¿å‡ºã—ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::ROSCC(const ch_t *p, DWORD reg) const
@@ -1010,50 +1010,50 @@ DWORD FASTCALL SCC::ROSCC(const ch_t *p, DWORD reg) const
 	ASSERT((p->index == 0) || (p->index == 1));
 
 	switch (reg) {
-		// RR0 - Šg’£ƒXƒe[ƒ^ƒX
+		// RR0 - æ‹¡å¼µã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 		case 0:
 			return ReadRR0(p);
 
-		// RR1 - ƒXƒyƒVƒƒƒ‹RxƒRƒ“ƒfƒBƒVƒ‡ƒ“
+		// RR1 - ã‚¹ãƒšã‚·ãƒ£ãƒ«Rxã‚³ãƒ³ãƒ‡ã‚£ã‚·ãƒ§ãƒ³
 		case 1:
 			return ReadRR1(p);
 
-		// RR2 - ƒxƒNƒ^
+		// RR2 - ãƒ™ã‚¯ã‚¿
 		case 2:
 			if (p->index == 0) {
 				return scc.vbase;
 			}
 			return scc.request;
 
-		// RR3 - Š„‚è‚İƒyƒ“ƒfƒBƒ“ƒO
+		// RR3 - å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°
 		case 3:
 			return ReadRR3(p);
 
-		// RR8 - óMƒf[ƒ^
+		// RR8 - å—ä¿¡ãƒ‡ãƒ¼ã‚¿
 		case 8:
 			break;
 
-		// RR10 - SDLCƒ‹[ƒvƒ‚[ƒh
+		// RR10 - SDLCãƒ«ãƒ¼ãƒ—ãƒ¢ãƒ¼ãƒ‰
 		case 10:
 			return 0;
 
-		// RR12 - ƒ{[ƒŒ[ƒg‰ºˆÊ
+		// RR12 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸‹ä½
 		case 12:
 			return p->tc;
 
-		// RR13 - ƒ{[ƒŒ[ƒgãˆÊ
+		// RR13 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸Šä½
 		case 13:
 			return (p->tc >> 8);
 
-		// RR15 - ŠO•”ƒXƒe[ƒ^ƒXŠ„‚è‚İ§Œä
+		// RR15 - å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å‰²ã‚Šè¾¼ã¿åˆ¶å¾¡
 		case 15:
 			return ReadRR15(p);
 	}
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	data = 0xff;
 
-	// óMFIFO‚ª—LŒø‚È‚çA•Ô‚·
+	// å—ä¿¡FIFOãŒæœ‰åŠ¹ãªã‚‰ã€è¿”ã™
 	if (p->rxfifo > 0) {
 		data = p->rxdata[2];
 	}
@@ -1063,7 +1063,7 @@ DWORD FASTCALL SCC::ROSCC(const ch_t *p, DWORD reg) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ`ƒƒƒlƒ‹‘‚«‚İ
+//	ãƒãƒ£ãƒãƒ«æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteSCC(ch_t *p, DWORD reg, DWORD data)
@@ -1074,88 +1074,88 @@ void FASTCALL SCC::WriteSCC(ch_t *p, DWORD reg, DWORD data)
 	ASSERT(data < 0x100);
 
 #if defined(SCC_LOG)
-	LOG3(Log::Normal, "ƒ`ƒƒƒlƒ‹%d‘‚«‚İ R%d <- $%02X", p->index, reg, data);
+	LOG3(Log::Normal, "ãƒãƒ£ãƒãƒ«%dæ›¸ãè¾¼ã¿ R%d <- $%02X", p->index, reg, data);
 #endif	// SCC_LOG
 
 	switch (reg) {
-		// WR0 - ‘S‘ÌƒRƒ“ƒgƒ[ƒ‹
+		// WR0 - å…¨ä½“ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 0:
 			WriteWR0(p, data);
 			return;
 
-		// WR1 - Š„‚è‚İ‹–‰Â
+		// WR1 - å‰²ã‚Šè¾¼ã¿è¨±å¯
 		case 1:
 			WriteWR1(p, data);
 			return;
 
-		// WR2 - ƒxƒNƒ^ƒx[ƒX
+		// WR2 - ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹
 		case 2:
-			LOG1(Log::Detail, "Š„‚è‚İƒxƒNƒ^ƒx[ƒX $%02X", data);
+			LOG1(Log::Detail, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹ $%02X", data);
 			scc.vbase = data;
 			return;
 
-		// WR3 - óMƒRƒ“ƒgƒ[ƒ‹
+		// WR3 - å—ä¿¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 3:
 			WriteWR3(p, data);
 			return;
 
-		// WR4 - ’ÊMƒ‚[ƒhİ’è
+		// WR4 - é€šä¿¡ãƒ¢ãƒ¼ãƒ‰è¨­å®š
 		case 4:
 			WriteWR4(p, data);
 			return;
 
-		// WR5 - ‘—MƒRƒ“ƒgƒ[ƒ‹
+		// WR5 - é€ä¿¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 5:
 			WriteWR5(p, data);
 			return;
 
-		// WR8 - ‘—Mƒoƒbƒtƒ@
+		// WR8 - é€ä¿¡ãƒãƒƒãƒ•ã‚¡
 		case 8:
 			WriteWR8(p, data);
 			return;
 
-		// WR9 - Š„‚è‚İƒRƒ“ƒgƒ[ƒ‹
+		// WR9 - å‰²ã‚Šè¾¼ã¿ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 9:
 			WriteWR9(data);
 			return;
 
-		// WR10 - SDLCƒRƒ“ƒgƒ[ƒ‹
+		// WR10 - SDLCã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 10:
 			WriteWR10(p, data);
 			return;
 
-		// WR11 - ƒNƒƒbƒNE’[q‘I‘ğ
+		// WR11 - ã‚¯ãƒ­ãƒƒã‚¯ãƒ»ç«¯å­é¸æŠ
 		case 11:
 			WriteWR11(p, data);
 
-		// WR12 - ƒ{[ƒŒ[ƒg‰ºˆÊ
+		// WR12 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸‹ä½
 		case 12:
 			WriteWR12(p, data);
 			return;
 
-		// WR13 - ƒ{[ƒŒ[ƒgãˆÊ
+		// WR13 - ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆä¸Šä½
 		case 13:
 			WriteWR13(p, data);
 			return;
 
-		// WR14 - ƒNƒƒbƒNƒRƒ“ƒgƒ[ƒ‹
+		// WR14 - ã‚¯ãƒ­ãƒƒã‚¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 14:
 			WriteWR14(p, data);
 			return;
 
-		// WR15 - Šg’£ƒXƒe[ƒ^ƒXŠ„‚è‚İƒRƒ“ƒgƒ[ƒ‹
+		// WR15 - æ‹¡å¼µã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å‰²ã‚Šè¾¼ã¿ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 15:
 			WriteWR15(p, data);
 			return;
 	}
 
-	LOG3(Log::Warning, "ƒ`ƒƒƒlƒ‹%d–¢À‘•ƒŒƒWƒXƒ^‘‚«‚İ R%d <- $%02X",
+	LOG3(Log::Warning, "ãƒãƒ£ãƒãƒ«%dæœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%d <- $%02X",
 								p->index, reg, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR0‘‚«‚İ
+//	WR0æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR0(ch_t *p, DWORD data)
@@ -1165,49 +1165,49 @@ void FASTCALL SCC::WriteWR0(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit2-0 : ƒAƒNƒZƒXƒŒƒWƒXƒ^
+	// bit2-0 : ã‚¢ã‚¯ã‚»ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 	p->reg = (data & 0x07);
 
-	// bit5-3 : SCC“®ìƒRƒ}ƒ“ƒh
+	// bit5-3 : SCCå‹•ä½œã‚³ãƒãƒ³ãƒ‰
 	data >>= 3;
 	data &= 0x07;
 	switch (data) {
-		// 000:ƒkƒ‹ƒR[ƒh
+		// 000:ãƒŒãƒ«ã‚³ãƒ¼ãƒ‰
 		case 0:
 			break;
 
-		// 001:ãˆÊƒŒƒWƒXƒ^‘I‘ğ
+		// 001:ä¸Šä½ãƒ¬ã‚¸ã‚¹ã‚¿é¸æŠ
 		case 1:
 			p->ph = TRUE;
 			break;
 
-		// 010:ŠO•”ƒXƒe[ƒ^ƒXƒŠƒZƒbƒg
+		// 010:å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒªã‚»ãƒƒãƒˆ
 		case 2:
 #if defined(SCC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ŠO•”ƒXƒe[ƒ^ƒXƒŠƒZƒbƒg", p->index);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒªã‚»ãƒƒãƒˆ", p->index);
 #endif	// SCC_LOG
 			break;
 
-		// 100:óMƒf[ƒ^ƒŠƒZƒbƒg
+		// 100:å—ä¿¡ãƒ‡ãƒ¼ã‚¿ãƒªã‚»ãƒƒãƒˆ
 		case 4:
 #if defined(SCC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d óMƒf[ƒ^ƒŠƒZƒbƒg", p->index);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d å—ä¿¡ãƒ‡ãƒ¼ã‚¿ãƒªã‚»ãƒƒãƒˆ", p->index);
 #endif	// SCC_LOG
 			p->rxno = TRUE;
 			break;
 
-		// 101:‘—MŠ„‚è‚İƒyƒ“ƒfƒBƒ“ƒOƒŠƒZƒbƒg
+		// 101:é€ä¿¡å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒªã‚»ãƒƒãƒˆ
 		case 5:
 #if defined(SCC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ‘—MŠ„‚è‚İƒyƒ“ƒfƒBƒ“ƒOƒŠƒZƒbƒg", p->index);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d é€ä¿¡å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒªã‚»ãƒƒãƒˆ", p->index);
 #endif	// SCC_LOG
 			p->txpend = TRUE;
 			IntSCC(p, txi, FALSE);
 
-		// 110:óMƒGƒ‰[ƒŠƒZƒbƒg
+		// 110:å—ä¿¡ã‚¨ãƒ©ãƒ¼ãƒªã‚»ãƒƒãƒˆ
 		case 6:
 #if defined(SCC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d óMƒGƒ‰[ƒŠƒZƒbƒg", p->index);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d å—ä¿¡ã‚¨ãƒ©ãƒ¼ãƒªã‚»ãƒƒãƒˆ", p->index);
 #endif	// SCC_LOG
 			p->framing = FALSE;
 			p->overrun = FALSE;
@@ -1215,13 +1215,13 @@ void FASTCALL SCC::WriteWR0(ch_t *p, DWORD data)
 			IntSCC(p, rsi, FALSE);
 			break;
 
-		// 111:Å‚ˆÊƒCƒ“ƒT[ƒrƒXƒŠƒZƒbƒg
+		// 111:æœ€é«˜ä½ã‚¤ãƒ³ã‚µãƒ¼ãƒ“ã‚¹ãƒªã‚»ãƒƒãƒˆ
 		case 7:
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
-			LOG2(Log::Warning, "ƒ`ƒƒƒlƒ‹%d SCC–¢ƒTƒ|[ƒgƒRƒ}ƒ“ƒh $%02X",
+			LOG2(Log::Warning, "ãƒãƒ£ãƒãƒ«%d SCCæœªã‚µãƒãƒ¼ãƒˆã‚³ãƒãƒ³ãƒ‰ $%02X",
 								p->index, data);
 			break;
 	}
@@ -1229,7 +1229,7 @@ void FASTCALL SCC::WriteWR0(ch_t *p, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	WR1‘‚«‚İ
+//	WR1æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR1(ch_t *p, DWORD data)
@@ -1239,10 +1239,10 @@ void FASTCALL SCC::WriteWR1(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit4-3 : RxŠ„‚è‚İƒ‚[ƒh
+	// bit4-3 : Rxå‰²ã‚Šè¾¼ã¿ãƒ¢ãƒ¼ãƒ‰
 	p->rxim = (data >> 3) & 0x03;
 
-	// bit2 : ƒpƒŠƒeƒBƒGƒ‰[‚ğƒXƒyƒVƒƒƒ‹RxƒRƒ“ƒfƒBƒVƒ‡ƒ“Š„‚è‚İ‚É
+	// bit2 : ãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼ã‚’ã‚¹ãƒšã‚·ãƒ£ãƒ«Rxã‚³ãƒ³ãƒ‡ã‚£ã‚·ãƒ§ãƒ³å‰²ã‚Šè¾¼ã¿ã«
 	if (data & 0x04) {
 		p->parsp = TRUE;
 	}
@@ -1250,7 +1250,7 @@ void FASTCALL SCC::WriteWR1(ch_t *p, DWORD data)
 		p->parsp = FALSE;
 	}
 
-	// bit1 : ‘—MŠ„‚è‚İ‹–‰Â
+	// bit1 : é€ä¿¡å‰²ã‚Šè¾¼ã¿è¨±å¯
 	if (data & 0x02) {
 		p->txie = TRUE;
 	}
@@ -1258,7 +1258,7 @@ void FASTCALL SCC::WriteWR1(ch_t *p, DWORD data)
 		p->txie = FALSE;
 	}
 
-	// bit0 : ŠO•”ƒXƒe[ƒ^ƒXŠ„‚è‚İ‹–‰Â
+	// bit0 : å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å‰²ã‚Šè¾¼ã¿è¨±å¯
 	if (data & 0x01) {
 		p->extie = TRUE;
 	}
@@ -1269,7 +1269,7 @@ void FASTCALL SCC::WriteWR1(ch_t *p, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	WR3‘‚«‚İ
+//	WR3æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR3(ch_t *p, DWORD data)
@@ -1279,11 +1279,11 @@ void FASTCALL SCC::WriteWR3(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit7-6 : óMƒLƒƒƒ‰ƒNƒ^’·
+	// bit7-6 : å—ä¿¡ã‚­ãƒ£ãƒ©ã‚¯ã‚¿é•·
 	p->rxbit = ((data & 0xc0) >> 6) + 5;
 	ASSERT((p->rxbit >= 5) && (p->rxbit <= 8));
 
-	// bit5 : ƒI[ƒgƒCƒl[ƒuƒ‹
+	// bit5 : ã‚ªãƒ¼ãƒˆã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (data & 0x20) {
 		p->aen = TRUE;
 	}
@@ -1291,22 +1291,22 @@ void FASTCALL SCC::WriteWR3(ch_t *p, DWORD data)
 		p->aen = FALSE;
 	}
 
-	// bit0 : óMƒCƒl[ƒuƒ‹
+	// bit0 : å—ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (data & 0x01) {
 		if (!p->rxen) {
-			// ƒGƒ‰[ó‘Ô‚ğƒNƒŠƒA
+			// ã‚¨ãƒ©ãƒ¼çŠ¶æ…‹ã‚’ã‚¯ãƒªã‚¢
 			p->framing = FALSE;
 			p->overrun = FALSE;
 			p->parerr = FALSE;
 			IntSCC(p, rsi, FALSE);
 
-			// óMƒoƒbƒtƒ@‚ğƒNƒŠƒA
+			// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
 			p->rxnum = 0;
 			p->rxread = 0;
 			p->rxwrite = 0;
 			p->rxfifo = 0;
 
-			// óMƒCƒl[ƒuƒ‹
+			// å—ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 			p->rxen = TRUE;
 		}
 	}
@@ -1314,13 +1314,13 @@ void FASTCALL SCC::WriteWR3(ch_t *p, DWORD data)
 		p->rxen = FALSE;
 	}
 
-	// ƒ{[ƒŒ[ƒg‚ğÄŒvZ
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’å†è¨ˆç®—
 	ClockSCC(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR4‘‚«‚İ
+//	WR4æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR4(ch_t *p, DWORD data)
@@ -1330,53 +1330,53 @@ void FASTCALL SCC::WriteWR4(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit7-6 : ƒNƒƒbƒNƒ‚[ƒh
+	// bit7-6 : ã‚¯ãƒ­ãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰
 	switch ((data & 0xc0) >> 6) {
-		// x1ƒNƒƒbƒNƒ‚[ƒh
+		// x1ã‚¯ãƒ­ãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰
 		case 0:
 			p->clkm = 1;
 			break;
-		// x16ƒNƒƒbƒNƒ‚[ƒh
+		// x16ã‚¯ãƒ­ãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰
 		case 1:
 			p->clkm = 16;
 			break;
-		// x32ƒNƒƒbƒNƒ‚[ƒh
+		// x32ã‚¯ãƒ­ãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰
 		case 2:
 			p->clkm = 32;
 			break;
-		// x64ƒNƒƒbƒNƒ‚[ƒh
+		// x64ã‚¯ãƒ­ãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰
 		case 3:
 			p->clkm = 64;
 			break;
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// bit3-2 : ƒXƒgƒbƒvƒrƒbƒg
+	// bit3-2 : ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆ
 	p->stopbit = (data & 0x0c) >> 2;
 	if (p->stopbit == 0) {
-		LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d “¯Šúƒ‚[ƒh", p->index);
+		LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d åŒæœŸãƒ¢ãƒ¼ãƒ‰", p->index);
 	}
 
-	// bit1-0 : ƒpƒŠƒeƒB
+	// bit1-0 : ãƒ‘ãƒªãƒ†ã‚£
 	if (data & 1) {
-		// 1:Šï”ƒpƒŠƒeƒBA2:‹ô”ƒpƒŠƒeƒB
+		// 1:å¥‡æ•°ãƒ‘ãƒªãƒ†ã‚£ã€2:å¶æ•°ãƒ‘ãƒªãƒ†ã‚£
 		p->parity = ((data & 2) >> 1) + 1;
 	}
 	else {
-		// 0:ƒpƒŠƒeƒB‚È‚µ
+		// 0:ãƒ‘ãƒªãƒ†ã‚£ãªã—
 		p->parity = 0;
 	}
 
-	// ƒ{[ƒŒ[ƒg‚ğÄŒvZ
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’å†è¨ˆç®—
 	ClockSCC(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR5‘‚«‚İ
+//	WR5æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR5(ch_t *p, DWORD data)
@@ -1386,7 +1386,7 @@ void FASTCALL SCC::WriteWR5(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit7 : DTR§Œä(LowƒAƒNƒeƒBƒu,p->dtrreq‚àŒ©‚é‚±‚Æ)
+	// bit7 : DTRåˆ¶å¾¡(Lowã‚¢ã‚¯ãƒ†ã‚£ãƒ–,p->dtrreqã‚‚è¦‹ã‚‹ã“ã¨)
 	if (data & 0x80) {
 		p->dtr = TRUE;
 	}
@@ -1394,39 +1394,39 @@ void FASTCALL SCC::WriteWR5(ch_t *p, DWORD data)
 		p->dtr = FALSE;
 	}
 
-	// bit6-5 : ‘—MƒLƒƒƒ‰ƒNƒ^ƒrƒbƒg’·
+	// bit6-5 : é€ä¿¡ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ“ãƒƒãƒˆé•·
 	p->txbit = ((data & 0x60) >> 5) + 5;
 	ASSERT((p->txbit >= 5) && (p->txbit <= 8));
 
-	// bit4 : ƒuƒŒ[ƒNM†‘—o
+	// bit4 : ãƒ–ãƒ¬ãƒ¼ã‚¯ä¿¡å·é€å‡º
 	if (data & 0x10) {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒuƒŒ[ƒNM†ON", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ–ãƒ¬ãƒ¼ã‚¯ä¿¡å·ON", p->index);
 #endif	// SCC_LOG
 		p->brk = TRUE;
 	}
 	else {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒuƒŒ[ƒNM†OFF", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ–ãƒ¬ãƒ¼ã‚¯ä¿¡å·OFF", p->index);
 #endif	// SCC_LOG
 		p->brk = FALSE;
 	}
 
-	// bit3 : ‘—MƒCƒl[ƒuƒ‹
+	// bit3 : é€ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (data & 0x08) {
 		if (!p->txen) {
-			// ‘—Mƒoƒbƒtƒ@‚ğƒNƒŠƒA
+			// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
 			p->txnum = 0;
 			if (!p->txpend) {
 				IntSCC(p, txi, TRUE);
 			}
 
-			// ‘—Mƒ[ƒN‚ğƒNƒŠƒA
+			// é€ä¿¡ãƒ¯ãƒ¼ã‚¯ã‚’ã‚¯ãƒªã‚¢
 			p->txsent = FALSE;
 			p->tdf = FALSE;
 			p->txwait = FALSE;
 
-			// ‘—MƒCƒl[ƒuƒ‹
+			// é€ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 			p->txen = TRUE;
 		}
 	}
@@ -1434,30 +1434,30 @@ void FASTCALL SCC::WriteWR5(ch_t *p, DWORD data)
 		p->txen = FALSE;
 	}
 
-	// bit1 : RTS§Œä
+	// bit1 : RTSåˆ¶å¾¡
 	if (data & 0x02) {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d RTSM†ON", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d RTSä¿¡å·ON", p->index);
 #endif	// SCC_LOG
 		p->rts = TRUE;
 	}
 	else {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d RTSM†OFF", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d RTSä¿¡å·OFF", p->index);
 #endif	// SCC_LOG
 		p->rts = FALSE;
 	}
 
-	// ƒ`ƒƒƒlƒ‹B‚Ìê‡‚ÍAƒ}ƒEƒX‚ÉMSCTRL‚ğ“`‚¦‚é
+	// ãƒãƒ£ãƒãƒ«Bã®å ´åˆã¯ã€ãƒã‚¦ã‚¹ã«MSCTRLã‚’ä¼ãˆã‚‹
 	if (p->index == 1) {
-		// RTS‚ÍLowƒAƒNƒeƒBƒuA‚»‚Ìæ‚ÉƒCƒ“ƒo[ƒ^‚ª‚Â‚¢‚Ä‚¢‚é(‰ñ˜H}QÆ)
+		// RTSã¯Lowã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã€ãã®å…ˆã«ã‚¤ãƒ³ãƒãƒ¼ã‚¿ãŒã¤ã„ã¦ã„ã‚‹(å›è·¯å›³å‚ç…§)
 		mouse->MSCtrl(!(p->rts), 1);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR8‘‚«‚İ
+//	WR8æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR8(ch_t *p, DWORD data)
@@ -1467,20 +1467,20 @@ void FASTCALL SCC::WriteWR8(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// ‘—Mƒf[ƒ^‚ğ‹L‰¯A‘—Mƒf[ƒ^‚ ‚è
+	// é€ä¿¡ãƒ‡ãƒ¼ã‚¿ã‚’è¨˜æ†¶ã€é€ä¿¡ãƒ‡ãƒ¼ã‚¿ã‚ã‚Š
 	p->tdr = data;
 	p->tdf = TRUE;
 
-	// ‘—MŠ„‚è‚İ‚ğæ‚è‰º‚°
+	// é€ä¿¡å‰²ã‚Šè¾¼ã¿ã‚’å–ã‚Šä¸‹ã’
 	IntSCC(p, txi, FALSE);
 
-	// ‘—MŠ„‚è‚İƒyƒ“ƒfƒBƒ“ƒO‚ğ©“®ƒIƒt
+	// é€ä¿¡å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ã‚’è‡ªå‹•ã‚ªãƒ•
 	p->txpend = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR9‘‚«‚İ
+//	WR9æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR9(DWORD data)
@@ -1488,7 +1488,7 @@ void FASTCALL SCC::WriteWR9(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// bit7-6 : ƒŠƒZƒbƒg
+	// bit7-6 : ãƒªã‚»ãƒƒãƒˆ
 	switch ((data & 0xc0) >> 3) {
 		case 1:
 			ResetSCC(&scc.ch[0]);
@@ -1505,35 +1505,35 @@ void FASTCALL SCC::WriteWR9(DWORD data)
 			break;
 	}
 
-	// bit4 : Š„‚è‚İ•Ï‰»ƒ‚[ƒh‘I‘ğ
+	// bit4 : å‰²ã‚Šè¾¼ã¿å¤‰åŒ–ãƒ¢ãƒ¼ãƒ‰é¸æŠ
 	if (data & 0x10) {
 #if defined(SCC_LOG)
-		LOG0(Log::Warning, "Š„‚è‚İƒxƒNƒ^•Ï‰»ƒ‚[ƒh bit4-bit6");
+		LOG0(Log::Warning, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å¤‰åŒ–ãƒ¢ãƒ¼ãƒ‰ bit4-bit6");
 #endif	// SCC_LOG
 		scc.shsl = TRUE;
 	}
 	else {
 #if defined(SCC_LOG)
-		LOG0(Log::Normal, "Š„‚è‚İƒxƒNƒ^•Ï‰»ƒ‚[ƒh bit3-bit1");
+		LOG0(Log::Normal, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å¤‰åŒ–ãƒ¢ãƒ¼ãƒ‰ bit3-bit1");
 #endif	// SCC_LOG
 		scc.shsl = FALSE;
 	}
 
-	// bit3 : Š„‚è‚İƒCƒl[ƒuƒ‹
+	// bit3 : å‰²ã‚Šè¾¼ã¿ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (data & 0x08) {
 #if defined(SCC_LOG)
-		LOG0(Log::Normal, "Š„‚è‚İƒCƒl[ƒuƒ‹");
+		LOG0(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚¤ãƒãƒ¼ãƒ–ãƒ«");
 #endif	// SCC_LOG
 		scc.mie = TRUE;
 	}
 	else {
 #if defined(SCC_LOG)
-		LOG0(Log::Warning, "Š„‚è‚İƒfƒBƒZ[ƒuƒ‹");
+		LOG0(Log::Warning, "å‰²ã‚Šè¾¼ã¿ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«");
 #endif	// SCC_LOG
 		scc.mie = FALSE;
 	}
 
-	// bit2 : ƒfƒBƒW[ƒ`ƒFƒCƒ“‹Ö~
+	// bit2 : ãƒ‡ã‚£ã‚¸ãƒ¼ãƒã‚§ã‚¤ãƒ³ç¦æ­¢
 	if (data & 0x04) {
 		scc.dlc = TRUE;
 	}
@@ -1541,41 +1541,41 @@ void FASTCALL SCC::WriteWR9(DWORD data)
 		scc.dlc = FALSE;
 	}
 
-	// bit1 : Š„‚è‚İƒxƒNƒ^‰“š‚È‚µ
+	// bit1 : å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å¿œç­”ãªã—
 	if (data & 0x02) {
 		scc.nv = TRUE;
 #if defined(SCC_LOG)
-		LOG0(Log::Warning, "Š„‚è‚İƒAƒNƒmƒŠƒbƒW‚È‚µ");
+		LOG0(Log::Warning, "å‰²ã‚Šè¾¼ã¿ã‚¢ã‚¯ãƒãƒªãƒƒã‚¸ãªã—");
 #endif	// SCC_LOG
 	}
 	else {
 #if defined(SCC_LOG)
-		LOG0(Log::Normal, "Š„‚è‚İƒAƒNƒmƒŠƒbƒW‚ ‚è");
+		LOG0(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚¢ã‚¯ãƒãƒªãƒƒã‚¸ã‚ã‚Š");
 #endif	// SCC_LOG
 		scc.nv = FALSE;
 	}
 
-	// bit0 : Š„‚è‚İƒxƒNƒ^•Ï“®
+	// bit0 : å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å¤‰å‹•
 	if (data & 0x01) {
 		scc.vis = TRUE;
 #if defined(SCC_LOG)
-		LOG0(Log::Normal, "Š„‚è‚İƒxƒNƒ^•Ï‰»");
+		LOG0(Log::Normal, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å¤‰åŒ–");
 #endif	// SCC_LOG
 	}
 	else {
 		scc.vis = FALSE;
 #if defined(SCC_LOG)
-		LOG0(Log::Warning, "Š„‚è‚İƒxƒNƒ^ŒÅ’è");
+		LOG0(Log::Warning, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿å›ºå®š");
 #endif	// SCC_LOG
 	}
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR10‘‚«‚İ
+//	WR10æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR10(ch_t* /*p*/, DWORD data)
@@ -1585,13 +1585,13 @@ void FASTCALL SCC::WriteWR10(ch_t* /*p*/, DWORD data)
 
 	data &= 0x60;
 	if (data != 0) {
-		LOG0(Log::Warning, "NRZˆÈŠO‚Ì•Ï’²ƒ‚[ƒh");
+		LOG0(Log::Warning, "NRZä»¥å¤–ã®å¤‰èª¿ãƒ¢ãƒ¼ãƒ‰");
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR11‘‚«‚İ
+//	WR11æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR11(ch_t *p, DWORD data)
@@ -1601,20 +1601,20 @@ void FASTCALL SCC::WriteWR11(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit7 : RTxC…»‚ ‚èE‚È‚µ
+	// bit7 : RTxCæ°´æ™¶ã‚ã‚Šãƒ»ãªã—
 	if (data & 0x80) {
-		LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d bRTxC‚ÆbSYNC‚ÅƒNƒƒbƒNì¬", p->index);
+		LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d bRTxCã¨bSYNCã§ã‚¯ãƒ­ãƒƒã‚¯ä½œæˆ", p->index);
 	}
 
-	// bit6-5 : óMƒNƒƒbƒNŒ¹‘I‘ğ
+	// bit6-5 : å—ä¿¡ã‚¯ãƒ­ãƒƒã‚¯æºé¸æŠ
 	if ((data & 0x60) != 0x40) {
-		LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d ƒ{[ƒŒ[ƒgƒWƒFƒlƒŒ[ƒ^o—Í‚ğg‚í‚È‚¢", p->index);
+		LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚¸ã‚§ãƒãƒ¬ãƒ¼ã‚¿å‡ºåŠ›ã‚’ä½¿ã‚ãªã„", p->index);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR12‘‚«‚İ
+//	WR12æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR12(ch_t *p, DWORD data)
@@ -1624,17 +1624,17 @@ void FASTCALL SCC::WriteWR12(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// ‰ºˆÊ8bit‚Ì‚İ
+	// ä¸‹ä½8bitã®ã¿
 	p->tc &= 0xff00;
 	p->tc |= data;
 
-	// ƒ{[ƒŒ[ƒg‚ğÄŒvZ
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’å†è¨ˆç®—
 	ClockSCC(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR13‘‚«‚İ
+//	WR13æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR13(ch_t *p, DWORD data)
@@ -1644,17 +1644,17 @@ void FASTCALL SCC::WriteWR13(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// ãˆÊ8bit‚Ì‚İ
+	// ä¸Šä½8bitã®ã¿
 	p->tc &= 0x00ff;
 	p->tc |= (data << 8);
 
-	// ƒ{[ƒŒ[ƒg‚ğÄŒvZ
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’å†è¨ˆç®—
 	ClockSCC(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	WR14‘‚«‚İ
+//	WR14æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
@@ -1664,10 +1664,10 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit4 : ƒ[ƒJƒ‹ƒ‹[ƒvƒoƒbƒN
+	// bit4 : ãƒ­ãƒ¼ã‚«ãƒ«ãƒ«ãƒ¼ãƒ—ãƒãƒƒã‚¯
 	if (data & 0x10) {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ[ƒJƒ‹ƒ‹[ƒvƒoƒbƒNƒ‚[ƒh", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ­ãƒ¼ã‚«ãƒ«ãƒ«ãƒ¼ãƒ—ãƒãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰", p->index);
 #endif	// SCC_LOG
 		p->loopback = TRUE;
 	}
@@ -1675,10 +1675,10 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 		p->loopback = FALSE;
 	}
 
-	// bit3 : ƒI[ƒgƒGƒR[
+	// bit3 : ã‚ªãƒ¼ãƒˆã‚¨ã‚³ãƒ¼
 	if (data & 0x08) {
 #if defined(SCC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒI[ƒgƒGƒR[ƒ‚[ƒh", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚ªãƒ¼ãƒˆã‚¨ã‚³ãƒ¼ãƒ¢ãƒ¼ãƒ‰", p->index);
 #endif	// SCC_LOG
 		p->aecho = TRUE;
 	}
@@ -1686,7 +1686,7 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 		p->aecho = FALSE;
 	}
 
-	// bit2 : DTR/REQƒZƒŒƒNƒg
+	// bit2 : DTR/REQã‚»ãƒ¬ã‚¯ãƒˆ
 	if (data & 0x04) {
 		p->dtrreq = TRUE;
 	}
@@ -1694,7 +1694,7 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 		p->dtrreq = FALSE;
 	}
 
-	// bit1 : ƒ{[ƒŒ[ƒgƒWƒFƒlƒŒ[ƒ^ƒNƒƒbƒN‹Ÿ‹‹Œ³
+	// bit1 : ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚¸ã‚§ãƒãƒ¬ãƒ¼ã‚¿ã‚¯ãƒ­ãƒƒã‚¯ä¾›çµ¦å…ƒ
 	if (data & 0x02) {
 		p->brgsrc = TRUE;
 	}
@@ -1702,7 +1702,7 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 		p->brgsrc = FALSE;
 	}
 
-	// bit0 : ƒ{[ƒŒ[ƒgƒWƒFƒlƒŒ[ƒ^ƒCƒl[ƒuƒ‹
+	// bit0 : ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚¸ã‚§ãƒãƒ¬ãƒ¼ã‚¿ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (data & 0x01) {
 		p->brgen = TRUE;
 	}
@@ -1710,13 +1710,13 @@ void FASTCALL SCC::WriteWR14(ch_t *p, DWORD data)
 		p->brgen = FALSE;
 	}
 
-	// ƒ{[ƒŒ[ƒg‚ğÄŒvZ
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’å†è¨ˆç®—
 	ClockSCC(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{[ƒŒ[ƒgÄŒvZ
+//	ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆå†è¨ˆç®—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::ClockSCC(ch_t *p)
@@ -1728,14 +1728,14 @@ void FASTCALL SCC::ClockSCC(ch_t *p)
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// ƒ{[ƒŒ[ƒgƒWƒFƒlƒŒ[ƒ^‚ª—LŒø‚Å‚È‚¯‚ê‚ÎAƒCƒxƒ“ƒg’â~
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚¸ã‚§ãƒãƒ¬ãƒ¼ã‚¿ãŒæœ‰åŠ¹ã§ãªã‘ã‚Œã°ã€ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	if (!p->brgsrc || !p->brgen) {
 		event[p->index].SetTime(0);
 		p->speed = 0;
 		return;
 	}
 
-	// Šî€ƒNƒƒbƒN
+	// åŸºæº–ã‚¯ãƒ­ãƒƒã‚¯
 	if (clkup) {
 		p->baudrate = 3750000;
 	}
@@ -1743,34 +1743,34 @@ void FASTCALL SCC::ClockSCC(ch_t *p)
 		p->baudrate = 2500000;
 	}
 
-	// ƒ{[ƒŒ[ƒgİ’è’l‚ÆƒNƒƒbƒN”{—¦‚©‚çAƒ{[ƒŒ[ƒg‚ğZo
+	// ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆè¨­å®šå€¤ã¨ã‚¯ãƒ­ãƒƒã‚¯å€ç‡ã‹ã‚‰ã€ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚’ç®—å‡º
 	speed = (p->tc + 2);
 	speed *= p->clkm;
 	p->baudrate /= speed;
 
-	// ƒf[ƒ^ƒrƒbƒg’·AƒpƒŠƒeƒBAƒXƒgƒbƒvƒrƒbƒg‚©‚ç2ƒoƒCƒgƒŒƒ“ƒOƒX‚ğZo
+	// ãƒ‡ãƒ¼ã‚¿ãƒ“ãƒƒãƒˆé•·ã€ãƒ‘ãƒªãƒ†ã‚£ã€ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆã‹ã‚‰2ãƒã‚¤ãƒˆãƒ¬ãƒ³ã‚°ã‚¹ã‚’ç®—å‡º
 	len = p->rxbit + 1;
 	if (p->parity != 0) {
 		len++;
 	}
 	len <<= 1;
 	switch (p->stopbit) {
-		// ƒXƒgƒbƒvƒrƒbƒg‚È‚µ
+		// ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆãªã—
 		case 0:
 			break;
-		// ƒXƒgƒbƒvƒrƒbƒg1bit
+		// ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆ1bit
 		case 1:
 			len += 2;
 			break;
-		// ƒXƒgƒbƒvƒrƒbƒg1.5bit
+		// ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆ1.5bit
 		case 2:
 			len += 3;
-		// ƒXƒgƒbƒvƒrƒbƒg2bit
+		// ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆ2bit
 		case 3:
 			len += 4;
 	}
 
-	// CPS‚Éİ’è‚µ‚Ä‚¨‚­
+	// CPSã«è¨­å®šã—ã¦ãŠã
 	if (clkup) {
 		p->cps = 3750000;
 	}
@@ -1779,7 +1779,7 @@ void FASTCALL SCC::ClockSCC(ch_t *p)
 	}
 	p->cps /= ((len * speed) >> 1);
 
-	// ÅI‘¬“xŒvZ
+	// æœ€çµ‚é€Ÿåº¦è¨ˆç®—
 	p->speed = 100;
 	p->speed *= (len * speed);
 	if (clkup) {
@@ -1789,7 +1789,7 @@ void FASTCALL SCC::ClockSCC(ch_t *p)
 		p->speed /= 250;
 	}
 
-	// İ’è
+	// è¨­å®š
 	if (event[p->index].GetTime() == 0) {
 		event[p->index].SetTime(p->speed);
 	}
@@ -1797,7 +1797,7 @@ void FASTCALL SCC::ClockSCC(ch_t *p)
 
 //---------------------------------------------------------------------------
 //
-//	WR15‘‚«‚İ
+//	WR15æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
@@ -1807,7 +1807,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(data < 0x100);
 
-	// bit7 - Break/AbortŠ„‚è‚İ
+	// bit7 - Break/Abortå‰²ã‚Šè¾¼ã¿
 	if (data & 0x80) {
 		p->baie = TRUE;
 	}
@@ -1815,7 +1815,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 		p->baie = FALSE;
 	}
 
-	// bit6 - TxƒAƒ“ƒ_[ƒ‰ƒ“Š„‚è‚İ
+	// bit6 - Txã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³å‰²ã‚Šè¾¼ã¿
 	if (data & 0x40) {
 		p->tuie = TRUE;
 	}
@@ -1823,7 +1823,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 		p->tuie = FALSE;
 	}
 
-	// bit5 - CTSŠ„‚è‚İ
+	// bit5 - CTSå‰²ã‚Šè¾¼ã¿
 	if (data & 0x20) {
 		p->ctsie = TRUE;
 	}
@@ -1831,7 +1831,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 		p->ctsie = FALSE;
 	}
 
-	// bit4 - SYNCŠ„‚è‚İ
+	// bit4 - SYNCå‰²ã‚Šè¾¼ã¿
 	if (data & 0x10) {
 		p->syncie = TRUE;
 	}
@@ -1839,7 +1839,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 		p->syncie = FALSE;
 	}
 
-	// bit3 - DCDŠ„‚è‚İ
+	// bit3 - DCDå‰²ã‚Šè¾¼ã¿
 	if (data & 0x08) {
 		p->dcdie = TRUE;
 	}
@@ -1847,7 +1847,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 		p->dcdie = FALSE;
 	}
 
-	// bit1 - ƒ[ƒƒJƒEƒ“ƒgŠ„‚è‚İ
+	// bit1 - ã‚¼ãƒ­ã‚«ã‚¦ãƒ³ãƒˆå‰²ã‚Šè¾¼ã¿
 	if (data & 0x02) {
 		p->zcie = TRUE;
 	}
@@ -1858,7 +1858,7 @@ void FASTCALL SCC::WriteWR15(ch_t *p, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İƒŠƒNƒGƒXƒg
+//	å‰²ã‚Šè¾¼ã¿ãƒªã‚¯ã‚¨ã‚¹ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
@@ -1867,9 +1867,9 @@ void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
 	ASSERT(p);
 	ASSERT((p->index == 0) || (p->index == 1));
 
-	// Š„‚è‚İ—LŒø‚È‚çAƒyƒ“ƒfƒBƒ“ƒOƒrƒbƒg‚ğã‚°‚é
+	// å‰²ã‚Šè¾¼ã¿æœ‰åŠ¹ãªã‚‰ã€ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒ“ãƒƒãƒˆã‚’ä¸Šã’ã‚‹
 	switch (type) {
-		// óMŠ„‚è‚İ
+		// å—ä¿¡å‰²ã‚Šè¾¼ã¿
 		case rxi:
 			p->rxip = FALSE;
 			if (flag) {
@@ -1879,7 +1879,7 @@ void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
 			}
 			break;
 
-		// ƒXƒyƒVƒƒƒ‹RxƒRƒ“ƒfƒBƒVƒ‡ƒ“Š„‚è‚İ
+		// ã‚¹ãƒšã‚·ãƒ£ãƒ«Rxã‚³ãƒ³ãƒ‡ã‚£ã‚·ãƒ§ãƒ³å‰²ã‚Šè¾¼ã¿
 		case rsi:
 			p->rsip = FALSE;
 			if (flag) {
@@ -1889,7 +1889,7 @@ void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
 			}
 			break;
 
-		// ‘—MŠ„‚è‚İ
+		// é€ä¿¡å‰²ã‚Šè¾¼ã¿
 		case txi:
 			p->txip = FALSE;
 			if (flag) {
@@ -1899,7 +1899,7 @@ void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
 			}
 			break;
 
-		// ŠO•”ƒXƒe[ƒ^ƒX•Ï‰»Š„‚è‚İ
+		// å¤–éƒ¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å¤‰åŒ–å‰²ã‚Šè¾¼ã¿
 		case exti:
 			p->extip = FALSE;
 			if (flag) {
@@ -1909,19 +1909,19 @@ void FASTCALL SCC::IntSCC(ch_t *p, itype_t type, BOOL flag)
 			}
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İƒ`ƒFƒbƒN
+//	å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::IntCheck()
@@ -1931,15 +1931,15 @@ void FASTCALL SCC::IntCheck()
 
 	ASSERT(this);
 
-	// —v‹Š„‚è‚İ‚ğƒNƒŠƒA
+	// è¦æ±‚å‰²ã‚Šè¾¼ã¿ã‚’ã‚¯ãƒªã‚¢
 	scc.ireq = -1;
 
-	// ƒ}ƒXƒ^Š„‚è‚İ‹–‰Â
+	// ãƒã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿è¨±å¯
 	if (scc.mie) {
 
-		// ƒ`ƒƒƒlƒ‹A¨ƒ`ƒƒƒlƒ‹B‚Ì‡
+		// ãƒãƒ£ãƒãƒ«Aâ†’ãƒãƒ£ãƒãƒ«Bã®é †
 		for (i=0; i<2; i++) {
-			// Rs,Rx,Tx,Ext‚Ì‡‚Åƒyƒ“ƒfƒBƒ“ƒOƒrƒbƒg‚ğŒ©‚é
+			// Rs,Rx,Tx,Extã®é †ã§ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒ“ãƒƒãƒˆã‚’è¦‹ã‚‹
 			if (scc.ch[i].rsip) {
 				scc.ireq = (i << 2) + 0;
 				break;
@@ -1958,12 +1958,12 @@ void FASTCALL SCC::IntCheck()
 			}
 		}
 
-		// ƒ^ƒCƒv‚ğŒ©‚ÄAŠ„‚è‚İƒxƒNƒ^ì¬
+		// ã‚¿ã‚¤ãƒ—ã‚’è¦‹ã¦ã€å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿ä½œæˆ
 		if (scc.ireq >= 0) {
-			// Šî€ƒxƒNƒ^‚ğæ“¾
+			// åŸºæº–ãƒ™ã‚¯ã‚¿ã‚’å–å¾—
 			v = scc.vbase;
 
-			// bit3-1‚©Abit6-4‚©
+			// bit3-1ã‹ã€bit6-4ã‹
 			if (scc.shsl) {
 				// bit6-4
 				v &= 0x8f;
@@ -1975,30 +1975,30 @@ void FASTCALL SCC::IntCheck()
 				v |= ((7 - scc.ireq) << 1);
 			}
 
-			// Š„‚è‚İƒxƒNƒ^‹L‰¯
+			// å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿è¨˜æ†¶
 			scc.request = v;
 
-			// RR2‚©‚ç“Ç‚ß‚éƒxƒNƒ^‚ÍWR9‚ÌVIS‚É‚æ‚ç‚¸í‚É•Ï‰»‚³‚¹‚é
-			// ƒf[ƒ^ƒV[ƒg‚Ì‹Lq‚Æ‚ÍˆÙ‚È‚é(MacƒGƒ~ƒ…ƒŒ[ƒ^)
+			// RR2ã‹ã‚‰èª­ã‚ã‚‹ãƒ™ã‚¯ã‚¿ã¯WR9ã®VISã«ã‚ˆã‚‰ãšå¸¸ã«å¤‰åŒ–ã•ã›ã‚‹
+			// ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã®è¨˜è¿°ã¨ã¯ç•°ãªã‚‹(Macã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿)
 			if (!scc.vis) {
 				v = scc.vbase;
 			}
 
-			// NV(No Vector)‚ªã‚ª‚Á‚Ä‚¢‚È‚¯‚ê‚ÎŠ„‚è‚İ—v‹
+			// NV(No Vector)ãŒä¸ŠãŒã£ã¦ã„ãªã‘ã‚Œã°å‰²ã‚Šè¾¼ã¿è¦æ±‚
 			if (!scc.nv) {
-				// Šù‚É—v‹‚µ‚Ä‚¢‚ê‚ÎOK
+				// æ—¢ã«è¦æ±‚ã—ã¦ã„ã‚Œã°OK
 				if (scc.vector == (int)v) {
 					return;
 				}
 
-				// •Ê‚ÌƒxƒNƒ^‚ğ—v‹‚µ‚Ä‚¢‚ê‚ÎAˆê“xƒLƒƒƒ“ƒZƒ‹
+				// åˆ¥ã®ãƒ™ã‚¯ã‚¿ã‚’è¦æ±‚ã—ã¦ã„ã‚Œã°ã€ä¸€åº¦ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 				if (scc.vector >= 0) {
 					cpu->IntCancel(5);
 				}
 
-				// Š„‚è‚İ—v‹
+				// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 #if defined(SCC_LOG)
-				LOG2(Log::Normal, "Š„‚è‚İ—v‹ ƒŠƒNƒGƒXƒg$%02X ƒxƒNƒ^$%02X ", scc.request, v);
+				LOG2(Log::Normal, "å‰²ã‚Šè¾¼ã¿è¦æ±‚ ãƒªã‚¯ã‚¨ã‚¹ãƒˆ$%02X ãƒ™ã‚¯ã‚¿$%02X ", scc.request, v);
 #endif	// SCC_LOG
 				cpu->Interrupt(5, (BYTE)v);
 				scc.vector = (int)v;
@@ -2007,10 +2007,10 @@ void FASTCALL SCC::IntCheck()
 		}
 	}
 
-	// —v‹Š„‚è‚İ‚È‚µ‚ÌƒxƒNƒ^‚ğ¶¬
+	// è¦æ±‚å‰²ã‚Šè¾¼ã¿ãªã—ã®ãƒ™ã‚¯ã‚¿ã‚’ç”Ÿæˆ
 	scc.request = scc.vbase;
 
-	// bit3-1‚©Abit6-4‚©
+	// bit3-1ã‹ã€bit6-4ã‹
 	if (scc.shsl) {
 		// bit6-4
 		scc.request &= 0x8f;
@@ -2022,7 +2022,7 @@ void FASTCALL SCC::IntCheck()
 		scc.request |= 0x06;
 	}
 
-	// Šù‚É—v‹‚µ‚Ä‚¢‚ê‚ÎŠ„‚è‚İƒLƒƒƒ“ƒZƒ‹
+	// æ—¢ã«è¦æ±‚ã—ã¦ã„ã‚Œã°å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	if (scc.vector >= 0) {
 		cpu->IntCancel(5);
 		scc.vector = -1;
@@ -2031,33 +2031,33 @@ void FASTCALL SCC::IntCheck()
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İ‰“š
+//	å‰²ã‚Šè¾¼ã¿å¿œç­”
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::IntAck()
 {
 	ASSERT(this);
 
-	// ƒŠƒZƒbƒg’¼Œã‚ÉACPU‚©‚çŠ„‚è‚İ‚ªŠÔˆá‚Á‚Ä“ü‚éê‡‚ª‚ ‚é
+	// ãƒªã‚»ãƒƒãƒˆç›´å¾Œã«ã€CPUã‹ã‚‰å‰²ã‚Šè¾¼ã¿ãŒé–“é•ã£ã¦å…¥ã‚‹å ´åˆãŒã‚ã‚‹
 	if (scc.vector < 0) {
-		LOG0(Log::Warning, "—v‹‚µ‚Ä‚¢‚È‚¢Š„‚è‚İ");
+		LOG0(Log::Warning, "è¦æ±‚ã—ã¦ã„ãªã„å‰²ã‚Šè¾¼ã¿");
 		return;
 	}
 
 #if defined(SCC_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İ‰“š ƒxƒNƒ^$%02X", scc.vector);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿å¿œç­” ãƒ™ã‚¯ã‚¿$%02X", scc.vector);
 #endif
 
-	// —v‹ƒxƒNƒ^‚È‚µ
+	// è¦æ±‚ãƒ™ã‚¯ã‚¿ãªã—
 	scc.vector = -1;
 
-	// ‚±‚±‚Åˆê’UŠ„‚è‚İ‚ğ‰ğœ‚·‚éBrxiŠ„‚è‚İŒp‘±‚Ìê‡‚ÍŸ‚Ì
-	// ƒCƒxƒ“ƒg‚Å(ƒmƒXƒ^ƒ‹ƒWƒA1907Aˆ«–‚éƒhƒ‰ƒLƒ…ƒ‰)
+	// ã“ã“ã§ä¸€æ—¦å‰²ã‚Šè¾¼ã¿ã‚’è§£é™¤ã™ã‚‹ã€‚rxiå‰²ã‚Šè¾¼ã¿ç¶™ç¶šã®å ´åˆã¯æ¬¡ã®
+	// ã‚¤ãƒ™ãƒ³ãƒˆã§(ãƒã‚¹ã‚¿ãƒ«ã‚¸ã‚¢1907ã€æ‚ªé­”åŸãƒ‰ãƒ©ã‚­ãƒ¥ãƒ©)
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^‘—M
+//	ãƒ‡ãƒ¼ã‚¿é€ä¿¡
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::Send(int channel, DWORD data)
@@ -2067,22 +2067,22 @@ void FASTCALL SCC::Send(int channel, DWORD data)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// BYTE‚É§ŒÀ(ƒ}ƒEƒX‚©‚ç‚Ísigned int‚Ì•ÏŠ·‚Å‚­‚é‚½‚ß)
+	// BYTEã«åˆ¶é™(ãƒã‚¦ã‚¹ã‹ã‚‰ã¯signed intã®å¤‰æ›ã§ãã‚‹ãŸã‚)
 	data &= 0xff;
 
 #if defined(SCC_LOG)
-	LOG2(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒf[ƒ^‘—M$%02X", channel, data);
+	LOG2(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ‡ãƒ¼ã‚¿é€ä¿¡$%02X", channel, data);
 #endif	// SCC_LOG
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// óMƒoƒbƒtƒ@‚Ö‘}“ü
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	p->rxbuf[p->rxwrite] = (BYTE)data;
 	p->rxwrite = (p->rxwrite + 1) & (sizeof(p->rxbuf) - 1);
 	p->rxnum++;
 	if (p->rxnum >= sizeof(p->rxbuf)) {
-		LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d óMƒoƒbƒtƒ@ƒI[ƒo[ƒtƒ[", p->index);
+		LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼", p->index);
 		p->rxnum = sizeof(p->rxbuf);
 		p->rxread = p->rxwrite;
 	}
@@ -2090,7 +2090,7 @@ void FASTCALL SCC::Send(int channel, DWORD data)
 
 //----------------------------------------------------------------------------
 //
-//	ƒpƒŠƒeƒBƒGƒ‰[
+//	ãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::ParityErr(int channel)
@@ -2100,17 +2100,17 @@ void FASTCALL SCC::ParityErr(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	if (!p->parerr) {
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒpƒŠƒeƒBƒGƒ‰[", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼", p->index);
 	}
 
-	// ƒtƒ‰ƒOã‚°
+	// ãƒ•ãƒ©ã‚°ä¸Šã’
 	p->parerr = TRUE;
 
-	// Š„‚è‚İ
+	// å‰²ã‚Šè¾¼ã¿
 	if (p->parsp) {
 		if (p->rxim >= 2) {
 			IntSCC(p, rsi, TRUE);
@@ -2120,7 +2120,7 @@ void FASTCALL SCC::ParityErr(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[
+//	ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::FramingErr(int channel)
@@ -2130,17 +2130,17 @@ void FASTCALL SCC::FramingErr(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	if (!p->framing) {
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[", p->index);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼", p->index);
 	}
 
-	// ƒtƒ‰ƒOã‚°
+	// ãƒ•ãƒ©ã‚°ä¸Šã’
 	p->framing = TRUE;
 
-	// Š„‚è‚İ
+	// å‰²ã‚Šè¾¼ã¿
 	if (p->rxim >= 2) {
 		IntSCC(p, rsi, TRUE);
 	}
@@ -2148,7 +2148,7 @@ void FASTCALL SCC::FramingErr(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	óMƒCƒl[ƒuƒ‹‚©
+//	å—ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::IsRxEnable(int channel) const
@@ -2158,7 +2158,7 @@ BOOL FASTCALL SCC::IsRxEnable(int channel) const
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	return p->rxen;
@@ -2166,7 +2166,7 @@ BOOL FASTCALL SCC::IsRxEnable(int channel) const
 
 //---------------------------------------------------------------------------
 //
-//	óMƒoƒbƒtƒ@‚ª‹ó‚¢‚Ä‚¢‚é‚©
+//	å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãŒç©ºã„ã¦ã„ã‚‹ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::IsRxBufEmpty(int channel) const
@@ -2176,7 +2176,7 @@ BOOL FASTCALL SCC::IsRxBufEmpty(int channel) const
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	if (p->rxnum == 0) {
@@ -2187,7 +2187,7 @@ BOOL FASTCALL SCC::IsRxBufEmpty(int channel) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{[ƒŒ[ƒgƒ`ƒFƒbƒN
+//	ãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::IsBaudRate(int channel, DWORD baudrate) const
@@ -2199,14 +2199,14 @@ BOOL FASTCALL SCC::IsBaudRate(int channel, DWORD baudrate) const
 	ASSERT((channel == 0) || (channel == 1));
 	ASSERT(baudrate >= 75);
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// —^‚¦‚ç‚ê‚½ƒ{[ƒŒ[ƒg‚Ì5%‚ğŒvZ
+	// ä¸ãˆã‚‰ã‚ŒãŸãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã®5%ã‚’è¨ˆç®—
 	offset = baudrate * 5;
 	offset /= 100;
 
-	// ”ÍˆÍ“à‚È‚çOK
+	// ç¯„å›²å†…ãªã‚‰OK
 	if (p->baudrate < (baudrate - offset)) {
 		return FALSE;
 	}
@@ -2219,7 +2219,7 @@ BOOL FASTCALL SCC::IsBaudRate(int channel, DWORD baudrate) const
 
 //---------------------------------------------------------------------------
 //
-//	óMƒf[ƒ^ƒrƒbƒg’·æ“¾
+//	å—ä¿¡ãƒ‡ãƒ¼ã‚¿ãƒ“ãƒƒãƒˆé•·å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::GetRxBit(int channel) const
@@ -2229,7 +2229,7 @@ DWORD FASTCALL SCC::GetRxBit(int channel) const
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	return p->rxbit;
@@ -2237,7 +2237,7 @@ DWORD FASTCALL SCC::GetRxBit(int channel) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒXƒgƒbƒvƒrƒbƒg’·æ“¾
+//	ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆé•·å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::GetStopBit(int channel) const
@@ -2247,7 +2247,7 @@ DWORD FASTCALL SCC::GetStopBit(int channel) const
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	return p->stopbit;
@@ -2255,7 +2255,7 @@ DWORD FASTCALL SCC::GetStopBit(int channel) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒpƒŠƒeƒBæ“¾
+//	ãƒ‘ãƒªãƒ†ã‚£å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::GetParity(int channel) const
@@ -2265,7 +2265,7 @@ DWORD FASTCALL SCC::GetParity(int channel) const
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
 	return p->parity;
@@ -2273,7 +2273,7 @@ DWORD FASTCALL SCC::GetParity(int channel) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^óM
+//	ãƒ‡ãƒ¼ã‚¿å—ä¿¡
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCC::Receive(int channel)
@@ -2284,15 +2284,15 @@ DWORD FASTCALL SCC::Receive(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	data = 0;
 
-	// ƒf[ƒ^‚ª‚ ‚ê‚Î
+	// ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚Œã°
 	if (p->txnum > 0) {
-		// ‘—Mƒoƒbƒtƒ@‚©‚çæ‚èo‚µ
+		// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‹ã‚‰å–ã‚Šå‡ºã—
 		data = p->txbuf[p->txread];
 		p->txread = (p->txread + 1) & (sizeof(p->txbuf) - 1);
 		p->txnum--;
@@ -2303,7 +2303,7 @@ DWORD FASTCALL SCC::Receive(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒBƒ`ƒFƒbƒN
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::IsTxEmpty(int channel)
@@ -2313,10 +2313,10 @@ BOOL FASTCALL SCC::IsTxEmpty(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ‘—Mƒoƒbƒtƒ@‚ª‹ó‚¢‚Ä‚¢‚ê‚ÎTRUE‚ğ•Ô‚·
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãŒç©ºã„ã¦ã„ã‚Œã°TRUEã‚’è¿”ã™
 	if (p->txnum == 0) {
 		return TRUE;
 	}
@@ -2325,7 +2325,7 @@ BOOL FASTCALL SCC::IsTxEmpty(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@ƒtƒ‹ƒ`ƒFƒbƒN
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒ•ãƒ«ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::IsTxFull(int channel)
@@ -2335,10 +2335,10 @@ BOOL FASTCALL SCC::IsTxFull(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ‘—Mƒoƒbƒtƒ@‚ª3/4ˆÈã–„‚Ü‚Á‚Ä‚¢‚ê‚ÎATRUE
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãŒ3/4ä»¥ä¸ŠåŸ‹ã¾ã£ã¦ã„ã‚Œã°ã€TRUE
 	if (p->txnum >= (sizeof(p->txbuf) * 3 / 4)) {
 		return TRUE;
 	}
@@ -2347,7 +2347,7 @@ BOOL FASTCALL SCC::IsTxFull(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	‘—MƒuƒƒbƒN
+//	é€ä¿¡ãƒ–ãƒ­ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::WaitTx(int channel, BOOL wait)
@@ -2357,23 +2357,23 @@ void FASTCALL SCC::WaitTx(int channel, BOOL wait)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ‰ğœ‚·‚é‚È‚çAƒtƒ‰ƒO‘€ì‚ª•K—v
+	// è§£é™¤ã™ã‚‹ãªã‚‰ã€ãƒ•ãƒ©ã‚°æ“ä½œãŒå¿…è¦
 	if (!wait) {
 		if (p->txwait) {
 			p->txsent = TRUE;
 		}
 	}
 
-	// İ’è
+	// è¨­å®š
 	p->txwait = wait;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒZƒbƒg
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::SetBreak(int channel, BOOL flag)
@@ -2383,21 +2383,21 @@ void FASTCALL SCC::SetBreak(int channel, BOOL flag)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (p->baie) {
-		// Š„‚è‚İ¶¬ƒR[ƒh
+		// å‰²ã‚Šè¾¼ã¿ç”Ÿæˆã‚³ãƒ¼ãƒ‰
 	}
 
-	// ƒZƒbƒg
+	// ã‚»ãƒƒãƒˆ
 	p->ba = flag;
 }
 
 //---------------------------------------------------------------------------
 //
-//	CTSƒZƒbƒg
+//	CTSã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::SetCTS(int channel, BOOL flag)
@@ -2407,21 +2407,21 @@ void FASTCALL SCC::SetCTS(int channel, BOOL flag)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (p->ctsie) {
-		// Š„‚è‚İ¶¬ƒR[ƒh
+		// å‰²ã‚Šè¾¼ã¿ç”Ÿæˆã‚³ãƒ¼ãƒ‰
 	}
 
-	// ƒZƒbƒg
+	// ã‚»ãƒƒãƒˆ
 	p->cts = flag;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DCDƒZƒbƒg
+//	DCDã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::SetDCD(int channel, BOOL flag)
@@ -2431,21 +2431,21 @@ void FASTCALL SCC::SetDCD(int channel, BOOL flag)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (p->dcdie) {
-		// Š„‚è‚İ¶¬ƒR[ƒh
+		// å‰²ã‚Šè¾¼ã¿ç”Ÿæˆã‚³ãƒ¼ãƒ‰
 	}
 
-	// ƒZƒbƒg
+	// ã‚»ãƒƒãƒˆ
 	p->dcd = flag;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNæ“¾
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::GetBreak(int channel)
@@ -2455,16 +2455,16 @@ BOOL FASTCALL SCC::GetBreak(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ‚»‚Ì‚Ü‚Ü
+	// ãã®ã¾ã¾
 	return p->brk;
 }
 
 //---------------------------------------------------------------------------
 //
-//	RTSæ“¾
+//	RTSå–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::GetRTS(int channel)
@@ -2474,16 +2474,16 @@ BOOL FASTCALL SCC::GetRTS(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// ‚»‚Ì‚Ü‚Ü
+	// ãã®ã¾ã¾
 	return p->rts;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DTRæ“¾
+//	DTRå–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::GetDTR(int channel)
@@ -2493,15 +2493,15 @@ BOOL FASTCALL SCC::GetDTR(int channel)
 	ASSERT(this);
 	ASSERT((channel == 0) || (channel == 1));
 
-	// ƒ|ƒCƒ“ƒ^İ’è
+	// ãƒã‚¤ãƒ³ã‚¿è¨­å®š
 	p = &scc.ch[channel];
 
-	// DTR/REQ‚ªFALSE‚È‚çAƒ\ƒtƒgƒEƒFƒAw’è
+	// DTR/REQãŒFALSEãªã‚‰ã€ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢æŒ‡å®š
 	if (!p->dtrreq) {
 		return p->dtr;
 	}
 
-	// ‘—Mƒoƒbƒtƒ@‚ªƒGƒ“ƒvƒeƒB‚©‚Ç‚¤‚©‚ğ¦‚·
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãŒã‚¨ãƒ³ãƒ—ãƒ†ã‚£ã‹ã©ã†ã‹ã‚’ç¤ºã™
 	if (p->txwait) {
 		return FALSE;
 	}
@@ -2510,7 +2510,7 @@ BOOL FASTCALL SCC::GetDTR(int channel)
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCC::Callback(Event *ev)
@@ -2521,33 +2521,33 @@ BOOL FASTCALL SCC::Callback(Event *ev)
 	ASSERT(this);
 	ASSERT(ev);
 
-	// ƒ`ƒƒƒlƒ‹æ‚èo‚µ
+	// ãƒãƒ£ãƒãƒ«å–ã‚Šå‡ºã—
 	channel = ev->GetUser();
 	ASSERT((channel == 0) || (channel == 1));
 	p = &scc.ch[channel];
 
-	// óM
+	// å—ä¿¡
 	if (p->rxen) {
 		EventRx(p);
 	}
 
-	// ‘—M
+	// é€ä¿¡
 	if (p->txen) {
 		EventTx(p);
 	}
 
-	// ‘¬“x•ÏX
+	// é€Ÿåº¦å¤‰æ›´
 	if (ev->GetTime() != p->speed) {
 		ev->SetTime(p->speed);
 	}
 
-	// ƒCƒ“ƒ^[ƒoƒ‹Œp‘±
+	// ã‚¤ãƒ³ã‚¿ãƒ¼ãƒãƒ«ç¶™ç¶š
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg(óM)
+//	ã‚¤ãƒ™ãƒ³ãƒˆ(å—ä¿¡)
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::EventRx(ch_t *p)
@@ -2559,26 +2559,26 @@ void FASTCALL SCC::EventRx(ch_t *p)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(p->rxen);
 
-	// óMƒtƒ‰ƒO
+	// å—ä¿¡ãƒ•ãƒ©ã‚°
 	flag = TRUE;
 
-	// DCD‚Ìƒ`ƒFƒbƒN
+	// DCDã®ãƒã‚§ãƒƒã‚¯
 	if (p->dcd && p->aen) {
-		// ƒ‹[ƒvƒoƒbƒN‚ª‰º‚ª‚Á‚Ä‚¢‚ê‚ÎóM‚Å‚«‚È‚¢
+		// ãƒ«ãƒ¼ãƒ—ãƒãƒƒã‚¯ãŒä¸‹ãŒã£ã¦ã„ã‚Œã°å—ä¿¡ã§ããªã„
 		if (!p->loopback) {
-			// óM‚µ‚È‚¢
+			// å—ä¿¡ã—ãªã„
 			flag = FALSE;
 		}
 	}
 
-	// óMƒoƒbƒtƒ@‚ª—LŒø‚Å‚ ‚ê‚ÎAFIFO‚É‘}“ü
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãŒæœ‰åŠ¹ã§ã‚ã‚Œã°ã€FIFOã«æŒ¿å…¥
 	if ((p->rxnum > 0) && flag) {
 		if (p->rxfifo >= 3) {
 			ASSERT(p->rxfifo == 3);
 
-			// Šù‚ÉFIFO‚Íˆê”tBƒI[ƒo[ƒ‰ƒ“
+			// æ—¢ã«FIFOã¯ä¸€æ¯ã€‚ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³
 #if defined(SCC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒI[ƒo[ƒ‰ƒ“ƒGƒ‰[", p->index);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³ã‚¨ãƒ©ãƒ¼", p->index);
 #endif	// SCC_LOG
 			p->overrun = TRUE;
 			p->rxfifo--;
@@ -2590,29 +2590,29 @@ void FASTCALL SCC::EventRx(ch_t *p)
 
 		ASSERT(p->rxfifo <= 2);
 
-		// óMFIFO‚É‘}“ü
+		// å—ä¿¡FIFOã«æŒ¿å…¥
 		p->rxdata[2 - p->rxfifo] = (DWORD)p->rxbuf[p->rxread];
 		p->rxread = (p->rxread + 1) & (sizeof(p->rxbuf) - 1);
 		p->rxnum--;
 		p->rxfifo++;
 
-		// óMƒg[ƒ^ƒ‹‘‰Á
+		// å—ä¿¡ãƒˆãƒ¼ã‚¿ãƒ«å¢—åŠ 
 		p->rxtotal++;
 	}
 
-	// óMFIFO‚ª—LŒø‚Å‚ ‚ê‚ÎAŠ„‚è‚İ
+	// å—ä¿¡FIFOãŒæœ‰åŠ¹ã§ã‚ã‚Œã°ã€å‰²ã‚Šè¾¼ã¿
 	if (p->rxfifo > 0) {
-		// Š„‚è‚İ”­¶
+		// å‰²ã‚Šè¾¼ã¿ç™ºç”Ÿ
 		switch (p->rxim) {
-			// ‰‰ñ‚Ì‚İŠ„‚è‚İ
+			// åˆå›ã®ã¿å‰²ã‚Šè¾¼ã¿
 			case 1:
 				if (!p->rxno) {
 					break;
 				}
 				p->rxno = FALSE;
-				// ‚»‚Ì‚Ü‚Ü‘±‚¯‚é
+				// ãã®ã¾ã¾ç¶šã‘ã‚‹
 
-			// í‚ÉŠ„‚è‚İ
+			// å¸¸ã«å‰²ã‚Šè¾¼ã¿
 			case 2:
 				IntSCC(p, rxi, TRUE);
 				break;
@@ -2622,7 +2622,7 @@ void FASTCALL SCC::EventRx(ch_t *p)
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg(‘—M)
+//	ã‚¤ãƒ™ãƒ³ãƒˆ(é€ä¿¡)
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCC::EventTx(ch_t *p)
@@ -2632,62 +2632,62 @@ void FASTCALL SCC::EventTx(ch_t *p)
 	ASSERT((p->index == 0) || (p->index == 1));
 	ASSERT(p->txen);
 
-	// ƒEƒFƒCƒgƒ‚[ƒh‚Å‚È‚¯‚ê‚ÎA‘O‰ñ‚Ì‘—M‚ªŠ®—¹
+	// ã‚¦ã‚§ã‚¤ãƒˆãƒ¢ãƒ¼ãƒ‰ã§ãªã‘ã‚Œã°ã€å‰å›ã®é€ä¿¡ãŒå®Œäº†
 	if (!p->txwait) {
 		p->txsent = TRUE;
 	}
 
-	// CTS‚Ìƒ`ƒFƒbƒN
+	// CTSã®ãƒã‚§ãƒƒã‚¯
 	if (p->cts && p->aen) {
-		// ƒeƒXƒgƒ‚[ƒh‚ÍCTS‚ÉŠÖ‚í‚ç‚¸‘—M‚Å‚«‚é
+		// ãƒ†ã‚¹ãƒˆãƒ¢ãƒ¼ãƒ‰æ™‚ã¯CTSã«é–¢ã‚ã‚‰ãšé€ä¿¡ã§ãã‚‹
 		if (!p->aecho && !p->loopback) {
 			return;
 		}
 	}
 
-	// ƒf[ƒ^‚ª‚ ‚é‚©
+	// ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ã‹
 	if (p->tdf) {
-		// ƒI[ƒgƒGƒR[ƒ‚[ƒh‚Å‚È‚¢‚©
+		// ã‚ªãƒ¼ãƒˆã‚¨ã‚³ãƒ¼ãƒ¢ãƒ¼ãƒ‰ã§ãªã„ã‹
 		if (!p->aecho) {
-			// ‘—Mƒoƒbƒtƒ@‚Ö‘}“ü
+			// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 			p->txbuf[p->txwrite] = (BYTE)p->tdr;
 			p->txwrite = (p->txwrite + 1) & (sizeof(p->txbuf) - 1);
 			p->txnum++;
 
-			// ‚ ‚Ó‚ê‚½‚çAŒÃ‚¢ƒf[ƒ^‚©‚çÌ‚Ä‚é
+			// ã‚ãµã‚ŒãŸã‚‰ã€å¤ã„ãƒ‡ãƒ¼ã‚¿ã‹ã‚‰æ¨ã¦ã‚‹
 			if (p->txnum >= sizeof(p->txbuf)) {
-				LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d ‘—Mƒoƒbƒtƒ@ƒI[ƒo[ƒtƒ[", p->index);
+				LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼", p->index);
 				p->txnum = sizeof(p->txbuf);
 				p->txread = p->txwrite;
 			}
 
-			// ‘—Mƒg[ƒ^ƒ‹‘‰Á
+			// é€ä¿¡ãƒˆãƒ¼ã‚¿ãƒ«å¢—åŠ 
 			p->txtotal++;
 		}
 
-		// ‘—MÀs’†
+		// é€ä¿¡å®Ÿè¡Œä¸­
 		p->txsent = FALSE;
 
-		// ‘—Mƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒB
+		// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£
 		p->tdf = FALSE;
 
-		// ƒ[ƒJƒ‹ƒ‹[ƒvƒoƒbƒNƒ‚[ƒh‚Å‚ ‚ê‚ÎAƒf[ƒ^‚ğóM‘¤‚Ö“ü‚ê‚é
+		// ãƒ­ãƒ¼ã‚«ãƒ«ãƒ«ãƒ¼ãƒ—ãƒãƒƒã‚¯ãƒ¢ãƒ¼ãƒ‰ã§ã‚ã‚Œã°ã€ãƒ‡ãƒ¼ã‚¿ã‚’å—ä¿¡å´ã¸å…¥ã‚Œã‚‹
 		if (p->loopback && !p->aecho) {
-			// óMƒoƒbƒtƒ@‚Ö‘}“ü
+			// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 			p->rxbuf[p->rxwrite] = (BYTE)p->tdr;
 			p->rxwrite = (p->rxwrite + 1) & (sizeof(p->rxbuf) - 1);
 			p->rxnum++;
 
-			// ‚ ‚Ó‚ê‚½‚çAŒÃ‚¢ƒf[ƒ^‚©‚ç‡ŸÌ‚Ä‚é
+			// ã‚ãµã‚ŒãŸã‚‰ã€å¤ã„ãƒ‡ãƒ¼ã‚¿ã‹ã‚‰é †æ¬¡æ¨ã¦ã‚‹
 			if (p->rxnum >= sizeof(p->rxbuf)) {
-				LOG1(Log::Warning, "ƒ`ƒƒƒlƒ‹%d óMƒoƒbƒtƒ@ƒI[ƒo[ƒtƒ[", p->index);
+				LOG1(Log::Warning, "ãƒãƒ£ãƒãƒ«%d å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼", p->index);
 				p->rxnum = sizeof(p->rxbuf);
 				p->rxread = p->rxwrite;
 			}
 		}
 	}
 
-	// ‘—Mƒyƒ“ƒfƒBƒ“ƒO‚ª‚È‚¯‚ê‚ÎŠ„‚è‚İ
+	// é€ä¿¡ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãŒãªã‘ã‚Œã°å‰²ã‚Šè¾¼ã¿
 	if (!p->txpend) {
 		IntSCC(p, txi, TRUE);
 	}

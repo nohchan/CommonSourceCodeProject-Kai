@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
 //	[ FDC(uPD72065) ]
 //
 //---------------------------------------------------------------------------
@@ -21,17 +21,17 @@
 class FDC : public MemDevice
 {
 public:
-	// ƒtƒF[ƒY’è‹`
+	// ãƒ•ã‚§ãƒ¼ã‚ºå®šç¾©
 	enum fdcphase {
-		idle,							// ƒAƒCƒhƒ‹ƒtƒF[ƒY
-		command,						// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
-		execute,						// ŽÀsƒtƒF[ƒY(’Êí)
-		read,							// ŽÀsƒtƒF[ƒY(Read)
-		write,							// ŽÀsƒtƒF[ƒY(Write)
-		result							// ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+		idle,							// ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚º
+		command,						// ã‚³ãƒžãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
+		execute,						// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(é€šå¸¸)
+		read,							// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Read)
+		write,							// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Write)
+		result							// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	};
 
-	// ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^’è‹`
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿å®šç¾©
 	enum {
 		sr_rqm = 0x80,					// Request For Master
 		sr_dio = 0x40,					// Data Input / Output
@@ -43,7 +43,7 @@ public:
 		sr_d0b = 0x01					// Drive0 Seek
 	};
 
-	// ƒRƒ}ƒ“ƒh’è‹`
+	// ã‚³ãƒžãƒ³ãƒ‰å®šç¾©
 	enum fdccmd {
 		read_data,						// READ DATA
 		read_del_data,					// READ DELETED DATA
@@ -67,22 +67,22 @@ public:
 		no_cmd							// (NO COMMAND)
 	};
 
-	// “à•”ƒ[ƒN’è‹`
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å®šç¾©
 	typedef struct {
-		fdcphase phase;					// ƒtƒF[ƒY
-		fdccmd cmd;						// ƒRƒ}ƒ“ƒh
+		fdcphase phase;					// ãƒ•ã‚§ãƒ¼ã‚º
+		fdccmd cmd;						// ã‚³ãƒžãƒ³ãƒ‰
 
-		int in_len;						// “ü—ÍƒŒƒ“ƒOƒX
-		int in_cnt;						// “ü—ÍƒJƒEƒ“ƒg
-		DWORD in_pkt[0x10];				// “ü—ÍƒpƒPƒbƒg
-		int out_len;					// o—ÍƒŒƒ“ƒOƒX
-		int out_cnt;					// o—ÍƒJƒEƒ“ƒg
-		DWORD out_pkt[0x10];			// o—ÍƒpƒPƒbƒg
+		int in_len;						// å…¥åŠ›ãƒ¬ãƒ³ã‚°ã‚¹
+		int in_cnt;						// å…¥åŠ›ã‚«ã‚¦ãƒ³ãƒˆ
+		DWORD in_pkt[0x10];				// å…¥åŠ›ãƒ‘ã‚±ãƒƒãƒˆ
+		int out_len;					// å‡ºåŠ›ãƒ¬ãƒ³ã‚°ã‚¹
+		int out_cnt;					// å‡ºåŠ›ã‚«ã‚¦ãƒ³ãƒˆ
+		DWORD out_pkt[0x10];			// å‡ºåŠ›ãƒ‘ã‚±ãƒƒãƒˆ
 
-		DWORD dcr;						// ƒhƒ‰ƒCƒuƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD dsr;						// ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^
-		DWORD sr;						// ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD dr;						// ƒf[ƒ^ƒŒƒWƒXƒ^
+		DWORD dcr;						// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD dsr;						// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD sr;						// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD dr;						// ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
 		DWORD st[4];					// ST0-ST3
 
 		DWORD srt;						// SRT
@@ -90,118 +90,118 @@ public:
 		DWORD hlt;						// HLT
 		DWORD hd;						// HD
 		DWORD us;						// US
-		DWORD cyl[4];					// “à•”ƒgƒ‰ƒbƒN
-		DWORD chrn[4];					// —v‹‚³‚ê‚½C,H,R,N
+		DWORD cyl[4];					// å†…éƒ¨ãƒˆãƒ©ãƒƒã‚¯
+		DWORD chrn[4];					// è¦æ±‚ã•ã‚ŒãŸC,H,R,N
 
 		DWORD eot;						// EOT
 		DWORD gsl;						// GSL
 		DWORD dtl;						// DTL
 		DWORD sc; 						// SC
 		DWORD gpl;						// GAP3
-		DWORD d;						// ƒtƒH[ƒ}ƒbƒgƒf[ƒ^
-		DWORD err;						// ƒGƒ‰[ƒR[ƒh
-		BOOL seek;						// ƒV[ƒNŒnŠ„‚èž‚Ý—v‹
-		BOOL ndm;						// Non-DMAƒ‚[ƒh
-		BOOL mfm;						// MFMƒ‚[ƒh
-		BOOL mt;						// ƒ}ƒ‹ƒ`ƒgƒ‰ƒbƒN
+		DWORD d;						// ãƒ•ã‚©ãƒ¼ãƒžãƒƒãƒˆãƒ‡ãƒ¼ã‚¿
+		DWORD err;						// ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰
+		BOOL seek;						// ã‚·ãƒ¼ã‚¯ç³»å‰²ã‚Šè¾¼ã¿è¦æ±‚
+		BOOL ndm;						// Non-DMAãƒ¢ãƒ¼ãƒ‰
+		BOOL mfm;						// MFMãƒ¢ãƒ¼ãƒ‰
+		BOOL mt;						// ãƒžãƒ«ãƒãƒˆãƒ©ãƒƒã‚¯
 		BOOL sk;						// Skip DDAM
 		BOOL tc;						// TC
-		BOOL load;						// ƒwƒbƒhƒ[ƒh
+		BOOL load;						// ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰
 
-		int offset;						// ƒoƒbƒtƒ@ƒIƒtƒZƒbƒg
-		int len;						// Žc‚èƒŒƒ“ƒOƒX
-		BYTE buffer[0x4000];			// ƒf[ƒ^ƒoƒbƒtƒ@
+		int offset;						// ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ•ã‚»ãƒƒãƒˆ
+		int len;						// æ®‹ã‚Šãƒ¬ãƒ³ã‚°ã‚¹
+		BYTE buffer[0x4000];			// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡
 
-		BOOL fast;						// ‚‘¬ƒ‚[ƒh
-		BOOL dual;						// ƒfƒ…ƒAƒ‹ƒhƒ‰ƒCƒu
+		BOOL fast;						// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰
+		BOOL dual;						// ãƒ‡ãƒ¥ã‚¢ãƒ«ãƒ‰ãƒ©ã‚¤ãƒ–
 	} fdc_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	FDC(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	const fdc_t* FASTCALL GetWork() const;
-										// “à•”ƒ[ƒNƒAƒhƒŒƒXŽæ“¾
+										// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹å–å¾—
 	void FASTCALL CompleteSeek(int drive, BOOL result);
-										// ƒV[ƒNŠ®—¹
+										// ã‚·ãƒ¼ã‚¯å®Œäº†
 	void FASTCALL SetTC();
-										// TCƒAƒT[ƒg
+										// TCã‚¢ã‚µãƒ¼ãƒˆ
 
 private:
 	void FASTCALL Idle();
-										// ƒAƒCƒhƒ‹ƒtƒF[ƒY
+										// ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL Command(DWORD data);
-										// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+										// ã‚³ãƒžãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL CommandRW(fdccmd cmd, DWORD data);
-										// ƒRƒ}ƒ“ƒhƒtƒF[ƒY(R/WŒn)
+										// ã‚³ãƒžãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º(R/Wç³»)
 	void FASTCALL Execute();
-										// ŽÀsƒtƒF[ƒY
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL ReadID();
-										// ŽÀsƒtƒF[ƒY(Read ID)
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Read ID)
 	void FASTCALL ExecuteRW();
-										// ŽÀsƒtƒF[ƒY(R/WŒn)
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(R/Wç³»)
 	BYTE FASTCALL Read();
-										// ŽÀsƒtƒF[ƒY(Read)
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Read)
 	void FASTCALL Write(DWORD data);
-										// ŽÀsƒtƒF[ƒY(Write)
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Write)
 	void FASTCALL Compare(DWORD data);
-										// ŽÀsƒtƒF[ƒY(Compare)
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Compare)
 	void FASTCALL Result();
-										// ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+										// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL ResultRW();
-										// ƒŠƒUƒ‹ƒgƒtƒF[ƒY(R/WŒn)
+										// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º(R/Wç³»)
 	void FASTCALL Interrupt(BOOL flag);
-										// Š„‚èž‚Ý
+										// å‰²ã‚Šè¾¼ã¿
 	void FASTCALL SoftReset();
-										// ƒ\ƒtƒgƒEƒFƒAƒŠƒZƒbƒg
+										// ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL MakeST3();
-										// ST3ì¬
+										// ST3ä½œæˆ
 	BOOL FASTCALL ReadData();
-										// READ (DELETED) DATAƒRƒ}ƒ“ƒh
+										// READ (DELETED) DATAã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL WriteData();
-										// WRITE (DELETED) DATAƒRƒ}ƒ“ƒh
+										// WRITE (DELETED) DATAã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL ReadDiag();
-										// READ DIAGNOSTICƒRƒ}ƒ“ƒh
+										// READ DIAGNOSTICã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL WriteID();
-										// WRITE IDƒRƒ}ƒ“ƒh
+										// WRITE IDã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Scan();
-										// SCANŒnƒRƒ}ƒ“ƒh
+										// SCANç³»ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL EventRW();
-										// ƒCƒxƒ“ƒgˆ—(R/W)
+										// ã‚¤ãƒ™ãƒ³ãƒˆå‡¦ç†(R/W)
 	void FASTCALL EventErr(DWORD hus);
-										// ƒCƒxƒ“ƒgˆ—(ƒGƒ‰[)
+										// ã‚¤ãƒ™ãƒ³ãƒˆå‡¦ç†(ã‚¨ãƒ©ãƒ¼)
 	void FASTCALL WriteBack();
-										// ‘‚«ž‚ÝŠ®—¹
+										// æ›¸ãè¾¼ã¿å®Œäº†
 	BOOL FASTCALL NextSector();
-										// ƒ}ƒ‹ƒ`ƒZƒNƒ^ˆ—
+										// ãƒžãƒ«ãƒã‚»ã‚¯ã‚¿å‡¦ç†
 	IOSC *iosc;
 										// IOSC
 	DMAC *dmac;
@@ -209,9 +209,9 @@ private:
 	FDD *fdd;
 										// FDD
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	fdc_t fdc;
-										// FDC“à•”ƒf[ƒ^
+										// FDCå†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 };
 
 #endif	// fdc_h

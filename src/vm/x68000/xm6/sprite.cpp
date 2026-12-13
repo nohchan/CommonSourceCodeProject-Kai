@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒXƒvƒ‰ƒCƒg(CYNTHIA) ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ(CYNTHIA) ]
 //
 //---------------------------------------------------------------------------
 
@@ -18,27 +18,27 @@
 
 //===========================================================================
 //
-//	ƒXƒvƒ‰ƒCƒg
+//	ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ
 //
 //===========================================================================
 //#define SPRITE_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Sprite::Sprite(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'P', 'R', ' ');
 	dev.desc = "Sprite (CYNTHIA)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xeb0000;
 	memdev.last = 0xebffff;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	sprite = NULL;
 	render = NULL;
 	spr.mem = NULL;
@@ -47,19 +47,19 @@ Sprite::Sprite(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Sprite::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠŠm•ÛAƒNƒŠƒA
+	// ãƒ¡ãƒ¢ãƒªç¢ºä¿ã€ã‚¯ãƒªã‚¢
 	try {
 		sprite = new BYTE[ 0x10000 ];
 	}
@@ -70,17 +70,17 @@ BOOL FASTCALL Sprite::Init()
 		return FALSE;
 	}
 
-	// EB0400-EB07FF, EB0812-EB7FFF‚ÍReserved(FF)
+	// EB0400-EB07FF, EB0812-EB7FFFã¯Reserved(FF)
 	memset(sprite, 0, 0x10000);
 	memset(&sprite[0x400], 0xff, 0x400);
 	memset(&sprite[0x812], 0xff, 0x77ee);
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	memset(&spr, 0, sizeof(spr));
 	spr.mem = &sprite[0x0000];
 	spr.pcg = &sprite[0x8000];
 
-	// ƒŒƒ“ƒ_ƒ‰æ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å–å¾—
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
 
@@ -89,12 +89,12 @@ BOOL FASTCALL Sprite::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::Cleanup()
 {
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	if (sprite) {
 		delete[] sprite;
 		sprite = NULL;
@@ -102,13 +102,13 @@ void FASTCALL Sprite::Cleanup()
 		spr.pcg = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::Reset()
@@ -116,13 +116,13 @@ void FASTCALL Sprite::Reset()
 	int i;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒŒƒWƒXƒ^İ’è
+	// ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š
 	spr.connect = FALSE;
 	spr.disp = FALSE;
 
-	// BGƒy[ƒW‰Šú‰»
+	// BGãƒšãƒ¼ã‚¸åˆæœŸåŒ–
 	for (i=0; i<2; i++) {
 		spr.bg_on[i] = FALSE;
 		spr.bg_area[i] = 0;
@@ -130,10 +130,10 @@ void FASTCALL Sprite::Reset()
 		spr.bg_scrly[i] = 0;
 	}
 
-	// BGƒTƒCƒY‰Šú‰»
+	// BGã‚µã‚¤ã‚ºåˆæœŸåŒ–
 	spr.bg_size = FALSE;
 
-	// ƒ^ƒCƒ~ƒ“ƒO‰Šú‰»
+	// ã‚¿ã‚¤ãƒŸãƒ³ã‚°åˆæœŸåŒ–
 	spr.h_total = 0;
 	spr.h_disp = 0;
 	spr.v_disp = 0;
@@ -144,7 +144,7 @@ void FASTCALL Sprite::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Sprite::Save(Fileio *fio, int /*ver*/)
@@ -155,20 +155,20 @@ BOOL FASTCALL Sprite::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT(spr.mem);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(sprite_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&spr, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠ‚ğƒZ[ƒu
+	// ãƒ¡ãƒ¢ãƒªã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(sprite, 0x10000)) {
 		return FALSE;
 	}
@@ -178,7 +178,7 @@ BOOL FASTCALL Sprite::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Sprite::Load(Fileio *fio, int /*ver*/)
@@ -192,9 +192,9 @@ BOOL FASTCALL Sprite::Load(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT(spr.mem);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -202,24 +202,24 @@ BOOL FASTCALL Sprite::Load(Fileio *fio, int /*ver*/)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&spr, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠ‚ğƒ[ƒh
+	// ãƒ¡ãƒ¢ãƒªã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(sprite, 0x10000)) {
 		return FALSE;
 	}
 
-	// ƒ|ƒCƒ“ƒ^‚ğã‘‚«
+	// ãƒã‚¤ãƒ³ã‚¿ã‚’ä¸Šæ›¸ã
 	spr.mem = &sprite[0x0000];
 	spr.pcg = &sprite[0x8000];
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m(ƒŒƒWƒXƒ^)
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥(ãƒ¬ã‚¸ã‚¹ã‚¿)
 	render->BGCtrl(4, spr.bg_size);
 	for (i=0; i<2; i++) {
-		// BGƒf[ƒ^ƒGƒŠƒA
+		// BGãƒ‡ãƒ¼ã‚¿ã‚¨ãƒªã‚¢
 		if (spr.bg_area[i] & 1) {
 			render->BGCtrl(i + 2, TRUE);
 		}
@@ -227,14 +227,14 @@ BOOL FASTCALL Sprite::Load(Fileio *fio, int /*ver*/)
 			render->BGCtrl(i + 2, FALSE);
 		}
 
-		// BG•\¦ON/OFF
+		// BGè¡¨ç¤ºON/OFF
 		render->BGCtrl(i, spr.bg_on[i]);
 
-		// BGƒXƒNƒ[ƒ‹
+		// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		render->BGScrl(i, spr.bg_scrlx[i], spr.bg_scrly[i]);
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m(ƒƒ‚ƒŠ:‹ô”ƒAƒhƒŒƒX‚Ì‚İ)
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥(ãƒ¡ãƒ¢ãƒª:å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿)
 	for (addr=0; addr<0x10000; addr+=2) {
 		if (addr < 0x400) {
 			data = *(WORD*)(&sprite[addr]);
@@ -256,18 +256,18 @@ BOOL FASTCALL Sprite::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::ApplyCfg(const Config *config)
 {
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Sprite::ReadByte(DWORD addr)
@@ -275,21 +275,21 @@ DWORD FASTCALL Sprite::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr &= 0xffff;
 
-	// 0800`7FFF‚ÍƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚È‚¢
+	// 0800ï½7FFFã¯ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ãªã„
 	if ((addr >= 0x800) && (addr < 0x8000)) {
 		return sprite[addr ^ 1];
 	}
 
-	// Ú‘±ƒ`ƒFƒbƒN
+	// æ¥ç¶šãƒã‚§ãƒƒã‚¯
 	if (!IsConnect()) {
 		cpu->BusErr(memdev.first + addr, TRUE);
 		return 0xff;
 	}
 
-	// ƒEƒFƒCƒg(ƒGƒgƒ[ƒ‹ƒvƒŠƒ“ƒZƒX)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(ã‚¨ãƒˆãƒ¯ãƒ¼ãƒ«ãƒ—ãƒªãƒ³ã‚»ã‚¹)
 	if (addr & 1) {
 		if (spr.disp) {
 			scheduler->Wait(4);
@@ -299,13 +299,13 @@ DWORD FASTCALL Sprite::ReadByte(DWORD addr)
 		}
 	}
 
-	// ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚Ä“Ç‚İ‚İ
+	// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã¦èª­ã¿è¾¼ã¿
 	return sprite[addr ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Sprite::ReadWord(DWORD addr)
@@ -314,21 +314,21 @@ DWORD FASTCALL Sprite::ReadWord(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT((addr & 1) == 0);
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr &= 0xffff;
 
-	// 0800`7FFF‚ÍƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚È‚¢
+	// 0800ï½7FFFã¯ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ãªã„
 	if ((addr >= 0x800) && (addr < 0x8000)) {
 		return *(WORD *)(&sprite[addr]);
 	}
 
-	// Ú‘±ƒ`ƒFƒbƒN
+	// æ¥ç¶šãƒã‚§ãƒƒã‚¯
 	if (!IsConnect()) {
 		cpu->BusErr(memdev.first + addr, TRUE);
 		return 0xff;
 	}
 
-	// ƒEƒFƒCƒg(ƒGƒgƒ[ƒ‹ƒvƒŠƒ“ƒZƒX)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(ã‚¨ãƒˆãƒ¯ãƒ¼ãƒ«ãƒ—ãƒªãƒ³ã‚»ã‚¹)
 	if (spr.disp) {
 		scheduler->Wait(4);
 	}
@@ -336,13 +336,13 @@ DWORD FASTCALL Sprite::ReadWord(DWORD addr)
 		scheduler->Wait(2);
 	}
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	return *(WORD *)(&sprite[addr]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::WriteByte(DWORD addr, DWORD data)
@@ -353,28 +353,28 @@ void FASTCALL Sprite::WriteByte(DWORD addr, DWORD data)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT(data < 0x100);
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr &= 0xffff;
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (sprite[addr ^ 1] == data) {
 		return;
 	}
 
-	// 800`811‚ÍƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
+	// 800ï½811ã¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
 	if ((addr >= 0x800) && (addr < 0x812)) {
-		// ƒf[ƒ^‘‚«‚İ
+		// ãƒ‡ãƒ¼ã‚¿æ›¸ãè¾¼ã¿
 		sprite[addr ^ 1] = (BYTE)data;
 
 		if (addr & 1) {
-			// ‰ºˆÊ‘‚«‚İBãˆÊ‚Æ‚ ‚í‚¹‚ÄƒRƒ“ƒgƒ[ƒ‹
+			// ä¸‹ä½æ›¸ãè¾¼ã¿ã€‚ä¸Šä½ã¨ã‚ã‚ã›ã¦ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 			ctrl = (DWORD)sprite[addr];
 			ctrl <<= 8;
 			ctrl |= data;
 			Control((DWORD)(addr & 0xfffe), ctrl);
 		}
 		else {
-			// ãˆÊ‘‚«‚İB‰ºˆÊ‚Æ‚ ‚í‚¹‚ÄƒRƒ“ƒgƒ[ƒ‹
+			// ä¸Šä½æ›¸ãè¾¼ã¿ã€‚ä¸‹ä½ã¨ã‚ã‚ã›ã¦ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 			ctrl = data;
 			ctrl <<= 8;
 			ctrl |= (DWORD)sprite[addr];
@@ -383,18 +383,18 @@ void FASTCALL Sprite::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// 0812-7FFF‚ÍƒŠƒU[ƒu(ƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚È‚¢)
+	// 0812-7FFFã¯ãƒªã‚¶ãƒ¼ãƒ–(ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ãªã„)
 	if ((addr >= 0x812) && (addr < 0x8000)) {
 		return;
 	}
 
-	// Ú‘±ƒ`ƒFƒbƒN
+	// æ¥ç¶šãƒã‚§ãƒƒã‚¯
 	if (!IsConnect()) {
 		cpu->BusErr(memdev.first + addr, FALSE);
 		return;
 	}
 
-	// ƒEƒFƒCƒg(ƒGƒgƒ[ƒ‹ƒvƒŠƒ“ƒZƒX)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(ã‚¨ãƒˆãƒ¯ãƒ¼ãƒ«ãƒ—ãƒªãƒ³ã‚»ã‚¹)
 	if (addr & 1) {
 		if (spr.disp) {
 			scheduler->Wait(4);
@@ -404,15 +404,15 @@ void FASTCALL Sprite::WriteByte(DWORD addr, DWORD data)
 		}
 	}
 
-	// 0400-07FF‚ÍƒŠƒU[ƒu(ƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚é)
+	// 0400-07FFã¯ãƒªã‚¶ãƒ¼ãƒ–(ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ã‚‹)
 	if ((addr >= 0x400) && (addr < 0x800)) {
 		return;
 	}
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	sprite[addr ^ 1] = (BYTE)data;
 
-	// ƒŒƒ“ƒ_ƒ‰ˆ—
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å‡¦ç†
 	addr &= 0xfffe;
 	if (addr < 0x400) {
 		ctrl = *(WORD*)(&sprite[addr]);
@@ -430,7 +430,7 @@ void FASTCALL Sprite::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::WriteWord(DWORD addr, DWORD data)
@@ -440,26 +440,26 @@ void FASTCALL Sprite::WriteWord(DWORD addr, DWORD data)
 	ASSERT((addr & 1) == 0);
 	ASSERT(data < 0x10000);
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr &= 0xfffe;
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (*(WORD *)(&sprite[addr]) == data) {
 		return;
 	}
 
-	// 800`811‚ÍƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
+	// 800ï½811ã¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
 	if ((addr >= 0x800) && (addr < 0x812)) {
 		*(WORD *)(&sprite[addr]) = data;
 		Control(addr, data);
 		return;
 	}
-	// 0812-7FFF‚ÍƒŠƒU[ƒu(ƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚È‚¢)
+	// 0812-7FFFã¯ãƒªã‚¶ãƒ¼ãƒ–(ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ãªã„)
 	if ((addr >= 0x812) && (addr < 0x8000)) {
 		return;
 	}
 
-	// ƒEƒFƒCƒg(ƒGƒgƒ[ƒ‹ƒvƒŠƒ“ƒZƒX)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(ã‚¨ãƒˆãƒ¯ãƒ¼ãƒ«ãƒ—ãƒªãƒ³ã‚»ã‚¹)
 	if (spr.disp) {
 		scheduler->Wait(4);
 	}
@@ -467,15 +467,15 @@ void FASTCALL Sprite::WriteWord(DWORD addr, DWORD data)
 		scheduler->Wait(2);
 	}
 
-	// 0400-07FF‚ÍƒŠƒU[ƒu(ƒoƒXƒGƒ‰[‚Ì‰e‹¿‚ğó‚¯‚é)
+	// 0400-07FFã¯ãƒªã‚¶ãƒ¼ãƒ–(ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã®å½±éŸ¿ã‚’å—ã‘ã‚‹)
 	if ((addr >= 0x400) && (addr < 0x800)) {
 		return;
 	}
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	*(WORD *)(&sprite[addr]) = (WORD)data;
 
-	// ƒŒƒ“ƒ_ƒ‰
+	// ãƒ¬ãƒ³ãƒ€ãƒ©
 	if (addr < 0x400) {
 		render->SpriteReg(addr, data);
 		return;
@@ -490,7 +490,7 @@ void FASTCALL Sprite::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Sprite::ReadOnly(DWORD addr) const
@@ -498,16 +498,16 @@ DWORD FASTCALL Sprite::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// ƒIƒtƒZƒbƒgZo
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆç®—å‡º
 	addr &= 0xffff;
 
-	// ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚Ä“Ç‚İ‚İ
+	// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã¦èª­ã¿è¾¼ã¿
 	return sprite[addr ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒgƒ[ƒ‹
+//	ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::Control(DWORD addr, DWORD data)
@@ -516,39 +516,39 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 	ASSERT((addr & 1) == 0);
 	ASSERT(data < 0x10000);
 
-	// ƒAƒhƒŒƒX‚ğ®—
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’æ•´ç†
 	addr -= 0x800;
 	addr >>= 1;
 
 	switch (addr) {
-		// BG0ƒXƒNƒ[ƒ‹X
+		// BG0ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
 		case 0:
 			spr.bg_scrlx[0] = data & 0x3ff;
 			render->BGScrl(0, spr.bg_scrlx[0], spr.bg_scrly[0]);
 			break;
 
-		// BG0ƒXƒNƒ[ƒ‹Y
+		// BG0ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
 		case 1:
 			spr.bg_scrly[0] = data & 0x3ff;
 			render->BGScrl(0, spr.bg_scrlx[0], spr.bg_scrly[0]);
 			break;
 
-		// BG1ƒXƒNƒ[ƒ‹X
+		// BG1ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
 		case 2:
 			spr.bg_scrlx[1] = data & 0x3ff;
 			render->BGScrl(1, spr.bg_scrlx[1], spr.bg_scrly[1]);
 			break;
 
-		// BG1ƒXƒNƒ[ƒ‹Y
+		// BG1ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
 		case 3:
 			spr.bg_scrly[1] = data & 0x3ff;
 			render->BGScrl(1, spr.bg_scrlx[1], spr.bg_scrly[1]);
 			break;
 
-		// BGƒRƒ“ƒgƒ[ƒ‹
+		// BGã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		case 4:
 #if defined(SPRITE_LOG)
-			LOG1(Log::Normal, "BGƒRƒ“ƒgƒ[ƒ‹ $%04X", data);
+			LOG1(Log::Normal, "BGã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ« $%04X", data);
 #endif	// SPRITE_LOG
 			// bit17 : DISP
 			if (data & 0x0200) {
@@ -561,7 +561,7 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 			// BG1
 			spr.bg_area[1] = (data >> 4) & 0x03;
 			if (spr.bg_area[1] & 2) {
-				LOG1(Log::Warning, "BG1ƒf[ƒ^ƒGƒŠƒA–¢’è‹` $%02X", spr.bg_area[1]);
+				LOG1(Log::Warning, "BG1ãƒ‡ãƒ¼ã‚¿ã‚¨ãƒªã‚¢æœªå®šç¾© $%02X", spr.bg_area[1]);
 			}
 			if (spr.bg_area[1] & 1) {
 				render->BGCtrl(3, TRUE);
@@ -580,7 +580,7 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 			// BG0
 			spr.bg_area[0] = (data >> 1) & 0x03;
 			if (spr.bg_area[0] & 2) {
-				LOG1(Log::Warning, "BG0ƒf[ƒ^ƒGƒŠƒA–¢’è‹` $%02X", spr.bg_area[0]);
+				LOG1(Log::Warning, "BG0ãƒ‡ãƒ¼ã‚¿ã‚¨ãƒªã‚¢æœªå®šç¾© $%02X", spr.bg_area[0]);
 			}
 			if (spr.bg_area[0] & 1) {
 				render->BGCtrl(2, TRUE);
@@ -597,22 +597,22 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 			render->BGCtrl(0, spr.bg_on[0]);
 			break;
 
-		// …•½ƒg[ƒ^ƒ‹
+		// æ°´å¹³ãƒˆãƒ¼ã‚¿ãƒ«
 		case 5:
 			spr.h_total = data & 0xff;
 			break;
 
-		// …•½•\¦
+		// æ°´å¹³è¡¨ç¤º
 		case 6:
 			spr.h_disp = data & 0x3f;
 			break;
 
-		// ‚’¼•\¦
+		// å‚ç›´è¡¨ç¤º
 		case 7:
 			spr.v_disp = data & 0xff;
 			break;
 
-		// ‰æ–Êƒ‚[ƒh
+		// ç”»é¢ãƒ¢ãƒ¼ãƒ‰
 		case 8:
 			spr.h_res = data & 0x03;
 			spr.v_res = (data >> 2) & 0x03;
@@ -625,7 +625,7 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 				spr.lowres = TRUE;
 			}
 
-			// BGƒTƒCƒY
+			// BGã‚µã‚¤ã‚º
 			if (spr.h_res == 0) {
 				// 8x8
 				spr.bg_size = FALSE;
@@ -636,11 +636,11 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 			}
 			render->BGCtrl(4, spr.bg_size);
 			if (spr.h_res & 2) {
-				LOG1(Log::Warning, "BG/ƒXƒvƒ‰ƒCƒg H-Res–¢’è‹` %d", spr.h_res);
+				LOG1(Log::Warning, "BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ H-Resæœªå®šç¾© %d", spr.h_res);
 			}
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			ASSERT(FALSE);
 			break;
@@ -649,7 +649,7 @@ void FASTCALL Sprite::Control(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Sprite::GetSprite(sprite_t *buffer) const
@@ -657,13 +657,13 @@ void FASTCALL Sprite::GetSprite(sprite_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = spr;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒ‚ƒŠƒGƒŠƒAæ“¾
+//	ãƒ¡ãƒ¢ãƒªã‚¨ãƒªã‚¢å–å¾—
 //
 //---------------------------------------------------------------------------
 const BYTE* FASTCALL Sprite::GetMem() const
@@ -676,7 +676,7 @@ const BYTE* FASTCALL Sprite::GetMem() const
 
 //---------------------------------------------------------------------------
 //
-//	PCGƒGƒŠƒAæ“¾
+//	PCGã‚¨ãƒªã‚¢å–å¾—
 //
 //---------------------------------------------------------------------------
 const BYTE* FASTCALL Sprite::GetPCG() const

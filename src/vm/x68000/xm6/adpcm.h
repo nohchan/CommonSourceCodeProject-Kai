@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ ADPCM(MSM6258V) ]
 //
 //---------------------------------------------------------------------------
@@ -21,124 +21,124 @@
 class ADPCM : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD panpot;					// ƒpƒ“ƒ|ƒbƒg
-		BOOL play;						// Ä¶ƒ‚[ƒh
-		BOOL rec;						// ˜^‰¹ƒ‚[ƒh
-		BOOL active;					// ƒAƒNƒeƒBƒuƒtƒ‰ƒO
-		BOOL started;					// Ä¶Œã—Lˆ×‚Èƒf[ƒ^‚ğŒŸo
-		DWORD clock;					// ‹Ÿ‹‹ƒNƒƒbƒN(4 or 8)
-		DWORD ratio;					// ƒNƒƒbƒN”ä—¦ (0 or 1 or 2)
-		DWORD speed;					// is‘¬“x(128,192,256,384,512)
-		DWORD data;						// ƒTƒ“ƒvƒ‹ƒf[ƒ^(4bit * 2sample)
+		DWORD panpot;					// ãƒ‘ãƒ³ãƒãƒƒãƒˆ
+		BOOL play;						// å†ç”Ÿãƒ¢ãƒ¼ãƒ‰
+		BOOL rec;						// éŒ²éŸ³ãƒ¢ãƒ¼ãƒ‰
+		BOOL active;					// ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãƒ•ãƒ©ã‚°
+		BOOL started;					// å†ç”Ÿå¾Œæœ‰ç‚ºãªãƒ‡ãƒ¼ã‚¿ã‚’æ¤œå‡º
+		DWORD clock;					// ä¾›çµ¦ã‚¯ãƒ­ãƒƒã‚¯(4 or 8)
+		DWORD ratio;					// ã‚¯ãƒ­ãƒƒã‚¯æ¯”ç‡ (0 or 1 or 2)
+		DWORD speed;					// é€²è¡Œé€Ÿåº¦(128,192,256,384,512)
+		DWORD data;						// ã‚µãƒ³ãƒ—ãƒ«ãƒ‡ãƒ¼ã‚¿(4bit * 2sample)
 
-		int offset;						// ‡¬ƒIƒtƒZƒbƒg (0-48)
-		int sample;						// ƒTƒ“ƒvƒ‹ƒf[ƒ^
-		int out;						// o—Íƒf[ƒ^
-		int vol;						// ‰¹—Ê
+		int offset;						// åˆæˆã‚ªãƒ•ã‚»ãƒƒãƒˆ (0-48)
+		int sample;						// ã‚µãƒ³ãƒ—ãƒ«ãƒ‡ãƒ¼ã‚¿
+		int out;						// å‡ºåŠ›ãƒ‡ãƒ¼ã‚¿
+		int vol;						// éŸ³é‡
 
-		BOOL enable;					// ƒCƒl[ƒuƒ‹ƒtƒ‰ƒO
-		BOOL sound;						// ADPCMo—Í—LŒøƒtƒ‰ƒO
-		DWORD readpoint;				// ƒoƒbƒtƒ@“Ç‚İ‚İƒ|ƒCƒ“ƒg
-		DWORD writepoint;				// ƒoƒbƒtƒ@‘‚«‚İƒ|ƒCƒ“ƒg
-		DWORD number;					// ƒoƒbƒtƒ@—LŒøƒf[ƒ^”
-		int wait;						// ‡¬ƒEƒFƒCƒg
-		DWORD sync_cnt;					// “¯ŠúƒJƒEƒ“ƒ^
-		DWORD sync_rate;				// “¯ŠúƒŒ[ƒg(882,960,etc...)
-		DWORD sync_step;				// “¯ŠúƒXƒeƒbƒv(üŒ`•âŠÔ‘Î‰)
-		BOOL interp;					// •âŠÔƒtƒ‰ƒO
+		BOOL enable;					// ã‚¤ãƒãƒ¼ãƒ–ãƒ«ãƒ•ãƒ©ã‚°
+		BOOL sound;						// ADPCMå‡ºåŠ›æœ‰åŠ¹ãƒ•ãƒ©ã‚°
+		DWORD readpoint;				// ãƒãƒƒãƒ•ã‚¡èª­ã¿è¾¼ã¿ãƒã‚¤ãƒ³ãƒˆ
+		DWORD writepoint;				// ãƒãƒƒãƒ•ã‚¡æ›¸ãè¾¼ã¿ãƒã‚¤ãƒ³ãƒˆ
+		DWORD number;					// ãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿æ•°
+		int wait;						// åˆæˆã‚¦ã‚§ã‚¤ãƒˆ
+		DWORD sync_cnt;					// åŒæœŸã‚«ã‚¦ãƒ³ã‚¿
+		DWORD sync_rate;				// åŒæœŸãƒ¬ãƒ¼ãƒˆ(882,960,etc...)
+		DWORD sync_step;				// åŒæœŸã‚¹ãƒ†ãƒƒãƒ—(ç·šå½¢è£œé–“å¯¾å¿œ)
+		BOOL interp;					// è£œé–“ãƒ•ãƒ©ã‚°
 	} adpcm_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	ADPCM(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetADPCM(adpcm_t *buffer);
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL SetClock(DWORD clk);
-										// Šî€ƒNƒƒbƒNw’è
+										// åŸºæº–ã‚¯ãƒ­ãƒƒã‚¯æŒ‡å®š
 	void FASTCALL SetRatio(DWORD ratio);
-										// ƒNƒƒbƒN”ä—¦w’è
+										// ã‚¯ãƒ­ãƒƒã‚¯æ¯”ç‡æŒ‡å®š
 	void FASTCALL SetPanpot(DWORD pan);
-										// ƒpƒ“ƒ|ƒbƒgw’è
+										// ãƒ‘ãƒ³ãƒãƒƒãƒˆæŒ‡å®š
 	void FASTCALL Enable(BOOL enable);
-										// ‡¬ƒCƒl[ƒuƒ‹
+										// åˆæˆã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	void FASTCALL InitBuf(DWORD rate);
-										// ƒoƒbƒtƒ@‰Šú‰»
+										// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	void FASTCALL GetBuf(DWORD *buffer, int samples);
-										// ƒoƒbƒtƒ@æ“¾
+										// ãƒãƒƒãƒ•ã‚¡å–å¾—
 	void FASTCALL Wait(int num);
-										// ƒEƒFƒCƒgw’è
+										// ã‚¦ã‚§ã‚¤ãƒˆæŒ‡å®š
 	void FASTCALL EnableADPCM(BOOL flag) { adpcm.sound = flag; }
-										// Ä¶—LŒø
+										// å†ç”Ÿæœ‰åŠ¹
 	void FASTCALL SetVolume(int volume);
-										// ‰¹—Êİ’è
+										// éŸ³é‡è¨­å®š
 	void FASTCALL ClrStarted()			{ adpcm.started = FALSE; }
-										// ƒXƒ^[ƒgƒtƒ‰ƒOƒNƒŠƒA
+										// ã‚¹ã‚¿ãƒ¼ãƒˆãƒ•ãƒ©ã‚°ã‚¯ãƒªã‚¢
 	BOOL FASTCALL IsStarted() const		{ return adpcm.started; }
-										// ƒXƒ^[ƒgƒtƒ‰ƒOæ“¾
+										// ã‚¹ã‚¿ãƒ¼ãƒˆãƒ•ãƒ©ã‚°å–å¾—
 
 private:
 	enum {
-		BufMax = 0x10000				// ƒoƒbƒtƒ@ƒTƒCƒY
+		BufMax = 0x10000				// ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º
 	};
 	void FASTCALL MakeTable();
-										// ƒe[ƒuƒ‹ì¬
+										// ãƒ†ãƒ¼ãƒ–ãƒ«ä½œæˆ
 	void FASTCALL CalcSpeed();
-										// ‘¬“xÄŒvZ
+										// é€Ÿåº¦å†è¨ˆç®—
 	void FASTCALL Start(int type);
-										// ˜^‰¹EÄ¶ƒXƒ^[ƒg
+										// éŒ²éŸ³ãƒ»å†ç”Ÿã‚¹ã‚¿ãƒ¼ãƒˆ
 	void FASTCALL Stop();
-										// ˜^‰¹EÄ¶ƒXƒgƒbƒv
+										// éŒ²éŸ³ãƒ»å†ç”Ÿã‚¹ãƒˆãƒƒãƒ—
 	void FASTCALL Decode(int data, int num, BOOL valid);
-										// 4bitƒfƒR[ƒh
+										// 4bitãƒ‡ã‚³ãƒ¼ãƒ‰
 	Event event;
-										// ƒ^ƒCƒ}[ƒCƒxƒ“ƒg
+										// ã‚¿ã‚¤ãƒãƒ¼ã‚¤ãƒ™ãƒ³ãƒˆ
 	adpcm_t adpcm;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	DMAC *dmac;
 										// DMAC
 	DWORD *adpcmbuf;
-										// ‡¬ƒoƒbƒtƒ@
+										// åˆæˆãƒãƒƒãƒ•ã‚¡
 	int DiffTable[49 * 16];
-										// ·•ªƒe[ƒuƒ‹
+										// å·®åˆ†ãƒ†ãƒ¼ãƒ–ãƒ«
 	static const int NextTable[16];
-										// •ÏˆÊƒe[ƒuƒ‹
+										// å¤‰ä½ãƒ†ãƒ¼ãƒ–ãƒ«
 	static const int OffsetTable[58];
-										// ƒIƒtƒZƒbƒgƒe[ƒuƒ‹
+										// ã‚ªãƒ•ã‚»ãƒƒãƒˆãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 #endif	// adpcm_h

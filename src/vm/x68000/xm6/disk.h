@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒfƒBƒXƒN ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ‡ã‚£ã‚¹ã‚¯ ]
 //
 //---------------------------------------------------------------------------
 
@@ -12,7 +12,7 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒ‰ƒXæs’è‹`
+//	ã‚¯ãƒ©ã‚¹å…ˆè¡Œå®šç¾©
 //
 //---------------------------------------------------------------------------
 class DiskTrack;
@@ -26,12 +26,12 @@ class SCSICD;
 
 //---------------------------------------------------------------------------
 //
-//	ƒGƒ‰[’è‹`(REQUEST SENSE‚Å•Ô‚³‚ê‚éƒZƒ“ƒXƒR[ƒh)
+//	ã‚¨ãƒ©ãƒ¼å®šç¾©(REQUEST SENSEã§è¿”ã•ã‚Œã‚‹ã‚»ãƒ³ã‚¹ã‚³ãƒ¼ãƒ‰)
 //
-//	MSB		—\–ñ(0x00)
-//			ƒZƒ“ƒXƒL[
-//			Šg’£ƒZƒ“ƒXƒR[ƒh(ASC)
-//	LSB		Šg’£ƒZƒ“ƒXƒR[ƒhƒNƒHƒŠƒtƒ@ƒCƒA(ASCQ)
+//	MSB		äºˆç´„(0x00)
+//			ã‚»ãƒ³ã‚¹ã‚­ãƒ¼
+//			æ‹¡å¼µã‚»ãƒ³ã‚¹ã‚³ãƒ¼ãƒ‰(ASC)
+//	LSB		æ‹¡å¼µã‚»ãƒ³ã‚¹ã‚³ãƒ¼ãƒ‰ã‚¯ã‚©ãƒªãƒ•ã‚¡ã‚¤ã‚¢(ASCQ)
 //
 //---------------------------------------------------------------------------
 #define DISK_NOERROR		0x00000000	// NO ADDITIONAL SENSE INFO.
@@ -63,437 +63,437 @@ class SCSICD;
 
 //===========================================================================
 //
-//	ƒfƒBƒXƒNƒgƒ‰ƒbƒN
+//	ãƒ‡ã‚£ã‚¹ã‚¯ãƒˆãƒ©ãƒƒã‚¯
 //
 //===========================================================================
 class DiskTrack
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		int track;						// ƒgƒ‰ƒbƒNƒiƒ“ƒo[
-		int size;						// ƒZƒNƒ^ƒTƒCƒY(8 or 9)
-		int sectors;					// ƒZƒNƒ^”(<=0x100)
-		BYTE *buffer;					// ƒf[ƒ^ƒoƒbƒtƒ@
-		BOOL init;						// ƒ[ƒhÏ‚Ý‚©
-		BOOL changed;					// •ÏXÏ‚Ýƒtƒ‰ƒO
-		BOOL *changemap;				// •ÏXÏ‚Ýƒ}ƒbƒv
-		BOOL raw;						// RAWƒ‚[ƒh
+		int track;						// ãƒˆãƒ©ãƒƒã‚¯ãƒŠãƒ³ãƒãƒ¼
+		int size;						// ã‚»ã‚¯ã‚¿ã‚µã‚¤ã‚º(8 or 9)
+		int sectors;					// ã‚»ã‚¯ã‚¿æ•°(<=0x100)
+		BYTE *buffer;					// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡
+		BOOL init;						// ãƒ­ãƒ¼ãƒ‰æ¸ˆã¿ã‹
+		BOOL changed;					// å¤‰æ›´æ¸ˆã¿ãƒ•ãƒ©ã‚°
+		BOOL *changemap;				// å¤‰æ›´æ¸ˆã¿ãƒžãƒƒãƒ—
+		BOOL raw;						// RAWãƒ¢ãƒ¼ãƒ‰
 	} disktrk_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	DiskTrack(int track, int size, int sectors, BOOL raw = FALSE);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~DiskTrack();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Load(const Filepath& path);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	BOOL FASTCALL Save(const Filepath& path);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 
-	// ƒŠ[ƒhEƒ‰ƒCƒg
+	// ãƒªãƒ¼ãƒ‰ãƒ»ãƒ©ã‚¤ãƒˆ
 	BOOL FASTCALL Read(BYTE *buf, int sec) const;
-										// ƒZƒNƒ^ƒŠ[ƒh
+										// ã‚»ã‚¯ã‚¿ãƒªãƒ¼ãƒ‰
 	BOOL FASTCALL Write(const BYTE *buf, int sec);
-										// ƒZƒNƒ^ƒ‰ƒCƒg
+										// ã‚»ã‚¯ã‚¿ãƒ©ã‚¤ãƒˆ
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	int FASTCALL GetTrack() const		{ return dt.track; }
-										// ƒgƒ‰ƒbƒNŽæ“¾
+										// ãƒˆãƒ©ãƒƒã‚¯å–å¾—
 	BOOL FASTCALL IsChanged() const		{ return dt.changed; }
-										// •ÏXƒtƒ‰ƒOƒ`ƒFƒbƒN
+										// å¤‰æ›´ãƒ•ãƒ©ã‚°ãƒã‚§ãƒƒã‚¯
 
 private:
-	// “à•”ƒf[ƒ^
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	disktrk_t dt;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 };
 
 //===========================================================================
 //
-//	ƒfƒBƒXƒNƒLƒƒƒbƒVƒ…
+//	ãƒ‡ã‚£ã‚¹ã‚¯ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 //
 //===========================================================================
 class DiskCache
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DiskTrack *disktrk;				// Š„‚è“–‚Äƒgƒ‰ƒbƒN
-		DWORD serial;					// ÅIƒVƒŠƒAƒ‹
+		DiskTrack *disktrk;				// å‰²ã‚Šå½“ã¦ãƒˆãƒ©ãƒƒã‚¯
+		DWORD serial;					// æœ€çµ‚ã‚·ãƒªã‚¢ãƒ«
 	} cache_t;
 
-	// ƒLƒƒƒbƒVƒ…”
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥æ•°
 	enum {
-		CacheMax = 16					// ƒLƒƒƒbƒVƒ…‚·‚éƒgƒ‰ƒbƒN”
+		CacheMax = 16					// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã™ã‚‹ãƒˆãƒ©ãƒƒã‚¯æ•°
 	};
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	DiskCache(const Filepath& path, int size, int blocks);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~DiskCache();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	void FASTCALL SetRawMode(BOOL raw);
-										// CD-ROM rawƒ‚[ƒhÝ’è
+										// CD-ROM rawãƒ¢ãƒ¼ãƒ‰è¨­å®š
 
-	// ƒAƒNƒZƒX
+	// ã‚¢ã‚¯ã‚»ã‚¹
 	BOOL FASTCALL Save();
-										// ‘SƒZ[ƒu•‰ð•ú
+										// å…¨ã‚»ãƒ¼ãƒ–ï¼†è§£æ”¾
 	BOOL FASTCALL Read(BYTE *buf, int block);
-										// ƒZƒNƒ^ƒŠ[ƒh
+										// ã‚»ã‚¯ã‚¿ãƒªãƒ¼ãƒ‰
 	BOOL FASTCALL Write(const BYTE *buf, int block);
-										// ƒZƒNƒ^ƒ‰ƒCƒg
+										// ã‚»ã‚¯ã‚¿ãƒ©ã‚¤ãƒˆ
 	BOOL FASTCALL GetCache(int index, int& track, DWORD& serial) const;
-										// ƒLƒƒƒbƒVƒ…î•ñŽæ“¾
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥æƒ…å ±å–å¾—
 
 private:
-	// “à•”ŠÇ—
+	// å†…éƒ¨ç®¡ç†
 	void FASTCALL Clear();
-										// ƒgƒ‰ƒbƒN‚ð‚·‚×‚ÄƒNƒŠƒA
+										// ãƒˆãƒ©ãƒƒã‚¯ã‚’ã™ã¹ã¦ã‚¯ãƒªã‚¢
 	DiskTrack* FASTCALL Assign(int track);
-										// ƒgƒ‰ƒbƒN‚Ìƒ[ƒh
+										// ãƒˆãƒ©ãƒƒã‚¯ã®ãƒ­ãƒ¼ãƒ‰
 	BOOL FASTCALL Load(int index, int track);
-										// ƒgƒ‰ƒbƒN‚Ìƒ[ƒh
+										// ãƒˆãƒ©ãƒƒã‚¯ã®ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL Update();
-										// ƒVƒŠƒAƒ‹”Ô†XV
+										// ã‚·ãƒªã‚¢ãƒ«ç•ªå·æ›´æ–°
 
-	// “à•”ƒf[ƒ^
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	cache_t cache[CacheMax];
-										// ƒLƒƒƒbƒVƒ…ŠÇ—
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ç®¡ç†
 	DWORD serial;
-										// ÅIƒAƒNƒZƒXƒVƒŠƒAƒ‹ƒiƒ“ƒo
+										// æœ€çµ‚ã‚¢ã‚¯ã‚»ã‚¹ã‚·ãƒªã‚¢ãƒ«ãƒŠãƒ³ãƒ
 	Filepath sec_path;
-										// ƒpƒX
+										// ãƒ‘ã‚¹
 	int sec_size;
-										// ƒZƒNƒ^ƒTƒCƒY(8 or 9 or 11)
+										// ã‚»ã‚¯ã‚¿ã‚µã‚¤ã‚º(8 or 9 or 11)
 	int sec_blocks;
-										// ƒZƒNƒ^ƒuƒƒbƒN”
+										// ã‚»ã‚¯ã‚¿ãƒ–ãƒ­ãƒƒã‚¯æ•°
 	BOOL cd_raw;
-										// CD-ROM RAWƒ‚[ƒh
+										// CD-ROM RAWãƒ¢ãƒ¼ãƒ‰
 };
 
 //===========================================================================
 //
-//	ƒfƒBƒXƒN
+//	ãƒ‡ã‚£ã‚¹ã‚¯
 //
 //===========================================================================
 class Disk
 {
 public:
-	// “à•”ƒ[ƒN
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯
 	typedef struct {
-		DWORD id;						// ƒƒfƒBƒAID
-		BOOL ready;						// —LŒø‚ÈƒfƒBƒXƒN
-		BOOL writep;					// ‘‚«ž‚Ý‹ÖŽ~
-		BOOL readonly;					// “Ç‚Ýž‚Ýê—p
-		BOOL removable;					// Žæ‚èŠO‚µ
-		BOOL lock;						// ƒƒbƒN
-		BOOL attn;						// ƒAƒeƒ“ƒVƒ‡ƒ“
-		BOOL reset;						// ƒŠƒZƒbƒg
-		int size;						// ƒZƒNƒ^ƒTƒCƒY
-		int blocks;						// ‘ƒZƒNƒ^”
+		DWORD id;						// ãƒ¡ãƒ‡ã‚£ã‚¢ID
+		BOOL ready;						// æœ‰åŠ¹ãªãƒ‡ã‚£ã‚¹ã‚¯
+		BOOL writep;					// æ›¸ãè¾¼ã¿ç¦æ­¢
+		BOOL readonly;					// èª­ã¿è¾¼ã¿å°‚ç”¨
+		BOOL removable;					// å–ã‚Šå¤–ã—
+		BOOL lock;						// ãƒ­ãƒƒã‚¯
+		BOOL attn;						// ã‚¢ãƒ†ãƒ³ã‚·ãƒ§ãƒ³
+		BOOL reset;						// ãƒªã‚»ãƒƒãƒˆ
+		int size;						// ã‚»ã‚¯ã‚¿ã‚µã‚¤ã‚º
+		int blocks;						// ç·ã‚»ã‚¯ã‚¿æ•°
 		DWORD lun;						// LUN
-		DWORD code;						// ƒXƒe[ƒ^ƒXƒR[ƒh
-		DiskCache *dcache;				// ƒfƒBƒXƒNƒLƒƒƒbƒVƒ…
+		DWORD code;						// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚³ãƒ¼ãƒ‰
+		DiskCache *dcache;				// ãƒ‡ã‚£ã‚¹ã‚¯ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 	} disk_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Disk(Device *dev);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~Disk();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual void FASTCALL Reset();
-										// ƒfƒoƒCƒXƒŠƒZƒbƒg
+										// ãƒ‡ãƒã‚¤ã‚¹ãƒªã‚»ãƒƒãƒˆ
 	virtual BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	virtual BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
 	// ID
 	DWORD FASTCALL GetID() const		{ return disk.id; }
-										// ƒƒfƒBƒAIDŽæ“¾
+										// ãƒ¡ãƒ‡ã‚£ã‚¢IDå–å¾—
 	BOOL FASTCALL IsNULL() const;
-										// NULLƒ`ƒFƒbƒN
+										// NULLãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsSASI() const;
-										// SASIƒ`ƒFƒbƒN
+										// SASIãƒã‚§ãƒƒã‚¯
 
-	// ƒƒfƒBƒA‘€ì
+	// ãƒ¡ãƒ‡ã‚£ã‚¢æ“ä½œ
 	virtual BOOL FASTCALL Open(const Filepath& path);
-										// ƒI[ƒvƒ“
+										// ã‚ªãƒ¼ãƒ—ãƒ³
 	void FASTCALL GetPath(Filepath& path) const;
-										// ƒpƒXŽæ“¾
+										// ãƒ‘ã‚¹å–å¾—
 	void FASTCALL Eject(BOOL force);
-										// ƒCƒWƒFƒNƒg
+										// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 	BOOL FASTCALL IsReady() const		{ return disk.ready; }
-										// Readyƒ`ƒFƒbƒN
+										// Readyãƒã‚§ãƒƒã‚¯
 	void FASTCALL WriteP(BOOL flag);
-										// ‘‚«ž‚Ý‹ÖŽ~
+										// æ›¸ãè¾¼ã¿ç¦æ­¢
 	BOOL FASTCALL IsWriteP() const		{ return disk.writep; }
-										// ‘‚«ž‚Ý‹ÖŽ~ƒ`ƒFƒbƒN
+										// æ›¸ãè¾¼ã¿ç¦æ­¢ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsReadOnly() const	{ return disk.readonly; }
-										// Read Onlyƒ`ƒFƒbƒN
+										// Read Onlyãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsRemovable() const	{ return disk.removable; }
-										// ƒŠƒ€[ƒoƒuƒ‹ƒ`ƒFƒbƒN
+										// ãƒªãƒ ãƒ¼ãƒãƒ–ãƒ«ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsLocked() const		{ return disk.lock; }
-										// ƒƒbƒNƒ`ƒFƒbƒN
+										// ãƒ­ãƒƒã‚¯ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsAttn() const		{ return disk.attn; }
-										// ŒðŠ·ƒ`ƒFƒbƒN
+										// äº¤æ›ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL Flush();
-										// ƒLƒƒƒbƒVƒ…ƒtƒ‰ƒbƒVƒ…
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 	void FASTCALL GetDisk(disk_t *buffer) const;
-										// “à•”ƒ[ƒNŽæ“¾
+										// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å–å¾—
 
-	// ƒvƒƒpƒeƒB
+	// ãƒ—ãƒ­ãƒ‘ãƒ†ã‚£
 	void FASTCALL SetLUN(DWORD lun)		{ disk.lun = lun; }
-										// LUNƒZƒbƒg
+										// LUNã‚»ãƒƒãƒˆ
 	DWORD FASTCALL GetLUN()				{ return disk.lun; }
-										// LUNŽæ“¾
+										// LUNå–å¾—
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒžãƒ³ãƒ‰
 	virtual int FASTCALL Inquiry(const DWORD *cdb, BYTE *buf);
-										// INQUIRYƒRƒ}ƒ“ƒh
+										// INQUIRYã‚³ãƒžãƒ³ãƒ‰
 	virtual int FASTCALL RequestSense(const DWORD *cdb, BYTE *buf);
-										// REQUEST SENSEƒRƒ}ƒ“ƒh
+										// REQUEST SENSEã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL SelectCheck(const DWORD *cdb);
-										// SELECTƒ`ƒFƒbƒN
+										// SELECTãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL ModeSelect(const BYTE *buf, int size);
-										// MODE SELECTƒRƒ}ƒ“ƒh
+										// MODE SELECTã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL ModeSense(const DWORD *cdb, BYTE *buf);
-										// MODE SENSEƒRƒ}ƒ“ƒh
+										// MODE SENSEã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL TestUnitReady(const DWORD *cdb);
-										// TEST UNIT READYƒRƒ}ƒ“ƒh
+										// TEST UNIT READYã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Rezero(const DWORD *cdb);
-										// REZEROƒRƒ}ƒ“ƒh
+										// REZEROã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Format(const DWORD *cdb);
-										// FORMAT UNITƒRƒ}ƒ“ƒh
+										// FORMAT UNITã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Reassign(const DWORD *cdb);
-										// REASSIGN UNITƒRƒ}ƒ“ƒh
+										// REASSIGN UNITã‚³ãƒžãƒ³ãƒ‰
 	virtual int FASTCALL Read(BYTE *buf, int block);
-										// READƒRƒ}ƒ“ƒh
+										// READã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL WriteCheck(int block);
-										// WRITEƒ`ƒFƒbƒN
+										// WRITEãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL Write(const BYTE *buf, int block);
-										// WRITEƒRƒ}ƒ“ƒh
+										// WRITEã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Seek(const DWORD *cdb);
-										// SEEKƒRƒ}ƒ“ƒh
+										// SEEKã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL StartStop(const DWORD *cdb);
-										// START STOP UNITƒRƒ}ƒ“ƒh
+										// START STOP UNITã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL SendDiag(const DWORD *cdb);
-										// SEND DIAGNOSTICƒRƒ}ƒ“ƒh
+										// SEND DIAGNOSTICã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Removal(const DWORD *cdb);
-										// PREVENT/ALLOW MEDIUM REMOVALƒRƒ}ƒ“ƒh
+										// PREVENT/ALLOW MEDIUM REMOVALã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL ReadCapacity(const DWORD *cdb, BYTE *buf);
-										// READ CAPACITYƒRƒ}ƒ“ƒh
+										// READ CAPACITYã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL Verify(const DWORD *cdb);
-										// VERIFYƒRƒ}ƒ“ƒh
+										// VERIFYã‚³ãƒžãƒ³ãƒ‰
 	virtual int FASTCALL ReadToc(const DWORD *cdb, BYTE *buf);
-										// READ TOCƒRƒ}ƒ“ƒh
+										// READ TOCã‚³ãƒžãƒ³ãƒ‰
 	virtual BOOL FASTCALL PlayAudio(const DWORD *cdb);
-										// PLAY AUDIOƒRƒ}ƒ“ƒh
+										// PLAY AUDIOã‚³ãƒžãƒ³ãƒ‰
 	virtual BOOL FASTCALL PlayAudioMSF(const DWORD *cdb);
-										// PLAY AUDIO MSFƒRƒ}ƒ“ƒh
+										// PLAY AUDIO MSFã‚³ãƒžãƒ³ãƒ‰
 	virtual BOOL FASTCALL PlayAudioTrack(const DWORD *cdb);
-										// PLAY AUDIO TRACKƒRƒ}ƒ“ƒh
+										// PLAY AUDIO TRACKã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL InvalidCmd()			{ disk.code = DISK_INVALIDCMD; }
-										// ƒTƒ|[ƒg‚µ‚Ä‚¢‚È‚¢ƒRƒ}ƒ“ƒh
+										// ã‚µãƒãƒ¼ãƒˆã—ã¦ã„ãªã„ã‚³ãƒžãƒ³ãƒ‰
 
 protected:
-	// ƒTƒuˆ—
+	// ã‚µãƒ–å‡¦ç†
 	int FASTCALL AddError(BOOL change, BYTE *buf);
-										// ƒGƒ‰[ƒy[ƒW’Ç‰Á
+										// ã‚¨ãƒ©ãƒ¼ãƒšãƒ¼ã‚¸è¿½åŠ 
 	int FASTCALL AddFormat(BOOL change, BYTE *buf);
-										// ƒtƒH[ƒ}ƒbƒgƒy[ƒW’Ç‰Á
+										// ãƒ•ã‚©ãƒ¼ãƒžãƒƒãƒˆãƒšãƒ¼ã‚¸è¿½åŠ 
 	int FASTCALL AddOpt(BOOL change, BYTE *buf);
-										// ƒIƒvƒeƒBƒJƒ‹ƒy[ƒW’Ç‰Á
+										// ã‚ªãƒ—ãƒ†ã‚£ã‚«ãƒ«ãƒšãƒ¼ã‚¸è¿½åŠ 
 	int FASTCALL AddCache(BOOL change, BYTE *buf);
-										// ƒLƒƒƒbƒVƒ…ƒy[ƒW’Ç‰Á
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒšãƒ¼ã‚¸è¿½åŠ 
 	int FASTCALL AddCDROM(BOOL change, BYTE *buf);
-										// CD-ROMƒy[ƒW’Ç‰Á
+										// CD-ROMãƒšãƒ¼ã‚¸è¿½åŠ 
 	int FASTCALL AddCDDA(BOOL change, BYTE *buf);
-										// CD-DAƒy[ƒW’Ç‰Á
+										// CD-DAãƒšãƒ¼ã‚¸è¿½åŠ 
 	BOOL FASTCALL CheckReady();
-										// ƒŒƒfƒBƒ`ƒFƒbƒN
+										// ãƒ¬ãƒ‡ã‚£ãƒã‚§ãƒƒã‚¯
 
-	// “à•”ƒf[ƒ^
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	disk_t disk;
-										// ƒfƒBƒXƒN“à•”ƒf[ƒ^
+										// ãƒ‡ã‚£ã‚¹ã‚¯å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Device *ctrl;
-										// ƒRƒ“ƒgƒ[ƒ‰ƒfƒoƒCƒX
+										// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ‡ãƒã‚¤ã‚¹
 	Filepath diskpath;
-										// ƒpƒX(GetPath—p)
+										// ãƒ‘ã‚¹(GetPathç”¨)
 };
 
 //===========================================================================
 //
-//	SASI ƒn[ƒhƒfƒBƒXƒN
+//	SASI ãƒãƒ¼ãƒ‰ãƒ‡ã‚£ã‚¹ã‚¯
 //
 //===========================================================================
 class SASIHD : public Disk
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SASIHD(Device *dev);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Open(const Filepath& path);
-										// ƒI[ƒvƒ“
+										// ã‚ªãƒ¼ãƒ—ãƒ³
 
-	// ƒƒfƒBƒA‘€ì
+	// ãƒ¡ãƒ‡ã‚£ã‚¢æ“ä½œ
 	void FASTCALL Reset();
-										// ƒfƒoƒCƒXƒŠƒZƒbƒg
+										// ãƒ‡ãƒã‚¤ã‚¹ãƒªã‚»ãƒƒãƒˆ
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL RequestSense(const DWORD *cdb, BYTE *buf);
-										// REQUEST SENSEƒRƒ}ƒ“ƒh
+										// REQUEST SENSEã‚³ãƒžãƒ³ãƒ‰
 };
 
 //===========================================================================
 //
-//	SCSI ƒn[ƒhƒfƒBƒXƒN
+//	SCSI ãƒãƒ¼ãƒ‰ãƒ‡ã‚£ã‚¹ã‚¯
 //
 //===========================================================================
 class SCSIHD : public Disk
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SCSIHD(Device *dev);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Open(const Filepath& path);
-										// ƒI[ƒvƒ“
+										// ã‚ªãƒ¼ãƒ—ãƒ³
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL Inquiry(const DWORD *cdb, BYTE *buf);
-										// INQUIRYƒRƒ}ƒ“ƒh
+										// INQUIRYã‚³ãƒžãƒ³ãƒ‰
 };
 
 //===========================================================================
 //
-//	SCSI ŒõŽ¥‹CƒfƒBƒXƒN
+//	SCSI å…‰ç£æ°—ãƒ‡ã‚£ã‚¹ã‚¯
 //
 //===========================================================================
 class SCSIMO : public Disk
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SCSIMO(Device *dev);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Open(const Filepath& path, BOOL attn = TRUE);
-										// ƒI[ƒvƒ“
+										// ã‚ªãƒ¼ãƒ—ãƒ³
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL Inquiry(const DWORD *cdb, BYTE *buf);
-										// INQUIRYƒRƒ}ƒ“ƒh
+										// INQUIRYã‚³ãƒžãƒ³ãƒ‰
 };
 
 //===========================================================================
 //
-//	CD-ROM ƒgƒ‰ƒbƒN
+//	CD-ROM ãƒˆãƒ©ãƒƒã‚¯
 //
 //===========================================================================
 class CDTrack
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	CDTrack(SCSICD *scsicd);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~CDTrack();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init(int track, DWORD first, DWORD last);
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 
-	// ƒvƒƒpƒeƒB
+	// ãƒ—ãƒ­ãƒ‘ãƒ†ã‚£
 	void FASTCALL SetPath(BOOL cdda, const Filepath& path);
-										// ƒpƒXÝ’è
+										// ãƒ‘ã‚¹è¨­å®š
 	void FASTCALL GetPath(Filepath& path) const;
-										// ƒpƒXŽæ“¾
+										// ãƒ‘ã‚¹å–å¾—
 	void FASTCALL AddIndex(int index, DWORD lba);
-										// ƒCƒ“ƒfƒbƒNƒX’Ç‰Á
+										// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹è¿½åŠ 
 	DWORD FASTCALL GetFirst() const;
-										// ŠJŽnLBAŽæ“¾
+										// é–‹å§‹LBAå–å¾—
 	DWORD FASTCALL GetLast() const;
-										// I’[LBAŽæ“¾
+										// çµ‚ç«¯LBAå–å¾—
 	DWORD FASTCALL GetBlocks() const;
-										// ƒuƒƒbƒN”Žæ“¾
+										// ãƒ–ãƒ­ãƒƒã‚¯æ•°å–å¾—
 	int FASTCALL GetTrackNo() const;
-										// ƒgƒ‰ƒbƒN”Ô†Žæ“¾
+										// ãƒˆãƒ©ãƒƒã‚¯ç•ªå·å–å¾—
 	BOOL FASTCALL IsValid(DWORD lba) const;
-										// —LŒø‚ÈLBA‚©
+										// æœ‰åŠ¹ãªLBAã‹
 	BOOL FASTCALL IsAudio() const;
-										// ƒI[ƒfƒBƒIƒgƒ‰ƒbƒN‚©
+										// ã‚ªãƒ¼ãƒ‡ã‚£ã‚ªãƒˆãƒ©ãƒƒã‚¯ã‹
 
 private:
 	SCSICD *cdrom;
-										// eƒfƒoƒCƒX
+										// è¦ªãƒ‡ãƒã‚¤ã‚¹
 	BOOL valid;
-										// —LŒø‚Èƒgƒ‰ƒbƒN
+										// æœ‰åŠ¹ãªãƒˆãƒ©ãƒƒã‚¯
 	int track_no;
-										// ƒgƒ‰ƒbƒN”Ô†
+										// ãƒˆãƒ©ãƒƒã‚¯ç•ªå·
 	DWORD first_lba;
-										// ŠJŽnLBA
+										// é–‹å§‹LBA
 	DWORD last_lba;
-										// I—¹LBA
+										// çµ‚äº†LBA
 	BOOL audio;
-										// ƒI[ƒfƒBƒIƒgƒ‰ƒbƒNƒtƒ‰ƒO
+										// ã‚ªãƒ¼ãƒ‡ã‚£ã‚ªãƒˆãƒ©ãƒƒã‚¯ãƒ•ãƒ©ã‚°
 	BOOL raw;
-										// RAWƒf[ƒ^ƒtƒ‰ƒO
+										// RAWãƒ‡ãƒ¼ã‚¿ãƒ•ãƒ©ã‚°
 	Filepath imgpath;
-										// ƒCƒ[ƒWƒtƒ@ƒCƒ‹ƒpƒX
+										// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
 };
 
 //===========================================================================
 //
-//	CD-DA ƒoƒbƒtƒ@
+//	CD-DA ãƒãƒƒãƒ•ã‚¡
 //
 //===========================================================================
 class CDDABuf
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	CDDABuf();
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~CDDABuf();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 #if 0
 	BOOL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	BOOL FASTCALL Load(const Filepath& path);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	BOOL FASTCALL Save(const Filepath& path);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 
 	// API
 	void FASTCALL Clear();
-										// ƒoƒbƒtƒ@ƒNƒŠƒA
+										// ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
 	BOOL FASTCALL Open(Filepath& path);
-										// ƒtƒ@ƒCƒ‹Žw’è
+										// ãƒ•ã‚¡ã‚¤ãƒ«æŒ‡å®š
 	BOOL FASTCALL GetBuf(DWORD *buffer, int frames);
-										// ƒoƒbƒtƒ@Žæ“¾
+										// ãƒãƒƒãƒ•ã‚¡å–å¾—
 	BOOL FASTCALL IsValid();
-										// —LŒøƒ`ƒFƒbƒN
+										// æœ‰åŠ¹ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL ReadReq();
-										// “Ç‚Ýž‚Ý—v‹
+										// èª­ã¿è¾¼ã¿è¦æ±‚
 	BOOL FASTCALL IsEnd() const;
-										// I—¹ƒ`ƒFƒbƒN
+										// çµ‚äº†ãƒã‚§ãƒƒã‚¯
 
 private:
 	Filepath wavepath;
-										// WaveƒpƒX
+										// Waveãƒ‘ã‚¹
 	BOOL valid;
-										// ƒI[ƒvƒ“Œ‹‰Ê
+										// ã‚ªãƒ¼ãƒ—ãƒ³çµæžœ
 	DWORD *buf;
-										// ƒf[ƒ^ƒoƒbƒtƒ@
+										// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡
 	DWORD read;
-										// Readƒ|ƒCƒ“ƒ^
+										// Readãƒã‚¤ãƒ³ã‚¿
 	DWORD write;
-										// Writeƒ|ƒCƒ“ƒ^
+										// Writeãƒã‚¤ãƒ³ã‚¿
 	DWORD num;
-										// ƒf[ƒ^—LŒø”
+										// ãƒ‡ãƒ¼ã‚¿æœ‰åŠ¹æ•°
 	DWORD rest;
-										// ƒtƒ@ƒCƒ‹Žc‚èƒTƒCƒY
+										// ãƒ•ã‚¡ã‚¤ãƒ«æ®‹ã‚Šã‚µã‚¤ã‚º
 #endif
 };
 
@@ -505,85 +505,85 @@ private:
 class SCSICD : public Disk
 {
 public:
-	// ƒgƒ‰ƒbƒN”
+	// ãƒˆãƒ©ãƒƒã‚¯æ•°
 	enum {
-		TrackMax = 96					// ƒgƒ‰ƒbƒNÅ‘å”
+		TrackMax = 96					// ãƒˆãƒ©ãƒƒã‚¯æœ€å¤§æ•°
 	};
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SCSICD(Device *dev);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~SCSICD();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Open(const Filepath& path, BOOL attn = TRUE);
-										// ƒI[ƒvƒ“
+										// ã‚ªãƒ¼ãƒ—ãƒ³
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL Inquiry(const DWORD *cdb, BYTE *buf);
-										// INQUIRYƒRƒ}ƒ“ƒh
+										// INQUIRYã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL Read(BYTE *buf, int block);
-										// READƒRƒ}ƒ“ƒh
+										// READã‚³ãƒžãƒ³ãƒ‰
 	int FASTCALL ReadToc(const DWORD *cdb, BYTE *buf);
-										// READ TOCƒRƒ}ƒ“ƒh
+										// READ TOCã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL PlayAudio(const DWORD *cdb);
-										// PLAY AUDIOƒRƒ}ƒ“ƒh
+										// PLAY AUDIOã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL PlayAudioMSF(const DWORD *cdb);
-										// PLAY AUDIO MSFƒRƒ}ƒ“ƒh
+										// PLAY AUDIO MSFã‚³ãƒžãƒ³ãƒ‰
 	BOOL FASTCALL PlayAudioTrack(const DWORD *cdb);
-										// PLAY AUDIO TRACKƒRƒ}ƒ“ƒh
+										// PLAY AUDIO TRACKã‚³ãƒžãƒ³ãƒ‰
 
 	// CD-DA
 	BOOL FASTCALL NextFrame();
-										// ƒtƒŒ[ƒ€’Ê’m
+										// ãƒ•ãƒ¬ãƒ¼ãƒ é€šçŸ¥
 	void FASTCALL GetBuf(DWORD *buffer, int samples, DWORD rate);
-										// CD-DAƒoƒbƒtƒ@Žæ“¾
+										// CD-DAãƒãƒƒãƒ•ã‚¡å–å¾—
 
-	// LBA-MSF•ÏŠ·
+	// LBA-MSFå¤‰æ›
 	void FASTCALL LBAtoMSF(DWORD lba, BYTE *msf) const;
-										// LBA¨MSF•ÏŠ·
+										// LBAâ†’MSFå¤‰æ›
 	DWORD FASTCALL MSFtoLBA(const BYTE *msf) const;
-										// MSF¨LBA•ÏŠ·
+										// MSFâ†’LBAå¤‰æ›
 
 private:
-	// ƒI[ƒvƒ“
+	// ã‚ªãƒ¼ãƒ—ãƒ³
 	BOOL FASTCALL OpenCue(const Filepath& path);
-										// ƒI[ƒvƒ“(CUE)
+										// ã‚ªãƒ¼ãƒ—ãƒ³(CUE)
 	BOOL FASTCALL OpenIso(const Filepath& path);
-										// ƒI[ƒvƒ“(ISO)
+										// ã‚ªãƒ¼ãƒ—ãƒ³(ISO)
 	BOOL rawfile;
-										// RAWƒtƒ‰ƒO
+										// RAWãƒ•ãƒ©ã‚°
 
-	// ƒgƒ‰ƒbƒNŠÇ—
+	// ãƒˆãƒ©ãƒƒã‚¯ç®¡ç†
 	void FASTCALL ClearTrack();
-										// ƒgƒ‰ƒbƒNƒNƒŠƒA
+										// ãƒˆãƒ©ãƒƒã‚¯ã‚¯ãƒªã‚¢
 	int FASTCALL SearchTrack(DWORD lba) const;
-										// ƒgƒ‰ƒbƒNŒŸõ
+										// ãƒˆãƒ©ãƒƒã‚¯æ¤œç´¢
 	CDTrack* track[TrackMax];
-										// ƒgƒ‰ƒbƒNƒIƒuƒWƒFƒNƒg
+										// ãƒˆãƒ©ãƒƒã‚¯ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	int tracks;
-										// ƒgƒ‰ƒbƒNƒIƒuƒWƒFƒNƒg—LŒø”
+										// ãƒˆãƒ©ãƒƒã‚¯ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆæœ‰åŠ¹æ•°
 	int dataindex;
-										// Œ»Ý‚Ìƒf[ƒ^ƒgƒ‰ƒbƒN
+										// ç¾åœ¨ã®ãƒ‡ãƒ¼ã‚¿ãƒˆãƒ©ãƒƒã‚¯
 	int audioindex;
-										// Œ»Ý‚ÌƒI[ƒfƒBƒIƒgƒ‰ƒbƒN
+										// ç¾åœ¨ã®ã‚ªãƒ¼ãƒ‡ã‚£ã‚ªãƒˆãƒ©ãƒƒã‚¯
 
 	int frame;
-										// ƒtƒŒ[ƒ€”Ô†
+										// ãƒ•ãƒ¬ãƒ¼ãƒ ç•ªå·
 
 #if 0
 	CDDABuf da_buf;
-										// CD-DAƒoƒbƒtƒ@
+										// CD-DAãƒãƒƒãƒ•ã‚¡
 	int da_num;
-										// CD-DAƒgƒ‰ƒbƒN”
+										// CD-DAãƒˆãƒ©ãƒƒã‚¯æ•°
 	int da_cur;
-										// CD-DAƒJƒŒƒ“ƒgƒgƒ‰ƒbƒN
+										// CD-DAã‚«ãƒ¬ãƒ³ãƒˆãƒˆãƒ©ãƒƒã‚¯
 	int da_next;
-										// CD-DAƒlƒNƒXƒgƒgƒ‰ƒbƒN
+										// CD-DAãƒã‚¯ã‚¹ãƒˆãƒˆãƒ©ãƒƒã‚¯
 	BOOL da_req;
-										// CD-DAƒf[ƒ^—v‹
+										// CD-DAãƒ‡ãƒ¼ã‚¿è¦æ±‚
 #endif
 };
 

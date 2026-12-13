@@ -1,4 +1,4 @@
-# Common Source Code Project
+# Common Source Code Project-Kai
 
 ここは、ぽっぽ／目玉Pさんが作成してくれた「Common Source Code Project」を自分用にカスタマイズする場所です。
 

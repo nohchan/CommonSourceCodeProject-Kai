@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒVƒXƒeƒ€ƒ|[ƒg ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆ ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,69 +14,69 @@
 
 //===========================================================================
 //
-//	ƒVƒXƒeƒ€ƒ|[ƒg
+//	ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆ
 //
 //===========================================================================
 class SysPort : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD contrast;					// ƒRƒ“ƒgƒ‰ƒXƒg
-		DWORD scope_3d;					// 3DƒXƒR[ƒv§Œä
-		DWORD image_unit;				// ƒCƒ[ƒWƒ†ƒjƒbƒg§Œä
-		DWORD power_count;				// “dŒ¹§ŒäƒJƒEƒ“ƒ^
-		DWORD ver_count;				// ƒo[ƒWƒ‡ƒ“ŠÇ—ƒJƒEƒ“ƒ^
+		DWORD contrast;					// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
+		DWORD scope_3d;					// 3Dã‚¹ã‚³ãƒ¼ãƒ—åˆ¶å¾¡
+		DWORD image_unit;				// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ¦ãƒ‹ãƒƒãƒˆåˆ¶å¾¡
+		DWORD power_count;				// é›»æºåˆ¶å¾¡ã‚«ã‚¦ãƒ³ã‚¿
+		DWORD ver_count;				// ãƒãƒ¼ã‚¸ãƒ§ãƒ³ç®¡ç†ã‚«ã‚¦ãƒ³ã‚¿
 	} sysport_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SysPort(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
 private:
 	DWORD FASTCALL GetVR();
-										// ƒo[ƒWƒ‡ƒ“ƒŒƒWƒXƒ^“Ç‚Ýo‚µ
+										// ãƒãƒ¼ã‚¸ãƒ§ãƒ³ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã—
 	sysport_t sysport;
-										// “à•”ƒ[ƒN
+										// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯
 	Memory *memory;
-										// ƒƒ‚ƒŠ
+										// ãƒ¡ãƒ¢ãƒª
 	SRAM *sram;
-										// ƒXƒ^ƒeƒBƒbƒNRAM
+										// ã‚¹ã‚¿ãƒ†ã‚£ãƒƒã‚¯RAM
 	Keyboard *keyboard;
-										// ƒL[ƒ{[ƒh
+										// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰
 	CRTC *crtc;
 										// CRTC
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 };
 
 #endif	// sysport_h

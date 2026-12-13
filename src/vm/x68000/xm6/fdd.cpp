@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ FDD(FD55GFR) ]
 //
 //---------------------------------------------------------------------------
@@ -30,16 +30,16 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDD::FDD(VM *p) : Device(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('F', 'D', 'D', ' ');
 	dev.desc = "Floppy Drive";
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	fdc = NULL;
 	iosc = NULL;
 	rtc = NULL;
@@ -47,7 +47,7 @@ FDD::FDD(VM *p) : Device(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::Init()
@@ -57,28 +57,28 @@ BOOL FASTCALL FDD::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!Device::Init()) {
 		return FALSE;
 	}
 
-	// FDCæ“¾
+	// FDCå–å¾—
 	fdc = (FDC*)vm->SearchDevice(MAKEID('F', 'D', 'C', ' '));
 	ASSERT(fdc);
 
-	// IOSCæ“¾
+	// IOSCå–å¾—
 	iosc = (IOSC*)vm->SearchDevice(MAKEID('I', 'O', 'S', 'C'));
 	ASSERT(iosc);
 
-	// ƒXƒPƒWƒ…[ƒ‰æ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å–å¾—
 	scheduler = (Scheduler*)vm->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// RTCæ“¾
+	// RTCå–å¾—
 	rtc = (RTC*)vm->SearchDevice(MAKEID('R', 'T', 'C', ' '));
 	ASSERT(rtc);
 
-	// ƒhƒ‰ƒCƒu•Ê‚Ì‰Šú‰»
+	// ãƒ‰ãƒ©ã‚¤ãƒ–åˆ¥ã®åˆæœŸåŒ–
 	for (i=0; i<4; i++) {
 		drv[i].fdi = new FDI(this);
 		drv[i].next = NULL;
@@ -91,10 +91,10 @@ BOOL FASTCALL FDD::Init()
 		drv[i].access = FALSE;
 	}
 
-	// ApplyCfg•”•ª
+	// ApplyCfgéƒ¨åˆ†
 	fdd.fast = FALSE;
 
-	// ‹¤’Ê•”•ª‚Ì‰Šú‰»
+	// å…±é€šéƒ¨åˆ†ã®åˆæœŸåŒ–
 	fdd.motor = FALSE;
 	fdd.settle = FALSE;
 	fdd.force = FALSE;
@@ -102,28 +102,28 @@ BOOL FASTCALL FDD::Init()
 	fdd.selected = 0;
 	fdd.hd = TRUE;
 
-	// ƒV[ƒNƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚·ãƒ¼ã‚¯ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	seek.SetDevice(this);
 	seek.SetDesc("Seek");
 	seek.SetUser(0);
 	seek.SetTime(0);
 	scheduler->AddEvent(&seek);
 
-	// ‰ñ“]”ƒCƒxƒ“ƒg‰Šú‰»(ƒZƒgƒŠƒ“ƒOŒ“—p)
+	// å›è»¢æ•°ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–(ã‚»ãƒˆãƒªãƒ³ã‚°å…¼ç”¨)
 	rotation.SetDevice(this);
 	rotation.SetDesc("Rotation Stopped");
 	rotation.SetUser(1);
 	rotation.SetTime(0);
 	scheduler->AddEvent(&rotation);
 
-	// ƒCƒWƒFƒNƒgƒCƒxƒ“ƒg‰Šú‰»(Œë‘}“üŒ“—p)
+	// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–(èª¤æŒ¿å…¥å…¼ç”¨)
 	eject.SetDevice(this);
 	eject.SetDesc("Eject");
 	eject.SetUser(2);
 	eject.SetTime(0);
 	scheduler->AddEvent(&eject);
 
-	// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰
 	cache_wb = TRUE;
 
 	return TRUE;
@@ -131,7 +131,7 @@ BOOL FASTCALL FDD::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Cleanup()
@@ -140,7 +140,7 @@ void FASTCALL FDD::Cleanup()
 
 	ASSERT(this);
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚ğ‰ğ•ú
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã‚’è§£æ”¾
 	for (i=0; i<4; i++) {
 		if (drv[i].fdi) {
 			delete drv[i].fdi;
@@ -152,13 +152,13 @@ void FASTCALL FDD::Cleanup()
 		}
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	Device::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Reset()
@@ -166,16 +166,16 @@ void FASTCALL FDD::Reset()
 	int i;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒhƒ‰ƒCƒu•Ê‚ÌƒŠƒZƒbƒg
+	// ãƒ‰ãƒ©ã‚¤ãƒ–åˆ¥ã®ãƒªã‚»ãƒƒãƒˆ
 	for (i=0; i<4; i++) {
 		drv[i].seeking = FALSE;
 		drv[i].eject = TRUE;
 		drv[i].blink = FALSE;
 		drv[i].access = FALSE;
 
-		// next‚ª‚¢‚ê‚ÎAŠiã‚°
+		// nextãŒã„ã‚Œã°ã€æ ¼ä¸Šã’
 		if (drv[i].next) {
 			delete drv[i].fdi;
 			drv[i].fdi = drv[i].next;
@@ -186,7 +186,7 @@ void FASTCALL FDD::Reset()
 			drv[i].invalid = FALSE;
 		}
 
-		// invalid‚È‚çAƒCƒWƒFƒNƒgó‘Ô
+		// invalidãªã‚‰ã€ã‚¤ã‚¸ã‚§ã‚¯ãƒˆçŠ¶æ…‹
 		if (drv[i].invalid) {
 			delete drv[i].fdi;
 			drv[i].fdi = new FDI(this);
@@ -194,12 +194,12 @@ void FASTCALL FDD::Reset()
 			drv[i].invalid = FALSE;
 		}
 
-		// ƒVƒŠƒ“ƒ_0‚ÖƒV[ƒN
+		// ã‚·ãƒªãƒ³ãƒ€0ã¸ã‚·ãƒ¼ã‚¯
 		drv[i].cylinder = 0;
 		drv[i].fdi->Seek(0);
 	}
 
-	// ‹¤’Ê•”•ª‚ÌƒŠƒZƒbƒg(selected‚ÍFDC‚ÌDSR‚Æ‡‚í‚¹‚é–)
+	// å…±é€šéƒ¨åˆ†ã®ãƒªã‚»ãƒƒãƒˆ(selectedã¯FDCã®DSRã¨åˆã‚ã›ã‚‹äº‹)
 	fdd.motor = FALSE;
 	fdd.settle = FALSE;
 	fdd.force = FALSE;
@@ -207,20 +207,20 @@ void FASTCALL FDD::Reset()
 	fdd.selected = 0;
 	fdd.hd = TRUE;
 
-	// ƒV[ƒNƒCƒxƒ“ƒg‚È‚µ(seeking=FALSE)
+	// ã‚·ãƒ¼ã‚¯ã‚¤ãƒ™ãƒ³ãƒˆãªã—(seeking=FALSE)
 	seek.SetTime(0);
 
-	// ‰ñ“]”EƒZƒgƒŠƒ“ƒOƒCƒxƒ“ƒg‚È‚µ(motor=FALSE, settle=FALSE)
+	// å›è»¢æ•°ãƒ»ã‚»ãƒˆãƒªãƒ³ã‚°ã‚¤ãƒ™ãƒ³ãƒˆãªã—(motor=FALSE, settle=FALSE)
 	rotation.SetDesc("Rotation Stopped");
 	rotation.SetTime(0);
 
-	// ƒCƒWƒFƒNƒgƒCƒxƒ“ƒg‚È‚µ(Šiã‚°•invalid)
+	// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã‚¤ãƒ™ãƒ³ãƒˆãªã—(æ ¼ä¸Šã’ï¼†invalid)
 	eject.SetTime(0);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
@@ -231,22 +231,22 @@ BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒhƒ‰ƒCƒuŒÂ•Ê•”•ª‚ğƒZ[ƒu
+	// ãƒ‰ãƒ©ã‚¤ãƒ–å€‹åˆ¥éƒ¨åˆ†ã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<4; i++) {
-		// ƒTƒCƒY‚ğƒZ[ƒu
+		// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 		sz = sizeof(drv_t);
 		if (!fio->Write(&sz, sizeof(sz))) {
 			return FALSE;
 		}
 
-		// À‘Ì‚ğƒZ[ƒu
+		// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 		if (!fio->Write(&drv[i], (int)sz)) {
 			return FALSE;
 		}
 
-		// ƒCƒ[ƒW•”•ª‚Í”C‚¹‚é
+		// ã‚¤ãƒ¡ãƒ¼ã‚¸éƒ¨åˆ†ã¯ä»»ã›ã‚‹
 		if (drv[i].fdi) {
 			if (!drv[i].fdi->Save(fio, ver)) {
 				return FALSE;
@@ -259,7 +259,7 @@ BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
 		}
 	}
 
-	// ‹¤’Ê•”•ª‚ğƒZ[ƒu
+	// å…±é€šéƒ¨åˆ†ã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(fdd);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
@@ -268,7 +268,7 @@ BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!seek.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -279,7 +279,7 @@ BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh‚ğ•Û‘¶
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰ã‚’ä¿å­˜
 	if (!fio->Write(&cache_wb, sizeof(cache_wb))) {
 		return FALSE;
 	}
@@ -289,7 +289,7 @@ BOOL FASTCALL FDD::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
@@ -306,11 +306,11 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒhƒ‰ƒCƒuŒÂ•Ê•”•ª‚ğƒZ[ƒu
+	// ãƒ‰ãƒ©ã‚¤ãƒ–å€‹åˆ¥éƒ¨åˆ†ã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<4; i++) {
-		// ƒTƒCƒY‚ğƒ[ƒh
+		// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰
 		if (!fio->Read(&sz, sizeof(sz))) {
 			return FALSE;
 		}
@@ -318,12 +318,12 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 			return FALSE;
 		}
 
-		// À‘Ì‚ğƒ[ƒh
+		// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 		if (!fio->Read(&work, (int)sz)) {
 			return FALSE;
 		}
 
-		// Œ»İ‚ÌƒCƒ[ƒW‚ğ‚·‚×‚Äíœ
+		// ç¾åœ¨ã®ã‚¤ãƒ¡ãƒ¼ã‚¸ã‚’ã™ã¹ã¦å‰Šé™¤
 		if (drv[i].fdi) {
 			delete drv[i].fdi;
 			drv[i].fdi = NULL;
@@ -333,75 +333,75 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 			drv[i].next = NULL;
 		}
 
-		// “]‘—
+		// è»¢é€
 		drv[i] = work;
 
-		// ƒCƒ[ƒW•”•ª‚ğÄ\’z
+		// ã‚¤ãƒ¡ãƒ¼ã‚¸éƒ¨åˆ†ã‚’å†æ§‹ç¯‰
 		failed = FALSE;
 		if (drv[i].fdi) {
-			// \’z(Œ»İ‚Ìdrv[i].fdi‚ÍˆÓ–¡‚ğ‚à‚½‚È‚¢‚½‚ß)
+			// æ§‹ç¯‰(ç¾åœ¨ã®drv[i].fdiã¯æ„å‘³ã‚’ã‚‚ãŸãªã„ãŸã‚)
 			drv[i].fdi = new FDI(this);
 
-			// ƒ[ƒh‚ğ‚İ‚é
+			// ãƒ­ãƒ¼ãƒ‰ã‚’è©¦ã¿ã‚‹
 			success = FALSE;
 			if (drv[i].fdi->Load(fio, ver, &ready, &media, path)) {
-				// ƒŒƒfƒB‚Ìê‡
+				// ãƒ¬ãƒ‡ã‚£ã®å ´åˆ
 				if (ready) {
-					// ƒI[ƒvƒ“‚ğ‚İ‚é
+					// ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 					if (drv[i].fdi->Open(path, media)) {
-						// ¬Œ÷
+						// æˆåŠŸ
 						drv[i].fdi->Seek(drv[i].cylinder);
 						success = TRUE;
 					}
 					else {
-						// ¸”s(ƒZ[ƒu‚·‚é“_‚ÍƒŒƒfƒB‚¾‚Á‚½‚Ì‚ÅAƒCƒWƒFƒNƒg)
+						// å¤±æ•—(ã‚»ãƒ¼ãƒ–ã™ã‚‹æ™‚ç‚¹ã¯ãƒ¬ãƒ‡ã‚£ã ã£ãŸã®ã§ã€ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ)
 						failed = TRUE;
 					}
 				}
 				else {
-					// ƒŒƒfƒB‚Å‚È‚¯‚ê‚ÎAƒ[ƒhOK
+					// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ã€ãƒ­ãƒ¼ãƒ‰OK
 					success = TRUE;
 				}
 			}
 
-			// ¸”s‚µ‚½ê‡A”O‚Ì‚½‚ßÄì¬
+			// å¤±æ•—ã—ãŸå ´åˆã€å¿µã®ãŸã‚å†ä½œæˆ
 			if (!success) {
 				delete drv[i].fdi;
 				drv[i].fdi = new FDI(this);
 			}
 		}
 		if (drv[i].next) {
-			// \’z(Œ»İ‚Ìdrv[i].next‚ÍˆÓ–¡‚ğ‚à‚½‚È‚¢‚½‚ß)
+			// æ§‹ç¯‰(ç¾åœ¨ã®drv[i].nextã¯æ„å‘³ã‚’ã‚‚ãŸãªã„ãŸã‚)
 			drv[i].next = new FDI(this);
 
-			// ƒ[ƒh‚ğ‚İ‚é
+			// ãƒ­ãƒ¼ãƒ‰ã‚’è©¦ã¿ã‚‹
 			success = FALSE;
 			if (drv[i].next->Load(fio, ver, &ready, &media, path)) {
-				// ƒŒƒfƒB‚Ìê‡
+				// ãƒ¬ãƒ‡ã‚£ã®å ´åˆ
 				if (ready) {
-					// ƒI[ƒvƒ“‚ğ‚İ‚é
+					// ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 					if (drv[i].next->Open(path, media)) {
-						// ¬Œ÷
+						// æˆåŠŸ
 						drv[i].next->Seek(drv[i].cylinder);
 						success = TRUE;
 					}
 				}
 			}
 
-			// ¸”s‚µ‚½ê‡‚ÍAdelete‚µ‚Änext‚ğæ‚èŠO‚·
+			// å¤±æ•—ã—ãŸå ´åˆã¯ã€deleteã—ã¦nextã‚’å–ã‚Šå¤–ã™
 			if (!success) {
 				delete drv[i].next;
 				drv[i].next = NULL;
 			}
 		}
 
-		// –{‘ÌFDI‚ÌÄƒI[ƒvƒ“‚É¸”s‚µ‚½ê‡A‹­§ƒCƒWƒFƒNƒg‚ğ‹N‚±‚·
+		// æœ¬ä½“FDIã®å†ã‚ªãƒ¼ãƒ—ãƒ³ã«å¤±æ•—ã—ãŸå ´åˆã€å¼·åˆ¶ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã‚’èµ·ã“ã™
 		if (failed) {
 			Eject(i, TRUE);
 		}
 	}
 
-	// ‹¤’Ê•”•ª‚ğƒ[ƒh
+	// å…±é€šéƒ¨åˆ†ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -412,7 +412,7 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!seek.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -423,7 +423,7 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh‚ğƒ[ƒh(version2.06ˆÈ~)
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰ã‚’ãƒ­ãƒ¼ãƒ‰(version2.06ä»¥é™)
 	if (ver >= 0x0206) {
 		if (!fio->Read(&cache_wb, sizeof(cache_wb))) {
 			return FALSE;
@@ -435,34 +435,34 @@ BOOL FASTCALL FDD::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::ApplyCfg(const Config *config)
 {
 	ASSERT(this);
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// ‚‘¬ƒ‚[ƒh
+	// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰
 	fdd.fast = config->floppy_speed;
 #if defined(FDD_LOG)
 	if (fdd.fast) {
-		LOG0(Log::Normal, "‚‘¬ƒ‚[ƒh ON");
+		LOG0(Log::Normal, "é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰ ON");
 	}
 	else {
-		LOG0(Log::Normal, "‚‘¬ƒ‚[ƒh OFF");
+		LOG0(Log::Normal, "é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰ OFF");
 	}
 #endif	// FDD_LOG
 
-	// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰
 	cache_wb = config->cache_fd;
 #if defined(FDD_LOG)
 	if (cache_wb) {
-		LOG0(Log::Normal, "ƒLƒƒƒbƒVƒ…ƒ‚[ƒh:WB");
+		LOG0(Log::Normal, "ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰:WB");
 	}
 	else {
-		LOG0(Log::Normal, "ƒLƒƒƒbƒVƒ…ƒ‚[ƒh:WT");
+		LOG0(Log::Normal, "ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰:WT");
 	}
 #endif	// FDD_LOG
 
@@ -470,7 +470,7 @@ void FASTCALL FDD::ApplyCfg(const Config *config)
 
 //---------------------------------------------------------------------------
 //
-//	ƒhƒ‰ƒCƒuƒ[ƒNæ“¾
+//	ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ¯ãƒ¼ã‚¯å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::GetDrive(int drive, drv_t *buffer) const
@@ -479,13 +479,13 @@ void FASTCALL FDD::GetDrive(int drive, drv_t *buffer) const
 	ASSERT(buffer);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// ƒhƒ‰ƒCƒuƒ[ƒN‚ğƒRƒs[
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = drv[drive];
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒ[ƒNæ“¾
+//	å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::GetFDD(fdd_t *buffer) const
@@ -493,13 +493,13 @@ void FASTCALL FDD::GetFDD(fdd_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = fdd;
 }
 
 //---------------------------------------------------------------------------
 //
-//	FDIæ“¾
+//	FDIå–å¾—
 //
 //---------------------------------------------------------------------------
 FDI* FASTCALL FDD::GetFDI(int drive)
@@ -507,19 +507,19 @@ FDI* FASTCALL FDD::GetFDI(int drive)
 	ASSERT(this);
 	ASSERT((drive == 0) || (drive == 1));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next;
 	}
 
-	// fdi‚Í•K‚¸‘¶İ
+	// fdiã¯å¿…ãšå­˜åœ¨
 	ASSERT(drv[drive].fdi);
 	return drv[drive].fdi;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::Callback(Event *ev)
@@ -530,51 +530,51 @@ BOOL FASTCALL FDD::Callback(Event *ev)
 	ASSERT(this);
 	ASSERT(ev);
 
-	// ƒ†[ƒUƒf[ƒ^‚ğó‚¯æ‚é
+	// ãƒ¦ãƒ¼ã‚¶ãƒ‡ãƒ¼ã‚¿ã‚’å—ã‘å–ã‚‹
 	user = ev->GetUser();
 
 	switch (user) {
-		// 0:ƒV[ƒN
+		// 0:ã‚·ãƒ¼ã‚¯
 		case 0:
 			for (i=0; i<4; i++) {
-				// ƒV[ƒN’†‚©
+				// ã‚·ãƒ¼ã‚¯ä¸­ã‹
 				if (drv[i].seeking) {
-					// ƒV[ƒNŠ®—¹
+					// ã‚·ãƒ¼ã‚¯å®Œäº†
 					drv[i].seeking = FALSE;
 #if defined(FDD_LOG)
-					LOG1(Log::Normal, "ƒV[ƒNŠ®—¹ ƒhƒ‰ƒCƒu%d", i);
+					LOG1(Log::Normal, "ã‚·ãƒ¼ã‚¯å®Œäº† ãƒ‰ãƒ©ã‚¤ãƒ–%d", i);
 #endif	// FDD_LOG
 
-					// ƒŒƒfƒBó‘Ô‚É‚æ‚Á‚Ä•ª‚¯‚é
+					// ãƒ¬ãƒ‡ã‚£çŠ¶æ…‹ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 					fdc->CompleteSeek(i, IsReady(i));
 				}
 			}
-			// ’P”­‚È‚Ì‚Åbreak
+			// å˜ç™ºãªã®ã§break
 			break;
 
-		// 1:‰ñ“]EƒZƒgƒŠƒ“ƒO
+		// 1:å›è»¢ãƒ»ã‚»ãƒˆãƒªãƒ³ã‚°
 		case 1:
-			// ƒXƒ^ƒ“ƒoƒC’†‚È‚ç’P”­
+			// ã‚¹ã‚¿ãƒ³ãƒã‚¤ä¸­ãªã‚‰å˜ç™º
 			if (!fdd.settle && !fdd.motor) {
 				return FALSE;
 			}
 
-			// ƒZƒgƒŠƒ“ƒOŠ®—¹‚©
+			// ã‚»ãƒˆãƒªãƒ³ã‚°å®Œäº†ã‹
 			if (fdd.settle) {
 				fdd.settle = FALSE;
 				fdd.motor = TRUE;
 				fdd.first = TRUE;
 
-				// ‰ñ“]
+				// å›è»¢
 				Rotation();
 			}
-			// Œp‘±
+			// ç¶™ç¶š
 			return TRUE;
 
-		// 2:ƒCƒWƒFƒNƒgEŒë‘}“ü
+		// 2:ã‚¤ã‚¸ã‚§ã‚¯ãƒˆãƒ»èª¤æŒ¿å…¥
 		case 2:
 			for (i=0; i<4; i++) {
-				// Next‚ª‚ ‚ê‚ÎA“ü‚ê‘Ö‚¦
+				// NextãŒã‚ã‚Œã°ã€å…¥ã‚Œæ›¿ãˆ
 				if (drv[i].next) {
 					delete drv[i].fdi;
 					drv[i].fdi = drv[i].next;
@@ -584,27 +584,27 @@ BOOL FASTCALL FDD::Callback(Event *ev)
 					Insert(i);
 				}
 
-				// invalid‚ÅƒCƒWƒFƒNƒg
+				// invalidã§ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 				if (drv[i].invalid) {
 					Eject(i, TRUE);
 				}
 			}
-			// ’P”­‚È‚Ì‚Åbreak
+			// å˜ç™ºãªã®ã§break
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// ’P”­ˆ—
+	// å˜ç™ºå‡¦ç†
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒvƒ“
+//	ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::Open(int drive, const Filepath& path, int media)
@@ -616,38 +616,38 @@ BOOL FASTCALL FDD::Open(int drive, const Filepath& path, int media)
 	ASSERT((media >= 0) && (media < 0x10));
 
 #if defined(FDD_LOG)
-	LOG2(Log::Normal, "ƒfƒBƒXƒNƒI[ƒvƒ“ ƒhƒ‰ƒCƒu%d ƒƒfƒBƒA%d", drive, media);
+	LOG2(Log::Normal, "ãƒ‡ã‚£ã‚¹ã‚¯ã‚ªãƒ¼ãƒ—ãƒ³ ãƒ‰ãƒ©ã‚¤ãƒ–%d ãƒ¡ãƒ‡ã‚£ã‚¢%d", drive, media);
 #endif	// FDD_LOG
 
-	// FDIì¬+ƒI[ƒvƒ“
+	// FDIä½œæˆ+ã‚ªãƒ¼ãƒ—ãƒ³
 	fdi = new FDI(this);
 	if (!fdi->Open(path, media)) {
 		delete fdi;
 		return FALSE;
 	}
 
-	// ƒCƒ[ƒW‚¾‚¯æs‚µ‚ÄƒV[ƒN
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã ã‘å…ˆè¡Œã—ã¦ã‚·ãƒ¼ã‚¯
 	fdi->Seek(drv[drive].cylinder);
 
-	// Šù‚ÉŸƒCƒ[ƒW‚ª—\–ñ‚³‚ê‚Ä‚¢‚éê‡
+	// æ—¢ã«æ¬¡ã‚¤ãƒ¡ãƒ¼ã‚¸ãŒäºˆç´„ã•ã‚Œã¦ã„ã‚‹å ´åˆ
 	if (drv[drive].next) {
-		// ŸƒCƒ[ƒW‚ğíœ‚µ‚ÄÄ“xƒCƒxƒ“ƒg(300ms)
+		// æ¬¡ã‚¤ãƒ¡ãƒ¼ã‚¸ã‚’å‰Šé™¤ã—ã¦å†åº¦ã‚¤ãƒ™ãƒ³ãƒˆ(300ms)
 		delete drv[drive].next;
 		drv[drive].next = fdi;
 		eject.SetTime(300 * 1000 * 2);
 		return TRUE;
 	}
 
-	// ƒƒfƒBƒA‚ª‚ ‚éê‡
+	// ãƒ¡ãƒ‡ã‚£ã‚¢ãŒã‚ã‚‹å ´åˆ
 	if (drv[drive].insert && !drv[drive].invalid) {
-		// ŸƒCƒ[ƒW‚ÉƒZƒbƒg‚µ‚ÄƒCƒWƒFƒNƒgAƒCƒxƒ“ƒg”­s(300ms)
+		// æ¬¡ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ã‚»ãƒƒãƒˆã—ã¦ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã€ã‚¤ãƒ™ãƒ³ãƒˆç™ºè¡Œ(300ms)
 		Eject(drive, FALSE);
 		drv[drive].next = fdi;
 		eject.SetTime(300 * 1000 * 2);
 		return TRUE;
 	}
 
-	// ’Êí‚Í‚»‚Ì‚Ü‚ÜƒCƒ“ƒT[ƒg
+	// é€šå¸¸ã¯ãã®ã¾ã¾ã‚¤ãƒ³ã‚µãƒ¼ãƒˆ
 	delete drv[drive].fdi;
 	drv[drive].fdi = fdi;
 	drv[0].fdi->Adjust();
@@ -658,7 +658,7 @@ BOOL FASTCALL FDD::Open(int drive, const Filepath& path, int media)
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN‘}“ü
+//	ãƒ‡ã‚£ã‚¹ã‚¯æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Insert(int drive)
@@ -667,30 +667,30 @@ void FASTCALL FDD::Insert(int drive)
 	ASSERT((drive >= 0) && (drive <= 3));
 
 #if defined(FDD_LOG)
-	LOG1(Log::Normal, "ƒfƒBƒXƒN‘}“ü ƒhƒ‰ƒCƒu%d", drive);
+	LOG1(Log::Normal, "ãƒ‡ã‚£ã‚¹ã‚¯æŒ¿å…¥ ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 #endif	// FDD_LOG
 
-	// ƒV[ƒN‚Íˆê’U‰ğœ
+	// ã‚·ãƒ¼ã‚¯ã¯ä¸€æ—¦è§£é™¤
 	if (drv[drive].seeking) {
 		drv[drive].seeking = FALSE;
 		fdc->CompleteSeek(drive, FALSE);
 	}
 
-	// ƒfƒBƒXƒN‘}“ü‚ ‚èAŒë‘}“ü‚È‚µ
+	// ãƒ‡ã‚£ã‚¹ã‚¯æŒ¿å…¥ã‚ã‚Šã€èª¤æŒ¿å…¥ãªã—
 	drv[drive].insert = TRUE;
 	drv[drive].invalid = FALSE;
 
-	// Œ»İ‚ÌƒVƒŠƒ“ƒ_‚ÖƒV[ƒN
+	// ç¾åœ¨ã®ã‚·ãƒªãƒ³ãƒ€ã¸ã‚·ãƒ¼ã‚¯
 	ASSERT(drv[drive].fdi);
 	drv[drive].fdi->Seek(drv[drive].cylinder);
 
-	// Š„‚è‚İ‚ğ‹N‚±‚·
+	// å‰²ã‚Šè¾¼ã¿ã‚’èµ·ã“ã™
 	iosc->IntFDD(TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒNƒCƒWƒFƒNƒg
+//	ãƒ‡ã‚£ã‚¹ã‚¯ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Eject(int drive, BOOL force)
@@ -698,51 +698,51 @@ void FASTCALL FDD::Eject(int drive, BOOL force)
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// ‹­§ƒtƒ‰ƒO‚ª—§‚Á‚Ä‚¢‚È‚¯‚ê‚ÎAƒCƒWƒFƒNƒg‹Ö~‚ğl—¶
+	// å¼·åˆ¶ãƒ•ãƒ©ã‚°ãŒç«‹ã£ã¦ã„ãªã‘ã‚Œã°ã€ã‚¤ã‚¸ã‚§ã‚¯ãƒˆç¦æ­¢ã‚’è€ƒæ…®
 	if (!force && !drv[drive].eject) {
 		return;
 	}
 
-	// Šù‚ÉƒCƒWƒFƒNƒg‚³‚ê‚Ä‚¢‚ê‚Î•s—v
+	// æ—¢ã«ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã•ã‚Œã¦ã„ã‚Œã°ä¸è¦
 	if (!drv[drive].insert && !drv[drive].invalid) {
 		return;
 	}
 
 #if defined(FDD_LOG)
-	LOG1(Log::Normal, "ƒfƒBƒXƒNƒCƒWƒFƒNƒg ƒhƒ‰ƒCƒu%d", drive);
+	LOG1(Log::Normal, "ãƒ‡ã‚£ã‚¹ã‚¯ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 #endif	// FDD_LOG
 
-	// ƒV[ƒN‚Íˆê’U‰ğœ
+	// ã‚·ãƒ¼ã‚¯ã¯ä¸€æ—¦è§£é™¤
 	if (drv[drive].seeking) {
 		drv[drive].seeking = FALSE;
 		fdc->CompleteSeek(drive, FALSE);
 	}
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚ğFDI‚É“ü‚ê‘Ö‚¦‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã‚’FDIã«å…¥ã‚Œæ›¿ãˆã‚‹
 	ASSERT(drv[drive].fdi);
 	delete drv[drive].fdi;
 	drv[drive].fdi = new FDI(this);
 
-	// ƒfƒBƒXƒN‘}“ü‚È‚µAŒë‘}“ü‚È‚µ
+	// ãƒ‡ã‚£ã‚¹ã‚¯æŒ¿å…¥ãªã—ã€èª¤æŒ¿å…¥ãªã—
 	drv[drive].insert = FALSE;
 	drv[drive].invalid = FALSE;
 
-	// ƒAƒNƒZƒX‚È‚µ(LEDã‚Ì“s‡)
+	// ã‚¢ã‚¯ã‚»ã‚¹ãªã—(LEDä¸Šã®éƒ½åˆ)
 	drv[drive].access = FALSE;
 
-	// next‚Íˆê’U‰ğœ
+	// nextã¯ä¸€æ—¦è§£é™¤
 	if (drv[drive].next) {
 		delete drv[drive].next;
 		drv[drive].next = NULL;
 	}
 
-	// Š„‚è‚İ‚ğ‹N‚±‚·
+	// å‰²ã‚Šè¾¼ã¿ã‚’èµ·ã“ã™
 	iosc->IntFDD(TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒNŒë‘}“ü
+//	ãƒ‡ã‚£ã‚¹ã‚¯èª¤æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Invalid(int drive)
@@ -751,40 +751,40 @@ void FASTCALL FDD::Invalid(int drive)
 	ASSERT((drive >= 0) && (drive <= 3));
 
 #if defined(FDD_LOG)
-	LOG1(Log::Normal, "ƒfƒBƒXƒNŒë‘}“ü ƒhƒ‰ƒCƒu%d", drive);
+	LOG1(Log::Normal, "ãƒ‡ã‚£ã‚¹ã‚¯èª¤æŒ¿å…¥ ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 #endif	// FDD_LOG
 
-	// Šù‚ÉŒë‘}“ü‚Å‚ ‚ê‚Î•s—v
+	// æ—¢ã«èª¤æŒ¿å…¥ã§ã‚ã‚Œã°ä¸è¦
 	if (drv[drive].insert && drv[drive].invalid) {
 		return;
 	}
 
-	// ƒV[ƒN‚Íˆê’U‰ğœ
+	// ã‚·ãƒ¼ã‚¯ã¯ä¸€æ—¦è§£é™¤
 	if (drv[drive].seeking) {
 		drv[drive].seeking = FALSE;
 		fdc->CompleteSeek(drive, FALSE);
 	}
 
-	// ƒfƒBƒXƒN‘}“ü‚ ‚èAŒë‘}“ü‚ ‚è
+	// ãƒ‡ã‚£ã‚¹ã‚¯æŒ¿å…¥ã‚ã‚Šã€èª¤æŒ¿å…¥ã‚ã‚Š
 	drv[drive].insert = TRUE;
 	drv[drive].invalid = TRUE;
 
-	// next‚Íˆê’U‰ğœ
+	// nextã¯ä¸€æ—¦è§£é™¤
 	if (drv[drive].next) {
 		delete drv[drive].next;
 		drv[drive].next = NULL;
 	}
 
-	// Š„‚è‚İ‚ğ‹N‚±‚·
+	// å‰²ã‚Šè¾¼ã¿ã‚’èµ·ã“ã™
 	iosc->IntFDD(TRUE);
 
-	// ƒCƒxƒ“ƒg‚ğİ’è(300ms)
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’è¨­å®š(300ms)
 	eject.SetTime(300 * 1000 * 2);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒhƒ‰ƒCƒuƒRƒ“ƒgƒ[ƒ‹
+//	ãƒ‰ãƒ©ã‚¤ãƒ–ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Control(int drive, DWORD func)
@@ -792,12 +792,12 @@ void FASTCALL FDD::Control(int drive, DWORD func)
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// bit7 - LED§Œä
+	// bit7 - LEDåˆ¶å¾¡
 	if (func & 0x80) {
 		if (!drv[drive].blink) {
-			// “_–Å‚È‚µ¨“_–Å‚ ‚è
+			// ç‚¹æ»…ãªã—â†’ç‚¹æ»…ã‚ã‚Š
 #if defined(FDD_LOG)
-			LOG1(Log::Normal, "LED“_–Å‚ ‚è ƒhƒ‰ƒCƒu%d", drive);
+			LOG1(Log::Normal, "LEDç‚¹æ»…ã‚ã‚Š ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 #endif	// FDD_LOG
 			drv[drive].blink = TRUE;
 		}
@@ -806,11 +806,11 @@ void FASTCALL FDD::Control(int drive, DWORD func)
 		drv[drive].blink = FALSE;
 	}
 
-	// bit6 - ƒCƒWƒFƒNƒg—LŒø
+	// bit6 - ã‚¤ã‚¸ã‚§ã‚¯ãƒˆæœ‰åŠ¹
 	if (func & 0x40) {
 		if (drv[drive].eject) {
 #if defined(FDD_LOG)
-			LOG1(Log::Normal, "ƒCƒWƒFƒNƒg‹Ö~ ƒhƒ‰ƒCƒu%d", drive);
+			LOG1(Log::Normal, "ã‚¤ã‚¸ã‚§ã‚¯ãƒˆç¦æ­¢ ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 #endif	// FDD_LOG
 			drv[drive].eject = FALSE;
 		}
@@ -819,7 +819,7 @@ void FASTCALL FDD::Control(int drive, DWORD func)
 		drv[drive].eject = TRUE;
 	}
 
-	// bit5 - ƒCƒWƒFƒNƒg
+	// bit5 - ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 	if (func & 0x20) {
 		Eject(drive, TRUE);
 	}
@@ -827,7 +827,7 @@ void FASTCALL FDD::Control(int drive, DWORD func)
 
 //---------------------------------------------------------------------------
 //
-//	‹­§ƒŒƒfƒB
+//	å¼·åˆ¶ãƒ¬ãƒ‡ã‚£
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::ForceReady(BOOL flag)
@@ -836,20 +836,20 @@ void FASTCALL FDD::ForceReady(BOOL flag)
 
 #if defined(FDD_LOG)
 	if (flag) {
-		LOG0(Log::Normal, "‹­§ƒŒƒfƒB ON");
+		LOG0(Log::Normal, "å¼·åˆ¶ãƒ¬ãƒ‡ã‚£ ON");
 	}
 	else {
-		LOG0(Log::Normal, "‹­§ƒŒƒfƒB OFF");
+		LOG0(Log::Normal, "å¼·åˆ¶ãƒ¬ãƒ‡ã‚£ OFF");
 	}
 #endif	// FDD_LOG
 
-	// ƒZƒbƒg‚Ì‚İ
+	// ã‚»ãƒƒãƒˆã®ã¿
 	fdd.force = flag;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ˆÊ’uæ“¾
+//	å›è»¢ä½ç½®å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDD::GetRotationPos() const
@@ -859,34 +859,34 @@ DWORD FASTCALL FDD::GetRotationPos() const
 
 	ASSERT(this);
 
-	// ’â~‚µ‚Ä‚¢‚ê‚Î0
+	// åœæ­¢ã—ã¦ã„ã‚Œã°0
 	if (rotation.GetTime() == 0) {
 		return 0;
 	}
 
-	// ‰ñ“]”‚ğ“¾‚é
+	// å›è»¢æ•°ã‚’å¾—ã‚‹
 	hus = GetRotationTime();
 
-	// ƒ_ƒEƒ“ƒJƒEƒ“ƒ^‚ğ“¾‚é
+	// ãƒ€ã‚¦ãƒ³ã‚«ã‚¦ãƒ³ã‚¿ã‚’å¾—ã‚‹
 	remain = rotation.GetRemain();
 	if (remain > hus) {
 		remain = 0;
 	}
 
-	// ‹t‡‚É
+	// é€†é †ã«
 	return (DWORD)(hus - remain);
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]ŠÔæ“¾
+//	å›è»¢æ™‚é–“å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDD::GetRotationTime() const
 {
 	ASSERT(this);
 
-	// 2HD‚Í360rpmA2DD‚Í300rpm
+	// 2HDã¯360rpmã€2DDã¯300rpm
 	if (fdd.hd) {
 		return 333333;
 	}
@@ -897,7 +897,7 @@ DWORD FASTCALL FDD::GetRotationTime() const
 
 //---------------------------------------------------------------------------
 //
-//	‰ñ“]
+//	å›è»¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Rotation()
@@ -920,7 +920,7 @@ void FASTCALL FDD::Rotation()
 
 //---------------------------------------------------------------------------
 //
-//	ŒŸõŠÔæ“¾
+//	æ¤œç´¢æ™‚é–“å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDD::GetSearch()
@@ -929,12 +929,12 @@ DWORD FASTCALL FDD::GetSearch()
 
 	ASSERT(this);
 
-	// ‚‘¬ƒ‚[ƒh‚Í64usŒÅ’è
+	// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰æ™‚ã¯64uså›ºå®š
 	if (fdd.fast) {
 		return 128;
 	}
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã«èã
 	schtime = drv[ fdd.selected ].fdi->GetSearch();
 
 	return schtime;
@@ -942,7 +942,7 @@ DWORD FASTCALL FDD::GetSearch()
 
 //---------------------------------------------------------------------------
 //
-//	HDİ’è
+//	HDè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::SetHD(BOOL hd)
@@ -955,7 +955,7 @@ void FASTCALL FDD::SetHD(BOOL hd)
 			return;
 		}
 #if defined(FDD_LOG)
-		LOG0(Log::Normal, "ƒhƒ‰ƒCƒu–§“x•ÏX 2HD");
+		LOG0(Log::Normal, "ãƒ‰ãƒ©ã‚¤ãƒ–å¯†åº¦å¤‰æ›´ 2HD");
 #endif	// FDD_LOG
 		fdd.hd = TRUE;
 	}
@@ -964,23 +964,23 @@ void FASTCALL FDD::SetHD(BOOL hd)
 			return;
 		}
 #if defined(FDD_LOG)
-		LOG0(Log::Normal, "ƒhƒ‰ƒCƒu–§“x•ÏX 2DD");
+		LOG0(Log::Normal, "ãƒ‰ãƒ©ã‚¤ãƒ–å¯†åº¦å¤‰æ›´ 2DD");
 #endif	// FDD_LOG
 		fdd.hd = FALSE;
 	}
 
-	// ƒ‚[ƒ^“®ì’†‚È‚çA‘¬“x•ÏX
+	// ãƒ¢ãƒ¼ã‚¿å‹•ä½œä¸­ãªã‚‰ã€é€Ÿåº¦å¤‰æ›´
 	if (!fdd.motor || fdd.settle) {
 		return;
 	}
 
-	// ‰ñ“]‚ğÄİ’è
+	// å›è»¢ã‚’å†è¨­å®š
 	Rotation();
 }
 
 //---------------------------------------------------------------------------
 //
-//	HDæ“¾
+//	HDå–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::IsHD() const
@@ -992,7 +992,7 @@ BOOL FASTCALL FDD::IsHD() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒNƒZƒXLEDİ’è
+//	ã‚¢ã‚¯ã‚»ã‚¹LEDè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Access(BOOL flag)
@@ -1001,12 +1001,12 @@ void FASTCALL FDD::Access(BOOL flag)
 
 	ASSERT(this);
 
-	// ‚·‚×‚Ä‰º‚ë‚·
+	// ã™ã¹ã¦ä¸‹ã‚ã™
 	for (i=0; i<4; i++) {
 		drv[i].access = FALSE;
 	}
 
-	// flag‚ªã‚ª‚Á‚Ä‚¢‚ê‚ÎAƒZƒŒƒNƒgƒhƒ‰ƒCƒu‚ª—LŒø
+	// flagãŒä¸ŠãŒã£ã¦ã„ã‚Œã°ã€ã‚»ãƒ¬ã‚¯ãƒˆãƒ‰ãƒ©ã‚¤ãƒ–ãŒæœ‰åŠ¹
 	if (flag) {
 		drv[ fdd.selected ].access = TRUE;
 	}
@@ -1014,7 +1014,7 @@ void FASTCALL FDD::Access(BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒfƒBƒ`ƒFƒbƒN
+//	ãƒ¬ãƒ‡ã‚£ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::IsReady(int drive, BOOL fdc) const
@@ -1022,31 +1022,31 @@ BOOL FASTCALL FDD::IsReady(int drive, BOOL fdc) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// FDC‚©‚ç‚ÌƒAƒNƒZƒX‚È‚ç
+	// FDCã‹ã‚‰ã®ã‚¢ã‚¯ã‚»ã‚¹ãªã‚‰
 	if (fdc) {
-		// ‹­§ƒŒƒfƒB‚È‚çƒŒƒfƒB
+		// å¼·åˆ¶ãƒ¬ãƒ‡ã‚£ãªã‚‰ãƒ¬ãƒ‡ã‚£
 		if (fdd.force) {
 			return TRUE;
 		}
 
-		// ƒ‚[ƒ^ƒIƒt‚È‚çƒmƒbƒgƒŒƒfƒB
+		// ãƒ¢ãƒ¼ã‚¿ã‚ªãƒ•ãªã‚‰ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
 		if (!fdd.motor) {
 			return FALSE;
 		}
 	}
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next->IsReady();
 	}
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã«èã
 	return drv[drive].fdi->IsReady();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹Ö~ƒ`ƒFƒbƒN
+//	æ›¸ãè¾¼ã¿ç¦æ­¢ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::IsWriteP(int drive) const
@@ -1054,18 +1054,18 @@ BOOL FASTCALL FDD::IsWriteP(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next->IsWriteP();
 	}
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã«èã
 	return drv[drive].fdi->IsWriteP();
 }
 
 //---------------------------------------------------------------------------
 //
-//	Read Onlyƒ`ƒFƒbƒN
+//	Read Onlyãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDD::IsReadOnly(int drive) const
@@ -1073,18 +1073,18 @@ BOOL FASTCALL FDD::IsReadOnly(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next->IsReadOnly();
 	}
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã«èã
 	return drv[drive].fdi->IsReadOnly();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İ‹Ö~
+//	æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::WriteP(int drive, BOOL flag)
@@ -1092,13 +1092,13 @@ void FASTCALL FDD::WriteP(int drive, BOOL flag)
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// ƒCƒ[ƒWƒtƒ@ƒCƒ‹‚Åˆ—
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«ã§å‡¦ç†
 	drv[drive].fdi->WriteP(flag);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒhƒ‰ƒCƒuƒXƒe[ƒ^ƒXæ“¾
+//	ãƒ‰ãƒ©ã‚¤ãƒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å–å¾—
 //
 //	b7 : Insert
 //	b6 : Invalid Insert
@@ -1116,45 +1116,45 @@ int FASTCALL FDD::GetStatus(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	st = 0;
 
-	// bit7 - ‘}“ü
+	// bit7 - æŒ¿å…¥
 	if (drv[drive].insert) {
 		st |= FDST_INSERT;
 	}
 
-	// bit6 - Œë‘}“ü(‘}“ü‚ğŠÜ‚Ş)
+	// bit6 - èª¤æŒ¿å…¥(æŒ¿å…¥ã‚’å«ã‚€)
 	if (drv[drive].invalid) {
 		st |= FDST_INVALID;
 	}
 
-	// bit5 - ƒCƒWƒFƒNƒg‚Å‚«‚é
+	// bit5 - ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã§ãã‚‹
 	if (drv[drive].eject) {
 		st |= FDST_EJECT;
 	}
 
-	// bit4 - “_–Å(ƒOƒ[ƒoƒ‹A‘}“ü‚ğŠÜ‚Ü‚È‚¢)
+	// bit4 - ç‚¹æ»…(ã‚°ãƒ­ãƒ¼ãƒãƒ«ã€æŒ¿å…¥ã‚’å«ã¾ãªã„)
 	if (drv[drive].blink && !drv[drive].insert) {
 		st |= FDST_BLINK;
 
-		// bit3 - “_–Å(Œ»İ)
+		// bit3 - ç‚¹æ»…(ç¾åœ¨)
 		if (rtc->GetBlink(drive)) {
 			st |= FDST_CURRENT;
 		}
 	}
 
-	// bit2 - ƒ‚[ƒ^
+	// bit2 - ãƒ¢ãƒ¼ã‚¿
 	if (fdd.motor) {
 		st |= FDST_MOTOR;
 	}
 
-	// bit1 - ƒZƒŒƒNƒg
+	// bit1 - ã‚»ãƒ¬ã‚¯ãƒˆ
 	if (drive == fdd.selected) {
 		st |= FDST_SELECT;
 	}
 
-	// bit0 - ƒAƒNƒZƒX
+	// bit0 - ã‚¢ã‚¯ã‚»ã‚¹
 	if (drv[drive].access) {
 		st |= FDST_ACCESS;
 	}
@@ -1164,7 +1164,7 @@ int FASTCALL FDD::GetStatus(int drive) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‚[ƒ^İ’è{ƒhƒ‰ƒCƒuƒZƒŒƒNƒg
+//	ãƒ¢ãƒ¼ã‚¿è¨­å®šï¼‹ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::SetMotor(int drive, BOOL flag)
@@ -1172,58 +1172,58 @@ void FASTCALL FDD::SetMotor(int drive, BOOL flag)
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// flag=FALSE‚È‚çŠÈ’P
+	// flag=FALSEãªã‚‰ç°¡å˜
 	if (!flag) {
-		// ‚·‚Å‚ÉOFF‚È‚ç•K—v‚È‚¢
+		// ã™ã§ã«OFFãªã‚‰å¿…è¦ãªã„
 		if (!fdd.motor) {
 			return;
 		}
 #if defined(FDD_LOG)
-		LOG0(Log::Normal, "ƒ‚[ƒ^OFF");
+		LOG0(Log::Normal, "ãƒ¢ãƒ¼ã‚¿OFF");
 #endif	// FDD_LOG
 
-		// ƒ‚[ƒ^’â~
+		// ãƒ¢ãƒ¼ã‚¿åœæ­¢
 		fdd.motor = FALSE;
 		fdd.settle = FALSE;
 
-		// ƒZƒŒƒNƒgƒhƒ‰ƒCƒuİ’è
+		// ã‚»ãƒ¬ã‚¯ãƒˆãƒ‰ãƒ©ã‚¤ãƒ–è¨­å®š
 		fdd.selected = drive;
 
-		// ƒXƒ^ƒ“ƒoƒCƒCƒxƒ“ƒg‚ğİ’è
+		// ã‚¹ã‚¿ãƒ³ãƒã‚¤ã‚¤ãƒ™ãƒ³ãƒˆã‚’è¨­å®š
 		rotation.SetDesc("Standby 54000ms");
 		rotation.SetTime(54 * 1000 * 2 * 1000);
 		return;
 	}
 
-	// ƒZƒŒƒNƒgƒhƒ‰ƒCƒuİ’è
+	// ã‚»ãƒ¬ã‚¯ãƒˆãƒ‰ãƒ©ã‚¤ãƒ–è¨­å®š
 	fdd.selected = drive;
 
-	// ƒ‚[ƒ^ON‚Ü‚½‚ÍƒZƒgƒŠƒ“ƒO’†‚È‚ç–â‘è‚È‚µ
+	// ãƒ¢ãƒ¼ã‚¿ONã¾ãŸã¯ã‚»ãƒˆãƒªãƒ³ã‚°ä¸­ãªã‚‰å•é¡Œãªã—
 	if (fdd.motor || fdd.settle) {
 		return;
 	}
 
 #if defined(FDD_LOG)
-	LOG1(Log::Normal, "ƒ‚[ƒ^ON ƒhƒ‰ƒCƒu%dƒZƒŒƒNƒg", drive);
+	LOG1(Log::Normal, "ãƒ¢ãƒ¼ã‚¿ON ãƒ‰ãƒ©ã‚¤ãƒ–%dã‚»ãƒ¬ã‚¯ãƒˆ", drive);
 #endif	// FDD_LOG
 
-	// ‚±‚±‚ÅƒCƒxƒ“ƒg‚ª“®‚¢‚Ä‚¢‚ê‚ÎAƒXƒ^ƒ“ƒoƒC’†
+	// ã“ã“ã§ã‚¤ãƒ™ãƒ³ãƒˆãŒå‹•ã„ã¦ã„ã‚Œã°ã€ã‚¹ã‚¿ãƒ³ãƒã‚¤ä¸­
 	if (rotation.GetTime() != 0) {
-		// ‘¦ƒ‚[ƒ^ON
+		// å³ãƒ¢ãƒ¼ã‚¿ON
 		fdd.settle = FALSE;
 		fdd.motor = TRUE;
 		fdd.first = TRUE;
 
-		// ‰ñ“]
+		// å›è»¢
 		Rotation();
 		return;
 	}
 
-	// ƒ‚[ƒ^OFFAƒZƒgƒŠƒ“ƒO’†
+	// ãƒ¢ãƒ¼ã‚¿OFFã€ã‚»ãƒˆãƒªãƒ³ã‚°ä¸­
 	fdd.motor = FALSE;
 	fdd.settle = TRUE;
 
-	// ƒZƒgƒŠƒ“ƒOƒCƒxƒ“ƒg‚ğİ’è(‚‘¬ƒ‚[ƒh64usA’Êíƒ‚[ƒh384ms)
+	// ã‚»ãƒˆãƒªãƒ³ã‚°ã‚¤ãƒ™ãƒ³ãƒˆã‚’è¨­å®š(é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰æ™‚64usã€é€šå¸¸ãƒ¢ãƒ¼ãƒ‰æ™‚384ms)
 	rotation.SetDesc("Settle 384ms");
 	if (fdd.fast) {
 		rotation.SetTime(128);
@@ -1235,7 +1235,7 @@ void FASTCALL FDD::SetMotor(int drive, BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	ƒVƒŠƒ“ƒ_æ“¾
+//	ã‚·ãƒªãƒ³ãƒ€å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::GetCylinder(int drive) const
@@ -1243,13 +1243,13 @@ int FASTCALL FDD::GetCylinder(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// ƒ[ƒN‚ğ•Ô‚·
+	// ãƒ¯ãƒ¼ã‚¯ã‚’è¿”ã™
 	return drv[drive].cylinder;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN–¼æ“¾
+//	ãƒ‡ã‚£ã‚¹ã‚¯åå–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::GetName(int drive, char *buf, int media) const
@@ -1259,19 +1259,19 @@ void FASTCALL FDD::GetName(int drive, char *buf, int media) const
 	ASSERT(buf);
 	ASSERT((media >= -1) && (media < 0x10));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		drv[drive].next->GetName(buf, media);
 		return;
 	}
 
-	// ƒCƒ[ƒW‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«èã
 	drv[drive].fdi->GetName(buf, media);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒpƒXæ“¾
+//	ãƒ‘ã‚¹å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::GetPath(int drive, Filepath& path) const
@@ -1279,19 +1279,19 @@ void FASTCALL FDD::GetPath(int drive, Filepath& path) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		drv[drive].next->GetPath(path);
 		return;
 	}
 
-	// ƒCƒ[ƒW‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«èã
 	drv[drive].fdi->GetPath(path);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒN–‡”æ“¾
+//	ãƒ‡ã‚£ã‚¹ã‚¯æšæ•°å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::GetDisks(int drive) const
@@ -1299,18 +1299,18 @@ int FASTCALL FDD::GetDisks(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next->GetDisks();
 	}
 
-	// ƒCƒ[ƒW‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«èã
 	return drv[drive].fdi->GetDisks();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒJƒŒƒ“ƒgƒƒfƒBƒA”Ô†æ“¾
+//	ã‚«ãƒ¬ãƒ³ãƒˆãƒ¡ãƒ‡ã‚£ã‚¢ç•ªå·å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::GetMedia(int drive) const
@@ -1318,41 +1318,41 @@ int FASTCALL FDD::GetMedia(int drive) const
 	ASSERT(this);
 	ASSERT((drive >= 0) && (drive <= 3));
 
-	// next‚ª‚ ‚ê‚ÎAnext‚ğ—Dæ
+	// nextãŒã‚ã‚Œã°ã€nextã‚’å„ªå…ˆ
 	if (drv[drive].next) {
 		return drv[drive].next->GetMedia();
 	}
 
-	// ƒCƒ[ƒW‚É•·‚­
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«èã
 	return drv[drive].fdi->GetMedia();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒLƒƒƒŠƒuƒŒ[ƒg
+//	ãƒªã‚­ãƒ£ãƒªãƒ–ãƒ¬ãƒ¼ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::Recalibrate(DWORD srt)
 {
 	ASSERT(this);
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (drv[ fdd.selected ].cylinder == 0) {
 		fdc->CompleteSeek(fdd.selected, IsReady(fdd.selected));
 		return;
 	}
 
 #if defined(FDD_LOG)
-	LOG1(Log::Normal, "ƒŠƒLƒƒƒŠƒuƒŒ[ƒg ƒhƒ‰ƒCƒu%d", fdd.selected);
+	LOG1(Log::Normal, "ãƒªã‚­ãƒ£ãƒªãƒ–ãƒ¬ãƒ¼ãƒˆ ãƒ‰ãƒ©ã‚¤ãƒ–%d", fdd.selected);
 #endif	// FDD_LOG
 
-	// fdd[drive].cylinder‚¾‚¯ƒXƒeƒbƒvƒAƒEƒg
+	// fdd[drive].cylinderã ã‘ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ
 	StepOut(drv[ fdd.selected ].cylinder, srt);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒXƒeƒbƒvƒCƒ“
+//	ã‚¹ãƒ†ãƒƒãƒ—ã‚¤ãƒ³
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::StepIn(int step, DWORD srt)
@@ -1362,31 +1362,31 @@ void FASTCALL FDD::StepIn(int step, DWORD srt)
 	ASSERT(this);
 	ASSERT((step >= 0) && (step < 256));
 
-	// ƒXƒeƒbƒvƒCƒ“
+	// ã‚¹ãƒ†ãƒƒãƒ—ã‚¤ãƒ³
 	cylinder = drv[ fdd.selected ].cylinder;
 	cylinder += step;
 	if (cylinder >= 82) {
 		cylinder = 81;
 	}
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (drv[ fdd.selected ].cylinder == cylinder) {
-		// ‚·‚®Š„‚è‚İ‚ğo‚·
+		// ã™ãå‰²ã‚Šè¾¼ã¿ã‚’å‡ºã™
 		fdc->CompleteSeek(fdd.selected, IsReady(fdd.selected));
 		return;
 	}
 
 #if defined(FDD_LOG)
-	LOG2(Log::Normal, "ƒXƒeƒbƒvƒCƒ“ ƒhƒ‰ƒCƒu%d ƒXƒeƒbƒv%d", fdd.selected, step);
+	LOG2(Log::Normal, "ã‚¹ãƒ†ãƒƒãƒ—ã‚¤ãƒ³ ãƒ‰ãƒ©ã‚¤ãƒ–%d ã‚¹ãƒ†ãƒƒãƒ—%d", fdd.selected, step);
 #endif	// FDD_LOG
 
-	// ƒV[ƒN‹¤’Ê‚Ö
+	// ã‚·ãƒ¼ã‚¯å…±é€šã¸
 	SeekInOut(cylinder, srt);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒXƒeƒbƒvƒAƒEƒg
+//	ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::StepOut(int step, DWORD srt)
@@ -1396,30 +1396,30 @@ void FASTCALL FDD::StepOut(int step, DWORD srt)
 	ASSERT(this);
 	ASSERT((step >= 0) && (step < 256));
 
-	// ƒXƒeƒbƒvƒAƒEƒg
+	// ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ
 	cylinder = drv[ fdd.selected ].cylinder;
 	cylinder -= step;
 	if (cylinder < 0) {
 		cylinder = 0;
 	}
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (drv[ fdd.selected ].cylinder == cylinder) {
 		fdc->CompleteSeek(fdd.selected, IsReady(fdd.selected));
 		return;
 	}
 
 #if defined(FDD_LOG)
-	LOG2(Log::Normal, "ƒXƒeƒbƒvƒAƒEƒg ƒhƒ‰ƒCƒu%d ƒXƒeƒbƒv%d", fdd.selected, step);
+	LOG2(Log::Normal, "ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ ãƒ‰ãƒ©ã‚¤ãƒ–%d ã‚¹ãƒ†ãƒƒãƒ—%d", fdd.selected, step);
 #endif	// FDD_LOG
 
-	// ƒV[ƒN‹¤’Ê‚Ö
+	// ã‚·ãƒ¼ã‚¯å…±é€šã¸
 	SeekInOut(cylinder, srt);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒN‹¤’Ê
+//	ã‚·ãƒ¼ã‚¯å…±é€š
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDD::SeekInOut(int cylinder, DWORD srt)
@@ -1429,7 +1429,7 @@ void FASTCALL FDD::SeekInOut(int cylinder, DWORD srt)
 	ASSERT(this);
 	ASSERT((cylinder >= 0) && (cylinder < 82));
 
-	// ƒXƒeƒbƒv”‚ğŒvZ
+	// ã‚¹ãƒ†ãƒƒãƒ—æ•°ã‚’è¨ˆç®—
 	ASSERT(drv[ fdd.selected ].cylinder != cylinder);
 	if (drv[ fdd.selected ].cylinder < cylinder) {
 		step = cylinder - drv[ fdd.selected ].cylinder;
@@ -1438,21 +1438,21 @@ void FASTCALL FDD::SeekInOut(int cylinder, DWORD srt)
 		step = drv[ fdd.selected ].cylinder - cylinder;
 	}
 
-	// æ‚ÉƒV[ƒN“®ì‚ğs‚Á‚Ä‚µ‚Ü‚¤(Às’†ƒtƒ‰ƒO‚Í—§‚Ä‚é)
+	// å…ˆã«ã‚·ãƒ¼ã‚¯å‹•ä½œã‚’è¡Œã£ã¦ã—ã¾ã†(å®Ÿè¡Œä¸­ãƒ•ãƒ©ã‚°ã¯ç«‹ã¦ã‚‹)
 	drv[ fdd.selected ].cylinder = cylinder;
 	drv[ fdd.selected ].fdi->Seek(cylinder);
 	drv[ fdd.selected ].seeking = TRUE;
 
-	// ƒCƒxƒ“ƒgİ’è(SRT * ƒXƒeƒbƒv” + 0.64ms)
+	// ã‚¤ãƒ™ãƒ³ãƒˆè¨­å®š(SRT * ã‚¹ãƒ†ãƒƒãƒ—æ•° + 0.64ms)
 	if (fdd.fast) {
-		// ‚‘¬ƒ‚[ƒh‚Í64usŒÅ’è
+		// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰æ™‚ã¯64uså›ºå®š
 		seek.SetTime(128);
 	}
 	else {
 		srt *= step;
 		srt += 1280;
 
-		// ƒ‚[ƒ^ONŒã‚Ì‰‰ñ‚Í128ms‚ğ‰Á‚¦‚é
+		// ãƒ¢ãƒ¼ã‚¿ONå¾Œã®åˆå›ã¯128msã‚’åŠ ãˆã‚‹
 		if (fdd.first) {
 			srt += (128 * 0x800);
 			fdd.first = FALSE;
@@ -1463,13 +1463,13 @@ void FASTCALL FDD::SeekInOut(int cylinder, DWORD srt)
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhID
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚·‚×‚ÄID CRC
+//	ãƒªãƒ¼ãƒ‰ID
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã™ã¹ã¦ID CRC
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::ReadID(DWORD *buf, BOOL mfm, int hd)
@@ -1479,27 +1479,27 @@ int FASTCALL FDD::ReadID(DWORD *buf, BOOL mfm, int hd)
 	ASSERT((hd == 0) || (hd == 4));
 
 #if defined(FDD_LOG)
-	LOG2(Log::Normal, "ƒŠ[ƒhID ƒhƒ‰ƒCƒu%d ƒwƒbƒh%d", fdd.selected, hd);
+	LOG2(Log::Normal, "ãƒªãƒ¼ãƒ‰ID ãƒ‰ãƒ©ã‚¤ãƒ–%d ãƒ˜ãƒƒãƒ‰%d", fdd.selected, hd);
 #endif	// FDD_LOG
 
-	// ƒCƒ[ƒW‚É”C‚¹‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ä»»ã›ã‚‹
 	return drv[ fdd.selected ].fdi->ReadID(buf, mfm, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DATACRC		DATAƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DATACRC		DATAãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::ReadSector(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd)
@@ -1511,28 +1511,28 @@ int FASTCALL FDD::ReadSector(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd)
 	ASSERT((hd == 0) || (hd == 4));
 
 #if defined(FDD_LOG)
-	LOG4(Log::Normal, "ƒŠ[ƒhƒZƒNƒ^ C:%02X H:%02X R:%02X N:%02X",
+	LOG4(Log::Normal, "ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿ C:%02X H:%02X R:%02X N:%02X",
 						chrn[0], chrn[1], chrn[2], chrn[3]);
 #endif	// FDD_LOG
 
-	// ƒCƒ[ƒW‚É”C‚¹‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ä»»ã›ã‚‹
 	return drv[ fdd.selected ].fdi->ReadSector(buf, len, mfm, chrn, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgƒZƒNƒ^
-//	¦Ÿ‚ÌƒXƒe[ƒ^ƒX‚ğ•Ô‚·(ƒGƒ‰[‚ÍOR‚³‚ê‚é)
-//		FDD_NOERROR		ƒGƒ‰[‚È‚µ
-//		FDD_NOTREADY	ƒmƒbƒgƒŒƒfƒB
-//		FDD_NOTWRITE	ƒƒfƒBƒA‚Í‘‚«‚İ‹Ö~
-//		FDD_MAM			w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg
-//		FDD_NODATA		w’è–§“x‚Å‚ÍƒAƒ“ƒtƒH[ƒ}ƒbƒg‚©A
-//						‚Ü‚½‚Í—LŒø‚ÈƒZƒNƒ^‚ğ‘SŒŸõ‚µ‚ÄR‚ªˆê’v‚µ‚È‚¢
-//		FDD_NOCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚Å‚¸AFF‚Å‚È‚¢ƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_BADCYL		ŒŸõ’†‚ÉID‚ÌC‚ªˆê’v‚¹‚¸AFF‚Æ‚È‚Á‚Ä‚¢‚éƒZƒNƒ^‚ğŒ©‚Â‚¯‚½
-//		FDD_IDCRC		IDƒtƒB[ƒ‹ƒh‚ÉCRCƒGƒ‰[‚ª‚ ‚é
-//		FDD_DDAM		ƒfƒŠ[ƒeƒbƒhƒZƒNƒ^‚Å‚ ‚é
+//	ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿
+//	â€»æ¬¡ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¿”ã™(ã‚¨ãƒ©ãƒ¼ã¯ORã•ã‚Œã‚‹)
+//		FDD_NOERROR		ã‚¨ãƒ©ãƒ¼ãªã—
+//		FDD_NOTREADY	ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+//		FDD_NOTWRITE	ãƒ¡ãƒ‡ã‚£ã‚¢ã¯æ›¸ãè¾¼ã¿ç¦æ­¢
+//		FDD_MAM			æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
+//		FDD_NODATA		æŒ‡å®šå¯†åº¦ã§ã¯ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆã‹ã€
+//						ã¾ãŸã¯æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ã‚’å…¨æ¤œç´¢ã—ã¦RãŒä¸€è‡´ã—ãªã„
+//		FDD_NOCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã§ãšã€FFã§ãªã„ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_BADCYL		æ¤œç´¢ä¸­ã«IDã®CãŒä¸€è‡´ã›ãšã€FFã¨ãªã£ã¦ã„ã‚‹ã‚»ã‚¯ã‚¿ã‚’è¦‹ã¤ã‘ãŸ
+//		FDD_IDCRC		IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã«CRCã‚¨ãƒ©ãƒ¼ãŒã‚ã‚‹
+//		FDD_DDAM		ãƒ‡ãƒªãƒ¼ãƒ†ãƒƒãƒ‰ã‚»ã‚¯ã‚¿ã§ã‚ã‚‹
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::WriteSector(const BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd, BOOL deleted)
@@ -1545,14 +1545,14 @@ int FASTCALL FDD::WriteSector(const BYTE *buf, int *len, BOOL mfm, DWORD *chrn, 
 	ASSERT((hd == 0) || (hd == 4));
 
 #if defined(FDD_LOG)
-	LOG4(Log::Normal, "ƒ‰ƒCƒgƒZƒNƒ^ C:%02X H:%02X R:%02X N:%02X",
+	LOG4(Log::Normal, "ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿ C:%02X H:%02X R:%02X N:%02X",
 						chrn[0], chrn[1], chrn[2], chrn[3]);
 #endif	// FDD_LOG
 
-	// ƒCƒ[ƒW‚É”C‚¹‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ä»»ã›ã‚‹
 	result = drv[ fdd.selected ].fdi->WriteSector(buf, len, mfm, chrn, hd, deleted);
 
-	// ƒ‰ƒCƒgƒXƒ‹[ƒLƒƒƒbƒVƒ…
+	// ãƒ©ã‚¤ãƒˆã‚¹ãƒ«ãƒ¼ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 	if (!cache_wb && buf) {
 		drv[ fdd.selected ].fdi->Flush();
 	}
@@ -1562,7 +1562,7 @@ int FASTCALL FDD::WriteSector(const BYTE *buf, int *len, BOOL mfm, DWORD *chrn, 
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠ[ƒhƒ_ƒCƒAƒO
+//	ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚°
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::ReadDiag(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd)
@@ -1573,17 +1573,17 @@ int FASTCALL FDD::ReadDiag(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd)
 	ASSERT((hd == 0) || (hd == 4));
 
 #if defined(FDD_LOG)
-	LOG4(Log::Normal, "ƒŠ[ƒhƒ_ƒCƒAƒO C:%02X H:%02X R:%02X N:%02X",
+	LOG4(Log::Normal, "ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚° C:%02X H:%02X R:%02X N:%02X",
 						chrn[0], chrn[1], chrn[2], chrn[3]);
 #endif	// FDD_LOG
 
-	// ƒCƒ[ƒW‚É”C‚¹‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ä»»ã›ã‚‹
 	return drv[ fdd.selected ].fdi->ReadDiag(buf, len, mfm, chrn, hd);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒCƒgID
+//	ãƒ©ã‚¤ãƒˆID
 //
 //---------------------------------------------------------------------------
 int FASTCALL FDD::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, int gpl)
@@ -1594,14 +1594,14 @@ int FASTCALL FDD::WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, in
 	ASSERT((hd == 0) || (hd == 4));
 
 #if defined(FDD_LOG)
-	LOG3(Log::Normal, "ƒ‰ƒCƒgID ƒhƒ‰ƒCƒu%d ƒVƒŠƒ“ƒ_%d ƒwƒbƒh%d",
+	LOG3(Log::Normal, "ãƒ©ã‚¤ãƒˆID ãƒ‰ãƒ©ã‚¤ãƒ–%d ã‚·ãƒªãƒ³ãƒ€%d ãƒ˜ãƒƒãƒ‰%d",
 					fdd.selected, drv[ fdd.selected ].cylinder, hd);
 #endif	// FDD_LOG
 
-	// ƒCƒ[ƒW‚É”C‚¹‚é
+	// ã‚¤ãƒ¡ãƒ¼ã‚¸ã«ä»»ã›ã‚‹
 	result = drv[ fdd.selected ].fdi->WriteID(buf, d, sc, mfm, hd, gpl);
 
-	// ƒ‰ƒCƒgƒXƒ‹[ƒLƒƒƒbƒVƒ…
+	// ãƒ©ã‚¤ãƒˆã‚¹ãƒ«ãƒ¼ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 	if (!cache_wb && buf) {
 		drv[ fdd.selected ].fdi->Flush();
 	}

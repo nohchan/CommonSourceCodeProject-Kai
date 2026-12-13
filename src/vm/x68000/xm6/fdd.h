@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ FDD(FD55GFR) ]
 //
 //---------------------------------------------------------------------------
@@ -16,41 +16,41 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒGƒ‰[’è‹`
-//	¦ãˆÊST1, ‰ºˆÊST2, ‹ó‚«ƒrƒbƒgˆê•”g—p
+//	ã‚¨ãƒ©ãƒ¼å®šç¾©
+//	â€»ä¸Šä½ST1, ä¸‹ä½ST2, ç©ºããƒ“ãƒƒãƒˆä¸€éƒ¨ä½¿ç”¨
 //
 //---------------------------------------------------------------------------
-#define FDD_NOERROR			0x0000		// ƒGƒ‰[–³‚µ
-#define FDD_EOT				0x8000		// EOTƒI[ƒo[
-#define FDD_DDAM			0x4000		// DDAMƒZƒNƒ^
-#define FDD_DATAERR			0x2000		// IDCRC‚Ü‚½‚Íƒf[ƒ^CRC(ReadID‚ğœ‚­)
-#define FDD_OVERRUN			0x1000		// ƒI[ƒo[ƒ‰ƒ“(ƒƒXƒgƒf[ƒ^)
-#define FDD_IDCRC			0x0800		// IDƒtƒB[ƒ‹ƒhCRC
-#define FDD_NODATA			0x0400		// —LŒø‚ÈƒZƒNƒ^‚È‚µ
-#define FDD_NOTWRITE		0x0200		// ‘‚«‚İ‹Ö~M†‚ğŒŸo
-#define FDD_MAM				0x0100		// ƒAƒhƒŒƒXƒ}[ƒN‚È‚µ
-#define FDD_NOTREADY		0x0080		// ƒmƒbƒgƒŒƒfƒB
-#define FDD_CM				0x0040		// DDAM‚Ü‚½‚ÍDAM‚ğŒŸo
-#define FDD_DATACRC			0x0020		// ƒf[ƒ^CRC
-#define FDD_NOCYL			0x0010		// ƒVƒŠƒ“ƒ_‚ªˆÙ‚È‚é
-#define FDD_SCANEQ			0x0008		// SCAN‚Åˆê’v‚µ‚½
-#define FDD_SCANNOT			0x0004		// SCAN‚Åˆê’v‚·‚é‚à‚Ì‚ª‚È‚¢
-#define FDD_BADCYL			0x0002		// ƒVƒŠƒ“ƒ_‚ª•s³
-#define FDD_MDAM			0x0001		// DAM‚ªŒ©‚Â‚©‚ç‚È‚¢
+#define FDD_NOERROR			0x0000		// ã‚¨ãƒ©ãƒ¼ç„¡ã—
+#define FDD_EOT				0x8000		// EOTã‚ªãƒ¼ãƒãƒ¼
+#define FDD_DDAM			0x4000		// DDAMã‚»ã‚¯ã‚¿
+#define FDD_DATAERR			0x2000		// IDCRCã¾ãŸã¯ãƒ‡ãƒ¼ã‚¿CRC(ReadIDã‚’é™¤ã)
+#define FDD_OVERRUN			0x1000		// ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³(ãƒ­ã‚¹ãƒˆãƒ‡ãƒ¼ã‚¿)
+#define FDD_IDCRC			0x0800		// IDãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰CRC
+#define FDD_NODATA			0x0400		// æœ‰åŠ¹ãªã‚»ã‚¯ã‚¿ãªã—
+#define FDD_NOTWRITE		0x0200		// æ›¸ãè¾¼ã¿ç¦æ­¢ä¿¡å·ã‚’æ¤œå‡º
+#define FDD_MAM				0x0100		// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ¼ã‚¯ãªã—
+#define FDD_NOTREADY		0x0080		// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£
+#define FDD_CM				0x0040		// DDAMã¾ãŸã¯DAMã‚’æ¤œå‡º
+#define FDD_DATACRC			0x0020		// ãƒ‡ãƒ¼ã‚¿CRC
+#define FDD_NOCYL			0x0010		// ã‚·ãƒªãƒ³ãƒ€ãŒç•°ãªã‚‹
+#define FDD_SCANEQ			0x0008		// SCANã§ä¸€è‡´ã—ãŸ
+#define FDD_SCANNOT			0x0004		// SCANã§ä¸€è‡´ã™ã‚‹ã‚‚ã®ãŒãªã„
+#define FDD_BADCYL			0x0002		// ã‚·ãƒªãƒ³ãƒ€ãŒä¸æ­£
+#define FDD_MDAM			0x0001		// DAMãŒè¦‹ã¤ã‹ã‚‰ãªã„
 
 //---------------------------------------------------------------------------
 //
-//	ƒhƒ‰ƒCƒuƒXƒe[ƒ^ƒX’è‹`
+//	ãƒ‰ãƒ©ã‚¤ãƒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å®šç¾©
 //
 //---------------------------------------------------------------------------
-#define FDST_INSERT			0x80		// ‘}“ü(Œë‘}“üŠÜ‚Ş)
-#define FDST_INVALID		0x40		// Œë‘}“ü
-#define FDST_EJECT			0x20		// ƒCƒWƒFƒNƒg‚Å‚«‚é
-#define FDST_BLINK			0x10		// “_–Åó‘Ô
-#define FDST_CURRENT		0x08		// “_–Å‚Ì‚Ç‚¿‚ç‚©‚Ìó‘Ô‚ğ¦‚·
-#define FDST_MOTOR			0x04		// ƒ‚[ƒ^ˆÀ’è‰ñ“]’†
-#define FDST_SELECT			0x02		// ƒZƒŒƒNƒg’†
-#define FDST_ACCESS			0x01		// ƒAƒNƒZƒX’†
+#define FDST_INSERT			0x80		// æŒ¿å…¥(èª¤æŒ¿å…¥å«ã‚€)
+#define FDST_INVALID		0x40		// èª¤æŒ¿å…¥
+#define FDST_EJECT			0x20		// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã§ãã‚‹
+#define FDST_BLINK			0x10		// ç‚¹æ»…çŠ¶æ…‹
+#define FDST_CURRENT		0x08		// ç‚¹æ»…ã®ã©ã¡ã‚‰ã‹ã®çŠ¶æ…‹ã‚’ç¤ºã™
+#define FDST_MOTOR			0x04		// ãƒ¢ãƒ¼ã‚¿å®‰å®šå›è»¢ä¸­
+#define FDST_SELECT			0x02		// ã‚»ãƒ¬ã‚¯ãƒˆä¸­
+#define FDST_ACCESS			0x01		// ã‚¢ã‚¯ã‚»ã‚¹ä¸­
 
 //===========================================================================
 //
@@ -60,131 +60,131 @@
 class FDD : public Device
 {
 public:
-	// ƒhƒ‰ƒCƒuƒf[ƒ^’è‹`
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		FDI *fdi;						// ƒtƒƒbƒs[ƒfƒBƒXƒNƒCƒ[ƒW
-		FDI *next;						// Ÿ‚É‘}“ü‚·‚éƒCƒ[ƒW
-		BOOL seeking;					// ƒV[ƒN’†
-		int cylinder;					// ƒVƒŠƒ“ƒ_
-		BOOL insert;					// ‘}“ü
-		BOOL invalid;					// Œë‘}“ü
-		BOOL eject;						// ƒCƒWƒFƒNƒg‚Å‚«‚é
-		BOOL blink;						// ‘}“ü‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î“_–Å
-		BOOL access;					// ƒAƒNƒZƒX’†
+		FDI *fdi;						// ãƒ•ãƒ­ãƒƒãƒ”ãƒ¼ãƒ‡ã‚£ã‚¹ã‚¯ã‚¤ãƒ¡ãƒ¼ã‚¸
+		FDI *next;						// æ¬¡ã«æŒ¿å…¥ã™ã‚‹ã‚¤ãƒ¡ãƒ¼ã‚¸
+		BOOL seeking;					// ã‚·ãƒ¼ã‚¯ä¸­
+		int cylinder;					// ã‚·ãƒªãƒ³ãƒ€
+		BOOL insert;					// æŒ¿å…¥
+		BOOL invalid;					// èª¤æŒ¿å…¥
+		BOOL eject;						// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã§ãã‚‹
+		BOOL blink;						// æŒ¿å…¥ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ç‚¹æ»…
+		BOOL access;					// ã‚¢ã‚¯ã‚»ã‚¹ä¸­
 	} drv_t;
 
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL motor;						// ƒ‚[ƒ^ƒtƒ‰ƒO
-		BOOL settle;					// ƒZƒgƒŠƒ“ƒO’†
-		BOOL force;						// ‹­§ƒŒƒfƒBƒtƒ‰ƒO
-		int selected;					// ƒZƒŒƒNƒgƒhƒ‰ƒCƒu
-		BOOL first;						// ƒ‚[ƒ^ONŒã‚Ì‰‰ñƒV[ƒN
-		BOOL hd;						// HDƒtƒ‰ƒO
+		BOOL motor;						// ãƒ¢ãƒ¼ã‚¿ãƒ•ãƒ©ã‚°
+		BOOL settle;					// ã‚»ãƒˆãƒªãƒ³ã‚°ä¸­
+		BOOL force;						// å¼·åˆ¶ãƒ¬ãƒ‡ã‚£ãƒ•ãƒ©ã‚°
+		int selected;					// ã‚»ãƒ¬ã‚¯ãƒˆãƒ‰ãƒ©ã‚¤ãƒ–
+		BOOL first;						// ãƒ¢ãƒ¼ã‚¿ONå¾Œã®åˆå›ã‚·ãƒ¼ã‚¯
+		BOOL hd;						// HDãƒ•ãƒ©ã‚°
 
-		BOOL fast;						// ‚‘¬ƒ‚[ƒh
+		BOOL fast;						// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰
 	} fdd_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	FDD(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetDrive(int drive, drv_t *buffer) const;
-										// ƒhƒ‰ƒCƒuƒ[ƒNæ“¾
+										// ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ¯ãƒ¼ã‚¯å–å¾—
 	void FASTCALL GetFDD(fdd_t *buffer) const;
-										// “à•”ƒ[ƒNæ“¾
+										// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯å–å¾—
 	FDI* FASTCALL GetFDI(int drive);
-										// FDIæ“¾
+										// FDIå–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL ForceReady(BOOL flag);
-										// ‹­§ƒŒƒfƒB
+										// å¼·åˆ¶ãƒ¬ãƒ‡ã‚£
 	DWORD FASTCALL GetRotationPos() const;
-										// ‰ñ“]ˆÊ’uæ“¾
+										// å›è»¢ä½ç½®å–å¾—
 	DWORD FASTCALL GetRotationTime() const;
-										// ‰ñ“]ŠÔæ“¾
+										// å›è»¢æ™‚é–“å–å¾—
 	DWORD FASTCALL GetSearch();
-										// ŒŸõŠÔæ“¾
+										// æ¤œç´¢æ™‚é–“å–å¾—
 	void FASTCALL SetHD(BOOL hd);
-										// HDƒtƒ‰ƒOİ’è
+										// HDãƒ•ãƒ©ã‚°è¨­å®š
 	BOOL FASTCALL IsHD() const;
-										// HDƒtƒ‰ƒOæ“¾
+										// HDãƒ•ãƒ©ã‚°å–å¾—
 	void FASTCALL Access(BOOL flag);
-										// ƒAƒNƒZƒXLEDİ’è
+										// ã‚¢ã‚¯ã‚»ã‚¹LEDè¨­å®š
 
-	// ƒhƒ‰ƒCƒu•Ê
+	// ãƒ‰ãƒ©ã‚¤ãƒ–åˆ¥
 	BOOL FASTCALL Open(int drive, const Filepath& path, int media = 0);
-										// ƒCƒ[ƒWƒI[ƒvƒ“
+										// ã‚¤ãƒ¡ãƒ¼ã‚¸ã‚ªãƒ¼ãƒ—ãƒ³
 	void FASTCALL Insert(int drive);
-										// ƒCƒ“ƒT[ƒg
+										// ã‚¤ãƒ³ã‚µãƒ¼ãƒˆ
 	void FASTCALL Eject(int drive, BOOL force);
-										// ƒCƒWƒFƒNƒg
+										// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 	void FASTCALL Invalid(int drive);
-										// Œë‘}“ü
+										// èª¤æŒ¿å…¥
 	void FASTCALL Control(int drive, DWORD func);
-										// ƒhƒ‰ƒCƒuƒRƒ“ƒgƒ[ƒ‹
+										// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	BOOL FASTCALL IsReady(int drive, BOOL fdc = TRUE) const;
-										// ƒŒƒfƒBƒ`ƒFƒbƒN
+										// ãƒ¬ãƒ‡ã‚£ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsWriteP(int drive) const;
-										// ‘‚«‚İ‹Ö~ƒ`ƒFƒbƒN
+										// æ›¸ãè¾¼ã¿ç¦æ­¢ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsReadOnly(int drive) const;
-										// Read Onlyƒ`ƒFƒbƒN
+										// Read Onlyãƒã‚§ãƒƒã‚¯
 	void FASTCALL WriteP(int drive, BOOL flag);
-										// ‘‚«‚İ‹Ö~İ’è
+										// æ›¸ãè¾¼ã¿ç¦æ­¢è¨­å®š
 	int FASTCALL GetStatus(int drive) const;
-										// ƒhƒ‰ƒCƒuƒXƒe[ƒ^ƒXæ“¾
+										// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å–å¾—
 	void FASTCALL SetMotor(int drive, BOOL flag);
-										// ƒ‚[ƒ^İ’è{ƒhƒ‰ƒCƒuƒZƒŒƒNƒg
+										// ãƒ¢ãƒ¼ã‚¿è¨­å®šï¼‹ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆ
 	int FASTCALL GetCylinder(int drive) const;
-										// ƒVƒŠƒ“ƒ_æ“¾
+										// ã‚·ãƒªãƒ³ãƒ€å–å¾—
 	void FASTCALL GetName(int drive, char *buf, int media = -1) const;
-										// ƒfƒBƒXƒN–¼æ“¾
+										// ãƒ‡ã‚£ã‚¹ã‚¯åå–å¾—
 	void FASTCALL GetPath(int drive, Filepath& path) const;
-										// ƒpƒXæ“¾
+										// ãƒ‘ã‚¹å–å¾—
 	int FASTCALL GetDisks(int drive) const;
-										// ƒCƒ[ƒW“àƒfƒBƒXƒN–‡”æ“¾
+										// ã‚¤ãƒ¡ãƒ¼ã‚¸å†…ãƒ‡ã‚£ã‚¹ã‚¯æšæ•°å–å¾—
 	int FASTCALL GetMedia(int drive) const;
-										// ƒCƒ[ƒW“àƒJƒŒƒ“ƒgƒƒfƒBƒAæ“¾
+										// ã‚¤ãƒ¡ãƒ¼ã‚¸å†…ã‚«ãƒ¬ãƒ³ãƒˆãƒ¡ãƒ‡ã‚£ã‚¢å–å¾—
 
-	// ƒV[ƒN
+	// ã‚·ãƒ¼ã‚¯
 	void FASTCALL Recalibrate(DWORD srt);
-										// ƒŠƒLƒƒƒŠƒuƒŒ[ƒg
+										// ãƒªã‚­ãƒ£ãƒªãƒ–ãƒ¬ãƒ¼ãƒˆ
 	void FASTCALL StepIn(int step, DWORD srt);
-										// ƒXƒeƒbƒvƒCƒ“
+										// ã‚¹ãƒ†ãƒƒãƒ—ã‚¤ãƒ³
 	void FASTCALL StepOut(int step, DWORD srt);
-										// ƒXƒeƒbƒvƒAƒEƒg
+										// ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ
 
-	// “Ç‚İ‚İE‘‚«‚İ
+	// èª­ã¿è¾¼ã¿ãƒ»æ›¸ãè¾¼ã¿
 	int FASTCALL ReadID(DWORD *buf, BOOL mfm, int hd);
-										// ƒŠ[ƒhID
+										// ãƒªãƒ¼ãƒ‰ID
 	int FASTCALL ReadSector(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd);
-										// ƒŠ[ƒhƒZƒNƒ^
+										// ãƒªãƒ¼ãƒ‰ã‚»ã‚¯ã‚¿
 	int FASTCALL WriteSector(const BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd, BOOL deleted);
-										// ƒ‰ƒCƒgƒZƒNƒ^
+										// ãƒ©ã‚¤ãƒˆã‚»ã‚¯ã‚¿
 	int FASTCALL ReadDiag(BYTE *buf, int *len, BOOL mfm, DWORD *chrn, int hd);
-										// ƒŠ[ƒhƒ_ƒCƒAƒO
+										// ãƒªãƒ¼ãƒ‰ãƒ€ã‚¤ã‚¢ã‚°
 	int FASTCALL WriteID(const BYTE *buf, DWORD d, int sc, BOOL mfm, int hd, int gpl);
-										// ƒ‰ƒCƒgID
+										// ãƒ©ã‚¤ãƒˆID
 
 private:
 	void FASTCALL SeekInOut(int cylinder, DWORD srt);
-										// ƒV[ƒN‹¤’Ê
+										// ã‚·ãƒ¼ã‚¯å…±é€š
 	void FASTCALL Rotation();
-										// ƒ‚[ƒ^‰ñ“]
+										// ãƒ¢ãƒ¼ã‚¿å›è»¢
 	FDC *fdc;
 										// FDC
 	IOSC *iosc;
@@ -192,17 +192,17 @@ private:
 	RTC *rtc;
 										// RTC
 	drv_t drv[4];
-										// ƒhƒ‰ƒCƒuƒf[ƒ^
+										// ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ‡ãƒ¼ã‚¿
 	fdd_t fdd;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Event eject;
-										// ƒCƒWƒFƒNƒgƒCƒxƒ“ƒg
+										// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆã‚¤ãƒ™ãƒ³ãƒˆ
 	Event seek;
-										// ƒV[ƒNƒCƒxƒ“ƒg
+										// ã‚·ãƒ¼ã‚¯ã‚¤ãƒ™ãƒ³ãƒˆ
 	Event rotation;
-										// ‰ñ“]”ƒCƒxƒ“ƒg
+										// å›è»¢æ•°ã‚¤ãƒ™ãƒ³ãƒˆ
 	BOOL cache_wb;
-										// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰
 };
 
 #endif	// fdd_h

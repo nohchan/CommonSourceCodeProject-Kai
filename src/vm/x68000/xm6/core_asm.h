@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ‰¼‘zƒ}ƒVƒ“ƒRƒA ƒAƒZƒ“ƒuƒ‰ƒTƒu ]
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ä»®æƒ³ãƒã‚·ãƒ³ã‚³ã‚¢ ã‚¢ã‚»ãƒ³ãƒ–ãƒ©ã‚µãƒ– ]
 //
 //---------------------------------------------------------------------------
 
@@ -18,31 +18,31 @@ extern "C" {
 
 //---------------------------------------------------------------------------
 //
-//	ƒvƒƒgƒ^ƒCƒvéŒ¾
+//	ãƒ—ãƒ­ãƒˆã‚¿ã‚¤ãƒ—å®£è¨€
 //
 //---------------------------------------------------------------------------
 void MemInitDecode(Memory *mem, MemDevice* list[]);
-										// ƒƒ‚ƒŠƒfƒR[ƒ_‰Šú‰»
+										// ãƒ¡ãƒ¢ãƒªãƒ‡ã‚³ãƒ¼ãƒ€åˆæœŸåŒ–
 DWORD ReadByteC(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 DWORD ReadWordC(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 void WriteByteC(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 void WriteWordC(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 void ReadErrC(DWORD addr);
-										// ƒoƒXƒGƒ‰[“Ç‚İ‚İ
+										// ãƒã‚¹ã‚¨ãƒ©ãƒ¼èª­ã¿è¾¼ã¿
 void WriteErrC(DWORD addr, DWORD data);
-										// ƒoƒXƒGƒ‰[‘‚«‚İ
+										// ãƒã‚¹ã‚¨ãƒ©ãƒ¼æ›¸ãè¾¼ã¿
 void NotifyEvent(Event *first);
-										// ƒCƒxƒ“ƒgŒQ w’è
+										// ã‚¤ãƒ™ãƒ³ãƒˆç¾¤ æŒ‡å®š
 DWORD GetMinEvent(DWORD hus);
-										// ƒCƒxƒ“ƒgŒQ Å¬‚Ì‚à‚Ì‚ğ’T‚·
+										// ã‚¤ãƒ™ãƒ³ãƒˆç¾¤ æœ€å°ã®ã‚‚ã®ã‚’æ¢ã™
 BOOL SubExecEvent(DWORD hus);
-										// ƒCƒxƒ“ƒgŒQ Œ¸Z•Às
+										// ã‚¤ãƒ™ãƒ³ãƒˆç¾¤ æ¸›ç®—ï¼†å®Ÿè¡Œ
 extern BYTE MemDecodeTable[];
-										// ƒƒ‚ƒŠƒfƒR[ƒhƒe[ƒuƒ‹
+										// ãƒ¡ãƒ¢ãƒªãƒ‡ã‚³ãƒ¼ãƒ‰ãƒ†ãƒ¼ãƒ–ãƒ«
 
 #if defined(__cplusplus)
 }

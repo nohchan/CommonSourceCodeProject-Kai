@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2003 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ FM‰¹Œ¹ƒ†ƒjƒbƒgÚ‘± ]
+//	Copyright (C) 2001-2003 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ FMéŸ³æºãƒ¦ãƒ‹ãƒƒãƒˆæ¥ç¶š ]
 //
 //---------------------------------------------------------------------------
 
@@ -16,9 +16,9 @@
 #include <string.h>
 
 #if defined(__BORLANDC__)
-#pragma warn -8004					// ‘ã“ü‚µ‚½’l‚Íg‚í‚ê‚Ä‚¢‚È‚¢
-#pragma warn -8012					// •„†‚Â‚«‚Æ•„†‚È‚µ‚Ì”äŠr
-#pragma warn -8071					// •ÏŠ·‚É‚æ‚Á‚Ä—LŒøŒ…‚ª¸‚í‚ê‚é 
+#pragma warn -8004					// ä»£å…¥ã—ãŸå€¤ã¯ä½¿ã‚ã‚Œã¦ã„ãªã„
+#pragma warn -8012					// ç¬¦å·ã¤ãã¨ç¬¦å·ãªã—ã®æ¯”è¼ƒ
+#pragma warn -8071					// å¤‰æ›ã«ã‚ˆã£ã¦æœ‰åŠ¹æ¡ãŒå¤±ã‚ã‚Œã‚‹ 
 #endif	// __BORLANDC__
 
 typedef unsigned char uchar;

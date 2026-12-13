@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒeƒLƒXƒgVRAM ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ†ã‚­ã‚¹ãƒˆVRAM ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,188 +14,188 @@
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©
 //
 //===========================================================================
 class TVRAMHandler
 {
 public:
 	TVRAMHandler(Render *rend, BYTE *mem);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual void FASTCALL WriteByte(DWORD addr, DWORD data) = 0;
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	virtual void FASTCALL WriteWord(DWORD addr, DWORD data) = 0;
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 
-	// TVRAMƒ[ƒN‚ÌƒRƒs[
+	// TVRAMãƒ¯ãƒ¼ã‚¯ã®ã‚³ãƒ”ãƒ¼
 	DWORD multi;
-										// “¯ŽžƒAƒNƒZƒX(bit0-bit3)
+										// åŒæ™‚ã‚¢ã‚¯ã‚»ã‚¹(bit0-bit3)
 	DWORD mask;
-										// ƒAƒNƒZƒXƒ}ƒXƒN(1‚Å•ÏX‚È‚µ)
+										// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯(1ã§å¤‰æ›´ãªã—)
 	DWORD rev;
-										// ƒAƒNƒZƒXƒ}ƒXƒN”½“]
+										// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯åè»¢
 	DWORD maskh;
-										// ƒAƒNƒZƒXƒ}ƒXƒNãˆÊƒoƒCƒg
+										// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯ä¸Šä½ãƒã‚¤ãƒˆ
 	DWORD revh;
-										// ƒAƒNƒZƒXƒ}ƒXƒNãˆÊ”½“]
+										// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯ä¸Šä½åè»¢
 
 protected:
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	BYTE *tvram;
-										// ƒeƒLƒXƒgVRAM
+										// ãƒ†ã‚­ã‚¹ãƒˆVRAM
 };
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(’Êí)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(é€šå¸¸)
 //
 //===========================================================================
 class TVRAMNormal : public TVRAMHandler
 {
 public:
 	TVRAMNormal(Render *rend, BYTE *mem);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 };
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒ}ƒXƒN)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒžã‚¹ã‚¯)
 //
 //===========================================================================
 class TVRAMMask : public TVRAMHandler
 {
 public:
 	TVRAMMask(Render *rend, BYTE *mem);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 };
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒ}ƒ‹ƒ`)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒžãƒ«ãƒ)
 //
 //===========================================================================
 class TVRAMMulti : public TVRAMHandler
 {
 public:
 	TVRAMMulti(Render *rend, BYTE *mem);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 };
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒ}ƒXƒN{ƒ}ƒ‹ƒ`)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒžã‚¹ã‚¯ï¼‹ãƒžãƒ«ãƒ)
 //
 //===========================================================================
 class TVRAMBoth : public TVRAMHandler
 {
 public:
 	TVRAMBoth(Render *rend, BYTE *mem);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 };
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAM
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAM
 //
 //===========================================================================
 class TVRAM : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD multi;					// “¯ŽžƒAƒNƒZƒX(bit0-bit3)
-		DWORD mask;						// ƒAƒNƒZƒXƒ}ƒXƒN(1‚Å•ÏX‚È‚µ)
-		DWORD rev;						// ƒAƒNƒZƒXƒ}ƒXƒN”½“]
-		DWORD maskh;					// ƒAƒNƒZƒXƒ}ƒXƒNãˆÊƒoƒCƒg
-		DWORD revh;						// ƒAƒNƒZƒXƒ}ƒXƒNãˆÊ”½“]
-		DWORD src;						// ƒ‰ƒXƒ^ƒRƒs[ Œ³ƒ‰ƒXƒ^
-		DWORD dst;						// ƒ‰ƒXƒ^ƒRƒs[ æƒ‰ƒXƒ^
-		DWORD plane;					// ƒ‰ƒXƒ^ƒRƒs[ ‘ÎÛƒvƒŒ[ƒ“
+		DWORD multi;					// åŒæ™‚ã‚¢ã‚¯ã‚»ã‚¹(bit0-bit3)
+		DWORD mask;						// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯(1ã§å¤‰æ›´ãªã—)
+		DWORD rev;						// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯åè»¢
+		DWORD maskh;					// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯ä¸Šä½ãƒã‚¤ãƒˆ
+		DWORD revh;						// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯ä¸Šä½åè»¢
+		DWORD src;						// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ å…ƒãƒ©ã‚¹ã‚¿
+		DWORD dst;						// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ å…ˆãƒ©ã‚¹ã‚¿
+		DWORD plane;					// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ å¯¾è±¡ãƒ—ãƒ¬ãƒ¼ãƒ³
 	} tvram_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	TVRAM(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	const BYTE* FASTCALL GetTVRAM() const;
-										// TVRAMŽæ“¾
+										// TVRAMå–å¾—
 	void FASTCALL SetMulti(DWORD data);
-										// “¯Žž‘‚«ž‚ÝÝ’è
+										// åŒæ™‚æ›¸ãè¾¼ã¿è¨­å®š
 	void FASTCALL SetMask(DWORD data);
-										// ƒAƒNƒZƒXƒ}ƒXƒNÝ’è
+										// ã‚¢ã‚¯ã‚»ã‚¹ãƒžã‚¹ã‚¯è¨­å®š
 	void FASTCALL SetCopyRaster(DWORD src, DWORD dst, DWORD plane);
-										// ƒRƒs[ƒ‰ƒXƒ^Žw’è
+										// ã‚³ãƒ”ãƒ¼ãƒ©ã‚¹ã‚¿æŒ‡å®š
 	void FASTCALL RasterCopy();
-										// ƒ‰ƒXƒ^ƒRƒs[“®ì
+										// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼å‹•ä½œ
 
 private:
 	void FASTCALL SelectHandler();
-										// ƒnƒ“ƒhƒ‰‘I‘ð
+										// ãƒãƒ³ãƒ‰ãƒ©é¸æŠž
 	TVRAMNormal *normal;
-										// ƒnƒ“ƒhƒ‰(’Êí)
+										// ãƒãƒ³ãƒ‰ãƒ©(é€šå¸¸)
 	TVRAMMask *mask;
-										// ƒnƒ“ƒhƒ‰(ƒ}ƒXƒN)
+										// ãƒãƒ³ãƒ‰ãƒ©(ãƒžã‚¹ã‚¯)
 	TVRAMMulti *multi;
-										// ƒnƒ“ƒhƒ‰(ƒ}ƒ‹ƒ`)
+										// ãƒãƒ³ãƒ‰ãƒ©(ãƒžãƒ«ãƒ)
 	TVRAMBoth *both;
-										// ƒnƒ“ƒhƒ‰(—¼•û)
+										// ãƒãƒ³ãƒ‰ãƒ©(ä¸¡æ–¹)
 	TVRAMHandler *handler;
-										// ƒnƒ“ƒhƒ‰(Œ»Ý‘I‘ð’†)
+										// ãƒãƒ³ãƒ‰ãƒ©(ç¾åœ¨é¸æŠžä¸­)
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	BYTE *tvram;
-										// ƒeƒLƒXƒgVRAM (512KB)
+										// ãƒ†ã‚­ã‚¹ãƒˆVRAM (512KB)
 	tvram_t tvdata;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	DWORD tvcount;
-										// TVRAMƒAƒNƒZƒXƒJƒEƒ“ƒg(version2.04ˆÈ~)
+										// TVRAMã‚¢ã‚¯ã‚»ã‚¹ã‚«ã‚¦ãƒ³ãƒˆ(version2.04ä»¥é™)
 };
 
 #endif	// tvram_h

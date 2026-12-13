@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒL[ƒ{[ƒh ]
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ ]
 //
 //---------------------------------------------------------------------------
 
@@ -16,86 +16,86 @@
 
 //===========================================================================
 //
-//	ƒL[ƒ{[ƒh
+//	ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰
 //
 //===========================================================================
 class Keyboard : public Device
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL connect;					// Ú‘±ƒtƒ‰ƒO
-		BOOL status[0x80];				// ‰Ÿ‰ºƒXƒe[ƒ^ƒX
-		DWORD rep_code;					// ƒŠƒs[ƒgƒR[ƒh
-		DWORD rep_count;				// ƒŠƒs[ƒgƒJƒEƒ“ƒ^
-		DWORD rep_start;				// ƒŠƒs[ƒgŠÔ(hus’PˆÊ)
-		DWORD rep_next;					// ƒŠƒs[ƒgŠÔ(hus’PˆÊ)
-		BOOL send_en;					// ƒL[ƒf[ƒ^‘—M‰Â
-		BOOL send_wait;					// ƒL[ƒf[ƒ^‘—M·‚µ~‚ß
-		DWORD msctrl;					// ƒ}ƒEƒX§ŒäM†
-		BOOL tv_mode;					// X68000ƒeƒŒƒrƒ‚[ƒh
-		BOOL tv_ctrl;					// ƒRƒ}ƒ“ƒh‚É‚æ‚éƒeƒŒƒrƒRƒ“ƒgƒ[ƒ‹
-		BOOL opt2_ctrl;					// OPT2‚É‚æ‚éƒeƒŒƒrƒRƒ“ƒgƒ[ƒ‹
-		DWORD bright;					// ƒL[–¾‚é‚³
-		DWORD led;						// ƒL[LED(1‚Å“_“”)
-		DWORD cmdbuf[0x10];				// ƒRƒ}ƒ“ƒhƒoƒbƒtƒ@
-		DWORD cmdread;					// ƒRƒ}ƒ“ƒhƒŠ[ƒhƒ|ƒCƒ“ƒ^
-		DWORD cmdwrite;					// ƒRƒ}ƒ“ƒhƒ‰ƒCƒgƒ|ƒCƒ“ƒ^
-		DWORD cmdnum;					// ƒRƒ}ƒ“ƒh”
+		BOOL connect;					// æ¥ç¶šãƒ•ãƒ©ã‚°
+		BOOL status[0x80];				// æŠ¼ä¸‹ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
+		DWORD rep_code;					// ãƒªãƒ”ãƒ¼ãƒˆã‚³ãƒ¼ãƒ‰
+		DWORD rep_count;				// ãƒªãƒ”ãƒ¼ãƒˆã‚«ã‚¦ãƒ³ã‚¿
+		DWORD rep_start;				// ãƒªãƒ”ãƒ¼ãƒˆæ™‚é–“(huså˜ä½)
+		DWORD rep_next;					// ãƒªãƒ”ãƒ¼ãƒˆæ™‚é–“(huså˜ä½)
+		BOOL send_en;					// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€ä¿¡å¯
+		BOOL send_wait;					// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€ä¿¡å·®ã—æ­¢ã‚
+		DWORD msctrl;					// ãƒã‚¦ã‚¹åˆ¶å¾¡ä¿¡å·
+		BOOL tv_mode;					// X68000ãƒ†ãƒ¬ãƒ“ãƒ¢ãƒ¼ãƒ‰
+		BOOL tv_ctrl;					// ã‚³ãƒãƒ³ãƒ‰ã«ã‚ˆã‚‹ãƒ†ãƒ¬ãƒ“ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
+		BOOL opt2_ctrl;					// OPT2ã«ã‚ˆã‚‹ãƒ†ãƒ¬ãƒ“ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
+		DWORD bright;					// ã‚­ãƒ¼æ˜ã‚‹ã•
+		DWORD led;						// ã‚­ãƒ¼LED(1ã§ç‚¹ç¯)
+		DWORD cmdbuf[0x10];				// ã‚³ãƒãƒ³ãƒ‰ãƒãƒƒãƒ•ã‚¡
+		DWORD cmdread;					// ã‚³ãƒãƒ³ãƒ‰ãƒªãƒ¼ãƒ‰ãƒã‚¤ãƒ³ã‚¿
+		DWORD cmdwrite;					// ã‚³ãƒãƒ³ãƒ‰ãƒ©ã‚¤ãƒˆãƒã‚¤ãƒ³ã‚¿
+		DWORD cmdnum;					// ã‚³ãƒãƒ³ãƒ‰æ•°
 	} keyboard_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Keyboard(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL Connect(BOOL connect);
-										// Ú‘±
+										// æ¥ç¶š
 	BOOL FASTCALL IsConnect() const		{ return keyboard.connect; }
-										// Ú‘±ƒ`ƒFƒbƒN
+										// æ¥ç¶šãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL MakeKey(DWORD code);
-										// ƒƒCƒN
+										// ãƒ¡ã‚¤ã‚¯
 	void FASTCALL BreakKey(DWORD code);
-										// ƒuƒŒ[ƒN
+										// ãƒ–ãƒ¬ãƒ¼ã‚¯
 	void FASTCALL Command(DWORD data);
-										// ƒRƒ}ƒ“ƒh
+										// ã‚³ãƒãƒ³ãƒ‰
 	BOOL FASTCALL GetCommand(DWORD& data);
-										// ƒRƒ}ƒ“ƒhæ“¾
+										// ã‚³ãƒãƒ³ãƒ‰å–å¾—
 	void FASTCALL ClrCommand();
-										// ƒRƒ}ƒ“ƒhƒNƒŠƒA
+										// ã‚³ãƒãƒ³ãƒ‰ã‚¯ãƒªã‚¢
 	void FASTCALL SendWait(BOOL flag);
-										// ƒL[ƒf[ƒ^‘—MƒEƒFƒCƒg
+										// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€ä¿¡ã‚¦ã‚§ã‚¤ãƒˆ
 	BOOL FASTCALL IsSendWait() const	{ return keyboard.send_wait; }
-										// ƒL[ƒf[ƒ^‘—MƒEƒFƒCƒgæ“¾
+										// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€ä¿¡ã‚¦ã‚§ã‚¤ãƒˆå–å¾—
 	void FASTCALL GetKeyboard(keyboard_t *buffer) const;
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 
 private:
 	MFP *mfp;
 										// MFP
 	Mouse *mouse;
-										// ƒ}ƒEƒX
+										// ãƒã‚¦ã‚¹
 	keyboard_t keyboard;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	Sync *sync;
-										// ƒRƒ}ƒ“ƒhSync
+										// ã‚³ãƒãƒ³ãƒ‰Sync
 };
 
 #endif	// keyboard_h

@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
 //	[ OPM(YM2151) ]
 //
 //---------------------------------------------------------------------------
@@ -22,102 +22,102 @@
 class OPMIF : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD reg[0x100];				// ƒŒƒWƒXƒ^
-		DWORD key[8];					// ƒL[î•ñ
-		DWORD addr;						// ƒZƒŒƒNƒgƒAƒhƒŒƒX
-		BOOL busy;						// BUSYƒtƒ‰ƒO
-		BOOL enable[2];					// ƒ^ƒCƒ}ƒCƒl[ƒuƒ‹
-		BOOL action[2];					// ƒ^ƒCƒ}“®ì
-		BOOL interrupt[2];				// ƒ^ƒCƒ}Š„‚èž‚Ý
-		DWORD time[2];					// ƒ^ƒCƒ}ŽžŠÔ
-		BOOL started;					// ŠJŽnƒtƒ‰ƒO
+		DWORD reg[0x100];				// ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD key[8];					// ã‚­ãƒ¼æƒ…å ±
+		DWORD addr;						// ã‚»ãƒ¬ã‚¯ãƒˆã‚¢ãƒ‰ãƒ¬ã‚¹
+		BOOL busy;						// BUSYãƒ•ãƒ©ã‚°
+		BOOL enable[2];					// ã‚¿ã‚¤ãƒžã‚¤ãƒãƒ¼ãƒ–ãƒ«
+		BOOL action[2];					// ã‚¿ã‚¤ãƒžå‹•ä½œ
+		BOOL interrupt[2];				// ã‚¿ã‚¤ãƒžå‰²ã‚Šè¾¼ã¿
+		DWORD time[2];					// ã‚¿ã‚¤ãƒžæ™‚é–“
+		BOOL started;					// é–‹å§‹ãƒ•ãƒ©ã‚°
 	} opm_t;
 
-	// ƒoƒbƒtƒ@ŠÇ—’è‹`
+	// ãƒãƒƒãƒ•ã‚¡ç®¡ç†å®šç¾©
 	typedef struct {
-		DWORD max;						// Å‘å”
-		DWORD num;						// —LŒøƒf[ƒ^”
-		DWORD read;						// “Ç‚ÝŽæ‚èƒ|ƒCƒ“ƒg
-		DWORD write;					// ‘‚«ž‚Ýƒ|ƒCƒ“ƒg
-		DWORD samples;					// ‡¬ƒTƒ“ƒvƒ‹”
-		DWORD rate;						// ‡¬ƒŒ[ƒg
-		DWORD under;					// ƒAƒ“ƒ_[ƒ‰ƒ“
-		DWORD over;						// ƒI[ƒo[ƒ‰ƒ“
-		BOOL sound;						// FM—LŒø
+		DWORD max;						// æœ€å¤§æ•°
+		DWORD num;						// æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿æ•°
+		DWORD read;						// èª­ã¿å–ã‚Šãƒã‚¤ãƒ³ãƒˆ
+		DWORD write;					// æ›¸ãè¾¼ã¿ãƒã‚¤ãƒ³ãƒˆ
+		DWORD samples;					// åˆæˆã‚µãƒ³ãƒ—ãƒ«æ•°
+		DWORD rate;						// åˆæˆãƒ¬ãƒ¼ãƒˆ
+		DWORD under;					// ã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³
+		DWORD over;						// ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³
+		BOOL sound;						// FMæœ‰åŠ¹
 	} opmbuf_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	OPMIF(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetOPM(opm_t *buffer);
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL Output(DWORD addr, DWORD data);
-										// ƒŒƒWƒXƒ^o—Í
+										// ãƒ¬ã‚¸ã‚¹ã‚¿å‡ºåŠ›
 	void FASTCALL SetEngine(FM::OPM *p);
-										// ƒGƒ“ƒWƒ“Žw’è
+										// ã‚¨ãƒ³ã‚¸ãƒ³æŒ‡å®š
 	void FASTCALL InitBuf(DWORD rate);
-										// ƒoƒbƒtƒ@‰Šú‰»
+										// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	DWORD FASTCALL ProcessBuf();
-										// ƒoƒbƒtƒ@ˆ—
+										// ãƒãƒƒãƒ•ã‚¡å‡¦ç†
 	void FASTCALL GetBuf(DWORD *buf, int samples);
-										// ƒoƒbƒtƒ@‚æ‚èŽæ“¾
+										// ãƒãƒƒãƒ•ã‚¡ã‚ˆã‚Šå–å¾—
 	void FASTCALL GetBufInfo(opmbuf_t *buffer);
-										// ƒoƒbƒtƒ@î•ñ‚ð“¾‚é
+										// ãƒãƒƒãƒ•ã‚¡æƒ…å ±ã‚’å¾—ã‚‹
 	void FASTCALL EnableFM(BOOL flag)	{ bufinfo.sound = flag; }
-										// FM‰¹Œ¹—LŒø
+										// FMéŸ³æºæœ‰åŠ¹
 	void FASTCALL ClrStarted()			{ opm.started = FALSE; }
-										// ƒXƒ^[ƒgƒtƒ‰ƒO‚ð~‚ë‚·
+										// ã‚¹ã‚¿ãƒ¼ãƒˆãƒ•ãƒ©ã‚°ã‚’é™ã‚ã™
 	BOOL FASTCALL IsStarted() const		{ return opm.started; }
-										// ƒXƒ^[ƒgƒtƒ‰ƒOŽæ“¾
+										// ã‚¹ã‚¿ãƒ¼ãƒˆãƒ•ãƒ©ã‚°å–å¾—
 	void FASTCALL SetChMask(int ch, BOOL mask);
-										// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒNÝ’è
+										// ãƒãƒ£ãƒãƒ«ãƒžã‚¹ã‚¯è¨­å®š
 	BOOL FASTCALL GetChMask(int ch);
-										// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒNŽæ“¾
+										// ãƒãƒ£ãƒãƒ«ãƒžã‚¹ã‚¯å–å¾—
 
 private:
 	void FASTCALL CalcTimerA();
-										// ƒ^ƒCƒ}AŽZo
+										// ã‚¿ã‚¤ãƒžAç®—å‡º
 	void FASTCALL CalcTimerB();
-										// ƒ^ƒCƒ}BŽZo
+										// ã‚¿ã‚¤ãƒžBç®—å‡º
 	void FASTCALL CtrlTimer(DWORD data);
-										// ƒ^ƒCƒ}§Œä
+										// ã‚¿ã‚¤ãƒžåˆ¶å¾¡
 	void FASTCALL CtrlCT(DWORD data);
-										// CT§Œä
+										// CTåˆ¶å¾¡
 	MFP *mfp;
 										// MFP
 	ADPCM *adpcm;
@@ -125,20 +125,20 @@ private:
 	FDD *fdd;
 										// FDD
 	opm_t opm;
-										// OPM“à•”ƒf[ƒ^
+										// OPMå†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	opmbuf_t bufinfo;
-										// ƒoƒbƒtƒ@î•ñ
+										// ãƒãƒƒãƒ•ã‚¡æƒ…å ±
 	Event event[2];
-										// ƒ^ƒCƒ}[ƒCƒxƒ“ƒg
+										// ã‚¿ã‚¤ãƒžãƒ¼ã‚¤ãƒ™ãƒ³ãƒˆ
 	BOOL chmask[8];
-										// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN
+										// ãƒãƒ£ãƒãƒ«ãƒžã‚¹ã‚¯
 	FM::OPM *engine;
-										// ‡¬ƒGƒ“ƒWƒ“
+										// åˆæˆã‚¨ãƒ³ã‚¸ãƒ³
 	enum {
-		BufMax = 0x10000				// ƒoƒbƒtƒ@ƒTƒCƒY
+		BufMax = 0x10000				// ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º
 	};
 	DWORD *opmbuf;
-										// ‡¬ƒoƒbƒtƒ@
+										// åˆæˆãƒãƒƒãƒ•ã‚¡
 };
 
 #endif	// opmif_h

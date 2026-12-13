@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
 //	[ MIDI(YM3802) ]
 //
 //---------------------------------------------------------------------------
@@ -21,304 +21,304 @@
 class MIDI : public MemDevice
 {
 public:
-	// ’è”’è‹`
+	// å®šæ•°å®šç¾©
 	enum {
-		TransMax = 0x2000,				// ‘—Mƒoƒbƒtƒ@ŒÂ”
-		RecvMax = 0x2000				// ŽóMƒoƒbƒtƒ@ŒÂ”
+		TransMax = 0x2000,				// é€ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
+		RecvMax = 0x2000				// å—ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
 	};
 
-	// MIDIƒoƒCƒgƒf[ƒ^’è‹`
+	// MIDIãƒã‚¤ãƒˆãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD data;						// ƒf[ƒ^ŽÀ‘Ì(8bit)
-		DWORD vtime;					// ‰¼‘zŽžŠÔ
+		DWORD data;						// ãƒ‡ãƒ¼ã‚¿å®Ÿä½“(8bit)
+		DWORD vtime;					// ä»®æƒ³æ™‚é–“
 	} mididata_t;
 
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		// ƒŠƒZƒbƒg
-		BOOL reset;						// ƒŠƒZƒbƒgƒtƒ‰ƒO
-		BOOL access;					// ƒAƒNƒZƒXƒtƒ‰ƒO
+		// ãƒªã‚»ãƒƒãƒˆ
+		BOOL reset;						// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°
+		BOOL access;					// ã‚¢ã‚¯ã‚»ã‚¹ãƒ•ãƒ©ã‚°
 
-		// ƒ{[ƒhƒf[ƒ^AŠ„‚èž‚Ý
-		DWORD bid;						// ƒ{[ƒhID(0:ƒ{[ƒh–³‚µ)
-		DWORD ilevel;					// Š„‚èž‚ÝƒŒƒxƒ‹
-		int vector;						// Š„‚èž‚Ý—v‹ƒxƒNƒ^
+		// ãƒœãƒ¼ãƒ‰ãƒ‡ãƒ¼ã‚¿ã€å‰²ã‚Šè¾¼ã¿
+		DWORD bid;						// ãƒœãƒ¼ãƒ‰ID(0:ãƒœãƒ¼ãƒ‰ç„¡ã—)
+		DWORD ilevel;					// å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«
+		int vector;						// å‰²ã‚Šè¾¼ã¿è¦æ±‚ãƒ™ã‚¯ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(ˆê”Ê)
-		DWORD wdr;						// ‘‚«ž‚Ýƒf[ƒ^ƒŒƒWƒXƒ^
-		DWORD rgr;						// ƒŒƒWƒXƒ^ƒOƒ‹[ƒvƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ä¸€èˆ¬)
+		DWORD wdr;						// æ›¸ãè¾¼ã¿ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rgr;						// ãƒ¬ã‚¸ã‚¹ã‚¿ã‚°ãƒ«ãƒ¼ãƒ—ãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(Š„‚èž‚Ý)
-		DWORD ivr;						// Š„‚èž‚ÝƒxƒNƒ^ƒŒƒWƒXƒ^
-		DWORD isr;						// Š„‚èž‚ÝƒT[ƒrƒXƒŒƒWƒXƒ^
-		DWORD imr;						// Š„‚èž‚Ýƒ‚[ƒhƒŒƒWƒXƒ^
-		DWORD ier;						// Š„‚èž‚Ý‹–‰ÂƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(å‰²ã‚Šè¾¼ã¿)
+		DWORD ivr;						// å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD isr;						// å‰²ã‚Šè¾¼ã¿ã‚µãƒ¼ãƒ“ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD imr;						// å‰²ã‚Šè¾¼ã¿ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ier;						// å‰²ã‚Šè¾¼ã¿è¨±å¯ãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒW)
-		DWORD dmr;						// ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒWƒ‚[ƒhƒŒƒWƒXƒ^
-		DWORD dcr;						// ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒWƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸)
+		DWORD dmr;						// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD dcr;						// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(ŽóM)
-		DWORD rrr;						// ŽóMƒŒ[ƒgƒŒƒWƒXƒ^
-		DWORD rmr;						// ŽóMƒ‚[ƒhƒŒƒWƒXƒ^
-		DWORD amr;						// ƒAƒhƒŒƒXƒnƒ“ƒ^ƒ‚[ƒhƒŒƒWƒXƒ^
-		DWORD adr;						// ƒAƒhƒŒƒXƒnƒ“ƒ^ƒfƒoƒCƒXƒŒƒWƒXƒ^
-		DWORD asr;						// ƒAƒhƒŒƒXƒnƒ“ƒ^ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD rsr;						// ŽóMƒoƒbƒtƒ@ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD rcr;						// ŽóMƒoƒbƒtƒ@ƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD rcn;						// –³ŽóMƒJƒEƒ“ƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(å—ä¿¡)
+		DWORD rrr;						// å—ä¿¡ãƒ¬ãƒ¼ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rmr;						// å—ä¿¡ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD amr;						// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD adr;						// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ãƒ‡ãƒã‚¤ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD asr;						// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rsr;						// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rcr;						// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rcn;						// ç„¡å—ä¿¡ã‚«ã‚¦ãƒ³ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(‘—M)
-		DWORD trr;						// ‘—MƒŒ[ƒgƒŒƒWƒXƒ^
-		DWORD tmr;						// ‘—Mƒ‚[ƒhƒŒƒWƒXƒ^
-		BOOL tbs;						// ‘—MBUSYƒŒƒWƒXƒ^
-		DWORD tcr;						// ‘—MƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD tcn;						// –³‘—MƒJƒEƒ“ƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(é€ä¿¡)
+		DWORD trr;						// é€ä¿¡ãƒ¬ãƒ¼ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tmr;						// é€ä¿¡ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL tbs;						// é€ä¿¡BUSYãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tcr;						// é€ä¿¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tcn;						// ç„¡é€ä¿¡ã‚«ã‚¦ãƒ³ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(FSK)
-		DWORD fsr;						// FSKƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD fcr;						// FSKƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(FSK)
+		DWORD fsr;						// FSKã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD fcr;						// FSKã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(ƒJƒEƒ“ƒ^)
-		DWORD ccr;						// ƒNƒŠƒbƒNƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD cdr;						// ƒNƒŠƒbƒNƒf[ƒ^ƒŒƒWƒXƒ^
-		DWORD ctr;						// ƒNƒŠƒbƒNƒ^ƒCƒ}ƒŒƒWƒXƒ^
-		DWORD srr;						// ƒŒƒR[ƒfƒBƒ“ƒOƒJƒEƒ“ƒ^ƒŒƒWƒXƒ^
-		DWORD scr;						// ƒNƒƒbƒN•âŠÔƒŒƒWƒXƒ^
-		DWORD sct;						// ƒNƒƒbƒN•âŠÔƒJƒEƒ“ƒ^
-		DWORD spr;						// ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^ƒŒƒWƒXƒ^
-		DWORD str;						// ƒvƒŒƒCƒoƒbƒNƒ^ƒCƒ}ƒŒƒWƒXƒ^
-		DWORD gtr;						// ”Ä—pƒ^ƒCƒ}ƒŒƒWƒXƒ^
-		DWORD mtr;						// MIDIƒNƒƒbƒNƒ^ƒCƒ}ƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ã‚«ã‚¦ãƒ³ã‚¿)
+		DWORD ccr;						// ã‚¯ãƒªãƒƒã‚¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD cdr;						// ã‚¯ãƒªãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ctr;						// ã‚¯ãƒªãƒƒã‚¯ã‚¿ã‚¤ãƒžãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD srr;						// ãƒ¬ã‚³ãƒ¼ãƒ‡ã‚£ãƒ³ã‚°ã‚«ã‚¦ãƒ³ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD scr;						// ã‚¯ãƒ­ãƒƒã‚¯è£œé–“ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD sct;						// ã‚¯ãƒ­ãƒƒã‚¯è£œé–“ã‚«ã‚¦ãƒ³ã‚¿
+		DWORD spr;						// ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD str;						// ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚¿ã‚¤ãƒžãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD gtr;						// æ±Žç”¨ã‚¿ã‚¤ãƒžãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD mtr;						// MIDIã‚¯ãƒ­ãƒƒã‚¯ã‚¿ã‚¤ãƒžãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// MCSƒŒƒWƒXƒ^(GPIO)
-		DWORD edr;						// ŠO•”ƒ|[ƒgƒfƒBƒŒƒNƒVƒ‡ƒ“ƒŒƒWƒXƒ^
-		DWORD eor;						// ŠO•”ƒ|[ƒgOutputƒŒƒWƒXƒ^
-		DWORD eir;						// ŠO•”ƒ|[ƒgInputƒŒƒWƒXƒ^
+		// MCSãƒ¬ã‚¸ã‚¹ã‚¿(GPIO)
+		DWORD edr;						// å¤–éƒ¨ãƒãƒ¼ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD eor;						// å¤–éƒ¨ãƒãƒ¼ãƒˆOutputãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD eir;						// å¤–éƒ¨ãƒãƒ¼ãƒˆInputãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// ’Êíƒoƒbƒtƒ@
-		DWORD normbuf[16];				// ’Êíƒoƒbƒtƒ@
-		DWORD normread;					// ’Êíƒoƒbƒtƒ@Read
-		DWORD normwrite;				// ’Êíƒoƒbƒtƒ@Write
-		DWORD normnum;					// ’Êíƒoƒbƒtƒ@ŒÂ”
-		DWORD normtotal;				// ’Êíƒoƒbƒtƒ@ƒg[ƒ^ƒ‹
+		// é€šå¸¸ãƒãƒƒãƒ•ã‚¡
+		DWORD normbuf[16];				// é€šå¸¸ãƒãƒƒãƒ•ã‚¡
+		DWORD normread;					// é€šå¸¸ãƒãƒƒãƒ•ã‚¡Read
+		DWORD normwrite;				// é€šå¸¸ãƒãƒƒãƒ•ã‚¡Write
+		DWORD normnum;					// é€šå¸¸ãƒãƒƒãƒ•ã‚¡å€‹æ•°
+		DWORD normtotal;				// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ãƒˆãƒ¼ã‚¿ãƒ«
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@
-		DWORD rtbuf[4];					// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@
-		DWORD rtread;					// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@Read
-		DWORD rtwrite;					// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@Write
-		DWORD rtnum;					// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@ŒÂ”
-		DWORD rttotal;					// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@ƒg[ƒ^ƒ‹
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD rtbuf[4];					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD rtread;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡Read
+		DWORD rtwrite;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡Write
+		DWORD rtnum;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
+		DWORD rttotal;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒˆãƒ¼ã‚¿ãƒ«
 
-		// ˆê”Êƒoƒbƒtƒ@
-		DWORD stdbuf[0x80];				// ˆê”Êƒoƒbƒtƒ@
-		DWORD stdread;					// ˆê”Êƒoƒbƒtƒ@Read
-		DWORD stdwrite;					// ˆê”Êƒoƒbƒtƒ@Write
-		DWORD stdnum;					// ˆê”Êƒoƒbƒtƒ@ŒÂ”
-		DWORD stdtotal;					// ˆê”Êƒoƒbƒtƒ@ƒg[ƒ^ƒ‹
+		// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡
+		DWORD stdbuf[0x80];				// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡
+		DWORD stdread;					// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡Read
+		DWORD stdwrite;					// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡Write
+		DWORD stdnum;					// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡å€‹æ•°
+		DWORD stdtotal;					// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡ãƒˆãƒ¼ã‚¿ãƒ«
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@
-		DWORD rrbuf[4];					// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@
-		DWORD rrread;					// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@Read
-		DWORD rrwrite;					// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@Write
-		DWORD rrnum;					// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@ŒÂ”
-		DWORD rrtotal;					// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@ƒg[ƒ^ƒ‹
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD rrbuf[4];					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD rrread;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡Read
+		DWORD rrwrite;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡Write
+		DWORD rrnum;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
+		DWORD rrtotal;					// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒˆãƒ¼ã‚¿ãƒ«
 
-		// ‘—Mƒoƒbƒtƒ@(ƒfƒoƒCƒX‚Æ‚ÌŽó‚¯“n‚µ—p)
-		mididata_t *transbuf;			// ‘—Mƒoƒbƒtƒ@
-		DWORD transread;				// ‘—Mƒoƒbƒtƒ@Read
-		DWORD transwrite;				// ‘—Mƒoƒbƒtƒ@Write
-		DWORD transnum;					// ‘—Mƒoƒbƒtƒ@ŒÂ”
+		// é€ä¿¡ãƒãƒƒãƒ•ã‚¡(ãƒ‡ãƒã‚¤ã‚¹ã¨ã®å—ã‘æ¸¡ã—ç”¨)
+		mididata_t *transbuf;			// é€ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD transread;				// é€ä¿¡ãƒãƒƒãƒ•ã‚¡Read
+		DWORD transwrite;				// é€ä¿¡ãƒãƒƒãƒ•ã‚¡Write
+		DWORD transnum;					// é€ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
 
-		// ŽóMƒoƒbƒtƒ@(ƒfƒoƒCƒX‚Æ‚ÌŽó‚¯“n‚µ—p)
-		mididata_t *recvbuf;			// ŽóMƒoƒbƒtƒ@
-		DWORD recvread;					// ŽóMƒoƒbƒtƒ@Read
-		DWORD recvwrite;				// ŽóMƒoƒbƒtƒ@Write
-		DWORD recvnum;					// ŽóMƒoƒbƒtƒ@ŒÂ”
+		// å—ä¿¡ãƒãƒƒãƒ•ã‚¡(ãƒ‡ãƒã‚¤ã‚¹ã¨ã®å—ã‘æ¸¡ã—ç”¨)
+		mididata_t *recvbuf;			// å—ä¿¡ãƒãƒƒãƒ•ã‚¡
+		DWORD recvread;					// å—ä¿¡ãƒãƒƒãƒ•ã‚¡Read
+		DWORD recvwrite;				// å—ä¿¡ãƒãƒƒãƒ•ã‚¡Write
+		DWORD recvnum;					// å—ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°
 	} midi_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	MIDI(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	BOOL FASTCALL IsActive() const;
-										// MIDIƒAƒNƒeƒBƒuƒ`ƒFƒbƒN
+										// MIDIã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL IntAck(int level);
-										// Š„‚èž‚ÝACK
+										// å‰²ã‚Šè¾¼ã¿ACK
 	void FASTCALL GetMIDI(midi_t *buffer) const;
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	DWORD FASTCALL GetExCount(int index) const;
-										// ƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒgŽæ“¾
+										// ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ãƒˆå–å¾—
 
-	// ‘—M(MIDI OUT)
+	// é€ä¿¡(MIDI OUT)
 	DWORD FASTCALL GetTransNum() const;
-										// ‘—Mƒoƒbƒtƒ@ŒÂ”Žæ“¾
+										// é€ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°å–å¾—
 	const mididata_t* FASTCALL GetTransData(DWORD proceed);
-										// ‘—Mƒoƒbƒtƒ@ƒf[ƒ^Žæ“¾
+										// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿å–å¾—
 	void FASTCALL DelTransData(DWORD number);
-										// ‘—Mƒoƒbƒtƒ@íœ
+										// é€ä¿¡ãƒãƒƒãƒ•ã‚¡å‰Šé™¤
 	void FASTCALL ClrTransData();
-										// ‘—Mƒoƒbƒtƒ@ƒNƒŠƒA
+										// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
 
-	// ŽóM(MIDI IN)
+	// å—ä¿¡(MIDI IN)
 	void FASTCALL SetRecvData(const BYTE *ptr, DWORD length);
-										// ŽóMƒf[ƒ^Ý’è
+										// å—ä¿¡ãƒ‡ãƒ¼ã‚¿è¨­å®š
 	void FASTCALL SetRecvDelay(int delay);
-										// ŽóMƒfƒBƒŒƒCÝ’è
+										// å—ä¿¡ãƒ‡ã‚£ãƒ¬ã‚¤è¨­å®š
 
-	// ƒŠƒZƒbƒg
+	// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL IsReset() const		{ return midi.reset; }
-										// ƒŠƒZƒbƒgƒtƒ‰ƒOŽæ“¾
+										// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°å–å¾—
 	void FASTCALL ClrReset()			{ midi.reset = FALSE; }
-										// ƒŠƒZƒbƒgƒtƒ‰ƒOƒNƒŠƒA
+										// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°ã‚¯ãƒªã‚¢
 
 private:
 	void FASTCALL Receive();
-										// ŽóMƒR[ƒ‹ƒoƒbƒN
+										// å—ä¿¡ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL Transmit();
-										// ‘—MƒR[ƒ‹ƒoƒbƒN
+										// é€ä¿¡ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL Clock();
-										// MIDIƒNƒƒbƒNŒŸo
+										// MIDIã‚¯ãƒ­ãƒƒã‚¯æ¤œå‡º
 	void FASTCALL General();
-										// ”Ä—pƒ^ƒCƒ}ƒR[ƒ‹ƒoƒbƒN
+										// æ±Žç”¨ã‚¿ã‚¤ãƒžã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 
 	void FASTCALL InsertTrans(DWORD data);
-										// ‘—Mƒoƒbƒtƒ@‚Ö‘}“ü
+										// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	void FASTCALL InsertRecv(DWORD data);
-										// ŽóMƒoƒbƒtƒ@‚Ö‘}“ü
+										// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	void FASTCALL InsertNorm(DWORD data);
-										// ’Êíƒoƒbƒtƒ@‚Ö‘}“ü
+										// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	void FASTCALL InsertRT(DWORD data);
-										// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‚Ö‘}“ü
+										// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	void FASTCALL InsertStd(DWORD data);
-										// ˆê”Êƒoƒbƒtƒ@‚Ö‘}“ü
+										// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 	void FASTCALL InsertRR(DWORD data);
-										// ƒŠƒAƒ‹ƒ^ƒCƒ€ŽóMƒoƒbƒtƒ@‚Ö‘}“ü
+										// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 
 	void FASTCALL ResetReg();
-										// ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+										// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 	DWORD FASTCALL ReadReg(DWORD reg);
-										// ƒŒƒWƒXƒ^“Ç‚Ýo‚µ
+										// ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã—
 	void FASTCALL WriteReg(DWORD reg, DWORD data);
-										// ƒŒƒWƒXƒ^‘‚«ž‚Ý
+										// ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadRegRO(DWORD reg) const;
-										// ƒŒƒWƒXƒ^“Ç‚Ýo‚µ(ReadOnly)
+										// ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã—(ReadOnly)
 
 	void FASTCALL SetICR(DWORD data);
-										// ICRÝ’è
+										// ICRè¨­å®š
 	void FASTCALL SetIOR(DWORD data);
-										// IORÝ’è
+										// IORè¨­å®š
 	void FASTCALL SetIMR(DWORD data);
-										// IMRÝ’è
+										// IMRè¨­å®š
 	void FASTCALL SetIER(DWORD data);
-										// IERÝ’è
+										// IERè¨­å®š
 	void FASTCALL SetDMR(DWORD data);
-										// DMRÝ’è
+										// DMRè¨­å®š
 	void FASTCALL SetDCR(DWORD data);
-										// DCRÝ’è
+										// DCRè¨­å®š
 	DWORD FASTCALL GetDSR() const;
-										// DSRŽæ“¾
+										// DSRå–å¾—
 	void FASTCALL SetDNR(DWORD data);
-										// DNRÝ’è
+										// DNRè¨­å®š
 	void FASTCALL SetRRR(DWORD data);
-										// RRRÝ’è
+										// RRRè¨­å®š
 	void FASTCALL SetRMR(DWORD data);
-										// RMRÝ’è
+										// RMRè¨­å®š
 	void FASTCALL SetAMR(DWORD data);
-										// AMRÝ’è
+										// AMRè¨­å®š
 	void FASTCALL SetADR(DWORD data);
-										// ADRÝ’è
+										// ADRè¨­å®š
 	DWORD FASTCALL GetRSR() const;
-										// RSRŽæ“¾
+										// RSRå–å¾—
 	void FASTCALL SetRCR(DWORD data);
-										// RCRÝ’è
+										// RCRè¨­å®š
 	DWORD FASTCALL GetRDR();
-										// RDRŽæ“¾(XV‚ ‚è)
+										// RDRå–å¾—(æ›´æ–°ã‚ã‚Š)
 	DWORD FASTCALL GetRDRRO() const;
-										// RDRŽæ“¾(Read Only)
+										// RDRå–å¾—(Read Only)
 	void FASTCALL SetTRR(DWORD data);
-										// TRRÝ’è
+										// TRRè¨­å®š
 	void FASTCALL SetTMR(DWORD data);
-										// TMRÝ’è
+										// TMRè¨­å®š
 	DWORD FASTCALL GetTSR() const;
-										// TSRŽæ“¾
+										// TSRå–å¾—
 	void FASTCALL SetTCR(DWORD data);
-										// TCRÝ’è
+										// TCRè¨­å®š
 	void FASTCALL SetTDR(DWORD data);
-										// TDRÝ’è
+										// TDRè¨­å®š
 	DWORD FASTCALL GetFSR() const;
-										// FSRŽæ“¾
+										// FSRå–å¾—
 	void FASTCALL SetFCR(DWORD data);
-										// FCRÝ’è
+										// FCRè¨­å®š
 	void FASTCALL SetCCR(DWORD data);
-										// CCRÝ’è
+										// CCRè¨­å®š
 	void FASTCALL SetCDR(DWORD data);
-										// CDRÝ’è
+										// CDRè¨­å®š
 	DWORD FASTCALL GetSRR() const;
-										// SRRŽæ“¾
+										// SRRå–å¾—
 	void FASTCALL SetSCR(DWORD data);
-										// SCRÝ’è
+										// SCRè¨­å®š
 	void FASTCALL SetSPR(DWORD data, BOOL high);
-										// SPRÝ’è
+										// SPRè¨­å®š
 	void FASTCALL SetGTR(DWORD data, BOOL high);
-										// GTRÝ’è
+										// GTRè¨­å®š
 	void FASTCALL SetMTR(DWORD data, BOOL high);
-										// MTRÝ’è
+										// MTRè¨­å®š
 	void FASTCALL SetEDR(DWORD data);
-										// EDRÝ’è
+										// EDRè¨­å®š
 	void FASTCALL SetEOR(DWORD data);
-										// EORÝ’è
+										// EORè¨­å®š
 	DWORD FASTCALL GetEIR() const;
-										// EIRŽæ“¾
+										// EIRå–å¾—
 
 	void FASTCALL CheckRR();
-										// ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒWŽóMƒoƒbƒtƒ@ƒ`ƒFƒbƒN
+										// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒã‚§ãƒƒã‚¯
 	void FASTCALL Interrupt(int type, BOOL flag);
-										// Š„‚èž‚Ý”­¶
+										// å‰²ã‚Šè¾¼ã¿ç™ºç”Ÿ
 	void FASTCALL IntCheck();
-										// Š„‚èž‚Ýƒ`ƒFƒbƒN
+										// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	Event event[3];
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	midi_t midi;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Sync *sync;
-										// ƒf[ƒ^Sync
+										// ãƒ‡ãƒ¼ã‚¿Sync
 	DWORD recvdelay;
-										// ŽóM’x‚êŽžŠÔ(hus)
+										// å—ä¿¡é…ã‚Œæ™‚é–“(hus)
 	DWORD ex_cnt[4];
-										// ƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒg
+										// ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ãƒˆ
 };
 
 #endif	// midi_h

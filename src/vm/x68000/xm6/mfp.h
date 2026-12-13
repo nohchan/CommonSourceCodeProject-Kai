@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
 //	[ MFP(MC68901) ]
 //
 //---------------------------------------------------------------------------
@@ -21,161 +21,161 @@
 class MFP : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		// Š„‚èž‚Ý
-		BOOL ier[0x10];					// Š„‚èž‚ÝƒCƒl[ƒuƒ‹ƒŒƒWƒXƒ^
-		BOOL ipr[0x10];					// Š„‚èž‚Ýƒyƒ“ƒfƒBƒ“ƒOƒŒƒWƒXƒ^
-		BOOL isr[0x10];					// Š„‚èž‚ÝƒCƒ“ƒT[ƒrƒXƒŒƒWƒXƒ^
-		BOOL imr[0x10];					// Š„‚èž‚Ýƒ}ƒXƒNƒŒƒWƒXƒ^
-		BOOL ireq[0x10];				// Š„‚èž‚ÝƒŠƒNƒGƒXƒgƒŒƒWƒXƒ^
-		DWORD vr;						// ƒxƒNƒ^ƒŒƒWƒXƒ^
-		int iidx;						// Š„‚èž‚ÝƒCƒ“ƒfƒbƒNƒX
+		// å‰²ã‚Šè¾¼ã¿
+		BOOL ier[0x10];					// å‰²ã‚Šè¾¼ã¿ã‚¤ãƒãƒ¼ãƒ–ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL ipr[0x10];					// å‰²ã‚Šè¾¼ã¿ãƒšãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL isr[0x10];					// å‰²ã‚Šè¾¼ã¿ã‚¤ãƒ³ã‚µãƒ¼ãƒ“ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL imr[0x10];					// å‰²ã‚Šè¾¼ã¿ãƒžã‚¹ã‚¯ãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL ireq[0x10];				// å‰²ã‚Šè¾¼ã¿ãƒªã‚¯ã‚¨ã‚¹ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD vr;						// ãƒ™ã‚¯ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		int iidx;						// å‰²ã‚Šè¾¼ã¿ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
 
-		// ƒ^ƒCƒ}
-		DWORD tcr[4];					// ƒ^ƒCƒ}ƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD tdr[4];					// ƒ^ƒCƒ}ƒf[ƒ^ƒŒƒWƒXƒ^
-		DWORD tir[4];					// ƒ^ƒCƒ}ƒCƒ“ƒ^[ƒiƒ‹ƒŒƒWƒXƒ^
-		DWORD tbr[2];					// ƒ^ƒCƒ}ƒoƒbƒNƒAƒbƒvƒŒƒWƒXƒ^
-		DWORD sram;						// si, info.ram‘Îôƒtƒ‰ƒO
-		DWORD tecnt;					// ƒCƒxƒ“ƒgƒJƒEƒ“ƒgƒ‚[ƒhƒJƒEƒ“ƒ^
+		// ã‚¿ã‚¤ãƒž
+		DWORD tcr[4];					// ã‚¿ã‚¤ãƒžã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tdr[4];					// ã‚¿ã‚¤ãƒžãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tir[4];					// ã‚¿ã‚¤ãƒžã‚¤ãƒ³ã‚¿ãƒ¼ãƒŠãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tbr[2];					// ã‚¿ã‚¤ãƒžãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD sram;						// si, info.ramå¯¾ç­–ãƒ•ãƒ©ã‚°
+		DWORD tecnt;					// ã‚¤ãƒ™ãƒ³ãƒˆã‚«ã‚¦ãƒ³ãƒˆãƒ¢ãƒ¼ãƒ‰ã‚«ã‚¦ãƒ³ã‚¿
 
 		// GPIP
-		DWORD gpdr;						// GPIPƒf[ƒ^ƒŒƒWƒXƒ^
-		DWORD aer;						// ƒAƒNƒeƒBƒuƒGƒbƒWƒŒƒWƒXƒ^
-		DWORD ddr;						// ƒf[ƒ^•ûŒüƒŒƒWƒXƒ^
-		DWORD ber;						// ƒoƒbƒNƒAƒbƒvƒGƒbƒWƒŒƒWƒXƒ^
+		DWORD gpdr;						// GPIPãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD aer;						// ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚¨ãƒƒã‚¸ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ddr;						// ãƒ‡ãƒ¼ã‚¿æ–¹å‘ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ber;						// ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã‚¨ãƒƒã‚¸ãƒ¬ã‚¸ã‚¹ã‚¿
 
 		// USART
-		DWORD scr;						// SYNCƒLƒƒƒ‰ƒNƒ^ƒŒƒWƒXƒ^
-		DWORD ucr;						// USARTƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
-		DWORD rsr;						// ƒŒƒV[ƒoƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD tsr;						// ƒgƒ‰ƒ“ƒXƒ~ƒbƒ^ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
-		DWORD rur;						// ƒŒƒV[ƒoƒ†[ƒUƒŒƒWƒXƒ^
-		DWORD tur;						// ƒgƒ‰ƒ“ƒXƒ~ƒbƒ^ƒ†[ƒUƒŒƒWƒXƒ^
-		DWORD buffer[0x10];				// USART FIFOƒoƒbƒtƒ@
-		int datacount;					// USART —LŒøƒf[ƒ^”
-		int readpoint;					// USART MFP“Ç‚ÝŽæ‚èƒ|ƒCƒ“ƒg
-		int writepoint;					// USART ƒL[ƒ{[ƒh‘‚«ž‚Ýƒ|ƒCƒ“ƒg
+		DWORD scr;						// SYNCã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ucr;						// USARTã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rsr;						// ãƒ¬ã‚·ãƒ¼ãƒã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tsr;						// ãƒˆãƒ©ãƒ³ã‚¹ãƒŸãƒƒã‚¿ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD rur;						// ãƒ¬ã‚·ãƒ¼ãƒãƒ¦ãƒ¼ã‚¶ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tur;						// ãƒˆãƒ©ãƒ³ã‚¹ãƒŸãƒƒã‚¿ãƒ¦ãƒ¼ã‚¶ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD buffer[0x10];				// USART FIFOãƒãƒƒãƒ•ã‚¡
+		int datacount;					// USART æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿æ•°
+		int readpoint;					// USART MFPèª­ã¿å–ã‚Šãƒã‚¤ãƒ³ãƒˆ
+		int writepoint;					// USART ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰æ›¸ãè¾¼ã¿ãƒã‚¤ãƒ³ãƒˆ
 	} mfp_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	MFP(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetMFP(mfp_t *buffer) const;
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL IntAck();
-										// Š„‚èž‚Ý‰ž“š
+										// å‰²ã‚Šè¾¼ã¿å¿œç­”
 	void FASTCALL EventCount(int channel, int value);
-										// ƒCƒxƒ“ƒgƒJƒEƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚«ã‚¦ãƒ³ãƒˆ
 	void FASTCALL SetGPIP(int num, int value);
-										// GPIPÝ’è
+										// GPIPè¨­å®š
 	void FASTCALL KeyData(DWORD data);
-										// ƒL[ƒf[ƒ^Ý’è
+										// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿è¨­å®š
 	DWORD FASTCALL GetVR() const;
-										// ƒxƒNƒ^ƒŒƒWƒXƒ^Žæ“¾
+										// ãƒ™ã‚¯ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿å–å¾—
 
 private:
-	// Š„‚èž‚ÝƒRƒ“ƒgƒ[ƒ‹
+	// å‰²ã‚Šè¾¼ã¿ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	void FASTCALL Interrupt(int level, BOOL enable);
-										// Š„‚èž‚Ý
+										// å‰²ã‚Šè¾¼ã¿
 	void FASTCALL IntCheck();
-										// Š„‚èž‚Ý—Dæ‡ˆÊƒ`ƒFƒbƒN
+										// å‰²ã‚Šè¾¼ã¿å„ªå…ˆé †ä½ãƒã‚§ãƒƒã‚¯
 	void FASTCALL SetIER(int offset, DWORD data);
-										// IERÝ’è
+										// IERè¨­å®š
 	DWORD FASTCALL GetIER(int offset) const;
-										// IERŽæ“¾
+										// IERå–å¾—
 	void FASTCALL SetIPR(int offset, DWORD data);
-										// IPRÝ’è
+										// IPRè¨­å®š
 	DWORD FASTCALL GetIPR(int offset) const;
-										// IPRŽæ“¾
+										// IPRå–å¾—
 	void FASTCALL SetISR(int offset, DWORD data);
-										// ISRÝ’è
+										// ISRè¨­å®š
 	DWORD FASTCALL GetISR(int offset) const;
-										// ISRŽæ“¾
+										// ISRå–å¾—
 	void FASTCALL SetIMR(int offset, DWORD data);
-										// IMRÝ’è
+										// IMRè¨­å®š
 	DWORD FASTCALL GetIMR(int offset) const;
-										// IMRÝ’è
+										// IMRè¨­å®š
 	void FASTCALL SetVR(DWORD data);
-										// VRÝ’è
+										// VRè¨­å®š
 	static const char* IntDesc[0x10];
-										// Š„‚èž‚Ý–¼Ìƒe[ƒuƒ‹
+										// å‰²ã‚Šè¾¼ã¿åç§°ãƒ†ãƒ¼ãƒ–ãƒ«
 
-	// ƒ^ƒCƒ}
+	// ã‚¿ã‚¤ãƒž
 	void FASTCALL SetTCR(int channel, DWORD data);
-										// TCRÝ’è
+										// TCRè¨­å®š
 	DWORD FASTCALL GetTCR(int channel) const;
-										// TCRŽæ“¾
+										// TCRå–å¾—
 	void FASTCALL SetTDR(int channel, DWORD data);
-										// TDRÝ’è
+										// TDRè¨­å®š
 	DWORD FASTCALL GetTIR(int channel) const;
-										// TIRŽæ“¾
+										// TIRå–å¾—
 	void FASTCALL Proceed(int channel);
-										// ƒ^ƒCƒ}‚ði‚ß‚é
+										// ã‚¿ã‚¤ãƒžã‚’é€²ã‚ã‚‹
 	Event timer[4];
-										// ƒ^ƒCƒ}ƒCƒxƒ“ƒg
+										// ã‚¿ã‚¤ãƒžã‚¤ãƒ™ãƒ³ãƒˆ
 	static const int TimerInt[4];
-										// ƒ^ƒCƒ}Š„‚èž‚Ýƒe[ƒuƒ‹
+										// ã‚¿ã‚¤ãƒžå‰²ã‚Šè¾¼ã¿ãƒ†ãƒ¼ãƒ–ãƒ«
 	static const DWORD TimerHus[8];
-										// ƒ^ƒCƒ}ŽžŠÔƒe[ƒuƒ‹
+										// ã‚¿ã‚¤ãƒžæ™‚é–“ãƒ†ãƒ¼ãƒ–ãƒ«
 
 	// GPIP
 	void FASTCALL SetGPDR(DWORD data);
-										// GPDRÝ’è
+										// GPDRè¨­å®š
 	void FASTCALL IntGPIP();
-										// GPIPŠ„‚èž‚Ý
+										// GPIPå‰²ã‚Šè¾¼ã¿
 	static const int GPIPInt[8];
-										// GPIPŠ„‚èž‚Ýƒe[ƒuƒ‹
+										// GPIPå‰²ã‚Šè¾¼ã¿ãƒ†ãƒ¼ãƒ–ãƒ«
 
 	// USART
 	void FASTCALL SetRSR(DWORD data);
-										// RSRÝ’è
+										// RSRè¨­å®š
 	void FASTCALL Receive();
-										// USARTƒf[ƒ^ŽóM
+										// USARTãƒ‡ãƒ¼ã‚¿å—ä¿¡
 	void FASTCALL SetTSR(DWORD data);
-										// TSRÝ’è
+										// TSRè¨­å®š
 	void FASTCALL Transmit(DWORD data);
-										// USARTƒf[ƒ^‘—M
+										// USARTãƒ‡ãƒ¼ã‚¿é€ä¿¡
 	void FASTCALL USART();
-										// USARTˆ—
+										// USARTå‡¦ç†
 	Event usart;
-										// USARTƒCƒxƒ“ƒg
+										// USARTã‚¤ãƒ™ãƒ³ãƒˆ
 	Sync *sync;
 										// USART Sync
 	Keyboard *keyboard;
-										// ƒL[ƒ{[ƒh
+										// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰
 	mfp_t mfp;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 };
 
 #endif	// mfp_h

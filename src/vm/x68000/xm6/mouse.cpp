@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒ}ƒEƒX ]
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒã‚¦ã‚¹ ]
 //
 //---------------------------------------------------------------------------
 
@@ -19,26 +19,26 @@
 
 //===========================================================================
 //
-//	ƒ}ƒEƒX
+//	ãƒã‚¦ã‚¹
 //
 //===========================================================================
 //#define MOUSE_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Mouse::Mouse(VM *p) : Device(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('M', 'O', 'U', 'S');
 	dev.desc = "Mouse";
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Mouse::Init()
@@ -47,27 +47,27 @@ BOOL FASTCALL Mouse::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!Device::Init()) {
 		return FALSE;
 	}
 
-	// SCCæ“¾
+	// SCCå–å¾—
 	scc = (SCC*)vm->SearchDevice(MAKEID('S', 'C', 'C', ' '));
 	ASSERT(scc);
 
-	// ƒXƒPƒWƒ…[ƒ‰æ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å–å¾—
 	scheduler = (Scheduler*)vm->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// ƒCƒxƒ“ƒgİ’è
+	// ã‚¤ãƒ™ãƒ³ãƒˆè¨­å®š
 	event.SetDevice(this);
 	event.SetDesc("Latency 725us");
 	event.SetUser(0);
 	event.SetTime(0);
 	scheduler->AddEvent(&event);
 
-	// ƒ}ƒEƒX”{—¦205/256A¶‰E”½“]‚È‚µA–{‘ÌÚ‘±
+	// ãƒã‚¦ã‚¹å€ç‡205/256ã€å·¦å³åè»¢ãªã—ã€æœ¬ä½“æ¥ç¶š
 	mouse.mul = 205;
 	mouse.rev = FALSE;
 	mouse.port = 1;
@@ -77,37 +77,37 @@ BOOL FASTCALL Mouse::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	Device::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// MSCTRLM†‚ğ'L'‚Éİ’è
+	// MSCTRLä¿¡å·ã‚’'L'ã«è¨­å®š
 	mouse.msctrl = FALSE;
 
-	// ƒŠƒZƒbƒgƒtƒ‰ƒO‚ğã‚°‚é
+	// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°ã‚’ä¸Šã’ã‚‹
 	mouse.reset = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Mouse::Save(Fileio *fio, int ver)
@@ -115,9 +115,9 @@ BOOL FASTCALL Mouse::Save(Fileio *fio, int ver)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(mouse_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
@@ -126,7 +126,7 @@ BOOL FASTCALL Mouse::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -136,7 +136,7 @@ BOOL FASTCALL Mouse::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Mouse::Load(Fileio *fio, int ver)
@@ -144,9 +144,9 @@ BOOL FASTCALL Mouse::Load(Fileio *fio, int ver)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -157,7 +157,7 @@ BOOL FASTCALL Mouse::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -167,29 +167,29 @@ BOOL FASTCALL Mouse::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::ApplyCfg(const Config *config)
 {
 	ASSERT(this);
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// ”ä—¦
+	// æ¯”ç‡
 	if (mouse.mul != config->mouse_speed) {
-		// ˆá‚Á‚½‚çÀ•WƒŠƒZƒbƒg
+		// é•ã£ãŸã‚‰åº§æ¨™ãƒªã‚»ãƒƒãƒˆ
 		mouse.mul = config->mouse_speed;
 		mouse.reset = TRUE;
 	}
 
-	// ”½“]ƒtƒ‰ƒO
+	// åè»¢ãƒ•ãƒ©ã‚°
 	mouse.rev = config->mouse_swap;
 
-	// ƒ|[ƒg
+	// ãƒãƒ¼ãƒˆ
 	mouse.port = config->mouse_port;
 	if (mouse.port == 0) {
-		// Ú‘±‚È‚µ‚È‚Ì‚ÅAƒCƒxƒ“ƒg‚ğ~‚ß‚é
+		// æ¥ç¶šãªã—ãªã®ã§ã€ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ­¢ã‚ã‚‹
 		mouse.reset = TRUE;
 		event.SetTime(0);
 	}
@@ -197,7 +197,7 @@ void FASTCALL Mouse::ApplyCfg(const Config *config)
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::GetMouse(mouse_t *buffer)
@@ -205,13 +205,13 @@ void FASTCALL Mouse::GetMouse(mouse_t *buffer)
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = mouse;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
@@ -223,10 +223,10 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 	ASSERT(this);
 	ASSERT(scc);
 
-	// ƒXƒe[ƒ^ƒXì¬
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ä½œæˆ
 	status = 0;
 
-	// ƒ{ƒ^ƒ“ì¬
+	// ãƒœã‚¿ãƒ³ä½œæˆ
 	if (mouse.left) {
 		status |= 0x01;
 	}
@@ -234,7 +234,7 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 		status |= 0x02;
 	}
 
-	// X·•ªì¬
+	// Xå·®åˆ†ä½œæˆ
 	dx = mouse.x - mouse.px;
 	dx *= mouse.mul;
 	dx >>= 8;
@@ -247,7 +247,7 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 		status |= 0x20;
 	}
 
-	// Y·•ªì¬
+	// Yå·®åˆ†ä½œæˆ
 	dy = mouse.y - mouse.py;
 	dy *= mouse.mul;
 	dy >>= 8;
@@ -260,64 +260,64 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 		status |= 0x80;
 	}
 
-	// SCC‚ªóM‚µ‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// SCCãŒå—ä¿¡ã—ã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!scc->IsRxEnable(1)) {
 		return FALSE;
 	}
 
-	// óMbps‚ª4800‚Å‚È‚¯‚ê‚ÎAƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[
+	// å—ä¿¡bpsãŒ4800ã§ãªã‘ã‚Œã°ã€ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (!scc->IsBaudRate(1, 4800)) {
 #if defined(MOUSE_LOG)
-		LOG0(Log::Normal, "SCCƒ{[ƒŒ[ƒgƒGƒ‰[");
+		LOG0(Log::Normal, "SCCãƒœãƒ¼ãƒ¬ãƒ¼ãƒˆã‚¨ãƒ©ãƒ¼");
 #endif	// MOUSE_LOG
 		scc->FramingErr(1);
 		return FALSE;
 	}
 
-	// ƒf[ƒ^‚ª8bit‚Å‚È‚¯‚ê‚ÎAƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[
+	// ãƒ‡ãƒ¼ã‚¿ãŒ8bitã§ãªã‘ã‚Œã°ã€ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (scc->GetRxBit(1) != 8) {
 #if defined(MOUSE_LOG)
-		LOG0(Log::Normal, "SCCƒf[ƒ^ƒrƒbƒg’·ƒGƒ‰[");
+		LOG0(Log::Normal, "SCCãƒ‡ãƒ¼ã‚¿ãƒ“ãƒƒãƒˆé•·ã‚¨ãƒ©ãƒ¼");
 #endif	// MOUSE_LOG
 		scc->FramingErr(1);
 		return FALSE;
 	}
 
-	// ƒXƒgƒbƒvƒrƒbƒg‚ª2bit‚Å‚È‚¯‚ê‚ÎAƒtƒŒ[ƒ~ƒ“ƒOƒGƒ‰[
+	// ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆãŒ2bitã§ãªã‘ã‚Œã°ã€ãƒ•ãƒ¬ãƒ¼ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (scc->GetStopBit(1) != 3) {
 #if defined(MOUSE_LOG)
-		LOG0(Log::Normal, "SCCƒXƒgƒbƒvƒrƒbƒgƒGƒ‰[");
+		LOG0(Log::Normal, "SCCã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆã‚¨ãƒ©ãƒ¼");
 #endif	// MOUSE_LOG
 		scc->FramingErr(1);
 		return FALSE;
 	}
 
-	// ƒpƒŠƒeƒB‚È‚µ‚Å‚È‚¯‚ê‚ÎAƒpƒŠƒeƒBƒGƒ‰[
+	// ãƒ‘ãƒªãƒ†ã‚£ãªã—ã§ãªã‘ã‚Œã°ã€ãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼
 	if (scc->GetParity(1) != 0) {
 #if defined(MOUSE_LOG)
-		LOG0(Log::Normal, "SCCƒpƒŠƒeƒBƒGƒ‰[");
+		LOG0(Log::Normal, "SCCãƒ‘ãƒªãƒ†ã‚£ã‚¨ãƒ©ãƒ¼");
 #endif	// MOUSE_LOG
 		scc->ParityErr(1);
 		return FALSE;
 	}
 
-	// SCC‚ÌóMƒoƒbƒtƒ@‚Éƒf[ƒ^‚ª‚ ‚é‚È‚ç‘—M‚µ‚È‚¢
+	// SCCã®å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã«ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ãªã‚‰é€ä¿¡ã—ãªã„
 	if (!scc->IsRxBufEmpty(1)) {
 #if defined(MOUSE_LOG)
-		LOG0(Log::Normal, "SCCóMƒoƒbƒtƒ@‚Éƒf[ƒ^‚ ‚è");
+		LOG0(Log::Normal, "SCCå—ä¿¡ãƒãƒƒãƒ•ã‚¡ã«ãƒ‡ãƒ¼ã‚¿ã‚ã‚Š");
 #endif	// MOUSE_LOG
 		return FALSE;
 	}
 
-	// ƒf[ƒ^‘—M(3ƒoƒCƒg)
+	// ãƒ‡ãƒ¼ã‚¿é€ä¿¡(3ãƒã‚¤ãƒˆ)
 #if defined(MOUSE_LOG)
-	LOG3(Log::Normal, "ƒf[ƒ^‘—o St:$%02X X:$%02X Y:$%02X", status, dx & 0xff, dy & 0xff);
+	LOG3(Log::Normal, "ãƒ‡ãƒ¼ã‚¿é€å‡º St:$%02X X:$%02X Y:$%02X", status, dx & 0xff, dy & 0xff);
 #endif	// MOUSE_LOG
 	scc->Send(1, status);
 	scc->Send(1, dx);
 	scc->Send(1, dy);
 
-	// ‘O‰ñƒf[ƒ^‚ğXV
+	// å‰å›ãƒ‡ãƒ¼ã‚¿ã‚’æ›´æ–°
 	mouse.px = mouse.x;
 	mouse.py = mouse.y;
 
@@ -326,7 +326,7 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 
 //---------------------------------------------------------------------------
 //
-//	MSCTRL§Œä
+//	MSCTRLåˆ¶å¾¡
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::MSCtrl(BOOL flag, int port)
@@ -338,44 +338,44 @@ void FASTCALL Mouse::MSCtrl(BOOL flag, int port)
 	LOG2(Log::Normal, "PORT=%d MSCTRL=%d", port, flag);
 #endif	// MOUSE_LOG
 
-	// ƒ|[ƒg‚ªˆê’v‚µ‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ãƒãƒ¼ãƒˆãŒä¸€è‡´ã—ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (port != mouse.port) {
 		return;
 	}
 
-	// 'H'‚©‚ç'L'‚Ö‚Ì—§‰º‚è‚ÅƒCƒxƒ“ƒg”­¶
+	// 'H'ã‹ã‚‰'L'ã¸ã®ç«‹ä¸‹ã‚Šã§ã‚¤ãƒ™ãƒ³ãƒˆç™ºç”Ÿ
 	if (flag) {
 		mouse.msctrl = TRUE;
 		return;
 	}
 
-	// ‘O‰ñ'H'‚©ƒ`ƒFƒbƒN
+	// å‰å›'H'ã‹ãƒã‚§ãƒƒã‚¯
 	if (!mouse.msctrl) {
 		return;
 	}
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	mouse.msctrl = FALSE;
 
-	// ƒCƒxƒ“ƒg’†‚È‚ç–³‹
+	// ã‚¤ãƒ™ãƒ³ãƒˆä¸­ãªã‚‰ç„¡è¦–
 	if (event.GetTime() != 0) {
 		return;
 	}
 
-	// ƒCƒxƒ“ƒg”­¶(725us)
+	// ã‚¤ãƒ™ãƒ³ãƒˆç™ºç”Ÿ(725us)
 	event.SetTime(725 * 2);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ}ƒEƒXƒf[ƒ^İ’è
+//	ãƒã‚¦ã‚¹ãƒ‡ãƒ¼ã‚¿è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::SetMouse(int x, int y, BOOL left, BOOL right)
 {
 	ASSERT(this);
 
-	// ƒf[ƒ^‹L‰¯
+	// ãƒ‡ãƒ¼ã‚¿è¨˜æ†¶
 	mouse.x = x;
 	mouse.y = y;
 	if (mouse.rev) {
@@ -387,7 +387,7 @@ void FASTCALL Mouse::SetMouse(int x, int y, BOOL left, BOOL right)
 		mouse.right = right;
 	}
 
-	// ƒŠƒZƒbƒgƒtƒ‰ƒO‚ª‚ ‚ê‚ÎÀ•W‚ğƒŠƒZƒbƒg
+	// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°ãŒã‚ã‚Œã°åº§æ¨™ã‚’ãƒªã‚»ãƒƒãƒˆ
 	if (mouse.reset) {
 		mouse.reset = FALSE;
 		mouse.px = x;
@@ -397,7 +397,7 @@ void FASTCALL Mouse::SetMouse(int x, int y, BOOL left, BOOL right)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ}ƒEƒXƒf[ƒ^ƒŠƒZƒbƒg
+//	ãƒã‚¦ã‚¹ãƒ‡ãƒ¼ã‚¿ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Mouse::ResetMouse()

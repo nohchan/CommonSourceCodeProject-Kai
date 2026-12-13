@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ PPI(i8255A) ]
 //
 //---------------------------------------------------------------------------
@@ -20,476 +20,476 @@
 class PPI : public MemDevice
 {
 public:
-	// ’è”’è‹`
+	// å®šæ•°å®šç¾©
 	enum {
-		PortMax = 2,					// ƒ|[ƒgÅ‘å”
-		AxisMax = 4,					// ²Å‘å”
-		ButtonMax = 8					// ƒ{ƒ^ƒ“Å‘å”
+		PortMax = 2,					// ãƒãƒ¼ãƒˆæœ€å¤§æ•°
+		AxisMax = 4,					// è»¸æœ€å¤§æ•°
+		ButtonMax = 8					// ãƒœã‚¿ãƒ³æœ€å¤§æ•°
 	};
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒf[ƒ^’è‹`
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD axis[AxisMax];				// ²î•ñ
-		BOOL button[ButtonMax];				// ƒ{ƒ^ƒ“î•ñ
+		DWORD axis[AxisMax];				// è»¸æƒ…å ±
+		BOOL button[ButtonMax];				// ãƒœã‚¿ãƒ³æƒ…å ±
 	} joyinfo_t;
 
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD portc;					// ƒ|[ƒgC
-		int type[PortMax];				// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒ^ƒCƒv
-		DWORD ctl[PortMax];				// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒRƒ“ƒgƒ[ƒ‹
-		joyinfo_t info[PortMax];		// ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñ
+		DWORD portc;					// ãƒãƒ¼ãƒˆC
+		int type[PortMax];				// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚¿ã‚¤ãƒ—
+		DWORD ctl[PortMax];				// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
+		joyinfo_t info[PortMax];		// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±
 	} ppi_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	PPI(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 #if defined(_DEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// _DEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetPPI(ppi_t *buffer);
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	void FASTCALL SetJoyInfo(int port, const joyinfo_t *info);
-										// ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñİ’è
+										// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±è¨­å®š
 	const joyinfo_t* FASTCALL GetJoyInfo(int port) const;
-										// ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñæ“¾
+										// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±å–å¾—
 	JoyDevice* FASTCALL CreateJoy(int port, int type);
-										// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒXì¬
+										// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹ä½œæˆ
 
 private:
 	void FASTCALL SetPortC(DWORD data);
-										// ƒ|[ƒgCƒZƒbƒg
+										// ãƒãƒ¼ãƒˆCã‚»ãƒƒãƒˆ
 	ADPCM *adpcm;
 										// ADPCM
 	JoyDevice *joy[PortMax];
-										// ƒWƒ‡ƒCƒXƒeƒBƒbƒN
+										// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯
 	ppi_t ppi;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹
 //
 //===========================================================================
 class JoyDevice
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	JoyDevice(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~JoyDevice();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DWORD FASTCALL GetID() const		{ return id; }
-										// IDæ“¾
+										// IDå–å¾—
 	DWORD FASTCALL GetType() const		{ return type; }
-										// ƒ^ƒCƒvæ“¾
+										// ã‚¿ã‚¤ãƒ—å–å¾—
 	virtual void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	virtual BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	virtual BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
-	// ƒAƒNƒZƒX
+	// ã‚¢ã‚¯ã‚»ã‚¹
 	virtual DWORD FASTCALL ReadPort(DWORD ctl);
-										// ƒ|[ƒg“Ç‚İæ‚è
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š
 	virtual DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	virtual void FASTCALL Control(DWORD ctl);
-										// ƒRƒ“ƒgƒ[ƒ‹
+										// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 
-	// ƒLƒƒƒbƒVƒ…
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 	void FASTCALL Notify()				{ changed = TRUE; }
-										// eƒ|[ƒg•ÏX’Ê’m
+										// è¦ªãƒãƒ¼ãƒˆå¤‰æ›´é€šçŸ¥
 	virtual void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
-	// ƒvƒƒpƒeƒB
+	// ãƒ—ãƒ­ãƒ‘ãƒ†ã‚£
 	int FASTCALL GetAxes() const		{ return axes; }
-										// ²”æ“¾
+										// è»¸æ•°å–å¾—
 	const char* FASTCALL GetAxisDesc(int axis) const;
-										// ²•\¦æ“¾
+										// è»¸è¡¨ç¤ºå–å¾—
 	int FASTCALL GetButtons() const		{ return buttons; }
-										// ƒ{ƒ^ƒ“”æ“¾
+										// ãƒœã‚¿ãƒ³æ•°å–å¾—
 	const char* FASTCALL GetButtonDesc(int button) const;
-										// ƒ{ƒ^ƒ“•\¦æ“¾
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºå–å¾—
 	BOOL FASTCALL IsAnalog() const		{ return analog; }
-										// ƒAƒiƒƒOEƒfƒWƒ^ƒ‹æ“¾
+										// ã‚¢ãƒŠãƒ­ã‚°ãƒ»ãƒ‡ã‚¸ã‚¿ãƒ«å–å¾—
 	int FASTCALL GetDatas() const		{ return datas; }
-										// ƒf[ƒ^”æ“¾
+										// ãƒ‡ãƒ¼ã‚¿æ•°å–å¾—
 
 protected:
 	DWORD type;
-										// ƒ^ƒCƒv
+										// ã‚¿ã‚¤ãƒ—
 	DWORD id;
 										// ID
 	PPI *ppi;
 										// PPI
 	int port;
-										// ƒ|[ƒg”Ô†
+										// ãƒãƒ¼ãƒˆç•ªå·
 	int axes;
-										// ²”
+										// è»¸æ•°
 	const char **axis_desc;
-										// ²•\¦
+										// è»¸è¡¨ç¤º
 	int buttons;
-										// ƒ{ƒ^ƒ“”
+										// ãƒœã‚¿ãƒ³æ•°
 	const char **button_desc;
-										// ƒ{ƒ^ƒ“•\¦
+										// ãƒœã‚¿ãƒ³è¡¨ç¤º
 	BOOL analog;
-										// í•Ê(ƒAƒiƒƒOEƒfƒWƒ^ƒ‹)
+										// ç¨®åˆ¥(ã‚¢ãƒŠãƒ­ã‚°ãƒ»ãƒ‡ã‚¸ã‚¿ãƒ«)
 	DWORD *data;
-										// ƒf[ƒ^À‘Ì
+										// ãƒ‡ãƒ¼ã‚¿å®Ÿä½“
 	int datas;
-										// ƒf[ƒ^”
+										// ãƒ‡ãƒ¼ã‚¿æ•°
 	BOOL changed;
-										// ƒWƒ‡ƒCƒXƒeƒBƒbƒN•ÏX’Ê’m
+										// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯å¤‰æ›´é€šçŸ¥
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ATARI•W€)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ATARIæ¨™æº–)
 //
 //===========================================================================
 class JoyAtari : public JoyDevice
 {
 public:
 	JoyAtari(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ATARI•W€+START/SELECT)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ATARIæ¨™æº–+START/SELECT)
 //
 //===========================================================================
 class JoyASS : public JoyDevice
 {
 public:
 	JoyASS(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒTƒCƒo[ƒXƒeƒBƒbƒNEƒAƒiƒƒO)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ»ã‚¢ãƒŠãƒ­ã‚°)
 //
 //===========================================================================
 class JoyCyberA : public JoyDevice
 {
 public:
 	JoyCyberA(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	DWORD FASTCALL ReadPort(DWORD ctl);
-										// ƒ|[ƒg“Ç‚İæ‚è
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL Control(DWORD ctl);
-										// ƒRƒ“ƒgƒ[ƒ‹
+										// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
 private:
 	DWORD seq;
-										// ƒV[ƒPƒ“ƒX
+										// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹
 	DWORD ctrl;
-										// ‘O‰ñ‚ÌƒRƒ“ƒgƒ[ƒ‹(0 or 1)
+										// å‰å›ã®ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«(0 or 1)
 	DWORD hus;
-										// ”»’è—pŠÔ
+										// åˆ¤å®šç”¨æ™‚é–“
 	Scheduler *scheduler;
-										// ƒXƒPƒWƒ…[ƒ‰
+										// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒTƒCƒo[ƒXƒeƒBƒbƒNEƒfƒWƒ^ƒ‹)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ»ãƒ‡ã‚¸ã‚¿ãƒ«)
 //
 //===========================================================================
 class JoyCyberD : public JoyDevice
 {
 public:
 	JoyCyberD(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(MD3ƒ{ƒ^ƒ“)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(MD3ãƒœã‚¿ãƒ³)
 //
 //===========================================================================
 class JoyMd3 : public JoyDevice
 {
 public:
 	JoyMd3(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(MD6ƒ{ƒ^ƒ“)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(MD6ãƒœã‚¿ãƒ³)
 //
 //===========================================================================
 class JoyMd6 : public JoyDevice
 {
 public:
 	JoyMd6(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL Control(DWORD ctl);
-										// ƒRƒ“ƒgƒ[ƒ‹
+										// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 
 private:
 	DWORD seq;
-										// ƒV[ƒPƒ“ƒX
+										// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹
 	DWORD ctrl;
-										// ‘O‰ñ‚ÌƒRƒ“ƒgƒ[ƒ‹(0 or 1)
+										// å‰å›ã®ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«(0 or 1)
 	DWORD hus;
-										// ”»’è—pŠÔ
+										// åˆ¤å®šç”¨æ™‚é–“
 	Scheduler *scheduler;
-										// ƒXƒPƒWƒ…[ƒ‰
+										// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(CPSF-SFC)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(CPSF-SFC)
 //
 //===========================================================================
 class JoyCpsf : public JoyDevice
 {
 public:
 	JoyCpsf(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(CPSF-MD)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(CPSF-MD)
 //
 //===========================================================================
 class JoyCpsfMd : public JoyDevice
 {
 public:
 	JoyCpsfMd(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒ}ƒWƒJƒ‹ƒpƒbƒh)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ãƒã‚¸ã‚«ãƒ«ãƒ‘ãƒƒãƒ‰)
 //
 //===========================================================================
 class JoyMagical : public JoyDevice
 {
 public:
 	JoyMagical(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(XPD-1LR)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(XPD-1LR)
 //
 //===========================================================================
 class JoyLR : public JoyDevice
 {
 public:
 	JoyLR(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* AxisDescTable[];
-										// ²•\¦ƒe[ƒuƒ‹
+										// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒpƒbƒNƒ‰ƒ“ƒhê—pƒpƒbƒh)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ãƒ‘ãƒƒã‚¯ãƒ©ãƒ³ãƒ‰å°‚ç”¨ãƒ‘ãƒƒãƒ‰)
 //
 //===========================================================================
 class JoyPacl : public JoyDevice
 {
 public:
 	JoyPacl(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(BM68ê—pƒRƒ“ƒgƒ[ƒ‰)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(BM68å°‚ç”¨ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©)
 //
 //===========================================================================
 class JoyBM : public JoyDevice
 {
 public:
 	JoyBM(PPI *parent, int no);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 
 protected:
 	DWORD FASTCALL ReadOnly(DWORD ctl) const;
-										// ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+										// ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 	void FASTCALL MakeData();
-										// ƒf[ƒ^ì¬
+										// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 
 private:
 	static const char* ButtonDescTable[];
-										// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+										// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 };
 
 #endif	// ppi_h

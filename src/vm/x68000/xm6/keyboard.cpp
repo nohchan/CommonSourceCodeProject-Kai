@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒL[ƒ{[ƒh ]
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ ]
 //
 //---------------------------------------------------------------------------
 
@@ -20,23 +20,23 @@
 
 //===========================================================================
 //
-//	ƒL[ƒ{[ƒh
+//	ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰
 //
 //===========================================================================
 //#define KEYBOARD_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Keyboard::Keyboard(VM *p) : Device(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('K', 'E', 'Y', 'B');
 	dev.desc = "Keyboard";
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	sync = NULL;
 	mfp = NULL;
 	mouse = NULL;
@@ -44,7 +44,7 @@ Keyboard::Keyboard(VM *p) : Device(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Keyboard::Init()
@@ -54,34 +54,34 @@ BOOL FASTCALL Keyboard::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!Device::Init()) {
 		return FALSE;
 	}
 
-	// Syncì¬
+	// Syncä½œæˆ
 	sync = new Sync;
 
-	// MFPæ“¾
+	// MFPå–å¾—
 	mfp = (MFP*)vm->SearchDevice(MAKEID('M', 'F', 'P', ' '));
 	ASSERT(mfp);
 
-	// ƒXƒPƒWƒ…[ƒ‰æ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å–å¾—
 	scheduler = (Scheduler*)vm->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// ƒ}ƒEƒXæ“¾
+	// ãƒã‚¦ã‚¹å–å¾—
 	mouse = (Mouse*)vm->SearchDevice(MAKEID('M', 'O', 'U', 'S'));
 	ASSERT(mouse);
 
-	// ƒCƒxƒ“ƒg’Ç‰Á
+	// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 	event.SetDevice(this);
 	event.SetDesc("Key Repeat");
 	event.SetUser(0);
 	event.SetTime(0);
 	scheduler->AddEvent(&event);
 
-	// ƒ[ƒN‰Šú‰»(ƒŠƒZƒbƒgM†‚Í‚È‚¢Bƒpƒ[ƒIƒ“ƒŠƒZƒbƒg‚Ì‚İ)
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–(ãƒªã‚»ãƒƒãƒˆä¿¡å·ã¯ãªã„ã€‚ãƒ‘ãƒ¯ãƒ¼ã‚ªãƒ³ãƒªã‚»ãƒƒãƒˆã®ã¿)
 	keyboard.connect = TRUE;
 	for (i=0; i<0x80; i++) {
 		keyboard.status[i] = FALSE;
@@ -99,7 +99,7 @@ BOOL FASTCALL Keyboard::Init()
 	keyboard.bright = 0;
 	keyboard.led = 0;
 
-	// TrueKey—pƒRƒ}ƒ“ƒhƒLƒ…[
+	// TrueKeyç”¨ã‚³ãƒãƒ³ãƒ‰ã‚­ãƒ¥ãƒ¼
 	sync->Lock();
 	keyboard.cmdnum = 0;
 	keyboard.cmdread = 0;
@@ -111,40 +111,40 @@ BOOL FASTCALL Keyboard::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::Cleanup()
 {
 	ASSERT(this);
 
-	// Syncíœ
+	// Syncå‰Šé™¤
 	if (sync) {
 		delete sync;
 		sync = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	Device::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒVƒXƒeƒ€ƒ|[ƒg‚ªƒŠƒZƒbƒg‚³‚ê‚é‚Ì‚ÅAsend_wait‚à‰ğœ‚³‚ê‚é
+	// ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆãŒãƒªã‚»ãƒƒãƒˆã•ã‚Œã‚‹ã®ã§ã€send_waitã‚‚è§£é™¤ã•ã‚Œã‚‹
 	keyboard.send_wait = FALSE;
 
-	// ƒRƒ}ƒ“ƒh‚ğ‘S‚ÄƒNƒŠƒA
+	// ã‚³ãƒãƒ³ãƒ‰ã‚’å…¨ã¦ã‚¯ãƒªã‚¢
 	ClrCommand();
 
-	// 0xff‚ğ‘—M
+	// 0xffã‚’é€ä¿¡
 	if (keyboard.send_en && !keyboard.send_wait && keyboard.connect) {
 		mfp->KeyData(0xff);
 	}
@@ -152,7 +152,7 @@ void FASTCALL Keyboard::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Keyboard::Save(Fileio *fio, int ver)
@@ -162,20 +162,20 @@ BOOL FASTCALL Keyboard::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(keyboard_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒZ[ƒu
+	// æœ¬ä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&keyboard, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -185,7 +185,7 @@ BOOL FASTCALL Keyboard::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Keyboard::Load(Fileio *fio, int ver)
@@ -195,9 +195,9 @@ BOOL FASTCALL Keyboard::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -205,12 +205,12 @@ BOOL FASTCALL Keyboard::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&keyboard, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -220,21 +220,21 @@ BOOL FASTCALL Keyboard::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::ApplyCfg(const Config *config)
 {
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// Ú‘±
+	// æ¥ç¶š
 	Connect(config->kbd_connect);
 }
 
 //---------------------------------------------------------------------------
 //
-//	Ú‘±
+//	æ¥ç¶š
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::Connect(BOOL connect)
@@ -243,31 +243,31 @@ void FASTCALL Keyboard::Connect(BOOL connect)
 
 	ASSERT(this);
 
-	// ˆê’v‚µ‚Ä‚¢‚ê‚Î–â‘è‚È‚¢
+	// ä¸€è‡´ã—ã¦ã„ã‚Œã°å•é¡Œãªã„
 	if (keyboard.connect == connect) {
 		return;
 	}
 
 #if defined(KEYBOARD_LOG)
 	if (connect) {
-		LOG0(Log::Normal, "ƒL[ƒ{[ƒhÚ‘±");
+		LOG0(Log::Normal, "ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰æ¥ç¶š");
 	}
 	else {
-		LOG0(Log::Normal, "ƒL[ƒ{[ƒhØ’f");
+		LOG0(Log::Normal, "ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰åˆ‡æ–­");
 	}
 #endif	// KEYBOARD_LOG
 
-	// Ú‘±ó‘Ô‚ğ•Û‘¶
+	// æ¥ç¶šçŠ¶æ…‹ã‚’ä¿å­˜
 	keyboard.connect = connect;
 
-	// ƒL[‚ğƒIƒt‚ÉAƒCƒxƒ“ƒg‚ğ~‚ß‚é
+	// ã‚­ãƒ¼ã‚’ã‚ªãƒ•ã«ã€ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ­¢ã‚ã‚‹
 	for (i=0; i<0x80; i++) {
 		keyboard.status[i] = FALSE;
 	}
 	keyboard.rep_code = 0;
 	event.SetTime(0);
 
-	// Ú‘±‚µ‚Ä‚¢‚ê‚ÎFF‚ğ‘—M
+	// æ¥ç¶šã—ã¦ã„ã‚Œã°FFã‚’é€ä¿¡
 	if (keyboard.connect) {
 		mfp->KeyData(0xff);
 	}
@@ -275,7 +275,7 @@ void FASTCALL Keyboard::Connect(BOOL connect)
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::GetKeyboard(keyboard_t *buffer) const
@@ -283,13 +283,13 @@ void FASTCALL Keyboard::GetKeyboard(keyboard_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// ƒoƒbƒtƒ@‚ÖƒRƒs[
+	// ãƒãƒƒãƒ•ã‚¡ã¸ã‚³ãƒ”ãƒ¼
 	*buffer = keyboard;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Keyboard::Callback(Event *ev)
@@ -297,38 +297,38 @@ BOOL FASTCALL Keyboard::Callback(Event *ev)
 	ASSERT(this);
 	ASSERT(ev);
 
-	// ƒŠƒs[ƒgƒR[ƒh‚ª—LŒø‚Å‚È‚¯‚ê‚ÎA’†~
+	// ãƒªãƒ”ãƒ¼ãƒˆã‚³ãƒ¼ãƒ‰ãŒæœ‰åŠ¹ã§ãªã‘ã‚Œã°ã€ä¸­æ­¢
 	if (keyboard.rep_code == 0) {
 		ev->SetTime(0);
 		return FALSE;
 	}
 
-	// ƒL[ƒ{[ƒh‚ª”²‚©‚ê‚Ä‚¢‚ê‚ÎA’†~
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãŒæŠœã‹ã‚Œã¦ã„ã‚Œã°ã€ä¸­æ­¢
 	if (!keyboard.connect) {
 		ev->SetTime(0);
 		return FALSE;
 	}
 
-	// ƒŠƒs[ƒgƒJƒEƒ“ƒgƒAƒbƒv
+	// ãƒªãƒ”ãƒ¼ãƒˆã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	keyboard.rep_count++;
 
-	// ƒƒCƒN‚Ì‚İ”­s(ƒuƒŒ[ƒN‚Ío‚³‚È‚¢:maxim.x)
+	// ãƒ¡ã‚¤ã‚¯ã®ã¿ç™ºè¡Œ(ãƒ–ãƒ¬ãƒ¼ã‚¯ã¯å‡ºã•ãªã„:maxim.x)
 	if (keyboard.send_en && !keyboard.send_wait) {
 #if defined(KEYBOARD_LOG)
-		LOG2(Log::Normal, "ƒŠƒs[ƒg$%02X (%d‰ñ–Ú)", keyboard.rep_code, keyboard.rep_count);
+		LOG2(Log::Normal, "ãƒªãƒ”ãƒ¼ãƒˆ$%02X (%då›ç›®)", keyboard.rep_code, keyboard.rep_count);
 #endif	// KEYBOARD_LOG
 
 		mfp->KeyData(keyboard.rep_code);
 	}
 
-	// Ÿ‚ÌƒCƒxƒ“ƒgŠÔ‚ğİ’è
+	// æ¬¡ã®ã‚¤ãƒ™ãƒ³ãƒˆæ™‚é–“ã‚’è¨­å®š
 	ev->SetTime(keyboard.rep_next);
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒCƒN
+//	ãƒ¡ã‚¤ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::MakeKey(DWORD code)
@@ -336,29 +336,29 @@ void FASTCALL Keyboard::MakeKey(DWORD code)
 	ASSERT(this);
 	ASSERT((code >= 0x01) && (code <= 0x73));
 
-	// ƒL[ƒ{[ƒh‚ª”²‚©‚ê‚Ä‚¢‚ê‚Î“Í‚©‚È‚¢
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãŒæŠœã‹ã‚Œã¦ã„ã‚Œã°å±Šã‹ãªã„
 	if (!keyboard.connect) {
 		return;
 	}
 
-	// Šù‚ÉƒƒCƒN‚È‚çA‰½‚à‚µ‚È‚¢
+	// æ—¢ã«ãƒ¡ã‚¤ã‚¯ãªã‚‰ã€ä½•ã‚‚ã—ãªã„
 	if (keyboard.status[code]) {
 		return;
 	}
 
 #if defined(KEYBOARD_LOG)
-	LOG1(Log::Normal, "ƒƒCƒN $%02X", code);
+	LOG1(Log::Normal, "ãƒ¡ã‚¤ã‚¯ $%02X", code);
 #endif	// KEYBOARD_LOG
 
-	// ƒXƒe[ƒ^ƒXİ’è
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹è¨­å®š
 	keyboard.status[code] = TRUE;
 
-	// ƒŠƒs[ƒg‚ğŠJn
+	// ãƒªãƒ”ãƒ¼ãƒˆã‚’é–‹å§‹
 	keyboard.rep_code = code;
 	keyboard.rep_count = 0;
 	event.SetTime(keyboard.rep_start);
 
-	// MFP‚ÖMakeƒf[ƒ^‘—M
+	// MFPã¸Makeãƒ‡ãƒ¼ã‚¿é€ä¿¡
 	if (keyboard.send_en && !keyboard.send_wait) {
 		mfp->KeyData(keyboard.rep_code);
 	}
@@ -366,7 +366,7 @@ void FASTCALL Keyboard::MakeKey(DWORD code)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒN
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::BreakKey(DWORD code)
@@ -374,30 +374,30 @@ void FASTCALL Keyboard::BreakKey(DWORD code)
 	ASSERT(this);
 	ASSERT((code >= 0x01) && (code <= 0x73));
 
-	// ƒL[ƒ{[ƒh‚ª”²‚©‚ê‚Ä‚¢‚ê‚Î“Í‚©‚È‚¢
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãŒæŠœã‹ã‚Œã¦ã„ã‚Œã°å±Šã‹ãªã„
 	if (!keyboard.connect) {
 		return;
 	}
 
-	// ƒƒCƒNó‘Ô‚Å‚ ‚é‚±‚Æ‚ª•K—vBŠù‚ÉƒuƒŒ[ƒN‚È‚ç‰½‚à‚µ‚È‚¢
+	// ãƒ¡ã‚¤ã‚¯çŠ¶æ…‹ã§ã‚ã‚‹ã“ã¨ãŒå¿…è¦ã€‚æ—¢ã«ãƒ–ãƒ¬ãƒ¼ã‚¯ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (!keyboard.status[code]) {
 		return;
 	}
 
 #if defined(KEYBOARD_LOG)
-	LOG1(Log::Normal, "ƒuƒŒ[ƒN $%02X", code);
+	LOG1(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯ $%02X", code);
 #endif	// KEYBOARD_LOG
 
-	// ƒXƒe[ƒ^ƒXİ’è
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹è¨­å®š
 	keyboard.status[code] = FALSE;
 
-	// ƒŠƒs[ƒg’†‚ÌƒL[‚È‚çAƒŠƒs[ƒgæ‚è‰º‚°
+	// ãƒªãƒ”ãƒ¼ãƒˆä¸­ã®ã‚­ãƒ¼ãªã‚‰ã€ãƒªãƒ”ãƒ¼ãƒˆå–ã‚Šä¸‹ã’
 	if (keyboard.rep_code == (DWORD)code) {
 		keyboard.rep_code = 0;
 		event.SetTime(0);
 	}
 
-	// MFP‚Öƒf[ƒ^‘—M
+	// MFPã¸ãƒ‡ãƒ¼ã‚¿é€ä¿¡
 	code |= 0x80;
 	if (keyboard.send_en && !keyboard.send_wait) {
 		mfp->KeyData(code);
@@ -406,7 +406,7 @@ void FASTCALL Keyboard::BreakKey(DWORD code)
 
 //---------------------------------------------------------------------------
 //
-//	ƒL[ƒf[ƒ^‘—MƒEƒFƒCƒg
+//	ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€ä¿¡ã‚¦ã‚§ã‚¤ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::SendWait(BOOL flag)
@@ -418,7 +418,7 @@ void FASTCALL Keyboard::SendWait(BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒh
+//	ã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 void FASTCALL Keyboard::Command(DWORD data)
@@ -426,13 +426,13 @@ void FASTCALL Keyboard::Command(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ƒLƒ…[ƒ`ƒFƒbƒN
+	// ã‚­ãƒ¥ãƒ¼ãƒã‚§ãƒƒã‚¯
 	ASSERT(sync);
 	ASSERT(keyboard.cmdnum <= 0x10);
 	ASSERT(keyboard.cmdread < 0x10);
 	ASSERT(keyboard.cmdwrite < 0x10);
 
-	// ƒLƒ…[‚Ö’Ç‰Á(Sync‚ğs‚¤)
+	// ã‚­ãƒ¥ãƒ¼ã¸è¿½åŠ (Syncã‚’è¡Œã†)
 	sync->Lock();
 	keyboard.cmdbuf[keyboard.cmdwrite] = data;
 	keyboard.cmdwrite = (keyboard.cmdwrite + 1) & 0x0f;
@@ -444,27 +444,27 @@ void FASTCALL Keyboard::Command(DWORD data)
 	}
 	sync->Unlock();
 
-	// ƒL[ƒ{[ƒh‚ª”²‚©‚ê‚Ä‚¢‚ê‚Î“Í‚©‚È‚¢
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãŒæŠœã‹ã‚Œã¦ã„ã‚Œã°å±Šã‹ãªã„
 	if (!keyboard.connect) {
 		return;
 	}
 
 #if defined(KEYBOARD_LOG)
-	LOG1(Log::Normal, "ƒRƒ}ƒ“ƒh‘—o $%02X", data);
+	LOG1(Log::Normal, "ã‚³ãƒãƒ³ãƒ‰é€å‡º $%02X", data);
 #endif	// KEYBOARD_LOG
 
-	// ƒfƒBƒXƒvƒŒƒC§Œä
+	// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤åˆ¶å¾¡
 	if (data < 0x40) {
 		return;
 	}
 
-	// ƒL[LED
+	// ã‚­ãƒ¼LED
 	if (data >= 0x80) {
 		keyboard.led = ~data;
 		return;
 	}
 
-	// ƒL[ƒŠƒs[ƒgŠJn
+	// ã‚­ãƒ¼ãƒªãƒ”ãƒ¼ãƒˆé–‹å§‹
 	if ((data & 0xf0) == 0x60) {
 		keyboard.rep_start = data & 0x0f;
 		keyboard.rep_start *= 100 * 1000 * 2;
@@ -472,7 +472,7 @@ void FASTCALL Keyboard::Command(DWORD data)
 		return;
 	}
 
-	// ƒL[ƒŠƒs[ƒgŒp‘±
+	// ã‚­ãƒ¼ãƒªãƒ”ãƒ¼ãƒˆç¶™ç¶š
 	if ((data & 0xf0) == 0x70) {
 		keyboard.rep_next = data & 0x0f;
 		keyboard.rep_next *= (data & 0x0f);
@@ -484,7 +484,7 @@ void FASTCALL Keyboard::Command(DWORD data)
 	if ((data & 0xf0) == 0x40) {
 		data &= 0x0f;
 		if (data < 0x08) {
-			// MSCTRL§Œä
+			// MSCTRLåˆ¶å¾¡
 			keyboard.msctrl = data & 0x01;
 			if (keyboard.msctrl) {
 				mouse->MSCtrl(TRUE, 2);
@@ -495,7 +495,7 @@ void FASTCALL Keyboard::Command(DWORD data)
 			return;
 		}
 		else {
-			// ƒL[ƒf[ƒ^‘—o‹–‰ÂE‹Ö~
+			// ã‚­ãƒ¼ãƒ‡ãƒ¼ã‚¿é€å‡ºè¨±å¯ãƒ»ç¦æ­¢
 			if (data & 0x01) {
 				keyboard.send_en = TRUE;
 			}
@@ -506,11 +506,11 @@ void FASTCALL Keyboard::Command(DWORD data)
 		}
 	}
 
-	// Œã‚Í0x50‘ä
+	// å¾Œã¯0x50å°
 	data &= 0x0f;
 
 	switch (data >> 2) {
-		// ƒfƒBƒXƒvƒŒƒC§ŒäƒL[ƒ‚[ƒhØ‚è‘Ö‚¦
+		// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤åˆ¶å¾¡ã‚­ãƒ¼ãƒ¢ãƒ¼ãƒ‰åˆ‡ã‚Šæ›¿ãˆ
 		case 0:
 			if (data & 0x01) {
 				keyboard.tv_mode = TRUE;
@@ -520,12 +520,12 @@ void FASTCALL Keyboard::Command(DWORD data)
 			}
 			return;
 
-		// ƒL[LED–¾‚é‚³
+		// ã‚­ãƒ¼LEDæ˜ã‚‹ã•
 		case 1:
 			keyboard.bright = data & 0x03;
 			return;
 
-		// ƒeƒŒƒrƒRƒ“ƒgƒ[ƒ‹—LŒøE–³Œø
+		// ãƒ†ãƒ¬ãƒ“ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«æœ‰åŠ¹ãƒ»ç„¡åŠ¹
 		case 2:
 			if (data & 0x01) {
 				keyboard.tv_ctrl = TRUE;
@@ -535,7 +535,7 @@ void FASTCALL Keyboard::Command(DWORD data)
 			}
 			return;
 
-		// OPT2ƒRƒ“ƒgƒ[ƒ‹—LŒøE–³Œø
+		// OPT2ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«æœ‰åŠ¹ãƒ»ç„¡åŠ¹
 		case 3:
 			if (data & 0x01) {
 				keyboard.opt2_ctrl = TRUE;
@@ -546,13 +546,13 @@ void FASTCALL Keyboard::Command(DWORD data)
 			return;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	ASSERT(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒhæ“¾
+//	ã‚³ãƒãƒ³ãƒ‰å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL Keyboard::GetCommand(DWORD& data)
@@ -563,22 +563,22 @@ BOOL Keyboard::GetCommand(DWORD& data)
 	ASSERT(keyboard.cmdread < 0x10);
 	ASSERT(keyboard.cmdwrite < 0x10);
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‚ª‚È‚¯‚ê‚ÎFALSE
+	// ãƒ‡ãƒ¼ã‚¿ãŒãªã‘ã‚Œã°FALSE
 	if (keyboard.cmdnum == 0) {
 		sync->Unlock();
 		return FALSE;
 	}
 
-	// ƒf[ƒ^‚ğæ“¾
+	// ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—
 	data = keyboard.cmdbuf[keyboard.cmdread];
 	keyboard.cmdread = (keyboard.cmdread + 1) & 0x0f;
 	ASSERT(keyboard.cmdnum > 0);
 	keyboard.cmdnum--;
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 
 	return TRUE;
@@ -586,7 +586,7 @@ BOOL Keyboard::GetCommand(DWORD& data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒhƒNƒŠƒA
+//	ã‚³ãƒãƒ³ãƒ‰ã‚¯ãƒªã‚¢
 //
 //---------------------------------------------------------------------------
 void Keyboard::ClrCommand()
@@ -597,14 +597,14 @@ void Keyboard::ClrCommand()
 	ASSERT(keyboard.cmdread < 0x10);
 	ASSERT(keyboard.cmdwrite < 0x10);
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	keyboard.cmdnum = 0;
 	keyboard.cmdread = 0;
 	keyboard.cmdwrite = 0;
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }

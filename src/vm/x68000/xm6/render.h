@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001,2002 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒŒƒ“ƒ_ƒ‰ ]
+//	Copyright (C) 2001,2002 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ¬ãƒ³ãƒ€ãƒ© ]
 //
 //---------------------------------------------------------------------------
 
@@ -15,243 +15,243 @@
 
 //===========================================================================
 //
-//	ƒŒƒ“ƒ_ƒ‰
+//	ãƒ¬ãƒ³ãƒ€ãƒ©
 //
 //===========================================================================
 class Render : public Device
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		// ‘S‘Ì§Œä
-		BOOL act;						// ‡¬‚µ‚Ä‚¢‚é‚©
-		BOOL enable;					// ‡¬‹–‰Â
-		int count;						// ƒXƒPƒWƒ…[ƒ‰˜AŒgƒJƒEƒ“ƒ^
-		BOOL ready;						// •`‰æ€”õ‚Å‚«‚Ä‚¢‚é‚©
-		int first;						// –¢ˆ—ƒ‰ƒXƒ^
-		int last;						// •\Ž¦I—¹ƒ‰ƒXƒ^
+		// å…¨ä½“åˆ¶å¾¡
+		BOOL act;						// åˆæˆã—ã¦ã„ã‚‹ã‹
+		BOOL enable;					// åˆæˆè¨±å¯
+		int count;						// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©é€£æºã‚«ã‚¦ãƒ³ã‚¿
+		BOOL ready;						// æç”»æº–å‚™ã§ãã¦ã„ã‚‹ã‹
+		int first;						// æœªå‡¦ç†ãƒ©ã‚¹ã‚¿
+		int last;						// è¡¨ç¤ºçµ‚äº†ãƒ©ã‚¹ã‚¿
 
 		// CRTC
-		BOOL crtc;						// CRTC•ÏXƒtƒ‰ƒO
-		int width;						// X•ûŒüƒhƒbƒg”(256`)
-		int h_mul;						// X•ûŒü”{—¦(1,2)
-		int height;						// Y•ûŒüƒhƒbƒg”(256`)
-		int v_mul;						// Y•ûŒü”{—¦(0,1,2)
-		BOOL lowres;					// 15kHzƒtƒ‰ƒO
+		BOOL crtc;						// CRTCå¤‰æ›´ãƒ•ãƒ©ã‚°
+		int width;						// Xæ–¹å‘ãƒ‰ãƒƒãƒˆæ•°(256ï½ž)
+		int h_mul;						// Xæ–¹å‘å€çŽ‡(1,2)
+		int height;						// Yæ–¹å‘ãƒ‰ãƒƒãƒˆæ•°(256ï½ž)
+		int v_mul;						// Yæ–¹å‘å€çŽ‡(0,1,2)
+		BOOL lowres;					// 15kHzãƒ•ãƒ©ã‚°
 
 		// VC
-		BOOL vc;						// VC•ÏXƒtƒ‰ƒO
+		BOOL vc;						// VCå¤‰æ›´ãƒ•ãƒ©ã‚°
 
-		// ‡¬
-		BOOL mix[1024];					// ‡¬ƒtƒ‰ƒO(ƒ‰ƒCƒ“)
-		DWORD *mixbuf;					// ‡¬ƒoƒbƒtƒ@
-		DWORD *mixptr[8];				// ‡¬ƒ|ƒCƒ“ƒ^
-		DWORD mixshift[8];				// ‡¬ƒ|ƒCƒ“ƒ^‚ÌYƒVƒtƒg
-		DWORD *mixx[8];					// ‡¬ƒ|ƒCƒ“ƒ^‚ÌXƒXƒNƒ[ƒ‹ƒ|ƒCƒ“ƒ^
-		DWORD *mixy[8];					// ‡¬ƒ|ƒCƒ“ƒ^‚ÌYƒXƒNƒ[ƒ‹ƒ|ƒCƒ“ƒ^
-		DWORD mixand[8];				// ‡¬ƒ|ƒCƒ“ƒ^‚ÌƒXƒNƒ[ƒ‹AND’l
-		int mixmap[3];					// ‡¬ƒ}ƒbƒv
-		int mixtype;					// ‡¬ƒ^ƒCƒv
-		int mixpage;					// ‡¬ƒOƒ‰ƒtƒBƒbƒNƒy[ƒW”
-		int mixwidth;					// ‡¬ƒoƒbƒtƒ@•
-		int mixheight;					// ‡¬ƒoƒbƒtƒ@‚‚³
-		int mixlen;						// ‡¬Žžˆ—’·‚³(x•ûŒü)
+		// åˆæˆ
+		BOOL mix[1024];					// åˆæˆãƒ•ãƒ©ã‚°(ãƒ©ã‚¤ãƒ³)
+		DWORD *mixbuf;					// åˆæˆãƒãƒƒãƒ•ã‚¡
+		DWORD *mixptr[8];				// åˆæˆãƒã‚¤ãƒ³ã‚¿
+		DWORD mixshift[8];				// åˆæˆãƒã‚¤ãƒ³ã‚¿ã®Yã‚·ãƒ•ãƒˆ
+		DWORD *mixx[8];					// åˆæˆãƒã‚¤ãƒ³ã‚¿ã®Xã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒã‚¤ãƒ³ã‚¿
+		DWORD *mixy[8];					// åˆæˆãƒã‚¤ãƒ³ã‚¿ã®Yã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒã‚¤ãƒ³ã‚¿
+		DWORD mixand[8];				// åˆæˆãƒã‚¤ãƒ³ã‚¿ã®ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ANDå€¤
+		int mixmap[3];					// åˆæˆãƒžãƒƒãƒ—
+		int mixtype;					// åˆæˆã‚¿ã‚¤ãƒ—
+		int mixpage;					// åˆæˆã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒšãƒ¼ã‚¸æ•°
+		int mixwidth;					// åˆæˆãƒãƒƒãƒ•ã‚¡å¹…
+		int mixheight;					// åˆæˆãƒãƒƒãƒ•ã‚¡é«˜ã•
+		int mixlen;						// åˆæˆæ™‚å‡¦ç†é•·ã•(xæ–¹å‘)
 
-		// •`‰æ
-		BOOL draw[1024];				// •`‰æƒtƒ‰ƒO(ƒ‰ƒCƒ“)
-		BOOL *drawflag;					// •`‰æƒtƒ‰ƒO(16dot)
+		// æç”»
+		BOOL draw[1024];				// æç”»ãƒ•ãƒ©ã‚°(ãƒ©ã‚¤ãƒ³)
+		BOOL *drawflag;					// æç”»ãƒ•ãƒ©ã‚°(16dot)
 
-		// ƒRƒ“ƒgƒ‰ƒXƒg
-		BOOL contrast;					// ƒRƒ“ƒgƒ‰ƒXƒg•ÏXƒtƒ‰ƒO
-		int contlevel;					// ƒRƒ“ƒgƒ‰ƒXƒg
+		// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
+		BOOL contrast;					// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆå¤‰æ›´ãƒ•ãƒ©ã‚°
+		int contlevel;					// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
 
-		// ƒpƒŒƒbƒg
-		BOOL palette;					// ƒpƒŒƒbƒg•ÏXƒtƒ‰ƒO
-		BOOL palmod[0x200];				// ƒpƒŒƒbƒg•ÏXƒtƒ‰ƒO
-		DWORD *palbuf;					// ƒpƒŒƒbƒgƒoƒbƒtƒ@
-		DWORD *palptr;					// ƒpƒŒƒbƒgƒ|ƒCƒ“ƒ^
-		const WORD *palvc;				// ƒpƒŒƒbƒgVCƒ|ƒCƒ“ƒ^
-		DWORD paldata[0x200];			// ƒpƒŒƒbƒgƒf[ƒ^
-		BYTE pal64k[0x200];				// ƒpƒŒƒbƒgƒf[ƒ^•ÏŒ`
+		// ãƒ‘ãƒ¬ãƒƒãƒˆ
+		BOOL palette;					// ãƒ‘ãƒ¬ãƒƒãƒˆå¤‰æ›´ãƒ•ãƒ©ã‚°
+		BOOL palmod[0x200];				// ãƒ‘ãƒ¬ãƒƒãƒˆå¤‰æ›´ãƒ•ãƒ©ã‚°
+		DWORD *palbuf;					// ãƒ‘ãƒ¬ãƒƒãƒˆãƒãƒƒãƒ•ã‚¡
+		DWORD *palptr;					// ãƒ‘ãƒ¬ãƒƒãƒˆãƒã‚¤ãƒ³ã‚¿
+		const WORD *palvc;				// ãƒ‘ãƒ¬ãƒƒãƒˆVCãƒã‚¤ãƒ³ã‚¿
+		DWORD paldata[0x200];			// ãƒ‘ãƒ¬ãƒƒãƒˆãƒ‡ãƒ¼ã‚¿
+		BYTE pal64k[0x200];				// ãƒ‘ãƒ¬ãƒƒãƒˆãƒ‡ãƒ¼ã‚¿å¤‰å½¢
 
-		// ƒeƒLƒXƒgVRAM
-		BOOL texten;					// ƒeƒLƒXƒg•\Ž¦ƒtƒ‰ƒO
-		BOOL textpal[1024];				// ƒeƒLƒXƒgƒpƒŒƒbƒgƒtƒ‰ƒO
-		BOOL textmod[1024];				// ƒeƒLƒXƒgXVƒtƒ‰ƒO(ƒ‰ƒCƒ“)
-		BOOL *textflag;					// ƒeƒLƒXƒgXVƒtƒ‰ƒO(32dot)
-		BYTE *textbuf;					// ƒeƒLƒXƒgƒoƒbƒtƒ@(ƒpƒŒƒbƒg‘O)
-		DWORD *textout;					// ƒeƒLƒXƒgƒoƒbƒtƒ@(ƒpƒŒƒbƒgŒã)
-		const BYTE *texttv;				// ƒeƒLƒXƒgTVRAMƒ|ƒCƒ“ƒ^
-		DWORD textx;					// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹X
-		DWORD texty;					// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹Y
+		// ãƒ†ã‚­ã‚¹ãƒˆVRAM
+		BOOL texten;					// ãƒ†ã‚­ã‚¹ãƒˆè¡¨ç¤ºãƒ•ãƒ©ã‚°
+		BOOL textpal[1024];				// ãƒ†ã‚­ã‚¹ãƒˆãƒ‘ãƒ¬ãƒƒãƒˆãƒ•ãƒ©ã‚°
+		BOOL textmod[1024];				// ãƒ†ã‚­ã‚¹ãƒˆæ›´æ–°ãƒ•ãƒ©ã‚°(ãƒ©ã‚¤ãƒ³)
+		BOOL *textflag;					// ãƒ†ã‚­ã‚¹ãƒˆæ›´æ–°ãƒ•ãƒ©ã‚°(32dot)
+		BYTE *textbuf;					// ãƒ†ã‚­ã‚¹ãƒˆãƒãƒƒãƒ•ã‚¡(ãƒ‘ãƒ¬ãƒƒãƒˆå‰)
+		DWORD *textout;					// ãƒ†ã‚­ã‚¹ãƒˆãƒãƒƒãƒ•ã‚¡(ãƒ‘ãƒ¬ãƒƒãƒˆå¾Œ)
+		const BYTE *texttv;				// ãƒ†ã‚­ã‚¹ãƒˆTVRAMãƒã‚¤ãƒ³ã‚¿
+		DWORD textx;					// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
+		DWORD texty;					// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
 
-		// ƒOƒ‰ƒtƒBƒbƒNVRAM
-		int grptype;					// ƒOƒ‰ƒtƒBƒbƒNƒ^ƒCƒv(0`4)
-		BOOL grpen[4];					// ƒOƒ‰ƒtƒBƒbƒNƒuƒƒbƒN•\Ž¦ƒtƒ‰ƒO
-		BOOL grppal[2048];				// ƒOƒ‰ƒtƒBƒbƒNƒpƒŒƒbƒgƒtƒ‰ƒO
-		BOOL grpmod[2048];				// ƒOƒ‰ƒtƒBƒbƒNXVƒtƒ‰ƒO(ƒ‰ƒCƒ“)
-		BOOL *grpflag;					// ƒOƒ‰ƒtƒBƒbƒNXVƒtƒ‰ƒO(16dot)
-		DWORD *grpbuf[4];				// ƒOƒ‰ƒtƒBƒbƒNƒuƒƒbƒNƒoƒbƒtƒ@
-		const BYTE* grpgv;				// ƒOƒ‰ƒtƒBƒbƒNGVRAMƒ|ƒCƒ“ƒ^
-		DWORD grpx[4];					// ƒOƒ‰ƒtƒBƒbƒNƒuƒƒbƒNƒXƒNƒ[ƒ‹X
-		DWORD grpy[4];					// ƒOƒ‰ƒtƒBƒbƒNƒuƒƒbƒNƒXƒNƒ[ƒ‹Y
+		// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
+		int grptype;					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¿ã‚¤ãƒ—(0ï½ž4)
+		BOOL grpen[4];					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒ–ãƒ­ãƒƒã‚¯è¡¨ç¤ºãƒ•ãƒ©ã‚°
+		BOOL grppal[2048];				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒ‘ãƒ¬ãƒƒãƒˆãƒ•ãƒ©ã‚°
+		BOOL grpmod[2048];				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯æ›´æ–°ãƒ•ãƒ©ã‚°(ãƒ©ã‚¤ãƒ³)
+		BOOL *grpflag;					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯æ›´æ–°ãƒ•ãƒ©ã‚°(16dot)
+		DWORD *grpbuf[4];				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒ–ãƒ­ãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡
+		const BYTE* grpgv;				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯GVRAMãƒã‚¤ãƒ³ã‚¿
+		DWORD grpx[4];					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒ–ãƒ­ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
+		DWORD grpy[4];					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒ–ãƒ­ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
 
 		// PCG
-		BOOL pcgready[256 * 16];		// PCG€”õOKƒtƒ‰ƒO
-		DWORD pcguse[256 * 16];			// PCGŽg—p’†ƒJƒEƒ“ƒg
-		DWORD pcgpal[16];				// PCGƒpƒŒƒbƒgŽg—pƒJƒEƒ“ƒg
-		DWORD *pcgbuf;					// PCGƒoƒbƒtƒ@
-		const BYTE* sprmem;				// ƒXƒvƒ‰ƒCƒgƒƒ‚ƒŠ
+		BOOL pcgready[256 * 16];		// PCGæº–å‚™OKãƒ•ãƒ©ã‚°
+		DWORD pcguse[256 * 16];			// PCGä½¿ç”¨ä¸­ã‚«ã‚¦ãƒ³ãƒˆ
+		DWORD pcgpal[16];				// PCGãƒ‘ãƒ¬ãƒƒãƒˆä½¿ç”¨ã‚«ã‚¦ãƒ³ãƒˆ
+		DWORD *pcgbuf;					// PCGãƒãƒƒãƒ•ã‚¡
+		const BYTE* sprmem;				// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒ¡ãƒ¢ãƒª
 
-		// ƒXƒvƒ‰ƒCƒg
-		DWORD **spptr;					// ƒXƒvƒ‰ƒCƒgƒ|ƒCƒ“ƒ^ƒoƒbƒtƒ@
-		DWORD spreg[0x200];				// ƒXƒvƒ‰ƒCƒgƒŒƒWƒXƒ^•Û‘¶
-		BOOL spuse[128];				// ƒXƒvƒ‰ƒCƒgŽg—p’†ƒtƒ‰ƒO
+		// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ
+		DWORD **spptr;					// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒã‚¤ãƒ³ã‚¿ãƒãƒƒãƒ•ã‚¡
+		DWORD spreg[0x200];				// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿ä¿å­˜
+		BOOL spuse[128];				// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆä½¿ç”¨ä¸­ãƒ•ãƒ©ã‚°
 
 		// BG
-		DWORD bgreg[2][64 * 64];		// BGƒŒƒWƒXƒ^{•ÏXƒtƒ‰ƒO($10000)
-		BOOL bgall[2][64];				// BG•ÏXƒtƒ‰ƒO(ƒuƒƒbƒN’PˆÊ)
-		BOOL bgdisp[2];					// BG•\Ž¦ƒtƒ‰ƒO
-		BOOL bgarea[2];					// BG•\Ž¦ƒGƒŠƒA
-		BOOL bgsize;					// BG•\Ž¦ƒTƒCƒY(16dot=TRUE)
-		DWORD **bgptr[2];				// BGƒ|ƒCƒ“ƒ^+ƒf[ƒ^
-		BOOL bgmod[2][1024];			// BGXVƒtƒ‰ƒO
-		DWORD bgx[2];					// BGƒXƒNƒ[ƒ‹(X)
-		DWORD bgy[2];					// BGƒXƒNƒ[ƒ‹(Y)
+		DWORD bgreg[2][64 * 64];		// BGãƒ¬ã‚¸ã‚¹ã‚¿ï¼‹å¤‰æ›´ãƒ•ãƒ©ã‚°($10000)
+		BOOL bgall[2][64];				// BGå¤‰æ›´ãƒ•ãƒ©ã‚°(ãƒ–ãƒ­ãƒƒã‚¯å˜ä½)
+		BOOL bgdisp[2];					// BGè¡¨ç¤ºãƒ•ãƒ©ã‚°
+		BOOL bgarea[2];					// BGè¡¨ç¤ºã‚¨ãƒªã‚¢
+		BOOL bgsize;					// BGè¡¨ç¤ºã‚µã‚¤ã‚º(16dot=TRUE)
+		DWORD **bgptr[2];				// BGãƒã‚¤ãƒ³ã‚¿+ãƒ‡ãƒ¼ã‚¿
+		BOOL bgmod[2][1024];			// BGæ›´æ–°ãƒ•ãƒ©ã‚°
+		DWORD bgx[2];					// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«(X)
+		DWORD bgy[2];					// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«(Y)
 
-		// BG/ƒXƒvƒ‰ƒCƒg‡¬
-		BOOL bgspflag;					// BG/ƒXƒvƒ‰ƒCƒg•\Ž¦ƒtƒ‰ƒO
-		BOOL bgspdisp;					// BG/ƒXƒvƒ‰ƒCƒgCPU/Videoƒtƒ‰ƒO
-		BOOL bgspmod[512];				// BG/ƒXƒvƒ‰ƒCƒgXVƒtƒ‰ƒO
-		DWORD *bgspbuf;					// BG/ƒXƒvƒ‰ƒCƒgƒoƒbƒtƒ@
-		DWORD zero;						// ƒXƒNƒ[ƒ‹ƒ_ƒ~[(0)
+		// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆåˆæˆ
+		BOOL bgspflag;					// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆè¡¨ç¤ºãƒ•ãƒ©ã‚°
+		BOOL bgspdisp;					// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆCPU/Videoãƒ•ãƒ©ã‚°
+		BOOL bgspmod[512];				// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆæ›´æ–°ãƒ•ãƒ©ã‚°
+		DWORD *bgspbuf;					// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒãƒƒãƒ•ã‚¡
+		DWORD zero;						// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒ€ãƒŸãƒ¼(0)
 	} render_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Render(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ŠO•”API(ƒRƒ“ƒgƒ[ƒ‹)
+	// å¤–éƒ¨API(ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«)
 	void FASTCALL EnableAct(BOOL enable){ render.enable = enable; }
-										// ‡¬‹–‰Â
+										// åˆæˆè¨±å¯
 	BOOL FASTCALL IsActive() const		{ return render.act; }
-										// ƒAƒNƒeƒBƒu‚©
+										// ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‹
 	BOOL FASTCALL IsReady() const		{ return (BOOL)(render.count > 0); }
-										// •`‰æƒŒƒfƒBó‹µŽæ“¾
+										// æç”»ãƒ¬ãƒ‡ã‚£çŠ¶æ³å–å¾—
 	void FASTCALL Complete()			{ render.count = 0; }
-										// •`‰æŠ®—¹
+										// æç”»å®Œäº†
 	void FASTCALL StartFrame();
-										// ƒtƒŒ[ƒ€ŠJŽn(V-DISP)
+										// ãƒ•ãƒ¬ãƒ¼ãƒ é–‹å§‹(V-DISP)
 	void FASTCALL EndFrame();
-										// ƒtƒŒ[ƒ€I—¹(V-BLANK)
+										// ãƒ•ãƒ¬ãƒ¼ãƒ çµ‚äº†(V-BLANK)
 	void FASTCALL HSync(int raster)		{ render.last = raster; if (render.act) Process(); }
-										// …•½“¯Šú(raster‚Ü‚ÅI‚í‚è)
+										// æ°´å¹³åŒæœŸ(rasterã¾ã§çµ‚ã‚ã‚Š)
 	void FASTCALL SetMixBuf(DWORD *buf, int width, int height);
-										// ‡¬ƒoƒbƒtƒ@Žw’è
+										// åˆæˆãƒãƒƒãƒ•ã‚¡æŒ‡å®š
 	render_t* FASTCALL GetWorkAddr() 	{ return &render; }
-										// ƒ[ƒNƒAƒhƒŒƒXŽæ“¾
+										// ãƒ¯ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹å–å¾—
 
-	// ŠO•”API(‰æ–Ê)
+	// å¤–éƒ¨API(ç”»é¢)
 	void FASTCALL SetCRTC();
-										// CRTCƒZƒbƒg
+										// CRTCã‚»ãƒƒãƒˆ
 	void FASTCALL SetVC();
-										// VCƒZƒbƒg
+										// VCã‚»ãƒƒãƒˆ
 	void FASTCALL SetContrast(int cont);
-										// ƒRƒ“ƒgƒ‰ƒXƒgÝ’è
+										// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆè¨­å®š
 	int FASTCALL GetContrast() const;
-										// ƒRƒ“ƒgƒ‰ƒXƒgŽæ“¾
+										// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆå–å¾—
 	void FASTCALL SetPalette(int index);
-										// ƒpƒŒƒbƒgÝ’è
+										// ãƒ‘ãƒ¬ãƒƒãƒˆè¨­å®š
 	const DWORD* FASTCALL GetPalette() const;
-										// ƒpƒŒƒbƒgƒoƒbƒtƒ@Žæ“¾
+										// ãƒ‘ãƒ¬ãƒƒãƒˆãƒãƒƒãƒ•ã‚¡å–å¾—
 	void FASTCALL TextMem(DWORD addr);
-										// ƒeƒLƒXƒgVRAM•ÏX
+										// ãƒ†ã‚­ã‚¹ãƒˆVRAMå¤‰æ›´
 	void FASTCALL TextScrl(DWORD x, DWORD y);
-										// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹•ÏX
+										// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«å¤‰æ›´
 	void FASTCALL TextCopy(DWORD src, DWORD dst, DWORD plane);
-										// ƒ‰ƒXƒ^ƒRƒs[
+										// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼
 	void FASTCALL GrpMem(DWORD addr, DWORD block);
-										// ƒOƒ‰ƒtƒBƒbƒNVRAM•ÏX
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMå¤‰æ›´
 	void FASTCALL GrpAll(DWORD line, DWORD block);
-										// ƒOƒ‰ƒtƒBƒbƒNVRAM•ÏX
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMå¤‰æ›´
 	void FASTCALL GrpScrl(int block, DWORD x, DWORD y);
-										// ƒOƒ‰ƒtƒBƒbƒNƒXƒNƒ[ƒ‹•ÏX
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«å¤‰æ›´
 	void FASTCALL SpriteReg(DWORD addr, DWORD data);
-										// ƒXƒvƒ‰ƒCƒgƒŒƒWƒXƒ^•ÏX
+										// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿å¤‰æ›´
 	void FASTCALL BGScrl(int page, DWORD x, DWORD y);
-										// BGƒXƒNƒ[ƒ‹•ÏX
+										// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«å¤‰æ›´
 	void FASTCALL BGCtrl(int index, BOOL flag);
-										// BGƒRƒ“ƒgƒ[ƒ‹•ÏX
+										// BGã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«å¤‰æ›´
 	void FASTCALL BGMem(DWORD addr, WORD data);
-										// BG•ÏX
+										// BGå¤‰æ›´
 	void FASTCALL PCGMem(DWORD addr);
-										// PCG•ÏX
+										// PCGå¤‰æ›´
 
 	const DWORD* FASTCALL GetTextBuf() const;
-										// ƒeƒLƒXƒgƒoƒbƒtƒ@Žæ“¾
+										// ãƒ†ã‚­ã‚¹ãƒˆãƒãƒƒãƒ•ã‚¡å–å¾—
 	const DWORD* FASTCALL GetGrpBuf(int index) const;
-										// ƒOƒ‰ƒtƒBƒbƒNƒoƒbƒtƒ@Žæ“¾
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡å–å¾—
 	const DWORD* FASTCALL GetPCGBuf() const;
-										// PCGƒoƒbƒtƒ@Žæ“¾
+										// PCGãƒãƒƒãƒ•ã‚¡å–å¾—
 	const DWORD* FASTCALL GetBGSpBuf() const;
-										// BG/ƒXƒvƒ‰ƒCƒgƒoƒbƒtƒ@Žæ“¾
+										// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒãƒƒãƒ•ã‚¡å–å¾—
 	const DWORD* FASTCALL GetMixBuf() const;
-										// ‡¬ƒoƒbƒtƒ@Žæ“¾
+										// åˆæˆãƒãƒƒãƒ•ã‚¡å–å¾—
 
 private:
 	void FASTCALL Process();
-										// ƒŒƒ“ƒ_ƒŠƒ“ƒO
+										// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°
 	void FASTCALL Video();
-										// VCˆ—
+										// VCå‡¦ç†
 	void FASTCALL SetupGrp(int first);
-										// ƒOƒ‰ƒtƒBƒbƒNƒZƒbƒgƒAƒbƒv
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚»ãƒƒãƒˆã‚¢ãƒƒãƒ—
 	void FASTCALL Contrast();
-										// ƒRƒ“ƒgƒ‰ƒXƒgˆ—
+										// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆå‡¦ç†
 	void FASTCALL Palette();
-										// ƒpƒŒƒbƒgˆ—
+										// ãƒ‘ãƒ¬ãƒƒãƒˆå‡¦ç†
 	void FASTCALL MakePalette();
-										// ƒpƒŒƒbƒgì¬
+										// ãƒ‘ãƒ¬ãƒƒãƒˆä½œæˆ
 	DWORD FASTCALL ConvPalette(int color, int ratio);
-										// F•ÏŠ·
+										// è‰²å¤‰æ›
 	void FASTCALL Text(int raster);
-										// ƒeƒLƒXƒg
+										// ãƒ†ã‚­ã‚¹ãƒˆ
 	void FASTCALL Grp(int block, int raster);
-										// ƒOƒ‰ƒtƒBƒbƒN
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯
 	void FASTCALL SpriteReset();
-										// ƒXƒvƒ‰ƒCƒgƒŠƒZƒbƒg
+										// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL BGSprite(int raster);
-										// BG/ƒXƒvƒ‰ƒCƒg
+										// BG/ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ
 	void FASTCALL BG(int page, int raster, DWORD *buf);
 										// BG
 	void FASTCALL BGBlock(int page, int y);
-										// BG(‰¡ƒuƒƒbƒN)
+										// BG(æ¨ªãƒ–ãƒ­ãƒƒã‚¯)
 	void FASTCALL Mix(int offset);
-										// ‡¬
+										// åˆæˆ
 	void FASTCALL MixGrp(int y, DWORD *buf);
-										// ‡¬(ƒOƒ‰ƒtƒBƒbƒN)
+										// åˆæˆ(ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯)
 	CRTC *crtc;
 										// CRTC
 	VC *vc;
 										// VC
 	Sprite *sprite;
-										// ƒXƒvƒ‰ƒCƒg
+										// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ
 	render_t render;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	BOOL cmov;
-										// CMOVƒLƒƒƒbƒVƒ…
+										// CMOVã‚­ãƒ£ãƒƒã‚·ãƒ¥
 };
 
 #endif	// render_h

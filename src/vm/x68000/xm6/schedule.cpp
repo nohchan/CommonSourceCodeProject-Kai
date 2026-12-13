@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒXƒPƒWƒ…[ƒ‰ ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ© ]
 //
 //---------------------------------------------------------------------------
 
@@ -21,14 +21,14 @@
 
 //===========================================================================
 //
-//	ƒXƒPƒWƒ…[ƒ‰
+//	ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 //
 //===========================================================================
 //#define SCHEDULER_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgŒŸõEXV‚ğƒAƒZƒ“ƒuƒ‰‰»
+//	ã‚¤ãƒ™ãƒ³ãƒˆæ¤œç´¢ãƒ»æ›´æ–°ã‚’ã‚¢ã‚»ãƒ³ãƒ–ãƒ©åŒ–
 //
 //---------------------------------------------------------------------------
 #if defined(_MSC_VER) && defined(_M_IX86)
@@ -37,18 +37,18 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Scheduler::Scheduler(VM *p) : Device(p)
 {
 	int i;
 
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'C', 'H', 'E');
 	dev.desc = "Scheduler";
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgŒÂ•Ê
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå€‹åˆ¥
 	for (i=0; i<BreakMax; i++) {
 		breakp[i].use = FALSE;
 		breakp[i].addr = 0;
@@ -57,7 +57,7 @@ Scheduler::Scheduler(VM *p) : Device(p)
 		breakp[i].count = 0;
 	}
 
-	// ŠÔ
+	// æ™‚é–“
 	sch.total = 0;
 	sch.one = 0;
 	sch.sound = 0;
@@ -68,42 +68,42 @@ Scheduler::Scheduler(VM *p) : Device(p)
 	sch.cycle = 0;
 	sch.time = 0;
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒg
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆ
 	sch.brk = FALSE;
 	sch.check = FALSE;
 
-	// ƒCƒxƒ“ƒg
+	// ã‚¤ãƒ™ãƒ³ãƒˆ
 	sch.first = NULL;
 	sch.exec = FALSE;
 
-	// ƒfƒoƒCƒX
+	// ãƒ‡ãƒã‚¤ã‚¹
 	cpu = NULL;
 	dmac = NULL;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	dma_active = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Scheduler::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!Device::Init()) {
 		return FALSE;
 	}
 
-	// CPUæ“¾
+	// CPUå–å¾—
 	ASSERT(!cpu);
 	cpu = (CPU*)vm->SearchDevice(MAKEID('C', 'P', 'U', ' '));
 	ASSERT(cpu);
 
-	// DMACæ“¾
+	// DMACå–å¾—
 	ASSERT(!dmac);
 	dmac = (DMAC*)vm->SearchDevice(MAKEID('D', 'M', 'A', 'C'));
 	ASSERT(dmac);
@@ -113,7 +113,7 @@ BOOL FASTCALL Scheduler::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::Cleanup()
@@ -121,13 +121,13 @@ void FASTCALL Scheduler::Cleanup()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	Device::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::Reset()
@@ -135,30 +135,30 @@ void FASTCALL Scheduler::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ŠÔƒŠƒZƒbƒg(soundœ‚­)
+	// æ™‚é–“ãƒªã‚»ãƒƒãƒˆ(soundé™¤ã)
 	sch.total = 0;
 	sch.one = 0;
 
-	// CPUƒTƒCƒNƒ‹ƒŠƒZƒbƒg
+	// CPUã‚µã‚¤ã‚¯ãƒ«ãƒªã‚»ãƒƒãƒˆ
 	sch.cycle = 0;
 	sch.time = 0;
 
-	// ƒCƒxƒ“ƒgÀs’†‚Å‚È‚¢
+	// ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œä¸­ã§ãªã„
 	sch.exec = FALSE;
 
-	// DMAÀs‚È‚µ
+	// DMAå®Ÿè¡Œãªã—
 	dma_active = FALSE;
 
-	// CPU‘¬“xİ’è‚Í–ˆ‰ñs‚¤(INFO.RAM‘Îôƒ‹[ƒ`ƒ“‚Ì‚½‚ß)
+	// CPUé€Ÿåº¦è¨­å®šã¯æ¯å›è¡Œã†(INFO.RAMå¯¾ç­–ãƒ«ãƒ¼ãƒãƒ³ã®ãŸã‚)
 	ASSERT((sch.clock >= 0) && (sch.clock <= 5));
 	SetCPUSpeed(ClockTable[sch.clock]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Scheduler::Save(Fileio *fio, int /*ver*/)
@@ -169,36 +169,36 @@ BOOL FASTCALL Scheduler::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgƒTƒCƒY‚ğƒZ[ƒu
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(breakp);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgÀ‘Ì‚ğƒZ[ƒu
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(breakp, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒXƒPƒWƒ…[ƒ‰ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(scheduler_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// ƒXƒPƒWƒ…[ƒ‰À‘Ì‚ğƒZ[ƒu
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&sch, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒNƒ‹ƒe[ƒuƒ‹‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚¯ãƒ«ãƒ†ãƒ¼ãƒ–ãƒ«ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(CycleTable, sizeof(CycleTable))) {
 		return FALSE;
 	}
 
-	// dma_active‚ğƒZ[ƒu(version 2.01)
+	// dma_activeã‚’ã‚»ãƒ¼ãƒ–(version 2.01)
 	if (!fio->Write(&dma_active, sizeof(dma_active))) {
 		return FALSE;
 	}
@@ -208,7 +208,7 @@ BOOL FASTCALL Scheduler::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Scheduler::Load(Fileio *fio, int ver)
@@ -221,12 +221,12 @@ BOOL FASTCALL Scheduler::Load(Fileio *fio, int ver)
 	ASSERT(ver >= 0x200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒCƒxƒ“ƒgƒ|ƒCƒ“ƒ^‚ğ•Û
+	// ã‚¤ãƒ™ãƒ³ãƒˆãƒã‚¤ãƒ³ã‚¿ã‚’ä¿æŒ
 	first = sch.first;
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -234,12 +234,12 @@ BOOL FASTCALL Scheduler::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgÀ‘Ì‚ğƒ[ƒh
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(breakp, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒXƒPƒWƒ…[ƒ‰ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -247,20 +247,20 @@ BOOL FASTCALL Scheduler::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒXƒPƒWƒ…[ƒ‰À‘Ì‚ğƒ[ƒh
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sch, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒNƒ‹ƒe[ƒuƒ‹‚ğƒ[ƒh
+	// ã‚µã‚¤ã‚¯ãƒ«ãƒ†ãƒ¼ãƒ–ãƒ«ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(CycleTable, sizeof(CycleTable))) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒgƒ|ƒCƒ“ƒ^‚ğ•œ‹A
+	// ã‚¤ãƒ™ãƒ³ãƒˆãƒã‚¤ãƒ³ã‚¿ã‚’å¾©å¸°
 	sch.first = first;
 
-	// ƒo[ƒWƒ‡ƒ“2.01ˆÈã‚È‚çAdma_active‚ğƒ[ƒh
+	// ãƒãƒ¼ã‚¸ãƒ§ãƒ³2.01ä»¥ä¸Šãªã‚‰ã€dma_activeã‚’ãƒ­ãƒ¼ãƒ‰
 	if (ver >= 0x0201) {
 		if (!fio->Read(&dma_active, sizeof(dma_active))) {
 			return FALSE;
@@ -272,7 +272,7 @@ BOOL FASTCALL Scheduler::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::ApplyCfg(const Config *config)
@@ -281,11 +281,11 @@ void FASTCALL Scheduler::ApplyCfg(const Config *config)
 	ASSERT(config);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// ƒVƒXƒeƒ€ƒNƒƒbƒNİ’è‚ğ”äŠr
+	// ã‚·ã‚¹ãƒ†ãƒ ã‚¯ãƒ­ãƒƒã‚¯è¨­å®šã‚’æ¯”è¼ƒ
 	if (sch.clock != config->system_clock) {
-		// İ’è‚ªˆÙ‚È‚Á‚Ä‚¢‚é‚Ì‚ÅAƒTƒCƒNƒ‹ƒe[ƒuƒ‹Ä\’z
+		// è¨­å®šãŒç•°ãªã£ã¦ã„ã‚‹ã®ã§ã€ã‚µã‚¤ã‚¯ãƒ«ãƒ†ãƒ¼ãƒ–ãƒ«å†æ§‹ç¯‰
 		sch.clock = config->system_clock;
 		ASSERT((sch.clock >= 0) && (sch.clock <= 5));
 		SetCPUSpeed(ClockTable[sch.clock]);
@@ -295,7 +295,7 @@ void FASTCALL Scheduler::ApplyCfg(const Config *config)
 #if defined(_DEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::AssertDiag() const
@@ -311,7 +311,7 @@ void FASTCALL Scheduler::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::GetScheduler(scheduler_t *buffer) const
@@ -320,13 +320,13 @@ void FASTCALL Scheduler::GetScheduler(scheduler_t *buffer) const
 	ASSERT(buffer);
 	ASSERT_DIAG();
 
-	// “à•”ƒf[ƒ^‚ğƒRƒs[
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = sch;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Às
+//	å®Ÿè¡Œ
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Scheduler::Exec(DWORD hus)
@@ -339,53 +339,53 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 	ASSERT(hus > 0);
 	ASSERT_DIAG();
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒg–³‚µ‚Ìê‡
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆç„¡ã—ã®å ´åˆ
 	if (!sch.check) {
-		// Å’Z‚ÌƒCƒxƒ“ƒg‚ğ’T‚·
+		// æœ€çŸ­ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ¢ã™
 #if defined(SCHEDULER_ASM)
 		sch.one = GetMinEvent(hus);
 #else
 		sch.one = GetMinRemain(hus);
 #endif	// SCHEDULER_ASM
 
-		// sch.one + sch.time‚ÉŒ©‡‚¤ƒTƒCƒNƒ‹‚¾‚¯Šù‚ÉÀs‚µ‚Ä‚¢‚é‚©
+		// sch.one + sch.timeã«è¦‹åˆã†ã‚µã‚¤ã‚¯ãƒ«ã ã‘æ—¢ã«å®Ÿè¡Œã—ã¦ã„ã‚‹ã‹
 		ASSERT((sch.one + sch.time) < 0x1000);
 		cycle = CycleTable[sch.one + sch.time];
 		if (cycle > sch.cycle) {
 
-			// ¡‰ñÀs‚Å‚«‚éƒTƒCƒNƒ‹”‚ğ’T‚Á‚ÄAÀs
+			// ä»Šå›å®Ÿè¡Œã§ãã‚‹ã‚µã‚¤ã‚¯ãƒ«æ•°ã‚’æ¢ã£ã¦ã€å®Ÿè¡Œ
 			cycle -= sch.cycle;
 			if (!dma_active) {
-				// ’Êí
+				// é€šå¸¸
 				result = cpu->Exec(cycle);
 			}
 			else {
-				// DMACƒI[ƒgƒŠƒNƒGƒXƒg—LŒø
+				// DMACã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆæœ‰åŠ¹
 				dcycle = dmac->AutoDMA(cycle);
 				if (dcycle != 0) {
-					// ‚¿‚å‚Á‚ÆŒë·‚ªo‚éH
+					// ã¡ã‚‡ã£ã¨èª¤å·®ãŒå‡ºã‚‹ï¼Ÿ
 					result = cpu->Exec(dcycle);
 				}
 				else {
-					// ‚·‚×‚ÄDMA‚ÅÁ”ï
+					// ã™ã¹ã¦DMAã§æ¶ˆè²»
 					result = cycle;
 				}
 			}
 
-			// ³íI—¹‚©
+			// æ­£å¸¸çµ‚äº†ã‹
 			if (result < 0x80000000) {
-				// sch.time, sch.cycle‚ğXV
+				// sch.time, sch.cycleã‚’æ›´æ–°
 				sch.cycle += result;
 				sch.time += sch.one;
 
-				// ŠÔ‚ği‚ß‚é
+				// æ™‚é–“ã‚’é€²ã‚ã‚‹
 				ExecEvent(sch.one);
 
 				if (sch.time < 200) {
 					return sch.one;
 				}
 
-				// ŠÔSync
+				// æ™‚é–“Sync
 				while (sch.time >= 200) {
 					if ((DWORD)sch.cycle < sch.speed) {
 						break;
@@ -394,27 +394,27 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 					sch.cycle -= sch.speed;
 				}
 
-				// ƒuƒŒ[ƒNƒ`ƒFƒbƒN
+				// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚§ãƒƒã‚¯
 				if (!sch.brk) {
 					return sch.one;
 				}
 
 #if defined(SCHEDULER_LOG)
-				LOG0(Log::Normal, "ƒuƒŒ[ƒN");
+				LOG0(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯");
 #endif	// SCHEDULER_LOG
 				sch.brk = FALSE;
 				return (DWORD)(sch.one | 0x80000000);
 			}
 			else {
-				// ÀsƒGƒ‰[
+				// å®Ÿè¡Œã‚¨ãƒ©ãƒ¼
 				result &= 0x7fffffff;
 
 				if ((int)result > cycle) {
-					// sch.timeAsch.cycle‚ğXV
+					// sch.timeã€sch.cycleã‚’æ›´æ–°
 					sch.time += sch.one;
 					sch.cycle += result;
 
-					// ƒCƒxƒ“ƒgÀs
+					// ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œ
 					ExecEvent(sch.one);
 
 					while (sch.time >= 200) {
@@ -424,18 +424,18 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 						sch.time -= 200;
 						sch.cycle -= sch.speed;
 					}
-					// ÀsƒGƒ‰[AƒCƒxƒ“ƒgŠ®—¹
+					// å®Ÿè¡Œã‚¨ãƒ©ãƒ¼ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 					return 0x80000000;
 				}
-				// ‘S•”Às‚·‚é‘O‚ÉcpuƒGƒ‰[‚ª‹N‚«‚½
+				// å…¨éƒ¨å®Ÿè¡Œã™ã‚‹å‰ã«cpuã‚¨ãƒ©ãƒ¼ãŒèµ·ããŸ
 				sch.cycle += result;
-				// ÀsƒGƒ‰[AƒCƒxƒ“ƒg–¢Š®—¹
+				// å®Ÿè¡Œã‚¨ãƒ©ãƒ¼ã€ã‚¤ãƒ™ãƒ³ãƒˆæœªå®Œäº†
 				return 0x80000000;
 			}
 		}
 		else {
 
-			// ¡‰ñ‚ÍÀs‚Å‚«‚È‚¢BŠÔ‚ği‚ß‚é‚Ì‚İ
+			// ä»Šå›ã¯å®Ÿè¡Œã§ããªã„ã€‚æ™‚é–“ã‚’é€²ã‚ã‚‹ã®ã¿
 			sch.time += sch.one;
 			ExecEvent(sch.one);
 
@@ -443,7 +443,7 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 				return sch.one;
 			}
 
-			// sch.time‚ğXV
+			// sch.timeã‚’æ›´æ–°
 			while (sch.time >= 200) {
 				if ((DWORD)sch.cycle < sch.speed) {
 					break;
@@ -452,26 +452,26 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 				sch.cycle -= sch.speed;
 			}
 
-			// Às–½—ß‚È‚µAƒCƒxƒ“ƒgŠ®—¹
+			// å®Ÿè¡Œå‘½ä»¤ãªã—ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 			return sch.one;
 		}
 
 	}
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	for (;;) {
 		result = Trace(hus);
 
 		switch (result) {
-			// Às–½—ß‚È‚µAƒCƒxƒ“ƒgŠ®—¹
+			// å®Ÿè¡Œå‘½ä»¤ãªã—ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 			case 0:
 				return sch.one;
 
-			// Às‰ÂAƒCƒxƒ“ƒgŠ®—¹
+			// å®Ÿè¡Œå¯ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 			case 1:
 				if (sch.brk) {
 #if defined(SCHEDULER_LOG)
-					LOG0(Log::Normal, "ƒuƒŒ[ƒN");
+					LOG0(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯");
 #endif	// SCHEDULER_LOG
 					sch.brk = FALSE;
 					return 0x80000000;
@@ -482,11 +482,11 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 				}
 				return sch.one;
 
-			// Às‚ ‚èAƒCƒxƒ“ƒg–¢Š®—¹
+			// å®Ÿè¡Œã‚ã‚Šã€ã‚¤ãƒ™ãƒ³ãƒˆæœªå®Œäº†
 			case 2:
 				if (sch.brk) {
 #if defined(SCHEDULER_LOG)
-					LOG0(Log::Normal, "ƒuƒŒ[ƒN");
+					LOG0(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯");
 #endif	// SCHEDULER_LOG
 					sch.brk = FALSE;
 					return 0x80000000;
@@ -497,17 +497,17 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 				}
 				break;
 
-			// ÀsƒGƒ‰[
+			// å®Ÿè¡Œã‚¨ãƒ©ãƒ¼
 			case 3:
 				if (sch.brk) {
 #if defined(SCHEDULER_LOG)
-					LOG0(Log::Normal, "ƒuƒŒ[ƒN");
+					LOG0(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯");
 #endif	// SCHEDULER_LOG
 					sch.brk = FALSE;
 				}
 				return 0x80000000;
 
-			// ‚»‚êˆÈŠO
+			// ãã‚Œä»¥å¤–
 			default:
 				ASSERT(FALSE);
 				return sch.one;
@@ -517,7 +517,7 @@ DWORD FASTCALL Scheduler::Exec(DWORD hus)
 
 //---------------------------------------------------------------------------
 //
-//	ƒgƒŒ[ƒX
+//	ãƒˆãƒ¬ãƒ¼ã‚¹
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Scheduler::Trace(DWORD hus)
@@ -529,40 +529,40 @@ DWORD FASTCALL Scheduler::Trace(DWORD hus)
 	ASSERT(hus > 0);
 	ASSERT_DIAG();
 
-	// Å’Z‚ÌƒCƒxƒ“ƒg‚ğ’T‚·
+	// æœ€çŸ­ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ¢ã™
 #if defined(SCHEDULER_ASM)
 	sch.one = GetMinEvent(hus);
 #else
 	sch.one = GetMinRemain(hus);
 #endif	// SCHEDULER_ASM
 
-	// sch.one + sch.time‚ÉŒ©‡‚¤ƒTƒCƒNƒ‹‚¾‚¯Šù‚ÉÀs‚µ‚Ä‚¢‚é‚©
+	// sch.one + sch.timeã«è¦‹åˆã†ã‚µã‚¤ã‚¯ãƒ«ã ã‘æ—¢ã«å®Ÿè¡Œã—ã¦ã„ã‚‹ã‹
 	ASSERT((sch.one + sch.time) < 0x1000);
 	cycle = CycleTable[sch.one + sch.time];
 	if (cycle <= sch.cycle) {
-		// ¡‰ñ‚ÍÀs‚Å‚«‚È‚¢BŠÔ‚¾‚¯i‚ß‚é
+		// ä»Šå›ã¯å®Ÿè¡Œã§ããªã„ã€‚æ™‚é–“ã ã‘é€²ã‚ã‚‹
 		sch.time += sch.one;
 		ExecEvent(sch.one);
 
-		// sch.time‚ğXV
+		// sch.timeã‚’æ›´æ–°
 		while (sch.time >= 200) {
 			sch.time -= 200;
 			sch.cycle -= sch.speed;
 		}
-		// Às–½—ß‚È‚µAƒCƒxƒ“ƒgŠ®—¹
+		// å®Ÿè¡Œå‘½ä»¤ãªã—ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 		return 0;
 	}
 
-	// ¡‰ñÀs‚Å‚«‚éƒTƒCƒNƒ‹”‚ğ’T‚é
+	// ä»Šå›å®Ÿè¡Œã§ãã‚‹ã‚µã‚¤ã‚¯ãƒ«æ•°ã‚’æ¢ã‚‹
 	cycle -= sch.cycle;
 
-	// 1ƒTƒCƒNƒ‹‚¾‚¯—^‚¦‚ÄÀs‚µ‚Ä‚İ‚é
+	// 1ã‚µã‚¤ã‚¯ãƒ«ã ã‘ä¸ãˆã¦å®Ÿè¡Œã—ã¦ã¿ã‚‹
 	if (!dma_active) {
-		// ’Êí
+		// é€šå¸¸
 		result = cpu->Exec(1);
 	}
 	else {
-		// DMACƒI[ƒgƒŠƒNƒGƒXƒg—LŒø
+		// DMACã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆæœ‰åŠ¹
 		result = dmac->AutoDMA(1);
 		if (result != 0) {
 			result = cpu->Exec(result);
@@ -572,38 +572,38 @@ DWORD FASTCALL Scheduler::Trace(DWORD hus)
 		}
 	}
 	if (result >= 0x80000000) {
-		// ÀsƒGƒ‰[
+		// å®Ÿè¡Œã‚¨ãƒ©ãƒ¼
 		return 3;
 	}
 
-	// result >= cycle‚È‚çAƒCƒxƒ“ƒgÀs‚Å‚«‚é
+	// result >= cycleãªã‚‰ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œã§ãã‚‹
 	if ((int)result >= cycle) {
-		// sch.time, sch.cycle‚ğXV
+		// sch.time, sch.cycleã‚’æ›´æ–°
 		sch.cycle += result;
 		sch.time += sch.one;
 
-		// ŠÔ‚ği‚ß‚é
+		// æ™‚é–“ã‚’é€²ã‚ã‚‹
 		ExecEvent(sch.one);
 
 		while (sch.time >= 200) {
 			sch.time -= 200;
 			sch.cycle -= sch.speed;
 		}
-		// Às‰ÂAƒCƒxƒ“ƒgŠ®—¹
+		// å®Ÿè¡Œå¯ã€ã‚¤ãƒ™ãƒ³ãƒˆå®Œäº†
 		return 1;
 	}
 
-	// ‚Ü‚¾‘«‚è‚Ä‚¢‚È‚¢‚Ì‚ÅAƒCƒxƒ“ƒg‚Ü‚Å‚ÍŠÔ‚ª‚ ‚é
-	// sch.cycle‚ğXV
+	// ã¾ã è¶³ã‚Šã¦ã„ãªã„ã®ã§ã€ã‚¤ãƒ™ãƒ³ãƒˆã¾ã§ã¯é–“ãŒã‚ã‚‹
+	// sch.cycleã‚’æ›´æ–°
 	sch.cycle += result;
 
-	// Às‚ ‚èAƒCƒxƒ“ƒg–¢Š®—¹
+	// å®Ÿè¡Œã‚ã‚Šã€ã‚¤ãƒ™ãƒ³ãƒˆæœªå®Œäº†
 	return 2;
 }
 
 //---------------------------------------------------------------------------
 //
-//	CPU‘¬“x‚ğİ’è
+//	CPUé€Ÿåº¦ã‚’è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::SetCPUSpeed(DWORD speed)
@@ -615,12 +615,12 @@ void FASTCALL Scheduler::SetCPUSpeed(DWORD speed)
 	ASSERT(speed > 0);
 	ASSERT_DIAG();
 
-	LOG2(Log::Detail, "CPU‘¬“xİ’è %d.%02dMHz", speed / 100, (speed % 100));
+	LOG2(Log::Detail, "CPUé€Ÿåº¦è¨­å®š %d.%02dMHz", speed / 100, (speed % 100));
 
-	// CPU‘¬“x‚ğ‹L‰¯
+	// CPUé€Ÿåº¦ã‚’è¨˜æ†¶
 	sch.speed = speed;
 
-	// 0`2048us‚Ü‚ÅA0.5us’PˆÊ‚Å‚Ì‘Î‰‚·‚éƒTƒCƒNƒ‹”‚ğŒvZ
+	// 0ï½2048usã¾ã§ã€0.5uså˜ä½ã§ã®å¯¾å¿œã™ã‚‹ã‚µã‚¤ã‚¯ãƒ«æ•°ã‚’è¨ˆç®—
 	for (i=0; i<0x1000; i++) {
 		cycle = (DWORD)i;
 		cycle *= speed;
@@ -631,7 +631,7 @@ void FASTCALL Scheduler::SetCPUSpeed(DWORD speed)
 
 //---------------------------------------------------------------------------
 //
-//	Œo‰ßŠÔ‚ğæ“¾
+//	çµŒéæ™‚é–“ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Scheduler::GetPassedTime() const
@@ -641,29 +641,29 @@ DWORD FASTCALL Scheduler::GetPassedTime() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒCƒxƒ“ƒgÀs’†‚È‚ç0
+	// ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œä¸­ãªã‚‰0
 	if (sch.exec) {
 		return 0;
 	}
 
-	// ÀsƒTƒCƒNƒ‹”Acpu_cylcle‚©‚çŠÔ‚ğZo
+	// å®Ÿè¡Œã‚µã‚¤ã‚¯ãƒ«æ•°ã€cpu_cylcleã‹ã‚‰æ™‚é–“ã‚’ç®—å‡º
 	hus = cpu->GetCycle() + sch.cycle;
 	hus *= 200;
 	hus /= sch.speed;
 	hus -= sch.time;
 
-	// one‚æ‚è‚à‘å‚«‚¯‚ê‚ÎA§ŒÀ
+	// oneã‚ˆã‚Šã‚‚å¤§ãã‘ã‚Œã°ã€åˆ¶é™
 	if (sch.one < hus) {
 		hus = sch.one;
 	}
 
-	// hus’PˆÊ‚Å•Ô‚·
+	// huså˜ä½ã§è¿”ã™
 	return hus;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgİ’è
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::SetBreak(DWORD addr, BOOL enable)
@@ -676,16 +676,16 @@ void FASTCALL Scheduler::SetBreak(DWORD addr, BOOL enable)
 	ASSERT_DIAG();
 
 #if defined(SCHEDULER_LOG)
-	LOG2(Log::Normal, "ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgİ’è $%06X enable=%d", addr, enable);
+	LOG2(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆè¨­å®š $%06X enable=%d", addr, enable);
 #endif	// SCHEDULER_LOG
 
 	flag = FALSE;
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].addr == addr) {
-				// ƒtƒ‰ƒO•ÏX‚Ì‚İ
+				// ãƒ•ãƒ©ã‚°å¤‰æ›´ã®ã¿
 				breakp[i].enable = enable;
 				flag = TRUE;
 				break;
@@ -694,10 +694,10 @@ void FASTCALL Scheduler::SetBreak(DWORD addr, BOOL enable)
 	}
 
 	if (!flag) {
-		// ‹ó‚«ƒT[ƒ`
+		// ç©ºãã‚µãƒ¼ãƒ
 		for (i=0; i<BreakMax; i++) {
 			if (!breakp[i].use) {
-				// ƒZƒbƒg
+				// ã‚»ãƒƒãƒˆ
 				breakp[i].use = TRUE;
 				breakp[i].addr = addr;
 				breakp[i].enable = enable;
@@ -708,12 +708,12 @@ void FASTCALL Scheduler::SetBreak(DWORD addr, BOOL enable)
 		}
 	}
 
-	// —LŒøƒtƒ‰ƒO‚ğİ’è
+	// æœ‰åŠ¹ãƒ•ãƒ©ã‚°ã‚’è¨­å®š
 	flag = FALSE;
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].enable) {
-				// —LŒø‚ÈƒuƒŒ[ƒNƒ|ƒCƒ“ƒg‚ª‘¶İ
+				// æœ‰åŠ¹ãªãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆãŒå­˜åœ¨
 				flag = TRUE;
 				break;
 			}
@@ -724,7 +724,7 @@ void FASTCALL Scheduler::SetBreak(DWORD addr, BOOL enable)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgíœ
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::DelBreak(DWORD addr)
@@ -737,26 +737,26 @@ void FASTCALL Scheduler::DelBreak(DWORD addr)
 	ASSERT_DIAG();
 
 #if defined(SCHEDULER_LOG)
-	LOG1(Log::Normal, "ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgíœ $%06X", addr);
+	LOG1(Log::Normal, "ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå‰Šé™¤ $%06X", addr);
 #endif	// SCHEDULER_LOG
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].addr == addr) {
-				// íœ
+				// å‰Šé™¤
 				breakp[i].use = FALSE;
 				break;
 			}
 		}
 	}
 
-	// —LŒøƒtƒ‰ƒO‚ğİ’è
+	// æœ‰åŠ¹ãƒ•ãƒ©ã‚°ã‚’è¨­å®š
 	flag = FALSE;
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].enable) {
-				// —LŒø‚ÈƒuƒŒ[ƒNƒ|ƒCƒ“ƒg‚ª‘¶İ
+				// æœ‰åŠ¹ãªãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆãŒå­˜åœ¨
 				flag = TRUE;
 				break;
 			}
@@ -767,7 +767,7 @@ void FASTCALL Scheduler::DelBreak(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒ|ƒCƒ“ƒgæ“¾
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆå–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::GetBreak(int index, breakpoint_t *buf) const
@@ -777,13 +777,13 @@ void FASTCALL Scheduler::GetBreak(int index, breakpoint_t *buf) const
 	ASSERT(buf);
 	ASSERT_DIAG();
 
-	// ƒRƒs[
+	// ã‚³ãƒ”ãƒ¼
 	*buf = breakp[index];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒ|ƒCƒ“ƒg—LŒøE–³Œø
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆæœ‰åŠ¹ãƒ»ç„¡åŠ¹
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::EnableBreak(int index, BOOL enable)
@@ -798,7 +798,7 @@ void FASTCALL Scheduler::EnableBreak(int index, BOOL enable)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒN‰ñ”ƒNƒŠƒA
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯å›æ•°ã‚¯ãƒªã‚¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::ClearBreak(int index)
@@ -814,7 +814,7 @@ void FASTCALL Scheduler::ClearBreak(int index)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒAƒhƒŒƒX•ÏX
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹å¤‰æ›´
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::AddrBreak(int index, DWORD addr)
@@ -830,7 +830,7 @@ void FASTCALL Scheduler::AddrBreak(int index, DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒAƒhƒŒƒXƒ`ƒFƒbƒN
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 int FASTCALL Scheduler::IsBreak(DWORD addr, BOOL any) const
@@ -841,16 +841,16 @@ int FASTCALL Scheduler::IsBreak(DWORD addr, BOOL any) const
 	ASSERT(addr <= 0xffffff);
 	ASSERT_DIAG();
 
-	// Å‰‚Éƒtƒ‰ƒO‚ğŒ©‚é
+	// æœ€åˆã«ãƒ•ãƒ©ã‚°ã‚’è¦‹ã‚‹
 	if (!sch.check) {
 		return -1;
 	}
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].addr == addr) {
-				// —LŒøE–³Œø‚ğ‹C‚É‚µ‚È‚¢‚©A—LŒø
+				// æœ‰åŠ¹ãƒ»ç„¡åŠ¹ã‚’æ°—ã«ã—ãªã„ã‹ã€æœ‰åŠ¹
 				if (any || breakp[i].enable) {
 					return i;
 				}
@@ -858,13 +858,13 @@ int FASTCALL Scheduler::IsBreak(DWORD addr, BOOL any) const
 		}
 	}
 
-	// ƒuƒŒ[ƒNƒ|ƒCƒ“ƒg‚Í‚ ‚é‚ªAˆê’v–³‚µ
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒã‚¤ãƒ³ãƒˆã¯ã‚ã‚‹ãŒã€ä¸€è‡´ç„¡ã—
 	return -1;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒuƒŒ[ƒNƒAƒhƒŒƒX“K—p
+//	ãƒ–ãƒ¬ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹é©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::OnBreak(DWORD addr)
@@ -876,7 +876,7 @@ void FASTCALL Scheduler::OnBreak(DWORD addr)
 	ASSERT(sch.check);
 	ASSERT_DIAG();
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	for (i=0; i<BreakMax; i++) {
 		if (breakp[i].use) {
 			if (breakp[i].addr == addr) {
@@ -886,14 +886,14 @@ void FASTCALL Scheduler::OnBreak(DWORD addr)
 	}
 	ASSERT(i < BreakMax);
 
-	// ŠÔƒZƒbƒgAƒJƒEƒ“ƒgƒAƒbƒv
+	// æ™‚é–“ã‚»ãƒƒãƒˆã€ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	breakp[i].time = GetTotalTime();
 	breakp[i].count++;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg’Ç‰Á
+//	ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::AddEvent(Event *event)
@@ -905,46 +905,46 @@ void FASTCALL Scheduler::AddEvent(Event *event)
 	ASSERT_DIAG();
 
 #if defined(SCHEDULER_LOG)
-	LOG4(Log::Normal, "ƒCƒxƒ“ƒg’Ç‰Á Device=%c%c%c%c",
+	LOG4(Log::Normal, "ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ  Device=%c%c%c%c",
 					(char)(event->GetDevice()->GetID() >> 24),
 					(char)(event->GetDevice()->GetID() >> 16),
 					(char)(event->GetDevice()->GetID() >> 8),
 					(char)(event->GetDevice()->GetID()));
-	LOG1(Log::Normal, "ƒCƒxƒ“ƒg’Ç‰Á %s", event->GetDesc());
+	LOG1(Log::Normal, "ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ  %s", event->GetDesc());
 #endif	// SCHEDULER_LOG
 
-	// Å‰‚ÌƒCƒxƒ“ƒg‚©
+	// æœ€åˆã®ã‚¤ãƒ™ãƒ³ãƒˆã‹
 	if (!sch.first) {
-		// Å‰‚ÌƒCƒxƒ“ƒg
+		// æœ€åˆã®ã‚¤ãƒ™ãƒ³ãƒˆ
 		sch.first = event;
 		event->SetNextEvent(NULL);
 
 #if defined(SCHEDULER_ASM)
-		// ’Ê’m
+		// é€šçŸ¥
 		NotifyEvent(sch.first);
 #endif	// SCHEDULER_ASM
 		return;
 	}
 
-	// ÅŒã‚ÌƒCƒxƒ“ƒg‚ğ’T‚·
+	// æœ€å¾Œã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ¢ã™
 	p = sch.first;
 	while (p->GetNextEvent()) {
 		p = p->GetNextEvent();
 	}
 
-	// p‚ªÅŒã‚ÌƒCƒxƒ“ƒg‚È‚Ì‚ÅA‚±‚ê‚É’Ç‰Á
+	// pãŒæœ€å¾Œã®ã‚¤ãƒ™ãƒ³ãƒˆãªã®ã§ã€ã“ã‚Œã«è¿½åŠ 
 	p->SetNextEvent(event);
 	event->SetNextEvent(NULL);
 
 #if defined(SCHEDULER_ASM)
-	// ’Ê’m
+	// é€šçŸ¥
 	NotifyEvent(sch.first);
 #endif	// SCHEDULER_ASM
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgíœ
+//	ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::DelEvent(Event *event)
@@ -957,55 +957,55 @@ void FASTCALL Scheduler::DelEvent(Event *event)
 	ASSERT_DIAG();
 
 #if defined(SCHEDULER_LOG)
-	LOG4(Log::Normal, "ƒCƒxƒ“ƒgíœ Device=%c%c%c%c",
+	LOG4(Log::Normal, "ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤ Device=%c%c%c%c",
 					(char)(event->GetDevice()->GetID() >> 24),
 					(char)(event->GetDevice()->GetID() >> 16),
 					(char)(event->GetDevice()->GetID() >> 8),
 					(char)(event->GetDevice()->GetID()));
-	LOG1(Log::Normal, "ƒCƒxƒ“ƒgíœ %s", event->GetDesc());
+	LOG1(Log::Normal, "ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤ %s", event->GetDesc());
 #endif	// SCHEDULER_LOG
 
-	// Å‰‚ÌƒCƒxƒ“ƒg‚©
+	// æœ€åˆã®ã‚¤ãƒ™ãƒ³ãƒˆã‹
 	if (sch.first == event) {
-		// Å‰‚ÌƒCƒxƒ“ƒgBnext‚ğÅ‰‚ÌƒCƒxƒ“ƒg‚ÉŠ„‚è“–‚Ä‚é
+		// æœ€åˆã®ã‚¤ãƒ™ãƒ³ãƒˆã€‚nextã‚’æœ€åˆã®ã‚¤ãƒ™ãƒ³ãƒˆã«å‰²ã‚Šå½“ã¦ã‚‹
 		sch.first = event->GetNextEvent();
 		event->SetNextEvent(NULL);
 
 #if defined(SCHEDULER_ASM)
-		// ’Ê’m
+		// é€šçŸ¥
 		NotifyEvent(sch.first);
 #endif	// SCHEDULER_ASM
 		return;
 	}
 
-	// ‚±‚ÌƒCƒxƒ“ƒg‚ªˆê’v‚·‚é‚Ü‚ÅŒŸõ
+	// ã“ã®ã‚¤ãƒ™ãƒ³ãƒˆãŒä¸€è‡´ã™ã‚‹ã¾ã§æ¤œç´¢
 	p = sch.first;
 	prev = p;
 	while (p) {
-		// ˆê’vƒ`ƒFƒbƒN
+		// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 		if (p == event) {
 			prev->SetNextEvent(event->GetNextEvent());
 			event->SetNextEvent(NULL);
 
 #if defined(SCHEDULER_ASM)
-			// ’Ê’m
+			// é€šçŸ¥
 			NotifyEvent(sch.first);
 #endif	// SCHEDULER_ASM
 			return;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		prev = p;
 		p = p->GetNextEvent();
 	}
 
-	// ‚·‚×‚Ä‚ÌƒCƒxƒ“ƒg‚ªˆê’v‚µ‚È‚¢(‚ ‚è“¾‚È‚¢)
+	// ã™ã¹ã¦ã®ã‚¤ãƒ™ãƒ³ãƒˆãŒä¸€è‡´ã—ãªã„(ã‚ã‚Šå¾—ãªã„)
 	ASSERT(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgŠ—Lƒ`ƒFƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆæ‰€æœ‰ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Scheduler::HasEvent(Event *event) const
@@ -1016,27 +1016,27 @@ BOOL FASTCALL Scheduler::HasEvent(Event *event) const
 	ASSERT(event);
 	ASSERT_DIAG();
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	p = sch.first;
 
-	// ‘S‚Ä‚ÌƒCƒxƒ“ƒg‚ğ‚Ü‚í‚é
+	// å…¨ã¦ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã¾ã‚ã‚‹
 	while (p) {
-		// ˆê’vƒ`ƒFƒbƒN
+		// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 		if (p == event) {
 			return TRUE;
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		p = p->GetNextEvent();
 	}
 
-	// ‚±‚ÌƒCƒxƒ“ƒg‚Íƒ`ƒFƒCƒ“‚ÉŠÜ‚Ü‚ê‚Ä‚¢‚È‚¢
+	// ã“ã®ã‚¤ãƒ™ãƒ³ãƒˆã¯ãƒã‚§ã‚¤ãƒ³ã«å«ã¾ã‚Œã¦ã„ãªã„
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg‚ÌŒÂ”‚ğæ“¾
+//	ã‚¤ãƒ™ãƒ³ãƒˆã®å€‹æ•°ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL Scheduler::GetEventNum() const
@@ -1047,26 +1047,26 @@ int FASTCALL Scheduler::GetEventNum() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	num = 0;
 	p = sch.first;
 
-	// ‘S‚Ä‚ÌƒCƒxƒ“ƒg‚ğ‚Ü‚í‚é
+	// å…¨ã¦ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã¾ã‚ã‚‹
 	while (p) {
 		num++;
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		p = p->GetNextEvent();
 	}
 
-	// ƒCƒxƒ“ƒg‚ÌŒÂ”‚ğ•Ô‚·
+	// ã‚¤ãƒ™ãƒ³ãƒˆã®å€‹æ•°ã‚’è¿”ã™
 	return num;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Å’Z‚ÌƒCƒxƒ“ƒg‚ğ’T‚·
-//	¦•Ê“rƒAƒZƒ“ƒuƒ‰”Å‚ğ—pˆÓ
+//	æœ€çŸ­ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ¢ã™
+//	â€»åˆ¥é€”ã‚¢ã‚»ãƒ³ãƒ–ãƒ©ç‰ˆã‚’ç”¨æ„
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Scheduler::GetMinRemain(DWORD hus)
@@ -1079,31 +1079,31 @@ DWORD FASTCALL Scheduler::GetMinRemain(DWORD hus)
 	ASSERT(hus > 0);
 	ASSERT_DIAG();
 
-	// ƒCƒxƒ“ƒgƒ|ƒCƒ“ƒ^‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆãƒã‚¤ãƒ³ã‚¿åˆæœŸåŒ–
 	p = sch.first;
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	minimum = hus;
 
-	// ƒ‹[ƒv
+	// ãƒ«ãƒ¼ãƒ—
 	while (p) {
-		// c‚èŠÔæ“¾
+		// æ®‹ã‚Šæ™‚é–“å–å¾—
 		remain = p->GetRemain();
 
-		// —LŒø‚©
+		// æœ‰åŠ¹ã‹
 		if (remain == 0) {
-			// Ÿ‚Ö
+			// æ¬¡ã¸
 			p = p->GetNextEvent();
 			continue;
 		}
 
-		// Å¬ƒ`ƒFƒbƒN
+		// æœ€å°ãƒã‚§ãƒƒã‚¯
 		if (remain >= minimum) {
 			p = p->GetNextEvent();
 			continue;
 		}
 
-		// Å¬
+		// æœ€å°
 		minimum = remain;
 		p = p->GetNextEvent();
 	}
@@ -1113,8 +1113,8 @@ DWORD FASTCALL Scheduler::GetMinRemain(DWORD hus)
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgÀs
-//	¦•Ê“rƒAƒZƒ“ƒuƒ‰”Å‚ğ—pˆÓ
+//	ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œ
+//	â€»åˆ¥é€”ã‚¢ã‚»ãƒ³ãƒ–ãƒ©ç‰ˆã‚’ç”¨æ„
 //
 //---------------------------------------------------------------------------
 void FASTCALL Scheduler::ExecEvent(DWORD hus)
@@ -1127,10 +1127,10 @@ void FASTCALL Scheduler::ExecEvent(DWORD hus)
 	ASSERT(hus >= 0);
 	ASSERT_DIAG();
 
-	// ƒCƒxƒ“ƒgÀsŠJn
+	// ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œé–‹å§‹
 	sch.exec = TRUE;
 
-	// ƒg[ƒ^ƒ‹ŠÔ‘‰ÁAƒTƒEƒ“ƒhŠÔ‘‰Á
+	// ãƒˆãƒ¼ã‚¿ãƒ«æ™‚é–“å¢—åŠ ã€ã‚µã‚¦ãƒ³ãƒ‰æ™‚é–“å¢—åŠ 
 	sch.total += hus;
 	sch.sound += hus;
 
@@ -1139,23 +1139,23 @@ void FASTCALL Scheduler::ExecEvent(DWORD hus)
 	sch.exec = FALSE;
 #else
 
-	// ƒCƒxƒ“ƒgƒ|ƒCƒ“ƒ^‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆãƒã‚¤ãƒ³ã‚¿åˆæœŸåŒ–
 	p = sch.first;
 
-	// ƒCƒxƒ“ƒg‚ğ‰ñ‚Á‚ÄAÀs
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’å›ã£ã¦ã€å®Ÿè¡Œ
 	while (p) {
 		p->Exec(hus);
 		p = p->GetNextEvent();
 	}
 
-	// ƒCƒxƒ“ƒgÀsI—¹
+	// ã‚¤ãƒ™ãƒ³ãƒˆå®Ÿè¡Œçµ‚äº†
 	sch.exec = FALSE;
 #endif
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒƒbƒNƒe[ƒuƒ‹
+//	ã‚¯ãƒ­ãƒƒã‚¯ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const DWORD Scheduler::ClockTable[] = {
@@ -1169,7 +1169,7 @@ const DWORD Scheduler::ClockTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒTƒCƒNƒ‹ƒe[ƒuƒ‹
+//	ã‚µã‚¤ã‚¯ãƒ«ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 int Scheduler::CycleTable[0x1000];

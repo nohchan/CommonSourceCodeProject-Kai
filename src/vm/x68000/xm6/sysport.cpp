@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒVƒXƒeƒ€ƒ|[ƒg ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆ ]
 //
 //---------------------------------------------------------------------------
 
@@ -23,30 +23,30 @@
 
 //===========================================================================
 //
-//	ƒVƒXƒeƒ€ƒ|[ƒg
+//	ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆ
 //
 //===========================================================================
 //#define SYSPORT_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 SysPort::SysPort(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'Y', 'S', 'P');
 	dev.desc = "System (MESSIAH)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe8e000;
 	memdev.last = 0xe8ffff;
 
-	// ‚·‚×‚ÄƒNƒŠƒA
+	// ã™ã¹ã¦ã‚¯ãƒªã‚¢
 	memset(&sysport, 0, sizeof(sysport));
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	memory = NULL;
 	sram = NULL;
 	keyboard = NULL;
@@ -56,39 +56,39 @@ SysPort::SysPort(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SysPort::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠæ“¾
+	// ãƒ¡ãƒ¢ãƒªå–å¾—
 	ASSERT(!memory);
 	memory = (Memory*)vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
 	ASSERT(memory);
 
-	// SRAMæ“¾
+	// SRAMå–å¾—
 	ASSERT(!sram);
 	sram = (SRAM*)vm->SearchDevice(MAKEID('S', 'R', 'A', 'M'));
 	ASSERT(sram);
 
-	// ƒL[ƒ{[ƒhæ“¾
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰å–å¾—
 	ASSERT(!keyboard);
 	keyboard = (Keyboard*)vm->SearchDevice(MAKEID('K', 'E', 'Y', 'B'));
 	ASSERT(keyboard);
 
-	// CRTCæ“¾
+	// CRTCå–å¾—
 	ASSERT(!crtc);
 	crtc = (CRTC*)vm->SearchDevice(MAKEID('C', 'R', 'T', 'C'));
 	ASSERT(crtc);
 
-	// ƒŒƒ“ƒ_ƒ‰æ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å–å¾—
 	ASSERT(!render);
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
@@ -98,20 +98,20 @@ BOOL FASTCALL SysPort::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::Reset()
@@ -119,9 +119,9 @@ void FASTCALL SysPort::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// İ’è’l‚ğƒŠƒZƒbƒg
+	// è¨­å®šå€¤ã‚’ãƒªã‚»ãƒƒãƒˆ
 	sysport.contrast = 0;
 	sysport.scope_3d = 0;
 	sysport.image_unit = 0;
@@ -131,7 +131,7 @@ void FASTCALL SysPort::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SysPort::Save(Fileio *fio, int /*ver*/)
@@ -142,15 +142,15 @@ BOOL FASTCALL SysPort::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(sysport_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&sysport, (int)sz)) {
 		return FALSE;
 	}
@@ -160,7 +160,7 @@ BOOL FASTCALL SysPort::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SysPort::Load(Fileio *fio, int /*ver*/)
@@ -171,9 +171,9 @@ BOOL FASTCALL SysPort::Load(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -181,12 +181,12 @@ BOOL FASTCALL SysPort::Load(Fileio *fio, int /*ver*/)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sysport, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	render->SetContrast(sysport.contrast);
 
 	return TRUE;
@@ -194,7 +194,7 @@ BOOL FASTCALL SysPort::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::ApplyCfg(const Config* /*config*/)
@@ -202,18 +202,18 @@ void FASTCALL SysPort::ApplyCfg(const Config* /*config*/)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -238,7 +238,7 @@ void FASTCALL SysPort::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SysPort::ReadByte(DWORD addr)
@@ -249,36 +249,36 @@ DWORD FASTCALL SysPort::ReadByte(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// 4bit‚Ì‚İƒfƒR[ƒh
+	// 4bitã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	addr &= 0x0f;
 
-	// Šï”ƒoƒCƒg‚Ì‚İƒfƒR[ƒh
+	// å¥‡æ•°ãƒã‚¤ãƒˆã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
 	switch (addr) {
-		// ƒRƒ“ƒgƒ‰ƒXƒg
+		// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
 		case 0:
 			data = 0xf0;
 			data |= sysport.contrast;
 			return data;
 
-		// ƒfƒBƒXƒvƒŒƒC§ŒäM†E3DƒXƒR[ƒv
+		// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤åˆ¶å¾¡ä¿¡å·ãƒ»3Dã‚¹ã‚³ãƒ¼ãƒ—
 		case 1:
 			data = 0xf8;
 			data |= sysport.scope_3d;
 			return data;
 
-		// ƒCƒ[ƒWƒ†ƒjƒbƒg§Œä
+		// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ¦ãƒ‹ãƒƒãƒˆåˆ¶å¾¡
 		case 2:
 			return 0xff;
 
-		// ƒL[§ŒäENMIƒŠƒZƒbƒgEHRL
+		// ã‚­ãƒ¼åˆ¶å¾¡ãƒ»NMIãƒªã‚»ãƒƒãƒˆãƒ»HRL
 		case 3:
 			data = 0xf0;
 			if (keyboard->IsConnect()) {
@@ -289,24 +289,24 @@ DWORD FASTCALL SysPort::ReadByte(DWORD addr)
 			}
 			return data;
 
-		// ROM/DRAMƒEƒFƒCƒg§Œä(X68030)
+		// ROM/DRAMã‚¦ã‚§ã‚¤ãƒˆåˆ¶å¾¡(X68030)
 		case 4:
 			return 0xff;
 
-		// MPUí•ÊEƒNƒƒbƒN
+		// MPUç¨®åˆ¥ãƒ»ã‚¯ãƒ­ãƒƒã‚¯
 		case 5:
 			switch (memory->GetMemType()) {
-				// ‰‘ã/ACE/EXPERT/PRO/SUPER
+				// åˆä»£/ACE/EXPERT/PRO/SUPER
 				case Memory::SASI:
 				case Memory::SCSIInt:
 				case Memory::SCSIExt:
-					// –¢’è‹`ƒ|[ƒg‚Å‚ ‚Á‚½‚Ì‚ÅA0xff‚ª“Ç‚İo‚¹‚é
+					// æœªå®šç¾©ãƒãƒ¼ãƒˆã§ã‚ã£ãŸã®ã§ã€0xffãŒèª­ã¿å‡ºã›ã‚‹
 					return 0xff;
 
 				// XVI/Compact
 				case Memory::XVI:
 				case Memory::Compact:
-					// ‹t“]‚Ì”­‘z‚ÅA‰ºˆÊ4bit‚ğ“®ìƒNƒƒbƒN‚ÉŠ„‚è“–‚Ä‚½
+					// é€†è»¢ã®ç™ºæƒ³ã§ã€ä¸‹ä½4bitã‚’å‹•ä½œã‚¯ãƒ­ãƒƒã‚¯ã«å‰²ã‚Šå½“ã¦ãŸ
 					// 1111:10MHz
 					// 1110:16MHz
 					// 1101:20MHz
@@ -318,41 +318,41 @@ DWORD FASTCALL SysPort::ReadByte(DWORD addr)
 
 				// X68030
 				case Memory::X68030:
-					// ‚³‚ç‚ÉAãˆÊ4bit‚ğMPUí•Ê‚ÉŠ„‚è“–‚Ä‚½
+					// ã•ã‚‰ã«ã€ä¸Šä½4bitã‚’MPUç¨®åˆ¥ã«å‰²ã‚Šå½“ã¦ãŸ
 					// 1111:68000
 					// 1110:68020
 					// 1101:68030
 					// 1100:68040
 					return 0xdc;
 
-				// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+				// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 				default:
 					ASSERT(FALSE);
 					break;
 			}
 			return 0xff;
 
-		// SRAM‘‚«‚İ‹–‰Â
+		// SRAMæ›¸ãè¾¼ã¿è¨±å¯
 		case 6:
-			// ƒo[ƒWƒ‡ƒ“î•ñ(XM6Šg’£)
+			// ãƒãƒ¼ã‚¸ãƒ§ãƒ³æƒ…å ±(XM6æ‹¡å¼µ)
 			if (sysport.ver_count != 0) {
 				return GetVR();
 			}
 			return 0xff;
 
-		// POWER§Œä
+		// POWERåˆ¶å¾¡
 		case 7:
 			return 0xff;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	ASSERT(FALSE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SysPort::ReadWord(DWORD addr)
@@ -367,7 +367,7 @@ DWORD FASTCALL SysPort::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
@@ -377,57 +377,57 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// 4bit‚Ì‚İƒfƒR[ƒh
+	// 4bitã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	addr &= 0x0f;
 
-	// Šï”ƒoƒCƒg‚Ì‚İƒfƒR[ƒh
+	// å¥‡æ•°ãƒã‚¤ãƒˆã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if ((addr & 1) == 0) {
 		return;
 	}
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
 	switch (addr) {
-		// ƒRƒ“ƒgƒ‰ƒXƒg
+		// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
 		case 0:
 			data &= 0x0f;
 			if (sysport.contrast != data) {
 #if defined(SYSPORT_LOG)
-				LOG1(Log::Normal, "ƒRƒ“ƒgƒ‰ƒXƒgİ’è %d", data);
+				LOG1(Log::Normal, "ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆè¨­å®š %d", data);
 #endif	// SYSPORT_LOG
 
-				// ˆá‚Á‚Ä‚¢‚½‚çİ’è
+				// é•ã£ã¦ã„ãŸã‚‰è¨­å®š
 				sysport.contrast = data;
 				render->SetContrast(data);
 			}
 			return;
 
-		// ƒfƒBƒXƒvƒŒƒC§ŒäM†E3DƒXƒR[ƒv
+		// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤åˆ¶å¾¡ä¿¡å·ãƒ»3Dã‚¹ã‚³ãƒ¼ãƒ—
 		case 1:
 			data &= 3;
 			if (sysport.scope_3d != data) {
 #if defined(SYSPORT_LOG)
-				LOG1(Log::Normal, "3DƒXƒR[ƒvİ’è %d", data);
+				LOG1(Log::Normal, "3Dã‚¹ã‚³ãƒ¼ãƒ—è¨­å®š %d", data);
 #endif	// SYSPORT_LOG
 
-				// ˆá‚Á‚Ä‚¢‚½‚çİ’è
+				// é•ã£ã¦ã„ãŸã‚‰è¨­å®š
 				sysport.scope_3d = data;
 			}
 			return;
 
-		// ƒL[§ŒäENMIƒŠƒZƒbƒgEHRL
+		// ã‚­ãƒ¼åˆ¶å¾¡ãƒ»NMIãƒªã‚»ãƒƒãƒˆãƒ»HRL
 		case 3:
 			if (data & 0x08) {
 #if defined(SYSPORT_LOG)
-				LOG0(Log::Normal, "ƒL[ƒ{[ƒh‹–‰Â");
+				LOG0(Log::Normal, "ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰è¨±å¯");
 #endif	// SYSPORT_LOG
 				keyboard->SendWait(FALSE);
 			}
 			else {
 #if defined(SYSPORT_LOG)
-				LOG0(Log::Normal, "ƒL[ƒ{[ƒh‹Ö~");
+				LOG0(Log::Normal, "ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ç¦æ­¢");
 #endif	// SYSPORT_LOG
 				keyboard->SendWait(TRUE);
 			}
@@ -445,31 +445,31 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// ƒCƒ[ƒWƒ†ƒjƒbƒg§Œä
+		// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ¦ãƒ‹ãƒƒãƒˆåˆ¶å¾¡
 		case 4:
 #if defined(SYSPORT_LOG)
-			LOG1(Log::Normal, "ƒCƒ[ƒWƒ†ƒjƒbƒg§Œä $%02X", data & 0x1f);
+			LOG1(Log::Normal, "ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ¦ãƒ‹ãƒƒãƒˆåˆ¶å¾¡ $%02X", data & 0x1f);
 #endif	// SYSPORT_LOG
 			sysport.image_unit = data & 0x1f;
 			return;
 
-		// ROM/DRAMƒEƒFƒCƒg§Œä
+		// ROM/DRAMã‚¦ã‚§ã‚¤ãƒˆåˆ¶å¾¡
 		case 5:
 			return;
 
-		// SRAM‘‚«‚İ‹–‰Â
+		// SRAMæ›¸ãè¾¼ã¿è¨±å¯
 		case 6:
-			// SRAM‘‚«‚İ
+			// SRAMæ›¸ãè¾¼ã¿
 			if (data == 0x31) {
 				sram->WriteEnable(TRUE);
 			}
 			else {
 				sram->WriteEnable(FALSE);
 			}
-			// ƒo[ƒWƒ‡ƒ“”»•Ê(XM6Šg’£)
+			// ãƒãƒ¼ã‚¸ãƒ§ãƒ³åˆ¤åˆ¥(XM6æ‹¡å¼µ)
 			if (data == 'X') {
 #if defined(SYSPORT_LOG)
-				LOG0(Log::Normal, "XM6ƒo[ƒWƒ‡ƒ“æ“¾ŠJn");
+				LOG0(Log::Normal, "XM6ãƒãƒ¼ã‚¸ãƒ§ãƒ³å–å¾—é–‹å§‹");
 #endif	// SYSPORT_LOG
 				sysport.ver_count = 1;
 			}
@@ -478,11 +478,11 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// “dŒ¹§Œä(00, 0F, 0F‚Ì‡‚Å—‚¿‚é)
+		// é›»æºåˆ¶å¾¡(00, 0F, 0Fã®é †ã§è½ã¡ã‚‹)
 		case 7:
 			data &= 0x0f;
 			switch (sysport.power_count) {
-				// ƒAƒNƒZƒX‚È‚µ
+				// ã‚¢ã‚¯ã‚»ã‚¹ãªã—
 				case 0:
 					if (data == 0x00) {
 						sysport.power_count++;
@@ -492,7 +492,7 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 					}
 					break;
 
-				// 00‚ ‚è
+				// 00ã‚ã‚Š
 				case 1:
 					if (data == 0x0f) {
 						sysport.power_count++;
@@ -502,11 +502,11 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 					}
 					break;
 
-				// 00,0F‚ ‚è
+				// 00,0Fã‚ã‚Š
 				case 2:
 					if (data == 0x0f) {
 						sysport.power_count++;
-						LOG0(Log::Normal, "“dŒ¹OFF");
+						LOG0(Log::Normal, "é›»æºOFF");
 						vm->SetPower(FALSE);
 					}
 					else {
@@ -524,14 +524,14 @@ void FASTCALL SysPort::WriteByte(DWORD addr, DWORD data)
 			break;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	ASSERT(FALSE);
 	return;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SysPort::WriteWord(DWORD addr, DWORD data)
@@ -547,7 +547,7 @@ void FASTCALL SysPort::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SysPort::ReadOnly(DWORD addr) const
@@ -558,32 +558,32 @@ DWORD FASTCALL SysPort::ReadOnly(DWORD addr) const
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// 4bit‚Ì‚İƒfƒR[ƒh
+	// 4bitã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	addr &= 0x0f;
 
-	// Šï”ƒoƒCƒg‚Ì‚İƒfƒR[ƒh
+	// å¥‡æ•°ãƒã‚¤ãƒˆã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
 	switch (addr) {
-		// ƒRƒ“ƒgƒ‰ƒXƒg
+		// ã‚³ãƒ³ãƒˆãƒ©ã‚¹ãƒˆ
 		case 0:
 			data = 0xf0;
 			data |= sysport.contrast;
 			return data;
 
-		// ƒfƒBƒXƒvƒŒƒC§ŒäM†E3DƒXƒR[ƒv
+		// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤åˆ¶å¾¡ä¿¡å·ãƒ»3Dã‚¹ã‚³ãƒ¼ãƒ—
 		case 1:
 			data = 0xf8;
 			data |= sysport.scope_3d;
 			return data;
 
-		// ƒCƒ[ƒWƒ†ƒjƒbƒg§Œä
+		// ã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ¦ãƒ‹ãƒƒãƒˆåˆ¶å¾¡
 		case 2:
 			return 0xff;
 
-		// ƒL[§ŒäENMIƒŠƒZƒbƒgEHRL
+		// ã‚­ãƒ¼åˆ¶å¾¡ãƒ»NMIãƒªã‚»ãƒƒãƒˆãƒ»HRL
 		case 3:
 			data = 0xf0;
 			if (keyboard->IsConnect()) {
@@ -594,24 +594,24 @@ DWORD FASTCALL SysPort::ReadOnly(DWORD addr) const
 			}
 			return data;
 
-		// ROM/DRAMƒEƒFƒCƒg§Œä(X68030)
+		// ROM/DRAMã‚¦ã‚§ã‚¤ãƒˆåˆ¶å¾¡(X68030)
 		case 4:
 			return 0xff;
 
-		// MPUí•ÊEƒNƒƒbƒN
+		// MPUç¨®åˆ¥ãƒ»ã‚¯ãƒ­ãƒƒã‚¯
 		case 5:
 			switch (memory->GetMemType()) {
-				// ‰‘ã/ACE/EXPERT/PRO/SUPER
+				// åˆä»£/ACE/EXPERT/PRO/SUPER
 				case Memory::SASI:
 				case Memory::SCSIInt:
 				case Memory::SCSIExt:
-					// –¢’è‹`ƒ|[ƒg‚Å‚ ‚Á‚½‚Ì‚ÅA0xff‚ª“Ç‚İo‚¹‚é
+					// æœªå®šç¾©ãƒãƒ¼ãƒˆã§ã‚ã£ãŸã®ã§ã€0xffãŒèª­ã¿å‡ºã›ã‚‹
 					return 0xff;
 
 				// XVI/Compact
 				case Memory::XVI:
 				case Memory::Compact:
-					// ‹t“]‚Ì”­‘z‚ÅA‰ºˆÊ4bit‚ğ“®ìƒNƒƒbƒN‚ÉŠ„‚è“–‚Ä‚½
+					// é€†è»¢ã®ç™ºæƒ³ã§ã€ä¸‹ä½4bitã‚’å‹•ä½œã‚¯ãƒ­ãƒƒã‚¯ã«å‰²ã‚Šå½“ã¦ãŸ
 					// 1111:10MHz
 					// 1110:16MHz
 					// 1101:20MHz
@@ -623,25 +623,25 @@ DWORD FASTCALL SysPort::ReadOnly(DWORD addr) const
 
 				// X68030
 				case Memory::X68030:
-					// ‚³‚ç‚ÉAãˆÊ4bit‚ğMPUí•Ê‚ÉŠ„‚è“–‚Ä‚½
+					// ã•ã‚‰ã«ã€ä¸Šä½4bitã‚’MPUç¨®åˆ¥ã«å‰²ã‚Šå½“ã¦ãŸ
 					// 1111:68000
 					// 1110:68020
 					// 1101:68030
 					// 1100:68040
 					return 0xdc;
 
-				// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+				// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 				default:
 					ASSERT(FALSE);
 					break;
 			}
 			return 0xff;
 
-		// SRAM‘‚«‚İ‹–‰Â
+		// SRAMæ›¸ãè¾¼ã¿è¨±å¯
 		case 6:
 			return 0xff;
 
-		// POWER§Œä
+		// POWERåˆ¶å¾¡
 		case 7:
 			return 0xff;
 	}
@@ -651,7 +651,7 @@ DWORD FASTCALL SysPort::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒo[ƒWƒ‡ƒ“î•ñ“Ç‚İo‚µ
+//	ãƒãƒ¼ã‚¸ãƒ§ãƒ³æƒ…å ±èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SysPort::GetVR()
@@ -663,24 +663,24 @@ DWORD FASTCALL SysPort::GetVR()
 	ASSERT_DIAG();
 
 	switch (sysport.ver_count) {
-		// 'X'‘‚«‚İ’¼Œã
+		// 'X'æ›¸ãè¾¼ã¿ç›´å¾Œ
 		case 1:
 			sysport.ver_count++;
 			return '6';
 
-		// ƒƒWƒƒ[ƒo[ƒWƒ‡ƒ“
+		// ãƒ¡ã‚¸ãƒ£ãƒ¼ãƒãƒ¼ã‚¸ãƒ§ãƒ³
 		case 2:
 			vm->GetVersion(major, minor);
 			sysport.ver_count++;
 			return major;
 
-		// ƒ}ƒCƒi[ƒo[ƒWƒ‡ƒ“
+		// ãƒã‚¤ãƒŠãƒ¼ãƒãƒ¼ã‚¸ãƒ§ãƒ³
 		case 3:
 			vm->GetVersion(major, minor);
 			sysport.ver_count = 0;
 			return minor;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;

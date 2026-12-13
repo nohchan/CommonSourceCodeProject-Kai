@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ SCSI(MB89352) ]
 //
 //---------------------------------------------------------------------------
@@ -29,30 +29,30 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 SCSI::SCSI(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('S', 'C', 'S', 'I');
 	dev.desc = "SCSI (MB89352)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xea0000;
 	memdev.last = 0xea1fff;
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	memset(&scsi, 0, sizeof(scsi));
 
-	// ƒfƒoƒCƒX
+	// ãƒ‡ãƒã‚¤ã‚¹
 	memory = NULL;
 	sram = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::Init()
@@ -61,22 +61,22 @@ BOOL FASTCALL SCSI::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠæ“¾
+	// ãƒ¡ãƒ¢ãƒªå–å¾—
 	ASSERT(!memory);
 	memory = (Memory*)vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
 	ASSERT(memory);
 
-	// SRAMæ“¾
+	// SRAMå–å¾—
 	ASSERT(!sram);
 	sram = (SRAM*)vm->SearchDevice(MAKEID('S', 'R', 'A', 'M'));
 	ASSERT(sram);
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	scsi.bdid = 0x80;
 	scsi.ilevel = 2;
 	scsi.vector = -1;
@@ -85,11 +85,11 @@ BOOL FASTCALL SCSI::Init()
 		scsi.cmd[i] = 0;
 	}
 
-	// ƒRƒ“ƒtƒBƒO‰Šú‰»
+	// ã‚³ãƒ³ãƒ•ã‚£ã‚°åˆæœŸåŒ–
 	scsi.memsw = TRUE;
 	scsi.mo_first = FALSE;
 
-	// ƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	event.SetDevice(this);
 	event.SetDesc("Selection");
 	event.SetUser(0);
@@ -99,7 +99,7 @@ BOOL FASTCALL SCSI::Init()
 	cdda.SetUser(1);
 	cdda.SetTime(0);
 
-	// ƒfƒBƒXƒN‰Šú‰»
+	// ãƒ‡ã‚£ã‚¹ã‚¯åˆæœŸåŒ–
 	for (i=0; i<DeviceMax; i++) {
 		scsi.disk[i] = NULL;
 	}
@@ -109,7 +109,7 @@ BOOL FASTCALL SCSI::Init()
 	scsi.mo = NULL;
 	scsi.cdrom = NULL;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	cache_wb = TRUE;
 
 	return TRUE;
@@ -117,7 +117,7 @@ BOOL FASTCALL SCSI::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Cleanup()
@@ -126,7 +126,7 @@ void FASTCALL SCSI::Cleanup()
 
 	ASSERT(this);
 
-	// HDíœ
+	// HDå‰Šé™¤
 	for (i=0; i<HDMax; i++) {
 		if (scsi.hd[i]) {
 			delete scsi.hd[i];
@@ -134,25 +134,25 @@ void FASTCALL SCSI::Cleanup()
 		}
 	}
 
-	// MOíœ
+	// MOå‰Šé™¤
 	if (scsi.mo) {
 		delete scsi.mo;
 		scsi.mo = NULL;
 	}
 
-	// CDíœ
+	// CDå‰Šé™¤
 	if (scsi.cdrom) {
 		delete scsi.cdrom;
 		scsi.cdrom = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Reset()
@@ -161,75 +161,75 @@ void FASTCALL SCSI::Reset()
 	int i;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// SCSIƒ^ƒCƒv(ƒƒ‚ƒŠ‚É–â‚¢‡‚í‚¹‚é)
+	// SCSIã‚¿ã‚¤ãƒ—(ãƒ¡ãƒ¢ãƒªã«å•ã„åˆã‚ã›ã‚‹)
 	type = memory->GetMemType();
 	switch (type) {
-		// SASI‚Ì‚İ
+		// SASIã®ã¿
 		case Memory::None:
 		case Memory::SASI:
 			scsi.type = 0;
 			break;
 
-		// ŠO•t
+		// å¤–ä»˜
 		case Memory::SCSIExt:
 			scsi.type = 1;
 			break;
 
-		// ‚»‚Ì‘¼(“à‘ )
+		// ãã®ä»–(å†…è”µ)
 		default:
 			scsi.type = 2;
 			break;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğ“®“I‚É’Ç‰ÁEíœ
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’å‹•çš„ã«è¿½åŠ ãƒ»å‰Šé™¤
 	if (scsi.type == 0) {
-		// ƒCƒxƒ“ƒgíœ
+		// ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 		if (scheduler->HasEvent(&event)) {
 			scheduler->DelEvent(&event);
 			scheduler->DelEvent(&cdda);
 		}
 	}
 	else {
-		// ƒCƒxƒ“ƒg’Ç‰Á
+		// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 		if (!scheduler->HasEvent(&event)) {
 			scheduler->AddEvent(&event);
 			scheduler->AddEvent(&cdda);
 		}
 	}
 
-	// ƒƒ‚ƒŠƒXƒCƒbƒ`‘‚«‚İ
+	// ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒæ›¸ãè¾¼ã¿
 	if (scsi.memsw) {
-		// SCSI‚ª‘¶İ‚·‚éê‡‚Ì‚İ
+		// SCSIãŒå­˜åœ¨ã™ã‚‹å ´åˆã®ã¿
 		if (scsi.type != 0) {
-			// $ED006F:SCSIƒtƒ‰ƒO('V'‚ÅSCSI—LŒø)
+			// $ED006F:SCSIãƒ•ãƒ©ã‚°('V'ã§SCSIæœ‰åŠ¹)
 			if (sram->GetMemSw(0x6f) != 'V') {
 				sram->SetMemSw(0x6f, 'V');
 
-				// –{‘ÌID‚ğ7‚É‰Šú‰»
+				// æœ¬ä½“IDã‚’7ã«åˆæœŸåŒ–
 				sram->SetMemSw(0x70, 0x07);
 			}
 
-			// $ED0070:ƒ{[ƒhí•Ê+–{‘ÌID
+			// $ED0070:ãƒœãƒ¼ãƒ‰ç¨®åˆ¥+æœ¬ä½“ID
 			if (scsi.type == 1) {
-				// ŠO•t
+				// å¤–ä»˜
 				sram->SetMemSw(0x70, sram->GetMemSw(0x70) | 0x08);
 			}
 			else {
-				// “à‘ 
+				// å†…è”µ
 				sram->SetMemSw(0x70, sram->GetMemSw(0x70) & ~0x08);
 			}
 
-			// $ED0071:SASIƒGƒ~ƒ…ƒŒ[ƒVƒ‡ƒ“ƒtƒ‰ƒO
+			// $ED0071:SASIã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ãƒ©ã‚°
 			sram->SetMemSw(0x71, 0x00);
 		}
 	}
 
-	// ƒfƒBƒXƒNÄ\’z
+	// ãƒ‡ã‚£ã‚¹ã‚¯å†æ§‹ç¯‰
 	Construct();
 
-	// ƒfƒBƒXƒNƒŠƒZƒbƒg
+	// ãƒ‡ã‚£ã‚¹ã‚¯ãƒªã‚»ãƒƒãƒˆ
 	for (i=0; i<HDMax; i++) {
 		if (scsi.hd[i]) {
 			scsi.hd[i]->Reset();
@@ -242,21 +242,21 @@ void FASTCALL SCSI::Reset()
 		scsi.cdrom->Reset();
 	}
 
-	// ƒRƒ}ƒ“ƒhƒNƒŠƒA
+	// ã‚³ãƒãƒ³ãƒ‰ã‚¯ãƒªã‚¢
 	for (i=0; i<sizeof(scsi.cmd); i++) {
 		scsi.cmd[i] = 0;
 	}
 
-	// ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 	ResetReg();
 
-	// ƒoƒXƒtƒŠ[ƒtƒF[ƒY
+	// ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º
 	BusFree();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
@@ -268,9 +268,9 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒfƒBƒXƒN‚ğƒtƒ‰ƒbƒVƒ…
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
 	for (i=0; i<HDMax; i++) {
 		if (scsi.hd[i]) {
 			if (!scsi.hd[i]->Flush()) {
@@ -289,18 +289,18 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 		}
 	}
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(scsi_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&scsi, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -308,14 +308,14 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒpƒX‚ğƒZ[ƒu
+	// ãƒ‘ã‚¹ã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<HDMax; i++) {
 		if (!scsihd[i].Save(fio, ver)) {
 			return FALSE;
 		}
 	}
 
-	// ƒfƒBƒXƒN‚ğƒZ[ƒu
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<HDMax; i++) {
 		if (scsi.hd[i]) {
 			if (!scsi.hd[i]->Save(fio, ver)) {
@@ -323,7 +323,7 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 			}
 		}
 		else {
-			// ”‚ ‚í‚¹‚Ì‚½‚ßAƒ_ƒ~[‚Å‚à‚æ‚¢‚©‚ç•Û‘¶‚·‚é(version2.04)
+			// æ•°ã‚ã‚ã›ã®ãŸã‚ã€ãƒ€ãƒŸãƒ¼ã§ã‚‚ã‚ˆã„ã‹ã‚‰ä¿å­˜ã™ã‚‹(version2.04)
 			disk = new SCSIHD(this);
 			if (!disk->Save(fio, ver)) {
 				delete disk;
@@ -343,7 +343,7 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 		}
 	}
 
-	// version2.06ˆÈ~
+	// version2.06ä»¥é™
 	if (!fio->Write(&cache_wb, sizeof(cache_wb))) {
 		return FALSE;
 	}
@@ -353,7 +353,7 @@ BOOL FASTCALL SCSI::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
@@ -366,15 +366,15 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 	ASSERT(fio);
 	ASSERT(ver >= 0x0200);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// version2.01ˆÈ‘O‚ÍASCSI‚ğƒTƒ|[ƒg‚µ‚Ä‚¢‚È‚¢
+	// version2.01ä»¥å‰ã¯ã€SCSIã‚’ã‚µãƒãƒ¼ãƒˆã—ã¦ã„ãªã„
 	if (ver <= 0x201) {
-		// SCSI‚È‚µAƒhƒ‰ƒCƒu”0
+		// SCSIãªã—ã€ãƒ‰ãƒ©ã‚¤ãƒ–æ•°0
 		scsi.type = 0;
 		scsi.scsi_drives = 0;
 
-		// ƒCƒxƒ“ƒgíœ
+		// ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 		if (scheduler->HasEvent(&event)) {
 			scheduler->DelEvent(&event);
 			scheduler->DelEvent(&cdda);
@@ -382,7 +382,7 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 		return TRUE;
 	}
 
-	// ƒfƒBƒXƒN‚ğíœ‚µAˆê’U‰Šú‰»‚·‚é
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’å‰Šé™¤ã—ã€ä¸€æ—¦åˆæœŸåŒ–ã™ã‚‹
 	for (i=0; i<HDMax; i++) {
 		if (scsi.hd[i]) {
 			delete scsi.hd[i];
@@ -400,7 +400,7 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 	scsi.type = 0;
 	scsi.scsi_drives = 0;
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -408,40 +408,40 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&scsi, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒfƒBƒXƒN‚ğƒNƒŠƒA(ƒ[ƒh‚Éã‘‚«‚³‚ê‚é‚½‚ß)
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ã‚¯ãƒªã‚¢(ãƒ­ãƒ¼ãƒ‰æ™‚ã«ä¸Šæ›¸ãã•ã‚Œã‚‹ãŸã‚)
 	for (i=0; i<HDMax; i++) {
 		scsi.hd[i] = NULL;
 	}
 	scsi.mo = NULL;
 	scsi.cdrom = NULL;
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
 	if (ver >= 0x0203) {
-		// version2.03‚ÅACD-DAƒCƒxƒ“ƒg‚ª’Ç‰Á‚³‚ê‚½
+		// version2.03ã§ã€CD-DAã‚¤ãƒ™ãƒ³ãƒˆãŒè¿½åŠ ã•ã‚ŒãŸ
 		if (!cdda.Load(fio, ver)) {
 			return FALSE;
 		}
 	}
 
-	// ƒpƒX‚ğƒ[ƒh
+	// ãƒ‘ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<HDMax; i++) {
 		if (!scsihd[i].Load(fio, ver)) {
 			return FALSE;
 		}
 	}
 
-	// ƒfƒBƒXƒNÄ\’z
+	// ãƒ‡ã‚£ã‚¹ã‚¯å†æ§‹ç¯‰
 	Construct();
 
-	// ƒfƒBƒXƒN‚ğƒ[ƒh(version2.03‚Å’Ç‰Á)
+	// ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ãƒ­ãƒ¼ãƒ‰(version2.03ã§è¿½åŠ )
 	if (ver >= 0x0203) {
 		for (i=0; i<HDMax; i++) {
 			if (scsi.hd[i]) {
@@ -450,7 +450,7 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 				}
 			}
 			else {
-				// ”‚ ‚í‚¹‚Ì‚½‚ßAƒ_ƒ~[‚Å‚à‚æ‚¢‚Ì‚Åƒ[ƒh(version2.04)
+				// æ•°ã‚ã‚ã›ã®ãŸã‚ã€ãƒ€ãƒŸãƒ¼ã§ã‚‚ã‚ˆã„ã®ã§ãƒ­ãƒ¼ãƒ‰(version2.04)
 				if (ver >= 0x0204) {
 					disk = new SCSIHD(this);
 					if (!disk->Load(fio, ver)) {
@@ -473,23 +473,23 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 		}
 	}
 
-	// version2.06Šg’£
+	// version2.06æ‹¡å¼µ
 	if (ver >= 0x0206) {
 		if (!fio->Read(&cache_wb, sizeof(cache_wb))) {
 			return FALSE;
 		}
 	}
 
-	// ƒCƒxƒ“ƒg‚ğ“®“I‚É’Ç‰ÁEíœ
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’å‹•çš„ã«è¿½åŠ ãƒ»å‰Šé™¤
 	if (scsi.type == 0) {
-		// ƒCƒxƒ“ƒgíœ
+		// ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 		if (scheduler->HasEvent(&event)) {
 			scheduler->DelEvent(&event);
 			scheduler->DelEvent(&cdda);
 		}
 	}
 	else {
-		// ƒCƒxƒ“ƒg’Ç‰Á
+		// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 		if (!scheduler->HasEvent(&event)) {
 			scheduler->AddEvent(&event);
 			scheduler->AddEvent(&cdda);
@@ -501,7 +501,7 @@ BOOL FASTCALL SCSI::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ApplyCfg(const Config *config)
@@ -510,38 +510,38 @@ void FASTCALL SCSI::ApplyCfg(const Config *config)
 
 	ASSERT(this);
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// SCSIƒhƒ‰ƒCƒu”
+	// SCSIãƒ‰ãƒ©ã‚¤ãƒ–æ•°
 	scsi.scsi_drives = config->scsi_drives;
 
-	// ƒƒ‚ƒŠƒXƒCƒbƒ`©“®XV
+	// ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè‡ªå‹•æ›´æ–°
 	scsi.memsw = config->scsi_sramsync;
 
-	// MO—Dæƒtƒ‰ƒO
+	// MOå„ªå…ˆãƒ•ãƒ©ã‚°
 	scsi.mo_first = config->scsi_mofirst;
 
-	// SCSIƒtƒ@ƒCƒ‹–¼
+	// SCSIãƒ•ã‚¡ã‚¤ãƒ«å
 	for (i=0; i<HDMax; i++) {
 		scsihd[i].SetPath(config->scsi_file[i]);
 	}
 
-	// ƒfƒBƒXƒNÄ\’z
+	// ãƒ‡ã‚£ã‚¹ã‚¯å†æ§‹ç¯‰
 	Construct();
 
-	// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh
+	// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰
 	cache_wb = config->cache_disk;
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -562,7 +562,7 @@ void FASTCALL SCSI::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::ReadByte(DWORD addr)
@@ -572,41 +572,41 @@ DWORD FASTCALL SCSI::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT(addr <= 0xffffff);
 
-	// ’Êí‚Ì“Ç‚İ‚İ‚Ìê‡
+	// é€šå¸¸ã®èª­ã¿è¾¼ã¿ã®å ´åˆ
 	if (addr >= memdev.first) {
-		// SASI‚Ì‚İ or “à‘ ‚Ìê‡A‚±‚Ì‹óŠÔ‚ÍŒ©‚¦‚È‚¢
+		// SASIã®ã¿ or å†…è”µã®å ´åˆã€ã“ã®ç©ºé–“ã¯è¦‹ãˆãªã„
 		if (scsi.type != 1) {
-			// ƒoƒXƒGƒ‰[
+			// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 			cpu->BusErr(addr, TRUE);
 			return 0xff;
 		}
 	}
 
-	// ƒAƒhƒŒƒXƒ}ƒXƒN
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒã‚¹ã‚¯
 	addr &= 0x1fff;
 
-	// ROMƒf[ƒ^
+	// ROMãƒ‡ãƒ¼ã‚¿
 	if (addr >= 0x20) {
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(1);
 
-		// ROM‚ğ•Ô‚·
+		// ROMã‚’è¿”ã™
 		rom = memory->GetSCSI();
 		return rom[addr];
 	}
 
-	// ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿
 	if ((addr & 1) == 0) {
-		// ‹ô”ƒAƒhƒŒƒX‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+		// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 		return 0xff;
 	}
 	addr &= 0x1f;
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒŒƒWƒXƒ^•Ê
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥
 	switch (addr) {
 		// BDID
 		case 0:
@@ -620,7 +620,7 @@ DWORD FASTCALL SCSI::ReadByte(DWORD addr)
 		case 2:
 			return scsi.scmd;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 3:
 			return 0xff;
 
@@ -668,19 +668,19 @@ DWORD FASTCALL SCSI::ReadByte(DWORD addr)
 		case 14:
 			return (BYTE)scsi.tc;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 15:
 			return 0xff;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í—ˆ‚È‚¢
-	LOG1(Log::Warning, "–¢’è‹`ƒŒƒWƒXƒ^“Ç‚İ‚İ R%d", addr);
+	// é€šå¸¸ã€ã“ã“ã«ã¯æ¥ãªã„
+	LOG1(Log::Warning, "æœªå®šç¾©ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿ R%d", addr);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::ReadWord(DWORD addr)
@@ -693,7 +693,7 @@ DWORD FASTCALL SCSI::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::WriteByte(DWORD addr, DWORD data)
@@ -702,37 +702,37 @@ void FASTCALL SCSI::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr <= 0xffffff);
 	ASSERT(data < 0x100);
 
-	// ’Êí‚Ì“Ç‚İ‚İ‚Ìê‡
+	// é€šå¸¸ã®èª­ã¿è¾¼ã¿ã®å ´åˆ
 	if (addr >= memdev.first) {
-		// SASI‚Ì‚İ or “à‘ ‚Ìê‡A‚±‚Ì‹óŠÔ‚ÍŒ©‚¦‚È‚¢
+		// SASIã®ã¿ or å†…è”µã®å ´åˆã€ã“ã®ç©ºé–“ã¯è¦‹ãˆãªã„
 		if (scsi.type != 1) {
-			// ƒoƒXƒGƒ‰[
+			// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 			cpu->BusErr(addr, FALSE);
 			return;
 		}
 	}
 
-	// ƒAƒhƒŒƒXƒ}ƒXƒN
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒã‚¹ã‚¯
 	addr &= 0x1fff;
 
-	// ROMƒf[ƒ^
+	// ROMãƒ‡ãƒ¼ã‚¿
 	if (addr >= 0x20) {
-		// ROM‚Ö‚Ì‘‚«‚İ
+		// ROMã¸ã®æ›¸ãè¾¼ã¿
 		return;
 	}
 
-	// ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿
 	if ((addr & 1) == 0) {
-		// ‹ô”ƒAƒhƒŒƒX‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+		// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 		return;
 	}
 	addr &= 0x1f;
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒŒƒWƒXƒ^•Ê
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥
 	switch (addr) {
 		// BDID
 		case 0:
@@ -749,7 +749,7 @@ void FASTCALL SCSI::WriteByte(DWORD addr, DWORD data)
 			SetSCMD(data);
 			return;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 3:
 			break;
 
@@ -765,7 +765,7 @@ void FASTCALL SCSI::WriteByte(DWORD addr, DWORD data)
 
 		// SSTS(Read Only)
 		case 6:
-			// SCSIƒhƒ‰ƒCƒov1.04‚ÌC³ƒpƒbƒ`‚ÅAŠÔ‰Ò‚¬‚Ì‚½‚ß‚É‘‚«‚ñ‚Å‚¢‚é—lq
+			// SCSIãƒ‰ãƒ©ã‚¤ãƒv1.04ã®ä¿®æ­£ãƒ‘ãƒƒãƒã§ã€æ™‚é–“ç¨¼ãã®ãŸã‚ã«æ›¸ãè¾¼ã‚“ã§ã„ã‚‹æ§˜å­
 			return;
 
 		// SERR(Read Only)
@@ -806,18 +806,18 @@ void FASTCALL SCSI::WriteByte(DWORD addr, DWORD data)
 			SetTCL(data);
 			return;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 15:
 			break;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í—ˆ‚È‚¢
-	LOG2(Log::Warning, "–¢’è‹`ƒŒƒWƒXƒ^‘‚«‚İ R%d <- $%02X", addr, data);
+	// é€šå¸¸ã€ã“ã“ã«ã¯æ¥ãªã„
+	LOG2(Log::Warning, "æœªå®šç¾©ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%d <- $%02X", addr, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::WriteWord(DWORD addr, DWORD data)
@@ -831,7 +831,7 @@ void FASTCALL SCSI::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::ReadOnly(DWORD addr) const
@@ -840,33 +840,33 @@ DWORD FASTCALL SCSI::ReadOnly(DWORD addr) const
 
 	ASSERT(this);
 
-	// ’Êí‚Ì“Ç‚İ‚İ‚Ìê‡
+	// é€šå¸¸ã®èª­ã¿è¾¼ã¿ã®å ´åˆ
 	if (addr >= memdev.first) {
-		// SASI‚Ì‚İ or “à‘ ‚Ìê‡A‚±‚Ì‹óŠÔ‚ÍŒ©‚¦‚È‚¢
+		// SASIã®ã¿ or å†…è”µã®å ´åˆã€ã“ã®ç©ºé–“ã¯è¦‹ãˆãªã„
 		if (scsi.type != 1) {
 			return 0xff;
 		}
 	}
 
-	// ƒAƒhƒŒƒXƒ}ƒXƒN
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒã‚¹ã‚¯
 	addr &= 0x1fff;
 
-	// ROMƒf[ƒ^
+	// ROMãƒ‡ãƒ¼ã‚¿
 	if (addr >= 0x20) {
-		// ROM‚ğ•Ô‚·
+		// ROMã‚’è¿”ã™
 		rom = memory->GetSCSI();
 		return rom[addr];
 	}
 
-	// ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿
 	if ((addr & 1) == 0) {
-		// ‹ô”ƒAƒhƒŒƒX‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+		// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 		return 0xff;
 	}
 	addr &= 0x1f;
 	addr >>= 1;
 
-	// ƒŒƒWƒXƒ^•Ê
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥
 	switch (addr) {
 		// BDID
 		case 0:
@@ -880,7 +880,7 @@ DWORD FASTCALL SCSI::ReadOnly(DWORD addr) const
 		case 2:
 			return scsi.scmd;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 3:
 			break;
 
@@ -928,7 +928,7 @@ DWORD FASTCALL SCSI::ReadOnly(DWORD addr) const
 		case 14:
 			return (BYTE)scsi.tc;
 
-		// ƒŠƒU[ƒu
+		// ãƒªã‚¶ãƒ¼ãƒ–
 		case 15:
 			break;
 	}
@@ -938,7 +938,7 @@ DWORD FASTCALL SCSI::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::GetSCSI(scsi_t *buffer) const
@@ -947,13 +947,13 @@ void FASTCALL SCSI::GetSCSI(scsi_t *buffer) const
 	ASSERT(buffer);
 	ASSERT_DIAG();
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = scsi;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::Callback(Event* ev)
@@ -964,58 +964,58 @@ BOOL FASTCALL SCSI::Callback(Event* ev)
 	ASSERT(ev);
 	ASSERT_DIAG();
 
-	// CD-DAƒCƒxƒ“ƒgê—pˆ—
+	// CD-DAã‚¤ãƒ™ãƒ³ãƒˆå°‚ç”¨å‡¦ç†
 	if (ev->GetUser() == 1) {
 		if (scsi.cdrom) {
-			// CD-ROM‚Ö’Ê’m
+			// CD-ROMã¸é€šçŸ¥
 			if (scsi.cdrom->NextFrame()) {
-				// ’Êí‘¬“x
+				// é€šå¸¸é€Ÿåº¦
 				ev->SetTime(26666);
 			}
 			else {
-				// 75‰ñ‚É1‰ñ‚¾‚¯A•â³‚·‚é
+				// 75å›ã«1å›ã ã‘ã€è£œæ­£ã™ã‚‹
 				ev->SetTime(26716);
 			}
 		}
 
-		// Œp‘±
+		// ç¶™ç¶š
 		return TRUE;
 	}
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY‚Ì‚İ—LŒø
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚ºã®ã¿æœ‰åŠ¹
 	ASSERT(ev->GetUser() == 0);
 	if (scsi.phase != selection) {
-		// ’P”­
+		// å˜ç™º
 		return FALSE;
 	}
 
-	// ¬Œ÷ƒtƒ‰ƒOì¬
+	// æˆåŠŸãƒ•ãƒ©ã‚°ä½œæˆ
 	success = FALSE;
 	if (scsi.id != -1) {
-		// ID‚ªƒCƒjƒVƒG[ƒ^‚Æƒ^[ƒQƒbƒgA—¼•ûw’è‚³‚ê‚Ä‚¢‚Ä
+		// IDãŒã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã€ä¸¡æ–¹æŒ‡å®šã•ã‚Œã¦ã„ã¦
 		if (scsi.disk[scsi.id]) {
-			// —LŒø‚ÈƒfƒBƒXƒN‚ªƒ}ƒEƒ“ƒg‚³‚ê‚Ä‚¢‚é
+			// æœ‰åŠ¹ãªãƒ‡ã‚£ã‚¹ã‚¯ãŒãƒã‚¦ãƒ³ãƒˆã•ã‚Œã¦ã„ã‚‹
 			success = TRUE;
 		}
 	}
 
-	// ¬Œ÷ƒtƒ‰ƒO‚É‚æ‚è•ª‚¯‚é
+	// æˆåŠŸãƒ•ãƒ©ã‚°ã«ã‚ˆã‚Šåˆ†ã‘ã‚‹
 	if (success) {
 #if defined(SCSI_LOG)
-		LOG1(Log::Normal, "ƒZƒŒƒNƒVƒ‡ƒ“¬Œ÷ ID=%d", scsi.id);
+		LOG1(Log::Normal, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³æˆåŠŸ ID=%d", scsi.id);
 #endif	// SCSI_LOG
 
-		// TC‚ğƒfƒNƒŠƒƒ“ƒg
+		// TCã‚’ãƒ‡ã‚¯ãƒªãƒ¡ãƒ³ãƒˆ
 		scsi.tc &= 0x00ffff00;
 		scsi.tc -= 0x2800;
 
-		// ƒRƒ“ƒvƒŠ[ƒg(ƒZƒŒƒNƒVƒ‡ƒ“¬Œ÷)
+		// ã‚³ãƒ³ãƒ—ãƒªãƒ¼ãƒˆ(ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³æˆåŠŸ)
 		Interrupt(4, TRUE);
 
-		// ‚±‚±‚ÅBSY=1
+		// ã“ã“ã§BSY=1
 		scsi.bsy = TRUE;
 
-		// ATN=1‚È‚çƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒYA‚»‚¤‚Å‚È‚¯‚ê‚ÎƒRƒ}ƒ“ƒhƒtƒF[ƒY
+		// ATN=1ãªã‚‰ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã€ãã†ã§ãªã‘ã‚Œã°ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 		if (scsi.atn) {
 			MsgOut();
 		}
@@ -1025,28 +1025,28 @@ BOOL FASTCALL SCSI::Callback(Event* ev)
 	}
 	else {
 #if defined(SCSI_LOG)
-		LOG1(Log::Normal, "ƒZƒŒƒNƒVƒ‡ƒ“¸”s TEMP=$%02X", scsi.temp);
+		LOG1(Log::Normal, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³å¤±æ•— TEMP=$%02X", scsi.temp);
 #endif	// SCSI_LOG
 
-		// TC=0‚Æ‚·‚é(ƒ^ƒCƒ€ƒAƒEƒg)
+		// TC=0ã¨ã™ã‚‹(ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆ)
 		scsi.tc = 0;
 
-		// ƒ^ƒCƒ€ƒAƒEƒg(ƒZƒŒƒNƒVƒ‡ƒ“¸”s)
+		// ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆ(ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³å¤±æ•—)
 		Interrupt(2, TRUE);
 
-		// BSY=FALSE‚È‚çƒoƒXƒtƒŠ[
+		// BSY=FALSEãªã‚‰ãƒã‚¹ãƒ•ãƒªãƒ¼
 		if (!scsi.bsy) {
 			BusFree();
 		}
 	}
 
-	// ’P”­
+	// å˜ç™º
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+//	ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ResetReg()
@@ -1054,16 +1054,16 @@ void FASTCALL SCSI::ResetReg()
 	ASSERT(this);
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒŒƒWƒXƒ^ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ");
 #endif	// SCSI_LOG
 
-	// ƒJƒŒƒ“ƒgID
+	// ã‚«ãƒ¬ãƒ³ãƒˆID
 	scsi.id = -1;
 
-	// Š„‚è‚İ
+	// å‰²ã‚Šè¾¼ã¿
 	scsi.vector = -1;
 
-	// ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿
 	scsi.bdid = 0x80;
 	scsi.sctl = 0x80;
 	scsi.scmd = 0;
@@ -1074,19 +1074,19 @@ void FASTCALL SCSI::ResetReg()
 	scsi.temp = 0;
 	scsi.tc = 0;
 
-	// “]‘—ƒRƒ}ƒ“ƒh’â~
+	// è»¢é€ã‚³ãƒãƒ³ãƒ‰åœæ­¢
 	scsi.trans = FALSE;
 
-	// ƒtƒF[ƒY(SPC‚ÍƒoƒXƒtƒŠ[‚Ì‚Â‚à‚è)
+	// ãƒ•ã‚§ãƒ¼ã‚º(SPCã¯ãƒã‚¹ãƒ•ãƒªãƒ¼ã®ã¤ã‚‚ã‚Š)
 	scsi.phase = busfree;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	“]‘—ƒŠƒZƒbƒg
+//	è»¢é€ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ResetCtrl()
@@ -1094,16 +1094,16 @@ void FASTCALL SCSI::ResetCtrl()
 	ASSERT(this);
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "“]‘—ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "è»¢é€ãƒªã‚»ãƒƒãƒˆ");
 #endif	// SCSI_LOG
 
-	// “]‘—ƒRƒ}ƒ“ƒh’â~
+	// è»¢é€ã‚³ãƒãƒ³ãƒ‰åœæ­¢
 	scsi.trans = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒXƒŠƒZƒbƒg
+//	ãƒã‚¹ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ResetBus(BOOL reset)
@@ -1113,17 +1113,17 @@ void FASTCALL SCSI::ResetBus(BOOL reset)
 
 #if defined(SCSI_LOG)
 	if (reset) {
-		LOG0(Log::Normal, "SCSIƒoƒX ƒŠƒZƒbƒg");
+		LOG0(Log::Normal, "SCSIãƒã‚¹ ãƒªã‚»ãƒƒãƒˆ");
 	}
 	else {
-		LOG0(Log::Normal, "SCSIƒoƒX ƒŠƒZƒbƒg‰ğœ");
+		LOG0(Log::Normal, "SCSIãƒã‚¹ ãƒªã‚»ãƒƒãƒˆè§£é™¤");
 	}
 #endif	// SCSI_LOG
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	scsi.rst = reset;
 
-	// M†ü(ƒoƒXƒtƒŠ[‚Æ“¯‚¶)
+	// ä¿¡å·ç·š(ãƒã‚¹ãƒ•ãƒªãƒ¼ã¨åŒã˜)
 	scsi.bsy = FALSE;
 	scsi.sel = FALSE;
 	scsi.atn = FALSE;
@@ -1133,19 +1133,19 @@ void FASTCALL SCSI::ResetBus(BOOL reset)
 	scsi.req = FALSE;
 	scsi.ack = FALSE;
 
-	// “]‘—ƒRƒ}ƒ“ƒh’â~
+	// è»¢é€ã‚³ãƒãƒ³ãƒ‰åœæ­¢
 	scsi.trans = FALSE;
 
-	// ƒtƒF[ƒY(SPC‚ÍƒoƒXƒtƒŠ[‚Ì‚Â‚à‚è)
+	// ãƒ•ã‚§ãƒ¼ã‚º(SPCã¯ãƒã‚¹ãƒ•ãƒªãƒ¼ã®ã¤ã‚‚ã‚Š)
 	scsi.phase = busfree;
 
-	// ƒoƒXƒŠƒZƒbƒgŠ„‚è‚İ”­¶E‰ğœ
+	// ãƒã‚¹ãƒªã‚»ãƒƒãƒˆå‰²ã‚Šè¾¼ã¿ç™ºç”Ÿãƒ»è§£é™¤
 	Interrupt(0, reset);
 }
 
 //---------------------------------------------------------------------------
 //
-//	BDIDİ’è
+//	BDIDè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetBDID(DWORD data)
@@ -1155,17 +1155,17 @@ void FASTCALL SCSI::SetBDID(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// 3bit‚Ì‚İ—LŒø
+	// 3bitã®ã¿æœ‰åŠ¹
 	data &= 0x07;
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "ƒ{[ƒhIDİ’è ID%d", data);
+	LOG1(Log::Normal, "ãƒœãƒ¼ãƒ‰IDè¨­å®š ID%d", data);
 #endif	// SCSI_LOG
 
-	// ”’l‚©‚çƒrƒbƒg‚Ö•ÏŠ·
+	// æ•°å€¤ã‹ã‚‰ãƒ“ãƒƒãƒˆã¸å¤‰æ›
 	bdid = (DWORD)(1 << data);
 
-	// ˆÙ‚È‚é‚Æ‚«‚ÍAƒfƒBƒXƒNÄ\’z‚ª•K—v
+	// ç•°ãªã‚‹ã¨ãã¯ã€ãƒ‡ã‚£ã‚¹ã‚¯å†æ§‹ç¯‰ãŒå¿…è¦
 	if (scsi.bdid != bdid) {
 		scsi.bdid = bdid;
 		Construct();
@@ -1174,7 +1174,7 @@ void FASTCALL SCSI::SetBDID(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	SCTLİ’è
+//	SCTLè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetSCTL(DWORD data)
@@ -1183,30 +1183,30 @@ void FASTCALL SCSI::SetSCTL(DWORD data)
 	ASSERT(data < 0x100);
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "SCTLİ’è $%02X", data);
+	LOG1(Log::Normal, "SCTLè¨­å®š $%02X", data);
 #endif	// SCSI_LOG
 
 	scsi.sctl = data;
 
 	// bit7:Reset & Disable
 	if (scsi.sctl & 0x80) {
-		// ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+		// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 		ResetReg();
 	}
 
 	// bit6:Reset Control
 	if (scsi.sctl & 0x40) {
-		// “]‘—ƒŠƒZƒbƒg
+		// è»¢é€ãƒªã‚»ãƒƒãƒˆ
 		ResetCtrl();
 	}
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	SCMDİ’è
+//	SCMDè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetSCMD(DWORD data)
@@ -1218,24 +1218,24 @@ void FASTCALL SCSI::SetSCMD(DWORD data)
 	// bit4: RST Out
 	if (data & 0x10) {
 		if ((scsi.scmd & 0x10) == 0) {
-			// RST‚ª0¨1
+			// RSTãŒ0â†’1
 			if ((scsi.sctl & 0x80) == 0) {
-				// SPC‚ªƒŠƒZƒbƒg’†‚Å‚È‚¢
+				// SPCãŒãƒªã‚»ãƒƒãƒˆä¸­ã§ãªã„
 				ResetBus(TRUE);
 			}
 		}
 	}
 	else {
 		if (scsi.scmd & 0x10) {
-			// RST‚ª1¨0
+			// RSTãŒ1â†’0
 			if ((scsi.sctl & 0x80) == 0) {
-				// SPC‚ªƒŠƒZƒbƒg’†‚Å‚È‚¢
+				// SPCãŒãƒªã‚»ãƒƒãƒˆä¸­ã§ãªã„
 				ResetBus(FALSE);
 			}
 		}
 	}
 
-	// ƒRƒ}ƒ“ƒh‹L‰¯
+	// ã‚³ãƒãƒ³ãƒ‰è¨˜æ†¶
 	scsi.scmd = data;
 
 	// bit7-5:Command
@@ -1280,7 +1280,7 @@ void FASTCALL SCSI::SetSCMD(DWORD data)
 			SetACKREQ();
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
@@ -1289,7 +1289,7 @@ void FASTCALL SCSI::SetSCMD(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	INTSİ’è
+//	INTSè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetINTS(DWORD data)
@@ -1299,19 +1299,19 @@ void FASTCALL SCSI::SetINTS(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İƒNƒŠƒA $%02X", data);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚¯ãƒªã‚¢ $%02X", data);
 #endif	// SCSI_LOG
 
-	// ƒrƒbƒg‚ğ—§‚Ä‚½Š„‚è‚İ‚ğæ‚è‰º‚°‚é
+	// ãƒ“ãƒƒãƒˆã‚’ç«‹ã¦ãŸå‰²ã‚Šè¾¼ã¿ã‚’å–ã‚Šä¸‹ã’ã‚‹
 	scsi.ints &= ~data;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	PSNSæ“¾
+//	PSNSå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::GetPSNS() const
@@ -1321,7 +1321,7 @@ DWORD FASTCALL SCSI::GetPSNS() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	data = 0;
 
 	// bit7:REQ
@@ -1369,7 +1369,7 @@ DWORD FASTCALL SCSI::GetPSNS() const
 
 //---------------------------------------------------------------------------
 //
-//	SDGCİ’è
+//	SDGCè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetSDGC(DWORD data)
@@ -1378,7 +1378,7 @@ void FASTCALL SCSI::SetSDGC(DWORD data)
 	ASSERT(data < 0x100);
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "SDGCİ’è $%02X", data);
+	LOG1(Log::Normal, "SDGCè¨­å®š $%02X", data);
 #endif	// SCSI_LOG
 
 	scsi.sdgc = data;
@@ -1386,7 +1386,7 @@ void FASTCALL SCSI::SetSDGC(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	SSTSæ“¾
+//	SSTSå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::GetSSTS() const
@@ -1396,12 +1396,12 @@ DWORD FASTCALL SCSI::GetSSTS() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	data = 0;
 
 	// bit6-7:Connected
 	if (scsi.phase != busfree) {
-		// ƒoƒXƒtƒŠ[ˆÈŠO‚ÍAƒCƒjƒVƒG[ƒ^‚Æ‚µ‚ÄŒ‹‡’†
+		// ãƒã‚¹ãƒ•ãƒªãƒ¼ä»¥å¤–ã¯ã€ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ã¨ã—ã¦çµåˆä¸­
 		data = 0x80;
 	}
 
@@ -1425,33 +1425,33 @@ DWORD FASTCALL SCSI::GetSSTS() const
 		data |= 0x04;
 	}
 
-	// bit0-1:FIFO” (00:1`7ƒoƒCƒg, 01:Empty, 10:8ƒoƒCƒg, 11:–¢g—p)
+	// bit0-1:FIFOæ•° (00:1ï½7ãƒã‚¤ãƒˆ, 01:Empty, 10:8ãƒã‚¤ãƒˆ, 11:æœªä½¿ç”¨)
 	if (scsi.trans) {
-		// “]‘—’†‚Å
+		// è»¢é€ä¸­ã§
 		if (scsi.io) {
-			// Read‚ÉŒÀ‚èAFIFO‚Éƒf[ƒ^‚ª—­‚Ü‚é‰Â”\«‚ª‚ ‚é
+			// Readæ™‚ã«é™ã‚Šã€FIFOã«ãƒ‡ãƒ¼ã‚¿ãŒæºœã¾ã‚‹å¯èƒ½æ€§ãŒã‚ã‚‹
 			if ((scsi.length > 0) && (scsi.tc > 0)) {
 				if ((scsi.length >= 8) && (scsi.tc >= 8)) {
-					// 8ƒoƒCƒgˆÈã(TS-6BS1mkIII)
+					// 8ãƒã‚¤ãƒˆä»¥ä¸Š(TS-6BS1mkIII)
 					data |= 0x02;
 					return data;
 				}
 				else {
-					// 7ƒoƒCƒgˆÈ‰º
+					// 7ãƒã‚¤ãƒˆä»¥ä¸‹
 					return data;
 				}
 			}
 		}
 	}
 
-	// FIFO‚Éƒf[ƒ^‚Í‚È‚¢
+	// FIFOã«ãƒ‡ãƒ¼ã‚¿ã¯ãªã„
 	data |= 0x01;
 	return data;
 }
 
 //---------------------------------------------------------------------------
 //
-//	SERRæ“¾
+//	SERRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::GetSERR() const
@@ -1459,23 +1459,23 @@ DWORD FASTCALL SCSI::GetSERR() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒvƒƒOƒ‰ƒ€“]‘—AƒŠƒNƒGƒXƒgM†‚ğo‚·‚È‚ç
+	// ãƒ—ãƒ­ã‚°ãƒ©ãƒ è»¢é€æ™‚ã€ãƒªã‚¯ã‚¨ã‚¹ãƒˆä¿¡å·ã‚’å‡ºã™ãªã‚‰
 	if (scsi.sdgc & 0x20) {
 		if (scsi.trans) {
 			if (scsi.tc != 0) {
-				// Xfer Out‚ğ¦‚·
+				// Xfer Outã‚’ç¤ºã™
 				return 0x20;
 			}
 		}
 	}
 
-	// ‚»‚êˆÈŠO‚Í0
+	// ãã‚Œä»¥å¤–ã¯0
 	return 0x00;
 }
 
 //---------------------------------------------------------------------------
 //
-//	PCTLİ’è
+//	PCTLè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetPCTL(DWORD data)
@@ -1489,7 +1489,7 @@ void FASTCALL SCSI::SetPCTL(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	DREGæ“¾
+//	DREGå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::GetDREG()
@@ -1499,22 +1499,22 @@ DWORD FASTCALL SCSI::GetDREG()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// “]‘—’†‚Å‚È‚¯‚ê‚ÎAFF‚ğ•Ô‚·
+	// è»¢é€ä¸­ã§ãªã‘ã‚Œã°ã€FFã‚’è¿”ã™
 	if (!scsi.trans) {
 		return 0xff;
 	}
 
-	// ƒŠƒNƒGƒXƒg‚ªã‚ª‚Á‚Ä‚¢‚È‚¯‚ê‚ÎAFF‚ğ•Ô‚·
+	// ãƒªã‚¯ã‚¨ã‚¹ãƒˆãŒä¸ŠãŒã£ã¦ã„ãªã‘ã‚Œã°ã€FFã‚’è¿”ã™
 	if (!scsi.req) {
 		return 0xff;
 	}
 
-	// TC‚ª0‚È‚çAFF‚ğ•Ô‚·
+	// TCãŒ0ãªã‚‰ã€FFã‚’è¿”ã™
 	if (scsi.tc == 0) {
 		return 0xff;
 	}
 
-	// REQ-ACKƒnƒ“ƒhƒVƒF[ƒN‚ğ©“®‚Ås‚¤
+	// REQ-ACKãƒãƒ³ãƒ‰ã‚·ã‚§ãƒ¼ã‚¯ã‚’è‡ªå‹•ã§è¡Œã†
 	Xfer(&data);
 	XferNext();
 
@@ -1524,25 +1524,25 @@ DWORD FASTCALL SCSI::GetDREG()
 	// TC
 	scsi.tc--;
 	if (scsi.tc == 0) {
-		// “]‘—Š®—¹(scsi.length != 0‚È‚çASCSIƒoƒX‚ÍƒƒbƒN)
+		// è»¢é€å®Œäº†(scsi.length != 0ãªã‚‰ã€SCSIãƒã‚¹ã¯ãƒ­ãƒƒã‚¯)
 		TransComplete();
 		return data;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY‚É‚È‚Á‚Ä‚¢‚ê‚ÎA“]‘—Š®—¹orƒGƒ‰[
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã«ãªã£ã¦ã„ã‚Œã°ã€è»¢é€å®Œäº†orã‚¨ãƒ©ãƒ¼
 	if (scsi.phase == status) {
-		// “]‘—Š®—¹
+		// è»¢é€å®Œäº†
 		TransComplete();
 		return data;
 	}
 
-	// “Ç‚İ‚İŒp‘±
+	// èª­ã¿è¾¼ã¿ç¶™ç¶š
 	return data;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DREGİ’è
+//	DREGè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetDREG(DWORD data)
@@ -1551,22 +1551,22 @@ void FASTCALL SCSI::SetDREG(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// “]‘—’†‚Å‚È‚¯‚ê‚ÎA‰½‚à‚µ‚È‚¢
+	// è»¢é€ä¸­ã§ãªã‘ã‚Œã°ã€ä½•ã‚‚ã—ãªã„
 	if (!scsi.trans) {
 		return;
 	}
 
-	// ƒŠƒNƒGƒXƒg‚ªã‚ª‚Á‚Ä‚¢‚È‚¯‚ê‚ÎA‰½‚à‚µ‚È‚¢
+	// ãƒªã‚¯ã‚¨ã‚¹ãƒˆãŒä¸ŠãŒã£ã¦ã„ãªã‘ã‚Œã°ã€ä½•ã‚‚ã—ãªã„
 	if (!scsi.req) {
 		return;
 	}
 
-	// TC‚ª0‚È‚çA‰½‚à‚µ‚È‚¢
+	// TCãŒ0ãªã‚‰ã€ä½•ã‚‚ã—ãªã„
 	if (scsi.tc == 0) {
 		return;
 	}
 
-	// REQ-ACKƒnƒ“ƒhƒVƒF[ƒN‚ğ©“®‚Ås‚¤
+	// REQ-ACKãƒãƒ³ãƒ‰ã‚·ã‚§ãƒ¼ã‚¯ã‚’è‡ªå‹•ã§è¡Œã†
 	Xfer(&data);
 	XferNext();
 
@@ -1576,14 +1576,14 @@ void FASTCALL SCSI::SetDREG(DWORD data)
 	// TC
 	scsi.tc--;
 	if (scsi.tc == 0) {
-		// “]‘—Š®—¹(scsi.length != 0‚È‚çASCSIƒoƒX‚ÍƒƒbƒN)
+		// è»¢é€å®Œäº†(scsi.length != 0ãªã‚‰ã€SCSIãƒã‚¹ã¯ãƒ­ãƒƒã‚¯)
 		TransComplete();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY‚É‚È‚Á‚Ä‚¢‚ê‚ÎA“]‘—Š®—¹orƒGƒ‰[
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã«ãªã£ã¦ã„ã‚Œã°ã€è»¢é€å®Œäº†orã‚¨ãƒ©ãƒ¼
 	if (scsi.phase == status) {
-		// “]‘—Š®—¹
+		// è»¢é€å®Œäº†
 		TransComplete();
 		return;
 	}
@@ -1591,7 +1591,7 @@ void FASTCALL SCSI::SetDREG(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	TEMPİ’è
+//	TEMPè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetTEMP(DWORD data)
@@ -1601,7 +1601,7 @@ void FASTCALL SCSI::SetTEMP(DWORD data)
 
 	scsi.temp = data;
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY‚Ìê‡A0x00‚ÌƒZƒbƒg‚É‚æ‚èSEL=0‚Æ‚È‚é
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚ºã®å ´åˆã€0x00ã®ã‚»ãƒƒãƒˆã«ã‚ˆã‚ŠSEL=0ã¨ãªã‚‹
 	if (scsi.phase == selection) {
 		if (data == 0x00) {
 			// SEL=0, BSY=0
@@ -1613,7 +1613,7 @@ void FASTCALL SCSI::SetTEMP(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	TCHİ’è
+//	TCHè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetTCH(DWORD data)
@@ -1622,19 +1622,19 @@ void FASTCALL SCSI::SetTCH(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// b23-b16‚Éİ’è
+	// b23-b16ã«è¨­å®š
 	scsi.tc &= 0x0000ffff;
 	data <<= 16;
 	scsi.tc |= data;
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "TCHİ’è TC=$%06X", scsi.tc);
+	LOG1(Log::Normal, "TCHè¨­å®š TC=$%06X", scsi.tc);
 #endif	// SCSI_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	TCMİ’è
+//	TCMè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetTCM(DWORD data)
@@ -1642,19 +1642,19 @@ void FASTCALL SCSI::SetTCM(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// b15-b8‚Éİ’è
+	// b15-b8ã«è¨­å®š
 	scsi.tc &= 0x00ff00ff;
 	data <<= 8;
 	scsi.tc |= data;
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "TCMİ’è TC=$%06X", scsi.tc);
+	LOG1(Log::Normal, "TCMè¨­å®š TC=$%06X", scsi.tc);
 #endif	// SCSI_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	TCLİ’è
+//	TCLè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetTCL(DWORD data)
@@ -1662,15 +1662,15 @@ void FASTCALL SCSI::SetTCL(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// b7-b0‚Éİ’è
+	// b7-b0ã«è¨­å®š
 	scsi.tc &= 0x00ffff00;
 	scsi.tc |= data;
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "TCLİ’è TC=$%06X", scsi.tc);
+	LOG1(Log::Normal, "TCLè¨­å®š TC=$%06X", scsi.tc);
 #endif	// SCSI_LOG
 
-	// SCMD‚ª$20‚È‚çAƒZƒŒƒNƒVƒ‡ƒ“Œp‘±
+	// SCMDãŒ$20ãªã‚‰ã€ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ç¶™ç¶š
 	if ((scsi.scmd & 0xe0) == 0x20) {
 		SelectTime();
 	}
@@ -1678,7 +1678,7 @@ void FASTCALL SCSI::SetTCL(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒXƒŠƒŠ[ƒX
+//	ãƒã‚¹ãƒªãƒªãƒ¼ã‚¹
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::BusRelease()
@@ -1687,16 +1687,16 @@ void FASTCALL SCSI::BusRelease()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "Bus ReleaseƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "Bus Releaseã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒoƒXƒtƒŠ[
+	// ãƒã‚¹ãƒ•ãƒªãƒ¼
 	BusFree();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒŒƒNƒg
+//	ã‚»ãƒ¬ã‚¯ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Select()
@@ -1705,10 +1705,10 @@ void FASTCALL SCSI::Select()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "SelectƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "Selectã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// SPCƒŠƒZƒbƒg’†ASCSIƒoƒXƒŠƒZƒbƒg’†‚ÍAˆ—‚³‚ê‚È‚¢
+	// SPCãƒªã‚»ãƒƒãƒˆä¸­ã€SCSIãƒã‚¹ãƒªã‚»ãƒƒãƒˆä¸­ã¯ã€å‡¦ç†ã•ã‚Œãªã„
 	if (scsi.sctl & 0x80) {
 		return;
 	}
@@ -1716,25 +1716,25 @@ void FASTCALL SCSI::Select()
 		return;
 	}
 
-	// SCTL‚Ìbit4‚ª1‚È‚çAƒA[ƒrƒgƒŒ[ƒVƒ‡ƒ“ƒtƒF[ƒY‚ªæ‚ÉÀs‚³‚ê‚é
+	// SCTLã®bit4ãŒ1ãªã‚‰ã€ã‚¢ãƒ¼ãƒ“ãƒˆãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚ºãŒå…ˆã«å®Ÿè¡Œã•ã‚Œã‚‹
 	if (scsi.sctl & 0x10) {
 		Arbitration();
 	}
 
-	// PCTL‚Ìbit0‚ª1‚È‚çAƒŠƒZƒŒƒNƒVƒ‡ƒ“(ƒ^[ƒQƒbƒg‚Ì‚İ‹–‚³‚ê‚é)
+	// PCTLã®bit0ãŒ1ãªã‚‰ã€ãƒªã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³(ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®ã¿è¨±ã•ã‚Œã‚‹)
 	if (scsi.pctl & 1) {
-		LOG0(Log::Warning, "ƒŠƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY");
+		LOG0(Log::Warning, "ãƒªã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º");
 		BusFree();
 		return;
 	}
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	Selection();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ATNƒŠƒZƒbƒg
+//	ATNãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ResetATN()
@@ -1743,16 +1743,16 @@ void FASTCALL SCSI::ResetATN()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "Reset ATNƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "Reset ATNã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒCƒjƒVƒG[ƒ^‚ª‘€ì‚·‚éM†ü
+	// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.atn = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ATNƒZƒbƒg
+//	ATNã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetATN()
@@ -1761,16 +1761,16 @@ void FASTCALL SCSI::SetATN()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "Set ATNƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "Set ATNã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒCƒjƒVƒG[ƒ^‚ª‘€ì‚·‚éM†ü
+	// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.atn = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“]‘—
+//	è»¢é€
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Transfer()
@@ -1780,31 +1780,31 @@ void FASTCALL SCSI::Transfer()
 	ASSERT(scsi.req);
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "TransferƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "Transferã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒfƒoƒCƒX‘¤‚Ì€”õ‚ª‚Å‚«‚Ä‚¢‚é‚©
+	// ãƒ‡ãƒã‚¤ã‚¹å´ã®æº–å‚™ãŒã§ãã¦ã„ã‚‹ã‹
 	if (scsi.length <= 0) {
-		// Service Required(ƒtƒF[ƒY‚ª‡‚í‚È‚¢)
+		// Service Required(ãƒ•ã‚§ãƒ¼ã‚ºãŒåˆã‚ãªã„)
 		Interrupt(3, TRUE);
 		return;
 	}
 
-	// ƒtƒF[ƒY‚ªˆê’v‚µ‚Ä‚¢‚é‚©
+	// ãƒ•ã‚§ãƒ¼ã‚ºãŒä¸€è‡´ã—ã¦ã„ã‚‹ã‹
 
-	// ƒRƒ“ƒgƒ[ƒ‰‘¤‚Ì€”õ‚ª‚Å‚«‚Ä‚¢‚é‚©
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©å´ã®æº–å‚™ãŒã§ãã¦ã„ã‚‹ã‹
 	if (scsi.tc == 0) {
-		// ƒRƒ“ƒvƒŠ[ƒg(“]‘—I—¹)
+		// ã‚³ãƒ³ãƒ—ãƒªãƒ¼ãƒˆ(è»¢é€çµ‚äº†)
 		Interrupt(4, TRUE);
 	}
 
-	// “]‘—ƒRƒ}ƒ“ƒhŠJn
+	// è»¢é€ã‚³ãƒãƒ³ãƒ‰é–‹å§‹
 	scsi.trans = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“]‘—’†’f
+//	è»¢é€ä¸­æ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::TransPause()
@@ -1812,13 +1812,13 @@ void FASTCALL SCSI::TransPause()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒ^[ƒQƒbƒg‚Ì‚İ”­s‚Å‚«‚é
-	LOG0(Log::Warning, "Transfer PauseƒRƒ}ƒ“ƒh");
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®ã¿ç™ºè¡Œã§ãã‚‹
+	LOG0(Log::Warning, "Transfer Pauseã‚³ãƒãƒ³ãƒ‰");
 }
 
 //---------------------------------------------------------------------------
 //
-//	“]‘—Š®—¹
+//	è»¢é€å®Œäº†
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::TransComplete()
@@ -1828,16 +1828,16 @@ void FASTCALL SCSI::TransComplete()
 	ASSERT(scsi.trans);
 	ASSERT_DIAG();
 
-	// “]‘—Š®—¹
+	// è»¢é€å®Œäº†
 	scsi.trans = FALSE;
 
-	// “]‘—Š®—¹Š„‚è‚İ
+	// è»¢é€å®Œäº†å‰²ã‚Šè¾¼ã¿
 	Interrupt(4, TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ACKREQƒŠƒZƒbƒg
+//	ACKREQãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::ResetACKREQ()
@@ -1845,21 +1845,21 @@ void FASTCALL SCSI::ResetACKREQ()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ACK‚ªã‚ª‚Á‚Ä‚¢‚éê‡‚Ì‚İˆÓ–¡‚ğ‚Â
+	// ACKãŒä¸ŠãŒã£ã¦ã„ã‚‹å ´åˆã®ã¿æ„å‘³ã‚’æŒã¤
 	if (!scsi.ack) {
 		return;
 	}
 
-	// ACK‚ªã‚ª‚éƒtƒF[ƒY‚ÍŒÀ‚ç‚ê‚é
+	// ACKãŒä¸ŠãŒã‚‹ãƒ•ã‚§ãƒ¼ã‚ºã¯é™ã‚‰ã‚Œã‚‹
 	ASSERT((scsi.phase >= command) && (scsi.phase != execute));
 
-	// ƒf[ƒ^“]‘—‚ğŸ‚Éi‚ß‚é
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã‚’æ¬¡ã«é€²ã‚ã‚‹
 	XferNext();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ACK/REQƒZƒbƒg
+//	ACK/REQã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SetACKREQ()
@@ -1867,21 +1867,21 @@ void FASTCALL SCSI::SetACKREQ()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// REQ‚ªã‚ª‚Á‚Ä‚¢‚éê‡‚Ì‚İˆÓ–¡‚ğ‚Â
+	// REQãŒä¸ŠãŒã£ã¦ã„ã‚‹å ´åˆã®ã¿æ„å‘³ã‚’æŒã¤
 	if (!scsi.req) {
 		return;
 	}
 
-	// REQ‚ªã‚ª‚éƒtƒF[ƒY‚ÍŒÀ‚ç‚ê‚é
+	// REQãŒä¸ŠãŒã‚‹ãƒ•ã‚§ãƒ¼ã‚ºã¯é™ã‚‰ã‚Œã‚‹
 	ASSERT((scsi.phase >= command) && (scsi.phase != execute));
 
-	// TEMPƒŒƒWƒXƒ^-SCSIƒf[ƒ^ƒoƒXŠÔ‚Ìƒf[ƒ^“]‘—‚ğs‚¤
+	// TEMPãƒ¬ã‚¸ã‚¹ã‚¿-SCSIãƒ‡ãƒ¼ã‚¿ãƒã‚¹é–“ã®ãƒ‡ãƒ¼ã‚¿è»¢é€ã‚’è¡Œã†
 	Xfer(&scsi.temp);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^“]‘—
+//	ãƒ‡ãƒ¼ã‚¿è»¢é€
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Xfer(DWORD *reg)
@@ -1890,78 +1890,78 @@ void FASTCALL SCSI::Xfer(DWORD *reg)
 	ASSERT(reg);
 	ASSERT_DIAG();
 
-	// REQ‚ªã‚ª‚Á‚Ä‚¢‚é‚±‚Æ
+	// REQãŒä¸ŠãŒã£ã¦ã„ã‚‹ã“ã¨
 	ASSERT(scsi.req);
 	ASSERT(!scsi.ack);
 	ASSERT((scsi.phase >= command) && (scsi.phase != execute));
 
-	// ƒCƒjƒVƒG[ƒ^‚ª‘€ì‚·‚éM†ü
+	// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.ack = TRUE;
 
-	// SCSIƒf[ƒ^ƒoƒX‚Éƒf[ƒ^‚ğæ‚¹‚é
+	// SCSIãƒ‡ãƒ¼ã‚¿ãƒã‚¹ã«ãƒ‡ãƒ¼ã‚¿ã‚’ä¹—ã›ã‚‹
 	switch (scsi.phase) {
-		// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+		// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 		case command:
 #if defined(SCSI_LOG)
-			LOG1(Log::Normal, "ƒRƒ}ƒ“ƒhƒtƒF[ƒY $%02X", *reg);
+			LOG1(Log::Normal, "ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º $%02X", *reg);
 #endif	// SCSI_LOG
-			// Å‰‚Ìƒf[ƒ^(ƒIƒtƒZƒbƒg0)‚É‚æ‚èƒŒƒ“ƒOƒX‚ğÄİ’è
+			// æœ€åˆã®ãƒ‡ãƒ¼ã‚¿(ã‚ªãƒ•ã‚»ãƒƒãƒˆ0)ã«ã‚ˆã‚Šãƒ¬ãƒ³ã‚°ã‚¹ã‚’å†è¨­å®š
 			scsi.cmd[scsi.offset] = *reg;
 			if (scsi.offset == 0) {
 				if (scsi.temp >= 0x20) {
-					// 10ƒoƒCƒgCDB
+					// 10ãƒã‚¤ãƒˆCDB
 					scsi.length = 10;
 				}
 			}
 			break;
 
-		// ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
+		// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 		case msgin:
 			*reg = scsi.message;
 #if defined(SCSI_LOG)
-			LOG1(Log::Normal, "ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY $%02X", *reg);
+			LOG1(Log::Normal, "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º $%02X", *reg);
 #endif	// SCSI_LOG
 			break;
 
-		// ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
+		// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case msgout:
 			scsi.message = *reg;
 #if defined(SCSI_LOG)
-			LOG1(Log::Normal, "ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY $%02X", *reg);
+			LOG1(Log::Normal, "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º $%02X", *reg);
 #endif	// SCSI_LOG
 			break;
 
-		// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 		case datain:
 			*reg = (DWORD)scsi.buffer[scsi.offset];
 			break;
 
-		// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case dataout:
 			scsi.buffer[scsi.offset] = (BYTE)*reg;
 			break;
 
-		// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 		case status:
 			*reg = scsi.status;
 #if defined(SCSI_LOG)
-			LOG1(Log::Normal, "ƒXƒe[ƒ^ƒXƒtƒF[ƒY $%02X", *reg);
+			LOG1(Log::Normal, "ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º $%02X", *reg);
 #endif	// SCSI_LOG
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.req = FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^“]‘—Œp‘±
+//	ãƒ‡ãƒ¼ã‚¿è»¢é€ç¶™ç¶š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::XferNext()
@@ -1971,70 +1971,70 @@ void FASTCALL SCSI::XferNext()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ACK‚ªã‚ª‚Á‚Ä‚¢‚é‚±‚Æ
+	// ACKãŒä¸ŠãŒã£ã¦ã„ã‚‹ã“ã¨
 	ASSERT(!scsi.req);
 	ASSERT(scsi.ack);
 	ASSERT((scsi.phase >= command) && (scsi.phase != execute));
 
-	// ƒIƒtƒZƒbƒg‚ÆƒŒƒ“ƒOƒX
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆã¨ãƒ¬ãƒ³ã‚°ã‚¹
 	ASSERT(scsi.length >= 1);
 	scsi.offset++;
 	scsi.length--;
 
-	// ƒCƒjƒVƒG[ƒ^‚ª‘€ì‚·‚éM†ü
+	// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.ack = FALSE;
 
-	// ƒŒƒ“ƒOƒX!=0‚È‚çAÄ‚Ñreq‚ğƒZƒbƒg
+	// ãƒ¬ãƒ³ã‚°ã‚¹!=0ãªã‚‰ã€å†ã³reqã‚’ã‚»ãƒƒãƒˆ
 	if (scsi.length != 0) {
 		scsi.req = TRUE;
 		return;
 	}
 
-	// ƒuƒƒbƒNŒ¸ZAƒŠƒUƒ‹ƒg‰Šú‰»
+	// ãƒ–ãƒ­ãƒƒã‚¯æ¸›ç®—ã€ãƒªã‚¶ãƒ«ãƒˆåˆæœŸåŒ–
 	scsi.blocks--;
 	result = TRUE;
 
-	// ƒf[ƒ^ó—Œã‚Ìˆ—(ƒtƒF[ƒY•Ê)
+	// ãƒ‡ãƒ¼ã‚¿å—ç†å¾Œã®å‡¦ç†(ãƒ•ã‚§ãƒ¼ã‚ºåˆ¥)
 	switch (scsi.phase) {
-		// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 		case datain:
 			if (scsi.blocks != 0) {
-				// Ÿ‚Ìƒoƒbƒtƒ@‚ğİ’è(offset, length‚ğƒZƒbƒg‚·‚é‚±‚Æ)
+				// æ¬¡ã®ãƒãƒƒãƒ•ã‚¡ã‚’è¨­å®š(offset, lengthã‚’ã‚»ãƒƒãƒˆã™ã‚‹ã“ã¨)
 				result = XferIn();
 			}
 			break;
 
-		// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case dataout:
 			if (scsi.blocks == 0) {
-				// ‚±‚Ìƒoƒbƒtƒ@‚ÅI—¹
+				// ã“ã®ãƒãƒƒãƒ•ã‚¡ã§çµ‚äº†
 				result = XferOut(FALSE);
 			}
 			else {
-				// Ÿ‚Ìƒoƒbƒtƒ@‚É‘±‚­(offset, length‚ğƒZƒbƒg‚·‚é‚±‚Æ)
+				// æ¬¡ã®ãƒãƒƒãƒ•ã‚¡ã«ç¶šã(offset, lengthã‚’ã‚»ãƒƒãƒˆã™ã‚‹ã“ã¨)
 				result = XferOut(TRUE);
 			}
 			break;
 
-		// ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
+		// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case msgout:
 			if (!XferMsg(scsi.message)) {
-				// ƒƒbƒZ[ƒWƒAƒEƒg‚É¸”s‚µ‚½‚çA‘¦À‚ÉƒoƒXƒtƒŠ[
+				// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆã«å¤±æ•—ã—ãŸã‚‰ã€å³åº§ã«ãƒã‚¹ãƒ•ãƒªãƒ¼
 				BusFree();
 				return;
 			}
-			// ƒƒbƒZ[ƒWƒCƒ“‚É”õ‚¦AƒƒbƒZ[ƒWƒf[ƒ^‚ğƒNƒŠƒA‚µ‚Ä‚¨‚­
+			// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ã«å‚™ãˆã€ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ãƒ‡ãƒ¼ã‚¿ã‚’ã‚¯ãƒªã‚¢ã—ã¦ãŠã
 			scsi.message = 0x00;
 			break;
 	}
 
-	// ƒŠƒUƒ‹ƒgFALSE‚È‚çAƒXƒe[ƒ^ƒXƒtƒF[ƒY‚ÖˆÚs
+	// ãƒªã‚¶ãƒ«ãƒˆFALSEãªã‚‰ã€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã¸ç§»è¡Œ
 	if (!result) {
 		Error();
 		return;
 	}
 
-	// ƒuƒƒbƒN!=0‚È‚çAÄ‚Ñreq‚ğƒZƒbƒg
+	// ãƒ–ãƒ­ãƒƒã‚¯!=0ãªã‚‰ã€å†ã³reqã‚’ã‚»ãƒƒãƒˆ
 	if (scsi.blocks != 0){
 		ASSERT(scsi.length > 0);
 		ASSERT(scsi.offset == 0);
@@ -2042,45 +2042,45 @@ void FASTCALL SCSI::XferNext()
 		return;
 	}
 
-	// ŸƒtƒF[ƒY‚ÉˆÚ“®
+	// æ¬¡ãƒ•ã‚§ãƒ¼ã‚ºã«ç§»å‹•
 	switch (scsi.phase) {
-		// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+		// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 		case command:
-			// ÀsƒtƒF[ƒY
+			// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 			Execute();
 			break;
 
-		// ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
+		// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 		case msgin:
-			// ƒoƒXƒtƒŠ[ƒtƒF[ƒY
+			// ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º
 			BusFree();
 			break;
 
-		// ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
+		// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case msgout:
-			// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+			// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 			Command();
 			break;
 
-		// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 		case datain:
-			// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+			// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 			Status();
 			break;
 
-		// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+		// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 		case dataout:
-			// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+			// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 			Status();
 			break;
 
-		// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 		case status:
-			// ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
+			// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 			MsgIn();
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
@@ -2089,8 +2089,8 @@ void FASTCALL SCSI::XferNext()
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^“]‘—IN
-//	¦offset, length‚ğÄİ’è‚·‚é‚±‚Æ
+//	ãƒ‡ãƒ¼ã‚¿è»¢é€IN
+//	â€»offset, lengthã‚’å†è¨­å®šã™ã‚‹ã“ã¨
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::XferIn()
@@ -2100,46 +2100,46 @@ BOOL FASTCALL SCSI::XferIn()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒXƒe[ƒgƒ[ƒh‚É‚æ‚èƒfƒBƒXƒN‚ª–³‚­‚È‚Á‚½ê‡
+	// ã‚¹ãƒ†ãƒ¼ãƒˆãƒ­ãƒ¼ãƒ‰ã«ã‚ˆã‚Šãƒ‡ã‚£ã‚¹ã‚¯ãŒç„¡ããªã£ãŸå ´åˆ
 	if (!scsi.disk[scsi.id]) {
-		// ƒf[ƒ^ƒCƒ“’†~
+		// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ä¸­æ­¢
 		return FALSE;
 	}
 
-	// READŒnƒRƒ}ƒ“ƒh‚ÉŒÀ‚é
+	// READç³»ã‚³ãƒãƒ³ãƒ‰ã«é™ã‚‹
 	switch (scsi.cmd[0]) {
 		// READ(6)
 		case 0x08:
 		// READ(10)
 		case 0x28:
-			// ƒfƒBƒXƒN‚©‚ç“Ç‚İæ‚è‚ğs‚¤
+			// ãƒ‡ã‚£ã‚¹ã‚¯ã‹ã‚‰èª­ã¿å–ã‚Šã‚’è¡Œã†
 			scsi.length = scsi.disk[scsi.id]->Read(scsi.buffer, scsi.next);
 			scsi.next++;
 
-			// ƒGƒ‰[‚È‚çAƒXƒe[ƒ^ƒXƒtƒF[ƒY‚Ö
+			// ã‚¨ãƒ©ãƒ¼ãªã‚‰ã€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã¸
 			if (scsi.length <= 0) {
-				// ƒf[ƒ^ƒCƒ“’†~
+				// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ä¸­æ­¢
 				return FALSE;
 			}
 
-			// ³í‚È‚çAƒ[ƒNİ’è
+			// æ­£å¸¸ãªã‚‰ã€ãƒ¯ãƒ¼ã‚¯è¨­å®š
 			scsi.offset = 0;
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è‚¦‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šãˆãªã„)
 		default:
 			ASSERT(FALSE);
 			return FALSE;
 	}
 
-	// ƒoƒbƒtƒ@İ’è‚É¬Œ÷‚µ‚½
+	// ãƒãƒƒãƒ•ã‚¡è¨­å®šã«æˆåŠŸã—ãŸ
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^“]‘—OUT
-//	¦cont=TRUE‚Ìê‡Aoffset, length‚ğÄİ’è‚·‚é‚±‚Æ
+//	ãƒ‡ãƒ¼ã‚¿è»¢é€OUT
+//	â€»cont=TRUEã®å ´åˆã€offset, lengthã‚’å†è¨­å®šã™ã‚‹ã“ã¨
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::XferOut(BOOL cont)
@@ -2149,18 +2149,18 @@ BOOL FASTCALL SCSI::XferOut(BOOL cont)
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒXƒe[ƒgƒ[ƒh‚É‚æ‚èƒfƒBƒXƒN‚ª–³‚­‚È‚Á‚½ê‡
+	// ã‚¹ãƒ†ãƒ¼ãƒˆãƒ­ãƒ¼ãƒ‰ã«ã‚ˆã‚Šãƒ‡ã‚£ã‚¹ã‚¯ãŒç„¡ããªã£ãŸå ´åˆ
 	if (!scsi.disk[scsi.id]) {
-		// ƒf[ƒ^ƒAƒEƒg’†~
+		// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆä¸­æ­¢
 		return FALSE;
 	}
 
-	// MODE SELECT‚Ü‚½‚ÍAWRITEŒn
+	// MODE SELECTã¾ãŸã¯ã€WRITEç³»
 	switch (scsi.cmd[0]) {
 		// MODE SELECT
 		case 0x15:
 			if (!scsi.disk[scsi.id]->ModeSelect(scsi.buffer, scsi.offset)) {
-				// MODE SELECT‚É¸”s
+				// MODE SELECTã«å¤±æ•—
 				return FALSE;
 			}
 			break;
@@ -2171,42 +2171,42 @@ BOOL FASTCALL SCSI::XferOut(BOOL cont)
 		case 0x2a:
 		// WRITE AND VERIFY
 		case 0x2e:
-			// ‘‚«‚İ‚ğs‚¤
+			// æ›¸ãè¾¼ã¿ã‚’è¡Œã†
 			if (!scsi.disk[scsi.id]->Write(scsi.buffer, scsi.next - 1)) {
-				// ‘‚«‚İ¸”s
+				// æ›¸ãè¾¼ã¿å¤±æ•—
 				return FALSE;
 			}
 
-			// ƒ‰ƒCƒgƒXƒ‹[ƒLƒƒƒbƒVƒ…
+			// ãƒ©ã‚¤ãƒˆã‚¹ãƒ«ãƒ¼ã‚­ãƒ£ãƒƒã‚·ãƒ¥
 			if (!cache_wb) {
 				scsi.disk[scsi.id]->Flush();
 			}
 
-			// Ÿ‚ÌƒuƒƒbƒN‚ª•K—v‚È‚¢‚È‚ç‚±‚±‚Ü‚Å
+			// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ãŒå¿…è¦ãªã„ãªã‚‰ã“ã“ã¾ã§
 			scsi.next++;
 			if (!cont) {
 				break;
 			}
 
-			// Ÿ‚ÌƒuƒƒbƒN‚ğƒ`ƒFƒbƒN
+			// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’ãƒã‚§ãƒƒã‚¯
 			scsi.length = scsi.disk[scsi.id]->WriteCheck(scsi.next);
 			if (scsi.length <= 0) {
-				// ‘‚«‚İ‚Å‚«‚È‚¢
+				// æ›¸ãè¾¼ã¿ã§ããªã„
 				return FALSE;
 			}
 
-			// ³í‚È‚çAƒ[ƒNİ’è
+			// æ­£å¸¸ãªã‚‰ã€ãƒ¯ãƒ¼ã‚¯è¨­å®š
 			scsi.offset = 0;
 			break;
 	}
 
-	// ƒoƒbƒtƒ@•Û‘¶‚É¬Œ÷‚µ‚½
+	// ãƒãƒƒãƒ•ã‚¡ä¿å­˜ã«æˆåŠŸã—ãŸ
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^“]‘—MSG
+//	ãƒ‡ãƒ¼ã‚¿è»¢é€MSG
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::XferMsg(DWORD /*msg*/)
@@ -2220,7 +2220,7 @@ BOOL FASTCALL SCSI::XferMsg(DWORD /*msg*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒXƒtƒŠ[ƒtƒF[ƒY
+//	ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::BusFree()
@@ -2229,13 +2229,13 @@ void FASTCALL SCSI::BusFree()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒoƒXƒtƒŠ[ƒtƒF[ƒY");
+	LOG0(Log::Normal, "ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = busfree;
 
-	// M†ü
+	// ä¿¡å·ç·š
 	scsi.bsy = FALSE;
 	scsi.sel = FALSE;
 	scsi.atn = FALSE;
@@ -2245,27 +2245,27 @@ void FASTCALL SCSI::BusFree()
 	scsi.req = FALSE;
 	scsi.ack = FALSE;
 
-	// ƒXƒe[ƒ^ƒX‚ÆƒƒbƒZ[ƒW‚ğ‰Šú‰»(GOOD)
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã¨ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’åˆæœŸåŒ–(GOOD)
 	scsi.status = 0x00;
 	scsi.message = 0x00;
 
-	// ƒCƒxƒ“ƒg’â~
+	// ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	event.SetTime(0);
 
-	// PCTL‚ÌBusfree INT Enable‚ğƒ`ƒFƒbƒN
+	// PCTLã®Busfree INT Enableã‚’ãƒã‚§ãƒƒã‚¯
 	if (scsi.pctl & 0x8000) {
-		// DisconnectŠ„‚è‚İ
+		// Disconnectå‰²ã‚Šè¾¼ã¿
 		Interrupt(5, TRUE);
 	}
 	else {
-		// Š„‚è‚İƒIƒt
+		// å‰²ã‚Šè¾¼ã¿ã‚ªãƒ•
 		Interrupt(5, FALSE);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒA[ƒrƒgƒŒ[ƒVƒ‡ƒ“ƒtƒF[ƒY
+//	ã‚¢ãƒ¼ãƒ“ãƒˆãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Arbitration()
@@ -2274,20 +2274,20 @@ void FASTCALL SCSI::Arbitration()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒA[ƒrƒgƒŒ[ƒVƒ‡ƒ“ƒtƒF[ƒY");
+	LOG0(Log::Normal, "ã‚¢ãƒ¼ãƒ“ãƒˆãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = arbitration;
 
-	// M†ü
+	// ä¿¡å·ç·š
 	scsi.bsy = TRUE;
 	scsi.sel = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY
+//	ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Selection()
@@ -2298,19 +2298,19 @@ void FASTCALL SCSI::Selection()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = selection;
 
-	// ƒ^[ƒQƒbƒgID‰Šú‰»
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆIDåˆæœŸåŒ–
 	scsi.id = -1;
 
-	// TEMPƒŒƒWƒXƒ^‚É‚ÍƒCƒjƒVƒG[ƒ^‚Æƒ^[ƒQƒbƒgA—¼•û‚Ìƒrƒbƒg‚ª•K—v
+	// TEMPãƒ¬ã‚¸ã‚¹ã‚¿ã«ã¯ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã€ä¸¡æ–¹ã®ãƒ“ãƒƒãƒˆãŒå¿…è¦
 	temp = scsi.temp;
 	if ((temp & scsi.bdid) == scsi.bdid) {
-		// ƒCƒjƒVƒG[ƒ^‚Ìƒrƒbƒg‚ğíœ
+		// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ã®ãƒ“ãƒƒãƒˆã‚’å‰Šé™¤
 		temp &= ~(scsi.bdid);
 
-		// ƒ^[ƒQƒbƒg‚ğ’T‚·
+		// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’æ¢ã™
 		for (i=0; i<8; i++) {
 			if (temp == (DWORD)(1 << i)) {
 				scsi.id = i;
@@ -2322,24 +2322,24 @@ void FASTCALL SCSI::Selection()
 #if defined(SCSI_LOG)
 	if (scsi.id != -1) {
 		if (scsi.disk[scsi.id]) {
-			LOG1(Log::Normal, "ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY ID=%d (ƒfƒoƒCƒX‚ ‚è)", scsi.id);
+			LOG1(Log::Normal, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º ID=%d (ãƒ‡ãƒã‚¤ã‚¹ã‚ã‚Š)", scsi.id);
 		}
 		else {
-			LOG1(Log::Normal, "ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY ID=%d (–¢Ú‘±)", scsi.id);
+			LOG1(Log::Normal, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º ID=%d (æœªæ¥ç¶š)", scsi.id);
 		}
 	}
 	else {
-		LOG0(Log::Normal, "ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY (–³Œø)");
+		LOG0(Log::Normal, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º (ç„¡åŠ¹)");
 	}
 #endif	// SCSI_LOG
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒ^ƒCƒ€Œˆ’è
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ æ±ºå®š
 	SelectTime();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY ŠÔİ’è
+//	ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º æ™‚é–“è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::SelectTime()
@@ -2352,41 +2352,41 @@ void FASTCALL SCSI::SelectTime()
 
 	tc = scsi.tc;
 	if (tc == 0) {
-		LOG0(Log::Warning, "ƒZƒŒƒNƒVƒ‡ƒ“ƒ^ƒCƒ€ƒAƒEƒg‚ª–³ŒÀ‘å");
+		LOG0(Log::Warning, "ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆãŒç„¡é™å¤§");
 		tc = 0x1000000;
 	}
 	tc &= 0x00ffff00;
 	tc += 15;
 
-	// ‚³‚ç‚ÉTCL‚ğl—¶‚·‚é
+	// ã•ã‚‰ã«TCLã‚’è€ƒæ…®ã™ã‚‹
 	tc += (((scsi.tc & 0xff) + 7) >> 1);
 
-	// 400ns’PˆÊ‚©‚çA500ns’PˆÊ(hus)‚Ö•ÏŠ·
+	// 400nså˜ä½ã‹ã‚‰ã€500nså˜ä½(hus)ã¸å¤‰æ›
 	tc = (tc * 4 / 5);
 
-	// ƒtƒF[ƒY
+	// ãƒ•ã‚§ãƒ¼ã‚º
 	scsi.phase = selection;
 
-	// M†ü
+	// ä¿¡å·ç·š
 	scsi.sel = TRUE;
 
-	// ƒCƒxƒ“ƒgƒ^ƒCƒ€İ’è
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚¿ã‚¤ãƒ è¨­å®š
 	event.SetDesc("Selection");
 	if (scsi.id != -1) {
 		if (scsi.disk[scsi.id]) {
-			// w’èID‚ª³í‚Ìê‡A16us‚ÅƒZƒŒƒNƒVƒ‡ƒ“‚ğ¬Œ÷‚³‚¹‚é
+			// æŒ‡å®šIDãŒæ­£å¸¸ã®å ´åˆã€16usã§ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ã‚’æˆåŠŸã•ã›ã‚‹
 			event.SetTime(32);
 			return;
 		}
 	}
 
-	// ƒ^ƒCƒ€ƒAƒEƒg‚Ìê‡ATC’Ê‚è‚Éİ’è
+	// ã‚¿ã‚¤ãƒ ã‚¢ã‚¦ãƒˆã®å ´åˆã€TCé€šã‚Šã«è¨­å®š
 	event.SetTime(tc);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+//	ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Command()
@@ -2397,39 +2397,39 @@ void FASTCALL SCSI::Command()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒRƒ}ƒ“ƒhƒtƒF[ƒY");
+	LOG0(Log::Normal, "ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒXƒe[ƒgƒ[ƒh‚É‚æ‚èƒfƒBƒXƒN‚ª–³‚­‚È‚Á‚½ê‡
+	// ã‚¹ãƒ†ãƒ¼ãƒˆãƒ­ãƒ¼ãƒ‰ã«ã‚ˆã‚Šãƒ‡ã‚£ã‚¹ã‚¯ãŒç„¡ããªã£ãŸå ´åˆ
 	if (!scsi.disk[scsi.id]) {
-		// ƒRƒ}ƒ“ƒhƒtƒF[ƒY’†~
+		// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚ºä¸­æ­¢
 		BusFree();
 		return;
 	}
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = command;
 
-	// ƒCƒjƒVƒG[ƒ^‚ª‘€ì‚·‚éM†ü
+	// ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿ãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.atn = FALSE;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = FALSE;
 	scsi.cd = TRUE;
 	scsi.io = FALSE;
 
-	// ƒf[ƒ^“]‘—‚Í6ƒoƒCƒgx1ƒuƒƒbƒN
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã¯6ãƒã‚¤ãƒˆx1ãƒ–ãƒ­ãƒƒã‚¯
 	scsi.offset = 0;
 	scsi.length = 6;
 	scsi.blocks = 1;
 
-	// ƒRƒ}ƒ“ƒh‚ğ—v‹
+	// ã‚³ãƒãƒ³ãƒ‰ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Execute()
@@ -2440,24 +2440,24 @@ void FASTCALL SCSI::Execute()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "ÀsƒtƒF[ƒY ƒRƒ}ƒ“ƒh$%02X", scsi.cmd[0]);
+	LOG1(Log::Normal, "å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º ã‚³ãƒãƒ³ãƒ‰$%02X", scsi.cmd[0]);
 #endif	// SCSI_LOG
 
-	// ƒXƒe[ƒgƒ[ƒh‚É‚æ‚èƒfƒBƒXƒN‚ª–³‚­‚È‚Á‚½ê‡
+	// ã‚¹ãƒ†ãƒ¼ãƒˆãƒ­ãƒ¼ãƒ‰ã«ã‚ˆã‚Šãƒ‡ã‚£ã‚¹ã‚¯ãŒç„¡ããªã£ãŸå ´åˆ
 	if (!scsi.disk[scsi.id]) {
-		// ƒRƒ}ƒ“ƒhƒtƒF[ƒY’†~
+		// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚ºä¸­æ­¢
 		Error();
 		return;
 	}
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = execute;
 
-	// ƒf[ƒ^“]‘—‚Ì‚½‚ß‚Ì‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã®ãŸã‚ã®åˆæœŸåŒ–
 	scsi.offset = 0;
 	scsi.blocks = 1;
 
-	// ƒRƒ}ƒ“ƒh•Êˆ—
+	// ã‚³ãƒãƒ³ãƒ‰åˆ¥å‡¦ç†
 	switch (scsi.cmd[0]) {
 		// TEST UNIT READY
 		case 0x00:
@@ -2580,17 +2580,17 @@ void FASTCALL SCSI::Execute()
 			return;
 	}
 
-	// ‚»‚êˆÈŠO‚Í‘Î‰‚µ‚Ä‚¢‚È‚¢
-	LOG1(Log::Warning, "–¢‘Î‰ƒRƒ}ƒ“ƒh $%02X", scsi.cmd[0]);
+	// ãã‚Œä»¥å¤–ã¯å¯¾å¿œã—ã¦ã„ãªã„
+	LOG1(Log::Warning, "æœªå¯¾å¿œã‚³ãƒãƒ³ãƒ‰ $%02X", scsi.cmd[0]);
 	scsi.disk[scsi.id]->InvalidCmd();
 
-	// ƒGƒ‰[
+	// ã‚¨ãƒ©ãƒ¼
 	Error();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
+//	ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::MsgIn()
@@ -2599,29 +2599,29 @@ void FASTCALL SCSI::MsgIn()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY");
+	LOG0(Log::Normal, "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = msgin;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = TRUE;
 	scsi.cd = TRUE;
 	scsi.io = TRUE;
 
-	// ƒf[ƒ^“]‘—‚Í1ƒoƒCƒgx1ƒuƒƒbƒN
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã¯1ãƒã‚¤ãƒˆx1ãƒ–ãƒ­ãƒƒã‚¯
 	scsi.offset = 0;
 	scsi.length = 1;
 	scsi.blocks = 1;
 
-	// ƒƒbƒZ[ƒW‚ğ—v‹
+	// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
+//	ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::MsgOut()
@@ -2630,29 +2630,29 @@ void FASTCALL SCSI::MsgOut()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY");
+	LOG0(Log::Normal, "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = msgout;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = TRUE;
 	scsi.cd = TRUE;
 	scsi.io = FALSE;
 
-	// ƒf[ƒ^“]‘—‚Í1ƒoƒCƒgx1ƒuƒƒbƒN
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã¯1ãƒã‚¤ãƒˆx1ãƒ–ãƒ­ãƒƒã‚¯
 	scsi.offset = 0;
 	scsi.length = 1;
 	scsi.blocks = 1;
 
-	// ƒƒbƒZ[ƒW‚ğ—v‹
+	// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+//	ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::DataIn()
@@ -2662,35 +2662,35 @@ void FASTCALL SCSI::DataIn()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY");
+	LOG0(Log::Normal, "ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒŒƒ“ƒOƒX0‚È‚çAƒXƒe[ƒ^ƒXƒtƒF[ƒY‚Ö
+	// ãƒ¬ãƒ³ã‚°ã‚¹0ãªã‚‰ã€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (scsi.length == 0) {
 		Status();
 		return;
 	}
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = datain;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = FALSE;
 	scsi.cd = FALSE;
 	scsi.io = TRUE;
 
-	// length, blocks‚Íİ’èÏ‚İ
+	// length, blocksã¯è¨­å®šæ¸ˆã¿
 	ASSERT(scsi.length > 0);
 	ASSERT(scsi.blocks > 0);
 	scsi.offset = 0;
 
-	// ƒf[ƒ^‚ğ—v‹
+	// ãƒ‡ãƒ¼ã‚¿ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+//	ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::DataOut()
@@ -2700,35 +2700,35 @@ void FASTCALL SCSI::DataOut()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY");
+	LOG0(Log::Normal, "ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒŒƒ“ƒOƒX0‚È‚çAƒXƒe[ƒ^ƒXƒtƒF[ƒY‚Ö
+	// ãƒ¬ãƒ³ã‚°ã‚¹0ãªã‚‰ã€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (scsi.length == 0) {
 		Status();
 		return;
 	}
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = dataout;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = FALSE;
 	scsi.cd = FALSE;
 	scsi.io = FALSE;
 
-	// length, blocks‚Íİ’èÏ‚İ
+	// length, blocksã¯è¨­å®šæ¸ˆã¿
 	ASSERT(scsi.length > 0);
 	ASSERT(scsi.blocks > 0);
 	scsi.offset = 0;
 
-	// ƒf[ƒ^‚ğ—v‹
+	// ãƒ‡ãƒ¼ã‚¿ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+//	ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Status()
@@ -2737,29 +2737,29 @@ void FASTCALL SCSI::Status()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒXƒe[ƒ^ƒXƒtƒF[ƒY");
+	LOG0(Log::Normal, "ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º");
 #endif	// SCSI_LOG
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	scsi.phase = status;
 
-	// ƒ^[ƒQƒbƒg‚ª‘€ì‚·‚éM†ü
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒæ“ä½œã™ã‚‹ä¿¡å·ç·š
 	scsi.msg = FALSE;
 	scsi.cd = TRUE;
 	scsi.io = TRUE;
 
-	// ƒf[ƒ^“]‘—‚Í1ƒoƒCƒgx1ƒuƒƒbƒN
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ã¯1ãƒã‚¤ãƒˆx1ãƒ–ãƒ­ãƒƒã‚¯
 	scsi.offset = 0;
 	scsi.length = 1;
 	scsi.blocks = 1;
 
-	// ƒXƒe[ƒ^ƒX‚ğ—v‹
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’è¦æ±‚
 	scsi.req = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İ—v‹
+//	å‰²ã‚Šè¾¼ã¿è¦æ±‚
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Interrupt(int type, BOOL flag)
@@ -2770,20 +2770,20 @@ void FASTCALL SCSI::Interrupt(int type, BOOL flag)
 	ASSERT((type >= 0) && (type <= 7));
 	ASSERT_DIAG();
 
-	// INTS‚ÌƒoƒbƒNƒAƒbƒv‚ğæ‚é
+	// INTSã®ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã‚’å–ã‚‹
 	ints = scsi.ints;
 
-	// INTSƒŒƒWƒXƒ^İ’è
+	// INTSãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š
 	if (flag) {
-		// Š„‚è‚İ—v‹
+		// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 		scsi.ints |= (1 << type);
 	}
 	else {
-		// Š„‚è‚İƒLƒƒƒ“ƒZƒ‹
+		// å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 		scsi.ints &= ~(1 << type);
 	}
 
-	// •Ï‰»‚µ‚Ä‚¢‚ê‚ÎAŠ„‚è‚İƒ`ƒFƒbƒN
+	// å¤‰åŒ–ã—ã¦ã„ã‚Œã°ã€å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	if (ints != scsi.ints) {
 		IntCheck();
 	}
@@ -2791,7 +2791,7 @@ void FASTCALL SCSI::Interrupt(int type, BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İƒ`ƒFƒbƒN
+//	å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::IntCheck()
@@ -2802,56 +2802,56 @@ void FASTCALL SCSI::IntCheck()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// Š„‚è‚İƒŒƒxƒ‹İ’è
+	// å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«è¨­å®š
 	if (scsi.type == 1) {
-		// ŠO•t(ƒŒƒxƒ‹‚Í2‚Ü‚½‚Í4‚©‚ç‘I‘ğ)
+		// å¤–ä»˜(ãƒ¬ãƒ™ãƒ«ã¯2ã¾ãŸã¯4ã‹ã‚‰é¸æŠ)
 		lev = scsi.ilevel;
 	}
 	else {
-		// “à‘ (ƒŒƒxƒ‹‚Í1ŒÅ’è)
+		// å†…è”µ(ãƒ¬ãƒ™ãƒ«ã¯1å›ºå®š)
 		lev = 1;
 	}
 
-	// —v‹ƒxƒNƒ^ì¬
+	// è¦æ±‚ãƒ™ã‚¯ã‚¿ä½œæˆ
 	v = -1;
 	if (scsi.sctl & 0x01) {
-		// Š„‚è‚İ‹–‰Â
+		// å‰²ã‚Šè¾¼ã¿è¨±å¯
 		if (scsi.ints != 0) {
-			// Š„‚è‚İ—v‹‚ ‚èBƒxƒNƒ^‚ğì¬
+			// å‰²ã‚Šè¾¼ã¿è¦æ±‚ã‚ã‚Šã€‚ãƒ™ã‚¯ã‚¿ã‚’ä½œæˆ
 			if (scsi.type == 1) {
-				// ŠO•t(ƒxƒNƒ^‚Í$F6)
+				// å¤–ä»˜(ãƒ™ã‚¯ã‚¿ã¯$F6)
 				v = 0xf6;
 			}
 			else {
-				// “à‘ (ƒxƒNƒ^‚Í$6C)
+				// å†…è”µ(ãƒ™ã‚¯ã‚¿ã¯$6C)
 				v = 0x6c;
 			}
 		}
 	}
 
-	// ˆê’v‚µ‚Ä‚¢‚ê‚ÎOK
+	// ä¸€è‡´ã—ã¦ã„ã‚Œã°OK
 	if (scsi.vector == v) {
 		return;
 	}
 
-	// Šù‚ÉŠ„‚è‚İ—v‹‚³‚ê‚Ä‚¢‚ê‚ÎAƒLƒƒƒ“ƒZƒ‹
+	// æ—¢ã«å‰²ã‚Šè¾¼ã¿è¦æ±‚ã•ã‚Œã¦ã„ã‚Œã°ã€ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	if (scsi.vector >= 0) {
 		cpu->IntCancel(lev);
 	}
 
-	// ƒLƒƒƒ“ƒZƒ‹—v‹‚È‚çA‚±‚±‚Ü‚Å
+	// ã‚­ãƒ£ãƒ³ã‚»ãƒ«è¦æ±‚ãªã‚‰ã€ã“ã“ã¾ã§
 	if (v < 0) {
 #if defined(SCSI_LOG)
-		LOG2(Log::Normal, "Š„‚è‚İƒLƒƒƒ“ƒZƒ‹ ƒŒƒxƒ‹%d ƒxƒNƒ^$%02X",
+		LOG2(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ« ãƒ¬ãƒ™ãƒ«%d ãƒ™ã‚¯ã‚¿$%02X",
 							lev, scsi.vector);
 #endif	// SCSI_LOG
 		scsi.vector = -1;
 		return;
 	}
 
-	// Š„‚è‚İ—v‹
+	// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 #if defined(SCSI_LOG)
-	LOG3(Log::Normal, "Š„‚è‚İ—v‹ ƒŒƒxƒ‹%d ƒxƒNƒ^$%02X INTS=%02X",
+	LOG3(Log::Normal, "å‰²ã‚Šè¾¼ã¿è¦æ±‚ ãƒ¬ãƒ™ãƒ«%d ãƒ™ã‚¯ã‚¿$%02X INTS=%02X",
 						lev, v, scsi.ints);
 #endif	// SCSI_LOG
 	cpu->Interrupt(lev, v);
@@ -2860,7 +2860,7 @@ void FASTCALL SCSI::IntCheck()
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İACK
+//	å‰²ã‚Šè¾¼ã¿ACK
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::IntAck(int level)
@@ -2869,35 +2869,35 @@ void FASTCALL SCSI::IntAck(int level)
 	ASSERT((level == 1) || (level == 2) || (level == 4));
 	ASSERT_DIAG();
 
-	// ƒŠƒZƒbƒg’¼Œã‚ÉACPU‚©‚çŠ„‚è‚İ‚ªŠÔˆá‚Á‚Ä“ü‚éê‡‚©A‚Ü‚½‚Í‘¼‚ÌƒfƒoƒCƒX
+	// ãƒªã‚»ãƒƒãƒˆç›´å¾Œã«ã€CPUã‹ã‚‰å‰²ã‚Šè¾¼ã¿ãŒé–“é•ã£ã¦å…¥ã‚‹å ´åˆã‹ã€ã¾ãŸã¯ä»–ã®ãƒ‡ãƒã‚¤ã‚¹
 	if (scsi.vector < 0) {
 		return;
 	}
 
-	// Š„‚è‚İƒŒƒxƒ‹‚ªˆÙ‚È‚Á‚Ä‚¢‚ê‚ÎA‘¼‚ÌƒfƒoƒCƒX
+	// å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«ãŒç•°ãªã£ã¦ã„ã‚Œã°ã€ä»–ã®ãƒ‡ãƒã‚¤ã‚¹
 	if (scsi.type == 1) {
-		// ŠO•t(ƒŒƒxƒ‹‚Í2‚Ü‚½‚Í4‚©‚ç‘I‘ğ)
+		// å¤–ä»˜(ãƒ¬ãƒ™ãƒ«ã¯2ã¾ãŸã¯4ã‹ã‚‰é¸æŠ)
 		if (level != scsi.ilevel) {
 			return;
 		}
 	}
 	else {
-		// “à‘ (ƒŒƒxƒ‹‚Í1ŒÅ’è)
+		// å†…è”µ(ãƒ¬ãƒ™ãƒ«ã¯1å›ºå®š)
 		if (level != 1) {
 			return;
 		}
 	}
 
-	// Š„‚è‚İ‚È‚µ
+	// å‰²ã‚Šè¾¼ã¿ãªã—
 	scsi.vector = -1;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	SCSI-IDæ“¾
+//	SCSI-IDå–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL SCSI::GetSCSIID() const
@@ -2908,20 +2908,20 @@ int FASTCALL SCSI::GetSCSIID() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ‘¶İ‚µ‚È‚¯‚ê‚Î7ŒÅ’è
+	// å­˜åœ¨ã—ãªã‘ã‚Œã°7å›ºå®š
 	if (scsi.type == 0) {
 		return 7;
 	}
 
-	// BDID‚©‚çì¬
+	// BDIDã‹ã‚‰ä½œæˆ
 	ASSERT(scsi.bdid != 0);
 	ASSERT(scsi.bdid < 0x100);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	id = 0;
 	bdid = scsi.bdid;
 
-	// ƒrƒbƒg‚©‚ç”’l‚Ö•ÏŠ·
+	// ãƒ“ãƒƒãƒˆã‹ã‚‰æ•°å€¤ã¸å¤‰æ›
 	while ((bdid & 1) == 0) {
 		bdid >>= 1;
 		id++;
@@ -2933,7 +2933,7 @@ int FASTCALL SCSI::GetSCSIID() const
 
 //---------------------------------------------------------------------------
 //
-//	BUSYƒ`ƒFƒbƒN
+//	BUSYãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsBusy() const
@@ -2941,12 +2941,12 @@ BOOL FASTCALL SCSI::IsBusy() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// BSY‚ª—§‚Á‚Ä‚¢‚È‚¯‚ê‚ÎFALSE
+	// BSYãŒç«‹ã£ã¦ã„ãªã‘ã‚Œã°FALSE
 	if (!scsi.bsy) {
 		return FALSE;
 	}
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY‚È‚çFALSE
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚ºãªã‚‰FALSE
 	if (scsi.phase == selection) {
 		return FALSE;
 	}
@@ -2957,7 +2957,7 @@ BOOL FASTCALL SCSI::IsBusy() const
 
 //---------------------------------------------------------------------------
 //
-//	BUSYƒ`ƒFƒbƒN
+//	BUSYãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL SCSI::GetBusyDevice() const
@@ -2965,21 +2965,21 @@ DWORD FASTCALL SCSI::GetBusyDevice() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// BSY‚ª—§‚Á‚Ä‚¢‚È‚¯‚ê‚Î0
+	// BSYãŒç«‹ã£ã¦ã„ãªã‘ã‚Œã°0
 	if (!scsi.bsy) {
 		return 0;
 	}
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY‚È‚ç0
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚ºãªã‚‰0
 	if (scsi.phase == selection) {
 		return 0;
 	}
 
-	// ƒZƒŒƒNƒVƒ‡ƒ“‚ªI‚í‚Á‚Ä‚¢‚é‚Ì‚ÅA’Êí‚ÍƒfƒoƒCƒX‚ª‘¶İ‚·‚é
+	// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãŒçµ‚ã‚ã£ã¦ã„ã‚‹ã®ã§ã€é€šå¸¸ã¯ãƒ‡ãƒã‚¤ã‚¹ãŒå­˜åœ¨ã™ã‚‹
 	ASSERT((scsi.id >= 0) && (scsi.id <= 7));
 	ASSERT(scsi.disk[scsi.id]);
 
-	// ƒfƒoƒCƒX‚ª‚È‚¯‚ê‚Î0
+	// ãƒ‡ãƒã‚¤ã‚¹ãŒãªã‘ã‚Œã°0
 	if (!scsi.disk[scsi.id]) {
 		return 0;
 	}
@@ -2989,7 +2989,7 @@ DWORD FASTCALL SCSI::GetBusyDevice() const
 
 //---------------------------------------------------------------------------
 //
-//	‹¤’ÊƒGƒ‰[
+//	å…±é€šã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Error()
@@ -2998,17 +2998,17 @@ void FASTCALL SCSI::Error()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "ƒGƒ‰[(ƒXƒe[ƒ^ƒXƒtƒF[ƒY‚Ö)");
+	LOG0(Log::Normal, "ã‚¨ãƒ©ãƒ¼(ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚ºã¸)");
 #endif	// SCSI_LOG
 
-	// ƒXƒe[ƒ^ƒX‚ÆƒƒbƒZ[ƒW‚ğİ’è(CHECK CONDITION)
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã¨ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’è¨­å®š(CHECK CONDITION)
 	scsi.status = 0x02;
 	scsi.message = 0x00;
 
-	// ƒCƒxƒ“ƒg’â~
+	// ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	event.SetTime(0);
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3026,18 +3026,18 @@ void FASTCALL SCSI::TestUnitReady()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "TEST UNIT READYƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "TEST UNIT READYã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->TestUnitReady(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3055,18 +3055,18 @@ void FASTCALL SCSI::Rezero()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "REZERO UNITƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "REZERO UNITã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Rezero(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3082,18 +3082,18 @@ void FASTCALL SCSI::RequestSense()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "REQUEST SENSEƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "REQUEST SENSEã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->RequestSense(scsi.cmd, scsi.buffer);
 	ASSERT(scsi.length > 0);
 
 #if defined(SCSI_LOG)
-	LOG1(Log::Normal, "ƒZƒ“ƒXƒL[ $%02X", scsi.buffer[2]);
+	LOG1(Log::Normal, "ã‚»ãƒ³ã‚¹ã‚­ãƒ¼ $%02X", scsi.buffer[2]);
 #endif
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3111,18 +3111,18 @@ void FASTCALL SCSI::Format()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "FORMAT UNITƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "FORMAT UNITã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Format(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3140,18 +3140,18 @@ void FASTCALL SCSI::Reassign()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "REASSIGN BLOCKSƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "REASSIGN BLOCKSã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Reassign(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3168,7 +3168,7 @@ void FASTCALL SCSI::Read6()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒŒƒR[ƒh”Ô†‚ÆƒuƒƒbƒN”‚ğæ“¾
+	// ãƒ¬ã‚³ãƒ¼ãƒ‰ç•ªå·ã¨ãƒ–ãƒ­ãƒƒã‚¯æ•°ã‚’å–å¾—
 	record = scsi.cmd[1] & 0x1f;
 	record <<= 8;
 	record |= scsi.cmd[2];
@@ -3180,21 +3180,21 @@ void FASTCALL SCSI::Read6()
 	}
 
 #if defined(SCSI_LOG)
-	LOG2(Log::Normal, "READ(6)ƒRƒ}ƒ“ƒh ƒŒƒR[ƒh=%06X ƒuƒƒbƒN=%d", record, scsi.blocks);
+	LOG2(Log::Normal, "READ(6)ã‚³ãƒãƒ³ãƒ‰ ãƒ¬ã‚³ãƒ¼ãƒ‰=%06X ãƒ–ãƒ­ãƒƒã‚¯=%d", record, scsi.blocks);
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->Read(scsi.buffer, record);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// Ÿ‚ÌƒuƒƒbƒN‚ğİ’è
+	// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’è¨­å®š
 	scsi.next = record + 1;
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3211,7 +3211,7 @@ void FASTCALL SCSI::Write6()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒŒƒR[ƒh”Ô†‚ÆƒuƒƒbƒN”‚ğæ“¾
+	// ãƒ¬ã‚³ãƒ¼ãƒ‰ç•ªå·ã¨ãƒ–ãƒ­ãƒƒã‚¯æ•°ã‚’å–å¾—
 	record = scsi.cmd[1] & 0x1f;
 	record <<= 8;
 	record |= scsi.cmd[2];
@@ -3223,21 +3223,21 @@ void FASTCALL SCSI::Write6()
 	}
 
 #if defined(SCSI_LOG)
-	LOG2(Log::Normal, "WRITE(6)ƒRƒ}ƒ“ƒh ƒŒƒR[ƒh=%06X ƒuƒƒbƒN=%d", record, scsi.blocks);
+	LOG2(Log::Normal, "WRITE(6)ã‚³ãƒãƒ³ãƒ‰ ãƒ¬ã‚³ãƒ¼ãƒ‰=%06X ãƒ–ãƒ­ãƒƒã‚¯=%d", record, scsi.blocks);
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->WriteCheck(record);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// Ÿ‚ÌƒuƒƒbƒN‚ğİ’è
+	// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’è¨­å®š
 	scsi.next = record + 1;
 
-	// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	DataOut();
 }
 
@@ -3255,18 +3255,18 @@ void FASTCALL SCSI::Seek6()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "SEEK(6)ƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "SEEK(6)ã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Seek(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3282,18 +3282,18 @@ void FASTCALL SCSI::Inquiry()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "INQUIRYƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "INQUIRYã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->Inquiry(scsi.cmd, scsi.buffer);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3309,18 +3309,18 @@ void FASTCALL SCSI::ModeSelect()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "MODE SELECTƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "MODE SELECTã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->SelectCheck(scsi.cmd);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	DataOut();
 }
 
@@ -3336,21 +3336,21 @@ void FASTCALL SCSI::ModeSense()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "MODE SENSEƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "MODE SENSEã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->ModeSense(scsi.cmd, scsi.buffer);
 	ASSERT(scsi.length >= 0);
 	if (scsi.length == 0) {
-		LOG1(Log::Warning, "ƒTƒ|[ƒg‚µ‚Ä‚¢‚È‚¢MODE SENSEƒy[ƒW $%02X", scsi.cmd[2]);
+		LOG1(Log::Warning, "ã‚µãƒãƒ¼ãƒˆã—ã¦ã„ãªã„MODE SENSEãƒšãƒ¼ã‚¸ $%02X", scsi.cmd[2]);
 
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3368,18 +3368,18 @@ void FASTCALL SCSI::StartStop()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "START STOP UNITƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "START STOP UNITã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->StartStop(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3397,18 +3397,18 @@ void FASTCALL SCSI::SendDiag()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "SEND DIAGNOSTICƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "SEND DIAGNOSTICã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->SendDiag(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3426,18 +3426,18 @@ void FASTCALL SCSI::Removal()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "PREVENT/ALLOW MEDIUM REMOVALƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "PREVENT/ALLOW MEDIUM REMOVALã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Removal(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3455,10 +3455,10 @@ void FASTCALL SCSI::ReadCapacity()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "READ CAPACITYƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "READ CAPACITYã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	length = scsi.disk[scsi.id]->ReadCapacity(scsi.cmd, scsi.buffer);
 	ASSERT(length >= 0);
 	if (length <= 0) {
@@ -3466,10 +3466,10 @@ void FASTCALL SCSI::ReadCapacity()
 		return;
 	}
 
-	// ƒŒƒ“ƒOƒXİ’è
+	// ãƒ¬ãƒ³ã‚°ã‚¹è¨­å®š
 	scsi.length = length;
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3486,7 +3486,7 @@ void FASTCALL SCSI::Read10()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒŒƒR[ƒh”Ô†‚ÆƒuƒƒbƒN”‚ğæ“¾
+	// ãƒ¬ã‚³ãƒ¼ãƒ‰ç•ªå·ã¨ãƒ–ãƒ­ãƒƒã‚¯æ•°ã‚’å–å¾—
 	record = scsi.cmd[2];
 	record <<= 8;
 	record |= scsi.cmd[3];
@@ -3499,27 +3499,27 @@ void FASTCALL SCSI::Read10()
 	scsi.blocks |= scsi.cmd[8];
 
 #if defined(SCSI_LOG)
-	LOG2(Log::Normal, "READ(10)ƒRƒ}ƒ“ƒh ƒŒƒR[ƒh=%08X ƒuƒƒbƒN=%d", record, scsi.blocks);
+	LOG2(Log::Normal, "READ(10)ã‚³ãƒãƒ³ãƒ‰ ãƒ¬ã‚³ãƒ¼ãƒ‰=%08X ãƒ–ãƒ­ãƒƒã‚¯=%d", record, scsi.blocks);
 #endif	// SCSI_LOG
 
-	// ƒuƒƒbƒN”0‚Íˆ—‚µ‚È‚¢
+	// ãƒ–ãƒ­ãƒƒã‚¯æ•°0ã¯å‡¦ç†ã—ãªã„
 	if (scsi.blocks == 0) {
 		Status();
 		return;
 	}
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->Read(scsi.buffer, record);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// Ÿ‚ÌƒuƒƒbƒN‚ğİ’è
+	// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’è¨­å®š
 	scsi.next = record + 1;
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3536,7 +3536,7 @@ void FASTCALL SCSI::Write10()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒŒƒR[ƒh”Ô†‚ÆƒuƒƒbƒN”‚ğæ“¾
+	// ãƒ¬ã‚³ãƒ¼ãƒ‰ç•ªå·ã¨ãƒ–ãƒ­ãƒƒã‚¯æ•°ã‚’å–å¾—
 	record = scsi.cmd[2];
 	record <<= 8;
 	record |= scsi.cmd[3];
@@ -3549,27 +3549,27 @@ void FASTCALL SCSI::Write10()
 	scsi.blocks |= scsi.cmd[8];
 
 #if defined(SCSI_LOG)
-	LOG2(Log::Normal, "WRTIE(10)ƒRƒ}ƒ“ƒh ƒŒƒR[ƒh=%08X ƒuƒƒbƒN=%d", record, scsi.blocks);
+	LOG2(Log::Normal, "WRTIE(10)ã‚³ãƒãƒ³ãƒ‰ ãƒ¬ã‚³ãƒ¼ãƒ‰=%08X ãƒ–ãƒ­ãƒƒã‚¯=%d", record, scsi.blocks);
 #endif	// SCSI_LOG
 
-	// ƒuƒƒbƒN”0‚Íˆ—‚µ‚È‚¢
+	// ãƒ–ãƒ­ãƒƒã‚¯æ•°0ã¯å‡¦ç†ã—ãªã„
 	if (scsi.blocks == 0) {
 		Status();
 		return;
 	}
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->WriteCheck(record);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// Ÿ‚ÌƒuƒƒbƒN‚ğİ’è
+	// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’è¨­å®š
 	scsi.next = record + 1;
 
-	// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	DataOut();
 }
 
@@ -3587,18 +3587,18 @@ void FASTCALL SCSI::Seek10()
 	ASSERT_DIAG();
 
 #if defined(SCSI_LOG)
-	LOG0(Log::Normal, "SEEK(10)ƒRƒ}ƒ“ƒh");
+	LOG0(Log::Normal, "SEEK(10)ã‚³ãƒãƒ³ãƒ‰");
 #endif	// SCSI_LOG
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->Seek(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3616,7 +3616,7 @@ void FASTCALL SCSI::Verify()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒŒƒR[ƒh”Ô†‚ÆƒuƒƒbƒN”‚ğæ“¾
+	// ãƒ¬ã‚³ãƒ¼ãƒ‰ç•ªå·ã¨ãƒ–ãƒ­ãƒƒã‚¯æ•°ã‚’å–å¾—
 	record = scsi.cmd[2];
 	record <<= 8;
 	record |= scsi.cmd[3];
@@ -3629,42 +3629,42 @@ void FASTCALL SCSI::Verify()
 	scsi.blocks |= scsi.cmd[8];
 
 #if defined(SCSI_LOG)
-	LOG2(Log::Normal, "VERIFYƒRƒ}ƒ“ƒh ƒŒƒR[ƒh=%08X ƒuƒƒbƒN=%d", record, scsi.blocks);
+	LOG2(Log::Normal, "VERIFYã‚³ãƒãƒ³ãƒ‰ ãƒ¬ã‚³ãƒ¼ãƒ‰=%08X ãƒ–ãƒ­ãƒƒã‚¯=%d", record, scsi.blocks);
 #endif	// SCSI_LOG
 
-	// ƒuƒƒbƒN”0‚Íˆ—‚µ‚È‚¢
+	// ãƒ–ãƒ­ãƒƒã‚¯æ•°0ã¯å‡¦ç†ã—ãªã„
 	if (scsi.blocks == 0) {
 		Status();
 		return;
 	}
 
-	// BytChk=0‚È‚ç
+	// BytChk=0ãªã‚‰
 	if ((scsi.cmd[1] & 0x02) == 0) {
-		// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 		status = scsi.disk[scsi.id]->Seek(scsi.cmd);
 		if (!status) {
-			// ¸”s(ƒGƒ‰[)
+			// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 			Error();
 			return;
 		}
 
-		// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 		Status();
 		return;
 	}
 
-	// ƒeƒXƒg“Ç‚İ‚İ
+	// ãƒ†ã‚¹ãƒˆèª­ã¿è¾¼ã¿
 	scsi.length = scsi.disk[scsi.id]->Read(scsi.buffer, record);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// Ÿ‚ÌƒuƒƒbƒN‚ğİ’è
+	// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’è¨­å®š
 	scsi.next = record + 1;
 
-	// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	DataOut();
 }
 
@@ -3679,15 +3679,15 @@ void FASTCALL SCSI::ReadToc()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	scsi.length = scsi.disk[scsi.id]->ReadToc(scsi.cmd, scsi.buffer);
 	if (scsi.length <= 0) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+	// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	DataIn();
 }
 
@@ -3704,20 +3704,20 @@ void FASTCALL SCSI::PlayAudio10()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->PlayAudio(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// CD-DAƒCƒxƒ“ƒgƒXƒ^[ƒg(26666~74+26716‚ÅA‡Œv1sec)
+	// CD-DAã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆ(26666Ã—74+26716ã§ã€åˆè¨ˆ1sec)
 	if (cdda.GetTime() == 0) {
 		cdda.SetTime(26666);
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3734,20 +3734,20 @@ void FASTCALL SCSI::PlayAudioMSF()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->PlayAudioMSF(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// CD-DAƒCƒxƒ“ƒgƒXƒ^[ƒg(26666~74+26716‚ÅA‡Œv1sec)
+	// CD-DAã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆ(26666Ã—74+26716ã§ã€åˆè¨ˆ1sec)
 	if (cdda.GetTime() == 0) {
 		cdda.SetTime(26666);
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
@@ -3764,26 +3764,26 @@ void FASTCALL SCSI::PlayAudioTrack()
 	ASSERT(scsi.disk[scsi.id]);
 	ASSERT_DIAG();
 
-	// ƒhƒ‰ƒCƒu‚ÅƒRƒ}ƒ“ƒhˆ—
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã§ã‚³ãƒãƒ³ãƒ‰å‡¦ç†
 	status = scsi.disk[scsi.id]->PlayAudioTrack(scsi.cmd);
 	if (!status) {
-		// ¸”s(ƒGƒ‰[)
+		// å¤±æ•—(ã‚¨ãƒ©ãƒ¼)
 		Error();
 		return;
 	}
 
-	// CD-DAƒCƒxƒ“ƒgƒXƒ^[ƒg(26666~74+26716‚ÅA‡Œv1sec)
+	// CD-DAã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆ(26666Ã—74+26716ã§ã€åˆè¨ˆ1sec)
 	if (cdda.GetTime() == 0) {
 		cdda.SetTime(26666);
 	}
 
-	// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	Status();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒBƒXƒNÄ\’z
+//	ãƒ‡ã‚£ã‚¹ã‚¯å†æ§‹ç¯‰
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Construct()
@@ -3799,7 +3799,7 @@ void FASTCALL SCSI::Construct()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ˆê’UƒNƒŠƒA
+	// ä¸€æ—¦ã‚¯ãƒªã‚¢
 	hd = 0;
 	mo = FALSE;
 	cd = FALSE;
@@ -3807,7 +3807,7 @@ void FASTCALL SCSI::Construct()
 		scsi.disk[i] = NULL;
 	}
 
-	// SCSI‚ª‘¶İ‚µ‚È‚¢‚È‚çAƒfƒBƒXƒNíœ‚µ‚ÄI—¹
+	// SCSIãŒå­˜åœ¨ã—ãªã„ãªã‚‰ã€ãƒ‡ã‚£ã‚¹ã‚¯å‰Šé™¤ã—ã¦çµ‚äº†
 	if (scsi.type == 0) {
 		for (i=0; i<HDMax; i++) {
 			if (scsi.hd[i]) {
@@ -3826,15 +3826,15 @@ void FASTCALL SCSI::Construct()
 		return;
 	}
 
-	// ƒfƒBƒXƒN”‚ğŒˆ’è
+	// ãƒ‡ã‚£ã‚¹ã‚¯æ•°ã‚’æ±ºå®š
 	switch (scsi.scsi_drives) {
-		// 0‘ä
+		// 0å°
 		case 0:
 			break;
 
-		// 1‘ä
+		// 1å°
 		case 1:
-			// MO—Dæ‚©AHD—Dæ‚©‚Å•ª‚¯‚é
+			// MOå„ªå…ˆã‹ã€HDå„ªå…ˆã‹ã§åˆ†ã‘ã‚‹
 			if (scsi.mo_first) {
 				mo = TRUE;
 			}
@@ -3843,21 +3843,21 @@ void FASTCALL SCSI::Construct()
 			}
 			break;
 
-		// 2‘ä
+		// 2å°
 		case 2:
-			// HD,MO‚Æ‚à1‘ä
+			// HD,MOã¨ã‚‚1å°
 			hd = 1;
 			mo = TRUE;
 			break;
 
-		// 3‘ä
+		// 3å°
 		case 3:
-			// HD,MO,CD‚Æ‚à1‘ä
+			// HD,MO,CDã¨ã‚‚1å°
 			hd = 1;
 			mo = TRUE;
 			cd = TRUE;
 
-		// 4‘äˆÈã
+		// 4å°ä»¥ä¸Š
 		default:
 			ASSERT(scsi.scsi_drives <= 7);
 			hd = scsi.scsi_drives - 2;
@@ -3866,9 +3866,9 @@ void FASTCALL SCSI::Construct()
 			break;
 	}
 
-	// HDì¬
+	// HDä½œæˆ
 	for (i=0; i<HDMax; i++) {
-		// ŒÂ”‚ğ’´‚¦‚Ä‚¢‚ê‚ÎAíœ
+		// å€‹æ•°ã‚’è¶…ãˆã¦ã„ã‚Œã°ã€å‰Šé™¤
 		if (i >= hd) {
 			if (scsi.hd[i]) {
 				delete scsi.hd[i];
@@ -3877,7 +3877,7 @@ void FASTCALL SCSI::Construct()
 			continue;
 		}
 
-		// ƒfƒBƒXƒNí•Ê‚ğŠm”F
+		// ãƒ‡ã‚£ã‚¹ã‚¯ç¨®åˆ¥ã‚’ç¢ºèª
 		if (scsi.hd[i]) {
 			if (scsi.hd[i]->GetID() != MAKEID('S', 'C', 'H', 'D')) {
 				delete scsi.hd[i];
@@ -3885,32 +3885,32 @@ void FASTCALL SCSI::Construct()
 			}
 		}
 
-		// ƒfƒBƒXƒN‚ª‚ ‚Á‚Ä
+		// ãƒ‡ã‚£ã‚¹ã‚¯ãŒã‚ã£ã¦
 		if (scsi.hd[i]) {
-			// ƒpƒX‚ğæ“¾‚µAˆê’v‚·‚ê‚Îok
+			// ãƒ‘ã‚¹ã‚’å–å¾—ã—ã€ä¸€è‡´ã™ã‚Œã°ok
 			scsi.hd[i]->GetPath(path);
 			if (path.CmpPath(scsihd[i])) {
-				// ƒpƒX‚ªˆê’v‚µ‚Ä‚¢‚é
+				// ãƒ‘ã‚¹ãŒä¸€è‡´ã—ã¦ã„ã‚‹
 				continue;
 			}
 
-			// ƒpƒX‚ªˆá‚¤‚Ì‚ÅAƒfƒBƒXƒN‚ğ‚¢‚Á‚½‚ñíœ
+			// ãƒ‘ã‚¹ãŒé•ã†ã®ã§ã€ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ã„ã£ãŸã‚“å‰Šé™¤
 			delete scsi.hd[i];
 			scsi.hd[i] = NULL;
 		}
 
-		// SCSIƒn[ƒhƒfƒBƒXƒN‚ğì¬‚µ‚ÄƒI[ƒvƒ“‚ğ‚İ‚é
+		// SCSIãƒãƒ¼ãƒ‰ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ä½œæˆã—ã¦ã‚ªãƒ¼ãƒ—ãƒ³ã‚’è©¦ã¿ã‚‹
 		scsi.hd[i] = new SCSIHD(this);
 		if (!scsi.hd[i]->Open(scsihd[i])) {
-			// ƒI[ƒvƒ“¸”sB‚±‚Ì”Ô†‚Ìscsi.disk‚ÍNULL‚Æ‚·‚é
+			// ã‚ªãƒ¼ãƒ—ãƒ³å¤±æ•—ã€‚ã“ã®ç•ªå·ã®scsi.diskã¯NULLã¨ã™ã‚‹
 			delete scsi.hd[i];
 			scsi.hd[i] = NULL;
 		}
 	}
 
-	// MOì¬
+	// MOä½œæˆ
 	if (mo) {
-		// MO‚ ‚è
+		// MOã‚ã‚Š
 		if (scsi.mo) {
 			if (scsi.mo->GetID() != MAKEID('S', 'C', 'M', 'O')) {
 				delete scsi.mo;
@@ -3922,16 +3922,16 @@ void FASTCALL SCSI::Construct()
 		}
 	}
 	else {
-		// MO‚È‚µ
+		// MOãªã—
 		if (scsi.mo) {
 			delete scsi.mo;
 			scsi.mo = NULL;
 		}
 	}
 
-	// CD-ROMì¬
+	// CD-ROMä½œæˆ
 	if (cd) {
-		// CD-ROM‚ ‚è
+		// CD-ROMã‚ã‚Š
 		if (scsi.cdrom) {
 			if (scsi.cdrom->GetID() != MAKEID('S', 'C', 'C', 'D')) {
 				delete scsi.cdrom;
@@ -3943,23 +3943,23 @@ void FASTCALL SCSI::Construct()
 		}
 	}
 	else {
-		// CD-ROM‚È‚µ
+		// CD-ROMãªã—
 		if (scsi.cdrom) {
 			delete scsi.cdrom;
 			scsi.cdrom = NULL;
 		}
 	}
 
-	// ƒzƒXƒgEMO—Dæ‚ğl—¶‚µ‚ÄAƒfƒBƒXƒN‚ğ•À‚×‚é
+	// ãƒ›ã‚¹ãƒˆãƒ»MOå„ªå…ˆã‚’è€ƒæ…®ã—ã¦ã€ãƒ‡ã‚£ã‚¹ã‚¯ã‚’ä¸¦ã¹ã‚‹
 	init = GetSCSIID();
 	index = 0;
 	for (i=0; i<DeviceMax; i++) {
-		// ƒzƒXƒg(ƒCƒjƒVƒG[ƒ^)‚ÍƒXƒLƒbƒv
+		// ãƒ›ã‚¹ãƒˆ(ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿)ã¯ã‚¹ã‚­ãƒƒãƒ—
 		if (i == init) {
 			continue;
 		}
 
-		// MO—Dæ‚Ìê‡AMO‚ğ•À‚×‚é
+		// MOå„ªå…ˆã®å ´åˆã€MOã‚’ä¸¦ã¹ã‚‹
 		if (scsi.mo_first) {
 			if (mo) {
 				ASSERT(scsi.mo);
@@ -3969,15 +3969,15 @@ void FASTCALL SCSI::Construct()
 			}
 		}
 
-		// HD‚ğ•À‚×‚é
+		// HDã‚’ä¸¦ã¹ã‚‹
 		if (index < hd) {
-			// NULL‚Å‚à‚æ‚¢
+			// NULLã§ã‚‚ã‚ˆã„
 			scsi.disk[i] = scsi.hd[index];
 			index++;
 			continue;
 		}
 
-		// MO‚ğ•À‚×‚é
+		// MOã‚’ä¸¦ã¹ã‚‹
 		if (mo) {
 			ASSERT(scsi.mo);
 			scsi.disk[i] = scsi.mo;
@@ -3986,7 +3986,7 @@ void FASTCALL SCSI::Construct()
 		}
 	}
 
-	// CD‚ÍID6ŒÅ’èBID6‚ªˆê”t‚È‚çID7
+	// CDã¯ID6å›ºå®šã€‚ID6ãŒä¸€æ¯ãªã‚‰ID7
 	if (cd) {
 		ASSERT(scsi.cdrom);
 		if (!scsi.disk[6]) {
@@ -4001,21 +4001,21 @@ void FASTCALL SCSI::Construct()
 #if defined(SCSI_LOG)
 	for (i=0; i<DeviceMax; i++) {
 		if (!scsi.disk[i]) {
-			LOG1(Log::Detail, "ID=%d : –¢Ú‘±‚Ü‚½‚ÍƒCƒjƒVƒG[ƒ^", i);
+			LOG1(Log::Detail, "ID=%d : æœªæ¥ç¶šã¾ãŸã¯ã‚¤ãƒ‹ã‚·ã‚¨ãƒ¼ã‚¿", i);
 			continue;
 		}
 		switch (scsi.disk[i]->GetID()) {
 			case MAKEID('S', 'C', 'H', 'D'):
-				LOG1(Log::Detail, "ID=%d : SCSI ƒn[ƒhƒfƒBƒXƒN", i);
+				LOG1(Log::Detail, "ID=%d : SCSI ãƒãƒ¼ãƒ‰ãƒ‡ã‚£ã‚¹ã‚¯", i);
 				break;
 			case MAKEID('S', 'C', 'M', 'O'):
-				LOG1(Log::Detail, "ID=%d : SCSI MOƒfƒBƒXƒN", i);
+				LOG1(Log::Detail, "ID=%d : SCSI MOãƒ‡ã‚£ã‚¹ã‚¯", i);
 				break;
 			case MAKEID('S', 'C', 'C', 'D'):
-				LOG1(Log::Detail, "ID=%d : SCSI CD-ROMƒhƒ‰ƒCƒu", i);
+				LOG1(Log::Detail, "ID=%d : SCSI CD-ROMãƒ‰ãƒ©ã‚¤ãƒ–", i);
 				break;
 			default:
-				LOG2(Log::Detail, "ID=%d : –¢’è‹`(%08X)", i, scsi.disk[i]->GetID());
+				LOG2(Log::Detail, "ID=%d : æœªå®šç¾©(%08X)", i, scsi.disk[i]->GetID());
 				break;
 		}
 	}
@@ -4024,7 +4024,7 @@ void FASTCALL SCSI::Construct()
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD ƒI[ƒvƒ“
+//	MO/CD ã‚ªãƒ¼ãƒ—ãƒ³
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::Open(const Filepath& path, BOOL mo)
@@ -4032,42 +4032,42 @@ BOOL FASTCALL SCSI::Open(const Filepath& path, BOOL mo)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// —LŒø‚Å‚È‚¯‚ê‚ÎƒGƒ‰[
+	// æœ‰åŠ¹ã§ãªã‘ã‚Œã°ã‚¨ãƒ©ãƒ¼
 	if (!IsValid(mo)) {
 		return FALSE;
 	}
 
-	// ƒCƒWƒFƒNƒg
+	// ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 	Eject(FALSE, mo);
 
-	// ƒmƒbƒgƒŒƒfƒB‚Å‚È‚¯‚ê‚ÎƒGƒ‰[
+	// ãƒãƒƒãƒˆãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ã‚¨ãƒ©ãƒ¼
 	if (IsReady(mo)) {
 		return FALSE;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚é
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹
 	if (mo) {
 		ASSERT(scsi.mo);
 		if (scsi.mo->Open(path, TRUE)) {
-			// ¬Œ÷(MO)
+			// æˆåŠŸ(MO)
 			return TRUE;
 		}
 	}
 	else {
 		ASSERT(scsi.cdrom);
 		if (scsi.cdrom->Open(path, TRUE)) {
-			// ¬Œ÷(CD)
+			// æˆåŠŸ(CD)
 			return TRUE;
 		}
 	}
 
-	// ¸”s
+	// å¤±æ•—
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD ƒCƒWƒFƒNƒg
+//	MO/CD ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::Eject(BOOL force, BOOL mo)
@@ -4075,12 +4075,12 @@ void FASTCALL SCSI::Eject(BOOL force, BOOL mo)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!IsReady(mo)) {
 		return;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É’Ê’m
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«é€šçŸ¥
 	if (mo) {
 		ASSERT(scsi.mo);
 		scsi.mo->Eject(force);
@@ -4093,7 +4093,7 @@ void FASTCALL SCSI::Eject(BOOL force, BOOL mo)
 
 //---------------------------------------------------------------------------
 //
-//	MO ‘‚«‚İ‹Ö~
+//	MO æ›¸ãè¾¼ã¿ç¦æ­¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::WriteP(BOOL flag)
@@ -4101,19 +4101,19 @@ void FASTCALL SCSI::WriteP(BOOL flag)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (!IsReady()) {
 		return;
 	}
 
-	// ƒ‰ƒCƒgƒvƒƒeƒNƒgİ’è‚ğ‚İ‚é
+	// ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆè¨­å®šã‚’è©¦ã¿ã‚‹
 	ASSERT(scsi.mo);
 	scsi.mo->WriteP(flag);
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO ‘‚«‚İ‹Ö~æ“¾
+//	MO æ›¸ãè¾¼ã¿ç¦æ­¢å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsWriteP() const
@@ -4121,19 +4121,19 @@ BOOL FASTCALL SCSI::IsWriteP() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚Îƒ‰ƒCƒgƒvƒƒeƒNƒg‚Å‚È‚¢
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆã§ãªã„
 	if (!IsReady()) {
 		return FALSE;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É•·‚­
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã
 	ASSERT(scsi.mo);
 	return scsi.mo->IsWriteP();
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO ReadOnlyƒ`ƒFƒbƒN
+//	MO ReadOnlyãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsReadOnly() const
@@ -4141,19 +4141,19 @@ BOOL FASTCALL SCSI::IsReadOnly() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒŒƒfƒB‚Å‚È‚¯‚ê‚ÎƒŠ[ƒhƒIƒ“ƒŠ[‚Å‚È‚¢
+	// ãƒ¬ãƒ‡ã‚£ã§ãªã‘ã‚Œã°ãƒªãƒ¼ãƒ‰ã‚ªãƒ³ãƒªãƒ¼ã§ãªã„
 	if (!IsReady()) {
 		return FALSE;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É•·‚­
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã
 	ASSERT(scsi.mo);
 	return scsi.mo->IsReadOnly();
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD Lockedƒ`ƒFƒbƒN
+//	MO/CD Lockedãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsLocked(BOOL mo) const
@@ -4162,28 +4162,28 @@ BOOL FASTCALL SCSI::IsLocked(BOOL mo) const
 	ASSERT_DIAG();
 
 	if (mo) {
-		// ƒhƒ‰ƒCƒu‚ª‘¶İ‚·‚é‚©(MO)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ãŒå­˜åœ¨ã™ã‚‹ã‹(MO)
 		if (!scsi.mo) {
 			return FALSE;
 		}
 
-		// ƒhƒ‰ƒCƒu‚É•·‚­(MO)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã(MO)
 		return scsi.mo->IsLocked();
 	}
 	else {
-		// ƒhƒ‰ƒCƒu‚ª‘¶İ‚·‚é‚©(CD)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ãŒå­˜åœ¨ã™ã‚‹ã‹(CD)
 		if (!scsi.cdrom) {
 			return FALSE;
 		}
 
-		// ƒhƒ‰ƒCƒu‚É•·‚­(CD)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã(CD)
 		return scsi.cdrom->IsLocked();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD Readyƒ`ƒFƒbƒN
+//	MO/CD Readyãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsReady(BOOL mo) const
@@ -4192,28 +4192,28 @@ BOOL FASTCALL SCSI::IsReady(BOOL mo) const
 	ASSERT_DIAG();
 
 	if (mo) {
-		// ƒhƒ‰ƒCƒu‚ª‘¶İ‚·‚é‚©(MO)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ãŒå­˜åœ¨ã™ã‚‹ã‹(MO)
 		if (!scsi.mo) {
 			return FALSE;
 		}
 
-		// ƒhƒ‰ƒCƒu‚É•·‚­(MO)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã(MO)
 		return scsi.mo->IsReady();
 	}
 	else {
-		// ƒhƒ‰ƒCƒu‚ª‘¶İ‚·‚é‚©(CD)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ãŒå­˜åœ¨ã™ã‚‹ã‹(CD)
 		if (!scsi.cdrom) {
 			return FALSE;
 		}
 
-		// ƒhƒ‰ƒCƒu‚É•·‚­(CD)
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã«èã(CD)
 		return scsi.cdrom->IsReady();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD —LŒøƒ`ƒFƒbƒN
+//	MO/CD æœ‰åŠ¹ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL SCSI::IsValid(BOOL mo) const
@@ -4222,25 +4222,25 @@ BOOL FASTCALL SCSI::IsValid(BOOL mo) const
 	ASSERT_DIAG();
 
 	if (mo) {
-		// ƒ|ƒCƒ“ƒ^‚Å”»•Ê(MO)
+		// ãƒã‚¤ãƒ³ã‚¿ã§åˆ¤åˆ¥(MO)
 		if (scsi.mo) {
 			return TRUE;
 		}
 	}
 	else {
-		// ƒ|ƒCƒ“ƒ^‚Å”»•Ê(CD)
+		// ãƒã‚¤ãƒ³ã‚¿ã§åˆ¤åˆ¥(CD)
 		if (scsi.cdrom) {
 			return TRUE;
 		}
 	}
 
-	// ƒhƒ‰ƒCƒu‚È‚µ
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ãªã—
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	MO/CD ƒpƒXæ“¾
+//	MO/CD ãƒ‘ã‚¹å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::GetPath(Filepath& path, BOOL mo) const
@@ -4251,9 +4251,9 @@ void FASTCALL SCSI::GetPath(Filepath& path, BOOL mo) const
 	if (mo) {
 		// MO
 		if (scsi.mo) {
-			// ƒŒƒfƒB‚©
+			// ãƒ¬ãƒ‡ã‚£ã‹
 			if (scsi.mo->IsReady()) {
-				// ƒpƒXæ“¾
+				// ãƒ‘ã‚¹å–å¾—
 				scsi.mo->GetPath(path);
 				return;
 			}
@@ -4262,22 +4262,22 @@ void FASTCALL SCSI::GetPath(Filepath& path, BOOL mo) const
 	else {
 		// CD
 		if (scsi.cdrom) {
-			// ƒŒƒfƒB‚©
+			// ãƒ¬ãƒ‡ã‚£ã‹
 			if (scsi.cdrom->IsReady()) {
-				// ƒpƒXæ“¾
+				// ãƒ‘ã‚¹å–å¾—
 				scsi.cdrom->GetPath(path);
 				return;
 			}
 		}
 	}
 
-	// —LŒø‚ÈƒpƒX‚Å‚È‚¢‚Ì‚ÅAƒNƒŠƒA
+	// æœ‰åŠ¹ãªãƒ‘ã‚¹ã§ãªã„ã®ã§ã€ã‚¯ãƒªã‚¢
 	path.Clear();
 }
 
 //---------------------------------------------------------------------------
 //
-//	CD-DAƒoƒbƒtƒ@æ“¾
+//	CD-DAãƒãƒƒãƒ•ã‚¡å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL SCSI::GetBuf(DWORD *buffer, int samples, DWORD rate)
@@ -4289,11 +4289,11 @@ void FASTCALL SCSI::GetBuf(DWORD *buffer, int samples, DWORD rate)
 	ASSERT((rate % 100) == 0);
 	ASSERT_DIAG();
 
-	// ƒCƒ“ƒ^ƒtƒF[ƒX‚ª—LŒø‚Å
+	// ã‚¤ãƒ³ã‚¿ãƒ•ã‚§ãƒ¼ã‚¹ãŒæœ‰åŠ¹ã§
 	if (scsi.type != 0) {
-		// CD-ROM‚ª‘¶İ‚·‚éê‡‚ÉŒÀ‚é
+		// CD-ROMãŒå­˜åœ¨ã™ã‚‹å ´åˆã«é™ã‚‹
 		if (scsi.cdrom) {
-			// CD-ROM‚©‚ç—v‹
+			// CD-ROMã‹ã‚‰è¦æ±‚
 			scsi.cdrom->GetBuf(buffer, samples, rate);
 		}
 	}

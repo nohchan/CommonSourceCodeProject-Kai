@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒeƒLƒXƒgVRAM ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ†ã‚­ã‚¹ãƒˆVRAM ]
 //
 //---------------------------------------------------------------------------
 
@@ -19,13 +19,13 @@
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAMHandler::TVRAMHandler(Render *rend, BYTE *mem)
@@ -33,11 +33,11 @@ TVRAMHandler::TVRAMHandler(Render *rend, BYTE *mem)
 	ASSERT(rend);
 	ASSERT(mem);
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	render = rend;
 	tvram = mem;
 
-	// ƒ[ƒN‚ğ‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯ã‚’åˆæœŸåŒ–
 	multi = 0;
 	mask = 0;
 	rev = 0;
@@ -47,13 +47,13 @@ TVRAMHandler::TVRAMHandler(Render *rend, BYTE *mem)
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒm[ƒ}ƒ‹)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒãƒ¼ãƒãƒ«)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAMNormal::TVRAMNormal(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
@@ -62,7 +62,7 @@ TVRAMNormal::TVRAMNormal(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMNormal::WriteByte(DWORD addr, DWORD data)
@@ -79,7 +79,7 @@ void FASTCALL TVRAMNormal::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMNormal::WriteWord(DWORD addr, DWORD data)
@@ -96,13 +96,13 @@ void FASTCALL TVRAMNormal::WriteWord(DWORD addr, DWORD data)
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒ}ƒXƒN)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒã‚¹ã‚¯)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAMMask::TVRAMMask(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
@@ -111,7 +111,7 @@ TVRAMMask::TVRAMMask(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMMask::WriteByte(DWORD addr, DWORD data)
@@ -122,23 +122,23 @@ void FASTCALL TVRAMMask::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x100);
 
-	// mask‚Å1‚Í•ÏX‚µ‚È‚¢A0‚Í•ÏX‚·‚é
+	// maskã§1ã¯å¤‰æ›´ã—ãªã„ã€0ã¯å¤‰æ›´ã™ã‚‹
 	mem = (DWORD)tvram[addr];
 	if (addr & 1) {
-		// 68000‚Å‚Í‹ô”ƒAƒhƒŒƒX¨b15-b8‚ğg‚¤
+		// 68000ã§ã¯å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹â†’b15-b8ã‚’ä½¿ã†
 		mem &= maskh;
 		data &= revh;
 	}
 	else {
-		// 68000‚Å‚ÍŠï”ƒAƒhƒŒƒX¨b7-b0‚ğg‚¤
+		// 68000ã§ã¯å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹â†’b7-b0ã‚’ä½¿ã†
 		mem &= mask;
 		data &= rev;
 	}
 
-	// ‡¬
+	// åˆæˆ
 	data |= mem;
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	if (tvram[addr] != data) {
 		tvram[addr] = (BYTE)data;
 		render->TextMem(addr);
@@ -147,7 +147,7 @@ void FASTCALL TVRAMMask::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMMask::WriteWord(DWORD addr, DWORD data)
@@ -158,12 +158,12 @@ void FASTCALL TVRAMMask::WriteWord(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x10000);
 
-	// mask‚Å1‚Í•ÏX‚µ‚È‚¢A0‚Í•ÏX‚·‚é
+	// maskã§1ã¯å¤‰æ›´ã—ãªã„ã€0ã¯å¤‰æ›´ã™ã‚‹
 	mem = (DWORD)*(WORD*)(&tvram[addr]);
 	mem &= mask;
 	data &= rev;
 
-	// ‡¬
+	// åˆæˆ
 	data |= mem;
 
 	if ((DWORD)*(WORD*)(&tvram[addr]) != data) {
@@ -174,13 +174,13 @@ void FASTCALL TVRAMMask::WriteWord(DWORD addr, DWORD data)
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(ƒ}ƒ‹ƒ`)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ãƒãƒ«ãƒ)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAMMulti::TVRAMMulti(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
@@ -189,7 +189,7 @@ TVRAMMulti::TVRAMMulti(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
@@ -200,11 +200,11 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x100);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	addr &= 0x1ffff;
 	flag = FALSE;
 
-	// ƒvƒŒ[ƒ“B
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³B
 	if (multi & 1) {
 		if (tvram[addr] != data) {
 			tvram[addr] = (BYTE)data;
@@ -213,7 +213,7 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“G
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³G
 	if (multi & 2) {
 		if (tvram[addr] != data) {
 			tvram[addr] = (BYTE)data;
@@ -222,7 +222,7 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“R
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³R
 	if (multi & 4) {
 		if (tvram[addr] != data) {
 			tvram[addr] = (BYTE)data;
@@ -231,7 +231,7 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“I
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³I
 	if (multi & 8) {
 		if (tvram[addr] != data) {
 			tvram[addr] = (BYTE)data;
@@ -239,7 +239,7 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	if (flag) {
 		render->TextMem(addr);
 	}
@@ -247,7 +247,7 @@ void FASTCALL TVRAMMulti::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
@@ -258,11 +258,11 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x10000);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	addr &= 0x1fffe;
 	flag = FALSE;
 
-	// ƒvƒŒ[ƒ“B
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³B
 	if (multi & 1) {
 		if ((DWORD)*(WORD*)(&tvram[addr]) != data) {
 			*(WORD*)(&tvram[addr]) = (WORD)data;
@@ -271,7 +271,7 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“G
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³G
 	if (multi & 2) {
 		if ((DWORD)*(WORD*)(&tvram[addr]) != data) {
 			*(WORD*)(&tvram[addr]) = (WORD)data;
@@ -280,7 +280,7 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“R
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³R
 	if (multi & 4) {
 		if ((DWORD)*(WORD*)(&tvram[addr]) != data) {
 			*(WORD*)(&tvram[addr]) = (WORD)data;
@@ -289,7 +289,7 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“I
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³I
 	if (multi & 8) {
 		if ((DWORD)*(WORD*)(&tvram[addr]) != data) {
 			*(WORD*)(&tvram[addr]) = (WORD)data;
@@ -297,7 +297,7 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	if (flag) {
 		render->TextMem(addr);
 	}
@@ -305,13 +305,13 @@ void FASTCALL TVRAMMulti::WriteWord(DWORD addr, DWORD data)
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAMƒnƒ“ƒhƒ‰(—¼•û)
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMãƒãƒ³ãƒ‰ãƒ©(ä¸¡æ–¹)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAMBoth::TVRAMBoth(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
@@ -320,7 +320,7 @@ TVRAMBoth::TVRAMBoth(Render *rend, BYTE *mem) : TVRAMHandler(rend, mem)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
@@ -333,7 +333,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x100);
 
-	// ‹ô”EŠï”‚Ì”»’è‚Íæ‚ÉÏ‚Ü‚¹‚é
+	// å¶æ•°ãƒ»å¥‡æ•°ã®åˆ¤å®šã¯å…ˆã«æ¸ˆã¾ã›ã‚‹
 	if (addr & 1) {
 		maskhl = maskh;
 		data &= revh;
@@ -343,11 +343,11 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 		data &= rev;
 	}
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	addr &= 0x1ffff;
 	flag = FALSE;
 
-	// ƒvƒŒ[ƒ“B
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³B
 	if (multi & 1) {
 		mem = (DWORD)tvram[addr];
 		mem &= maskhl;
@@ -360,7 +360,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“G
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³G
 	if (multi & 2) {
 		mem = (DWORD)tvram[addr];
 		mem &= maskhl;
@@ -373,7 +373,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“R
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³R
 	if (multi & 4) {
 		mem = (DWORD)tvram[addr];
 		mem &= maskhl;
@@ -386,7 +386,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“I
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³I
 	if (multi & 8) {
 		mem = (DWORD)tvram[addr];
 		mem &= maskhl;
@@ -398,7 +398,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	if (flag) {
 		render->TextMem(addr);
 	}
@@ -406,7 +406,7 @@ void FASTCALL TVRAMBoth::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
@@ -418,14 +418,14 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 	ASSERT(addr < 0x80000);
 	ASSERT(data < 0x10000);
 
-	// ƒf[ƒ^‚Íæ‚Éƒ}ƒXƒN‚µ‚Ä‚¨‚­
+	// ãƒ‡ãƒ¼ã‚¿ã¯å…ˆã«ãƒã‚¹ã‚¯ã—ã¦ãŠã
 	data &= rev;
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	addr &= 0x1fffe;
 	flag = FALSE;
 
-	// ƒvƒŒ[ƒ“B
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³B
 	if (multi & 1) {
 		mem = (DWORD)*(WORD*)(&tvram[addr]);
 		mem &= mask;
@@ -438,7 +438,7 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“G
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³G
 	if (multi & 2) {
 		mem = (DWORD)*(WORD*)(&tvram[addr]);
 		mem &= mask;
@@ -451,7 +451,7 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“R
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³R
 	if (multi & 4) {
 		mem = (DWORD)*(WORD*)(&tvram[addr]);
 		mem &= mask;
@@ -464,7 +464,7 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 	}
 	addr += 0x20000;
 
-	// ƒvƒŒ[ƒ“I
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³I
 	if (multi & 8) {
 		mem = (DWORD)*(WORD*)(&tvram[addr]);
 		mem &= mask;
@@ -476,7 +476,7 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	if (flag) {
 		render->TextMem(addr);
 	}
@@ -484,56 +484,56 @@ void FASTCALL TVRAMBoth::WriteWord(DWORD addr, DWORD data)
 
 //===========================================================================
 //
-//	ƒeƒLƒXƒgVRAM
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAM
 //
 //===========================================================================
 //#define TVRAM_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 TVRAM::TVRAM(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('T', 'V', 'R', 'M');
 	dev.desc = "Text VRAM";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe00000;
 	memdev.last = 0xe7ffff;
 
-	// ƒnƒ“ƒhƒ‰
+	// ãƒãƒ³ãƒ‰ãƒ©
 	normal = NULL;
 	mask = NULL;
 	multi = NULL;
 	both = NULL;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	render = NULL;
 	tvram = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL TVRAM::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰æ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å–å¾—
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
 
-	// ƒƒ‚ƒŠŠm•ÛAƒNƒŠƒA
+	// ãƒ¡ãƒ¢ãƒªç¢ºä¿ã€ã‚¯ãƒªã‚¢
 	try {
 		tvram = new BYTE[ 0x80000 ];
 	}
@@ -545,14 +545,14 @@ BOOL FASTCALL TVRAM::Init()
 	}
 	memset(tvram, 0, 0x80000);
 
-	// ƒnƒ“ƒhƒ‰ì¬
+	// ãƒãƒ³ãƒ‰ãƒ©ä½œæˆ
 	normal = new TVRAMNormal(render, tvram);
 	mask = new TVRAMMask(render, tvram);
 	multi = new TVRAMMulti(render, tvram);
 	both = new TVRAMBoth(render, tvram);
 	handler = normal;
 
-	// ƒ[ƒNƒGƒŠƒA‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯ã‚¨ãƒªã‚¢åˆæœŸåŒ–
 	tvdata.multi = 0;
 	tvdata.mask = 0;
 	tvdata.rev = 0xffffffff;
@@ -568,14 +568,14 @@ BOOL FASTCALL TVRAM::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::Cleanup()
 {
 	ASSERT(this);
 
-	// ƒnƒ“ƒhƒ‰íœ
+	// ãƒãƒ³ãƒ‰ãƒ©å‰Šé™¤
 	if (both) {
 		delete both;
 		both = NULL;
@@ -594,17 +594,17 @@ void FASTCALL TVRAM::Cleanup()
 	}
 	handler = NULL;
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	delete[] tvram;
 	tvram = NULL;
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::Reset()
@@ -612,9 +612,9 @@ void FASTCALL TVRAM::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒ[ƒNƒGƒŠƒA‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯ã‚¨ãƒªã‚¢åˆæœŸåŒ–
 	tvdata.multi = 0;
 	tvdata.mask = 0;
 	tvdata.rev = 0xffffffff;
@@ -624,17 +624,17 @@ void FASTCALL TVRAM::Reset()
 	tvdata.dst = 0;
 	tvdata.plane = 0;
 
-	// ƒAƒNƒZƒXƒJƒEƒ“ƒg0
+	// ã‚¢ã‚¯ã‚»ã‚¹ã‚«ã‚¦ãƒ³ãƒˆ0
 	tvcount = 0;
 
-	// ƒnƒ“ƒhƒ‰‚Íƒm[ƒ}ƒ‹
+	// ãƒãƒ³ãƒ‰ãƒ©ã¯ãƒãƒ¼ãƒãƒ«
 	handler = normal;
 	ASSERT(handler);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL TVRAM::Save(Fileio *fio, int /*ver*/)
@@ -645,25 +645,25 @@ BOOL FASTCALL TVRAM::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒƒ‚ƒŠ‚ğƒZ[ƒu
+	// ãƒ¡ãƒ¢ãƒªã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(tvram, 0x80000)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(tvram_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&tvdata, (int)sz)) {
 		return FALSE;
 	}
 
-	// tvcount(version2.04‚Å’Ç‰Á)
+	// tvcount(version2.04ã§è¿½åŠ )
 	if (!fio->Write(&tvcount, sizeof(tvcount))) {
 		return FALSE;
 	}
@@ -673,7 +673,7 @@ BOOL FASTCALL TVRAM::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL TVRAM::Load(Fileio *fio, int ver)
@@ -686,14 +686,14 @@ BOOL FASTCALL TVRAM::Load(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒƒ‚ƒŠ‚ğƒ[ƒh
+	// ãƒ¡ãƒ¢ãƒªã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(tvram, 0x80000)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -701,12 +701,12 @@ BOOL FASTCALL TVRAM::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&tvdata, (int)sz)) {
 		return FALSE;
 	}
 
-	// tvcount(version2.04‚Å’Ç‰Á)
+	// tvcount(version2.04ã§è¿½åŠ )
 	tvcount = 0;
 	if (ver >= 0x0204) {
 		if (!fio->Read(&tvcount, sizeof(tvcount))) {
@@ -714,12 +714,12 @@ BOOL FASTCALL TVRAM::Load(Fileio *fio, int ver)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	for(addr=0; addr<0x20000; addr++) {
 		render->TextMem(addr);
 	}
 
-	// ƒnƒ“ƒhƒ‰İ’è
+	// ãƒãƒ³ãƒ‰ãƒ©è¨­å®š
 	SelectHandler();
 
 	return TRUE;
@@ -727,7 +727,7 @@ BOOL FASTCALL TVRAM::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::ApplyCfg(const Config* /*config*/)
@@ -735,18 +735,18 @@ void FASTCALL TVRAM::ApplyCfg(const Config* /*config*/)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -772,7 +772,7 @@ void FASTCALL TVRAM::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL TVRAM::ReadByte(DWORD addr)
@@ -781,19 +781,19 @@ DWORD FASTCALL TVRAM::ReadByte(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.75ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.75ã‚¦ã‚§ã‚¤ãƒˆ)
 	tvcount++;
 	if (tvcount & 3) {
 		scheduler->Wait(1);
 	}
 
-	// ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚Ä“Ç‚İ‚İ
+	// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã¦èª­ã¿è¾¼ã¿
 	return (DWORD)tvram[(addr & 0x7ffff) ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL TVRAM::ReadWord(DWORD addr)
@@ -803,19 +803,19 @@ DWORD FASTCALL TVRAM::ReadWord(DWORD addr)
 	ASSERT((addr & 1) == 0);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.75ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.75ã‚¦ã‚§ã‚¤ãƒˆ)
 	tvcount++;
 	if (tvcount & 3) {
 		scheduler->Wait(1);
 	}
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	return (DWORD)*(WORD *)(&tvram[addr & 0x7ffff]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::WriteByte(DWORD addr, DWORD data)
@@ -825,19 +825,19 @@ void FASTCALL TVRAM::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.75ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.75ã‚¦ã‚§ã‚¤ãƒˆ)
 	tvcount++;
 	if (tvcount & 3) {
 		scheduler->Wait(1);
 	}
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	handler->WriteByte((addr & 0x7ffff) ^ 1, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::WriteWord(DWORD addr, DWORD data)
@@ -848,19 +848,19 @@ void FASTCALL TVRAM::WriteWord(DWORD addr, DWORD data)
 	ASSERT(data < 0x10000);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.75ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.75ã‚¦ã‚§ã‚¤ãƒˆ)
 	tvcount++;
 	if (tvcount & 3) {
 		scheduler->Wait(1);
 	}
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	handler->WriteWord(addr & 0x7ffff, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL TVRAM::ReadOnly(DWORD addr) const
@@ -869,13 +869,13 @@ DWORD FASTCALL TVRAM::ReadOnly(DWORD addr) const
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚Ä“Ç‚İ‚İ
+	// ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã¦èª­ã¿è¾¼ã¿
 	return tvram[(addr & 0x7ffff) ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	TVRAMæ“¾
+//	TVRAMå–å¾—
 //
 //---------------------------------------------------------------------------
 const BYTE* FASTCALL TVRAM::GetTVRAM() const
@@ -888,7 +888,7 @@ const BYTE* FASTCALL TVRAM::GetTVRAM() const
 
 //---------------------------------------------------------------------------
 //
-//	“¯‘‚«‚İİ’è
+//	åŒæ™‚æ›¸ãè¾¼ã¿è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::SetMulti(DWORD data)
@@ -897,21 +897,21 @@ void FASTCALL TVRAM::SetMulti(DWORD data)
 	ASSERT(data <= 0x1f);
 	ASSERT_DIAG();
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (tvdata.multi == data) {
 		return;
 	}
 
-	// ƒf[ƒ^‚ğƒRƒs[
+	// ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	tvdata.multi = data;
 
-	// ƒnƒ“ƒhƒ‰‘I‘ğ
+	// ãƒãƒ³ãƒ‰ãƒ©é¸æŠ
 	SelectHandler();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒNƒZƒXƒ}ƒXƒNİ’è
+//	ã‚¢ã‚¯ã‚»ã‚¹ãƒã‚¹ã‚¯è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::SetMask(DWORD data)
@@ -920,24 +920,24 @@ void FASTCALL TVRAM::SetMask(DWORD data)
 	ASSERT(data < 0x10000);
 	ASSERT_DIAG();
 
-	// ˆê’vƒ`ƒFƒbƒN
+	// ä¸€è‡´ãƒã‚§ãƒƒã‚¯
 	if (tvdata.mask == data) {
 		return;
 	}
 
-	// ƒf[ƒ^‚ğƒRƒs[
+	// ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	tvdata.mask = data;
 	tvdata.rev = ~tvdata.mask;
 	tvdata.maskh = tvdata.mask >> 8;
 	tvdata.revh = ~tvdata.maskh;
 
-	// ƒnƒ“ƒhƒ‰‘I‘ğ
+	// ãƒãƒ³ãƒ‰ãƒ©é¸æŠ
 	SelectHandler();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒnƒ“ƒhƒ‰‘I‘ğ
+//	ãƒãƒ³ãƒ‰ãƒ©é¸æŠ
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::SelectHandler()
@@ -945,41 +945,41 @@ void FASTCALL TVRAM::SelectHandler()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ’Êí
+	// é€šå¸¸
 	handler = normal;
 
-	// ƒ}ƒ‹ƒ`ƒ`ƒFƒbƒN
+	// ãƒãƒ«ãƒãƒã‚§ãƒƒã‚¯
 	if (tvdata.multi != 0) {
-		// ƒ}ƒXƒN‚Æ•¹—p‚©
+		// ãƒã‚¹ã‚¯ã¨ä½µç”¨ã‹
 		if (tvdata.mask != 0) {
-			// —¼•û
+			// ä¸¡æ–¹
 			handler = both;
 
-			// ƒ}ƒ‹ƒ`ƒf[ƒ^‚ğİ’è
+			// ãƒãƒ«ãƒãƒ‡ãƒ¼ã‚¿ã‚’è¨­å®š
 			handler->multi = tvdata.multi;
 
-			// ƒ}ƒXƒNƒf[ƒ^‚ğİ’è
+			// ãƒã‚¹ã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’è¨­å®š
 			handler->mask = tvdata.mask;
 			handler->rev = tvdata.rev;
 			handler->maskh = tvdata.maskh;
 			handler->revh = tvdata.revh;
 		}
 		else {
-			// ƒ}ƒ‹ƒ`
+			// ãƒãƒ«ãƒ
 			handler = multi;
 
-			// ƒ}ƒ‹ƒ`ƒf[ƒ^‚ğİ’è
+			// ãƒãƒ«ãƒãƒ‡ãƒ¼ã‚¿ã‚’è¨­å®š
 			handler->multi = tvdata.multi;
 		}
 		return;
 	}
 
-	// ƒ}ƒXƒNƒ`ƒFƒbƒN
+	// ãƒã‚¹ã‚¯ãƒã‚§ãƒƒã‚¯
 	if (tvdata.mask != 0) {
-		// ƒ}ƒXƒN
+		// ãƒã‚¹ã‚¯
 		handler = mask;
 
-		// ƒ}ƒXƒNƒf[ƒ^‚ğİ’è
+		// ãƒã‚¹ã‚¯ãƒ‡ãƒ¼ã‚¿ã‚’è¨­å®š
 		handler->mask = tvdata.mask;
 		handler->rev = tvdata.rev;
 		handler->maskh = tvdata.maskh;
@@ -989,7 +989,7 @@ void FASTCALL TVRAM::SelectHandler()
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒXƒ^ƒRƒs[İ’è
+//	ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::SetCopyRaster(DWORD src, DWORD dst, DWORD plane)
@@ -1007,7 +1007,7 @@ void FASTCALL TVRAM::SetCopyRaster(DWORD src, DWORD dst, DWORD plane)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒXƒ^ƒRƒs[Às
+//	ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼å®Ÿè¡Œ
 //
 //---------------------------------------------------------------------------
 void FASTCALL TVRAM::RasterCopy()
@@ -1021,12 +1021,12 @@ void FASTCALL TVRAM::RasterCopy()
 	int j;
 	DWORD plane;
 
-	// ƒ|ƒCƒ“ƒ^AƒvƒŒ[ƒ“‚ğ‰Šú‰»
+	// ãƒã‚¤ãƒ³ã‚¿ã€ãƒ—ãƒ¬ãƒ¼ãƒ³ã‚’åˆæœŸåŒ–
 	p = (DWORD*)&tvram[tvdata.src << 9];
 	q = (DWORD*)&tvram[tvdata.dst << 9];
 	plane = tvdata.plane;
 
-	// ƒvƒŒ[ƒ“•Ê‚És‚¤
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³åˆ¥ã«è¡Œã†
 	for (i=0; i<4; i++) {
 		if (plane & 1) {
 			for (j=7; j>=0; j--) {
@@ -1057,14 +1057,14 @@ void FASTCALL TVRAM::RasterCopy()
 		plane >>= 1;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚ÉAƒRƒs[æ‚ÌƒGƒŠƒA‚ª’u‚«Š·‚í‚Á‚½‚±‚Æ‚ğ’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã«ã€ã‚³ãƒ”ãƒ¼å…ˆã®ã‚¨ãƒªã‚¢ãŒç½®ãæ›ã‚ã£ãŸã“ã¨ã‚’é€šçŸ¥
 	plane = tvdata.dst;
 	plane <<= 9;
 	for (i=0; i<0x200; i++) {
 		render->TextMem(plane + i);
 	}
 #endif
-	// ƒŒƒ“ƒ_ƒ‰‚ğŒÄ‚Ô
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã‚’å‘¼ã¶
 	if (tvdata.plane != 0) {
 		render->TextCopy(tvdata.src, tvdata.dst, tvdata.plane);
 	}

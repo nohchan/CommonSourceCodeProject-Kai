@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒfƒoƒCƒX‹¤’Ê ]
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ‡ãƒã‚¤ã‚¹å…±é€š ]
 //
 //---------------------------------------------------------------------------
 
@@ -12,117 +12,117 @@
 
 //===========================================================================
 //
-//	ƒfƒoƒCƒX
+//	ãƒ‡ãƒã‚¤ã‚¹
 //
 //===========================================================================
 class Device
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
 		DWORD id;						// ID
-		const char *desc;				// –¼Ì
-		Device* next;					// Ÿ‚ÌƒfƒoƒCƒX
+		const char *desc;				// åç§°
+		Device* next;					// æ¬¡ã®ãƒ‡ãƒã‚¤ã‚¹
 	} device_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Device(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~Device();
-										// ƒfƒXƒgƒ‰ƒNƒ^
+										// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	virtual void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	virtual void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	virtual BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	virtual BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	virtual void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	Device* FASTCALL GetNextDevice() const { return dev.next; }
-										// Ÿ‚ÌƒfƒoƒCƒX‚ğæ“¾
+										// æ¬¡ã®ãƒ‡ãƒã‚¤ã‚¹ã‚’å–å¾—
 	void FASTCALL SetNextDevice(Device *p) { dev.next = p; }
-										// Ÿ‚ÌƒfƒoƒCƒX‚ğİ’è
+										// æ¬¡ã®ãƒ‡ãƒã‚¤ã‚¹ã‚’è¨­å®š
 	DWORD FASTCALL GetID() const		{ return dev.id; }
-										// ƒfƒoƒCƒXIDæ“¾
+										// ãƒ‡ãƒã‚¤ã‚¹IDå–å¾—
 	const char* FASTCALL GetDesc() const { return dev.desc; }
-										// ƒfƒoƒCƒX–¼Ìæ“¾
+										// ãƒ‡ãƒã‚¤ã‚¹åç§°å–å¾—
 	VM* FASTCALL GetVM() const			{ return vm; }
-										// VMæ“¾
+										// VMå–å¾—
 	virtual BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 
 protected:
 	Log* FASTCALL GetLog() const		{ return log; }
-										// ƒƒOæ“¾
+										// ãƒ­ã‚°å–å¾—
 	device_t dev;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	VM *vm;
-										// ‰¼‘zƒ}ƒVƒ“–{‘Ì
+										// ä»®æƒ³ãƒã‚·ãƒ³æœ¬ä½“
 	Log *log;
-										// ƒƒO
+										// ãƒ­ã‚°
 };
 
 //===========================================================================
 //
-//	ƒƒ‚ƒŠƒ}ƒbƒvƒhƒfƒoƒCƒX
+//	ãƒ¡ãƒ¢ãƒªãƒãƒƒãƒ—ãƒ‰ãƒ‡ãƒã‚¤ã‚¹
 //
 //===========================================================================
 class MemDevice : public Device
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		DWORD first;					// ŠJnƒAƒhƒŒƒX
-		DWORD last;						// ÅIƒAƒhƒŒƒX
+		DWORD first;					// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹
+		DWORD last;						// æœ€çµ‚ã‚¢ãƒ‰ãƒ¬ã‚¹
 	} memdev_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	MemDevice(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	virtual DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	virtual DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	virtual void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	virtual void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	virtual DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	DWORD FASTCALL GetFirstAddr() const	{ return memdev.first; }
-										// Å‰‚ÌƒAƒhƒŒƒX‚ğæ“¾
+										// æœ€åˆã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’å–å¾—
 	DWORD FASTCALL GetLastAddr() const	{ return memdev.last; }
-										// ÅŒã‚ÌƒAƒhƒŒƒX‚ğæ“¾
+										// æœ€å¾Œã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’å–å¾—
 
 protected:
 	memdev_t memdev;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	CPU *cpu;
 										// CPU
 	Scheduler *scheduler;
-										// ƒXƒPƒWƒ…[ƒ‰
+										// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 };
 
 #endif	// device_h

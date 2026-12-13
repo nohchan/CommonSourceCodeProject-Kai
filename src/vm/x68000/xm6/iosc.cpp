@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ I/OƒRƒ“ƒgƒ[ƒ‰(IOSC-2) ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ I/Oã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©(IOSC-2) ]
 //
 //---------------------------------------------------------------------------
 
@@ -26,38 +26,38 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 IOSC::IOSC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('I', 'O', 'S', 'C');
 	dev.desc = "I/O Ctrl (IOSC-2)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe9c000;
 	memdev.last = 0xe9dfff;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	printer = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL IOSC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒvƒŠƒ“ƒ^‚ğæ“¾
+	// ãƒ—ãƒªãƒ³ã‚¿ã‚’å–å¾—
 	printer = (Printer*)vm->SearchDevice(MAKEID('P', 'R', 'N', ' '));
 	ASSERT(printer);
 
@@ -66,27 +66,27 @@ BOOL FASTCALL IOSC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::Reset()
 {
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	iosc.prt_int = FALSE;
 	iosc.prt_en = FALSE;
 	iosc.fdd_int = FALSE;
@@ -97,13 +97,13 @@ void FASTCALL IOSC::Reset()
 	iosc.hdc_en = FALSE;
 	iosc.vbase = 0;
 
-	// —v‹’†‚ÌƒxƒNƒ^‚È‚µ
+	// è¦æ±‚ä¸­ã®ãƒ™ã‚¯ã‚¿ãªã—
 	iosc.vector = -1;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL IOSC::Save(Fileio *fio, int /*ver*/)
@@ -112,15 +112,15 @@ BOOL FASTCALL IOSC::Save(Fileio *fio, int /*ver*/)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(iosc_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&iosc, sizeof(iosc))) {
 		return FALSE;
 	}
@@ -130,7 +130,7 @@ BOOL FASTCALL IOSC::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL IOSC::Load(Fileio *fio, int /*ver*/)
@@ -139,9 +139,9 @@ BOOL FASTCALL IOSC::Load(Fileio *fio, int /*ver*/)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -149,7 +149,7 @@ BOOL FASTCALL IOSC::Load(Fileio *fio, int /*ver*/)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&iosc, sizeof(iosc))) {
 		return FALSE;
 	}
@@ -159,18 +159,18 @@ BOOL FASTCALL IOSC::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::ApplyCfg(const Config* /*config*/)
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL IOSC::ReadByte(DWORD addr)
@@ -180,16 +180,16 @@ DWORD FASTCALL IOSC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// 16ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 16ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x0f;
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(2);
 
-		// $E9C001 Š„‚è‚İƒXƒe[ƒ^ƒX
+		// $E9C001 å‰²ã‚Šè¾¼ã¿ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 		if (addr == 1) {
 			data = 0;
 			if (iosc.fdc_int) {
@@ -214,12 +214,12 @@ DWORD FASTCALL IOSC::ReadByte(DWORD addr)
 				data |= 0x01;
 			}
 
-			// ƒvƒŠƒ“ƒ^‚ÍREADY‚Ì•\¦
+			// ãƒ—ãƒªãƒ³ã‚¿ã¯READYã®è¡¨ç¤º
 			if (printer->IsReady()) {
 				data |= 0x20;
 			}
 
-			// ƒvƒŠƒ“ƒ^Š„‚è‚İ‚Í‚±‚Ì“_‚Å~‚ë‚·
+			// ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿ã¯ã“ã®æ™‚ç‚¹ã§é™ã‚ã™
 			if (iosc.prt_int) {
 				iosc.prt_int = FALSE;
 				IntChk();
@@ -227,22 +227,22 @@ DWORD FASTCALL IOSC::ReadByte(DWORD addr)
 			return data;
 		}
 
-		// $E9C003 Š„‚è‚İƒxƒNƒ^
+		// $E9C003 å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿
 		if (addr == 3) {
 			return 0xff;
 		}
 
-		LOG1(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^“Ç‚İ‚İ $%06X", memdev.first + addr);
+		LOG1(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿ $%06X", memdev.first + addr);
 		return 0xff;
 	}
 
-	// ƒoƒXƒGƒ‰[‚Í”­¶‚µ‚È‚¢
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã¯ç™ºç”Ÿã—ãªã„
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL IOSC::ReadWord(DWORD addr)
@@ -256,7 +256,7 @@ DWORD FASTCALL IOSC::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::WriteByte(DWORD addr, DWORD data)
@@ -265,16 +265,16 @@ void FASTCALL IOSC::WriteByte(DWORD addr, DWORD data)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT(data < 0x100);
 
-	// 16ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 16ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x0f;
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(2);
 
-		// $E9C001 Š„‚è‚İƒ}ƒXƒN
+		// $E9C001 å‰²ã‚Šè¾¼ã¿ãƒã‚¹ã‚¯
 		if (addr == 1) {
 			if (data & 0x01) {
 				iosc.prt_en = TRUE;
@@ -301,23 +301,23 @@ void FASTCALL IOSC::WriteByte(DWORD addr, DWORD data)
 				iosc.hdc_en = FALSE;
 			}
 
-			// Š„‚è‚İƒ`ƒFƒbƒN(FORMULA 68K)
+			// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯(FORMULA 68K)
 			IntChk();
 			return;
 		}
 
-		// $E9C003 Š„‚è‚İƒxƒNƒ^
+		// $E9C003 å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿
 		if (addr == 3) {
 			data &= 0xfc;
 			iosc.vbase &= 0x03;
 			iosc.vbase |= data;
 
-			LOG1(Log::Detail, "Š„‚è‚İƒxƒNƒ^ƒx[ƒX $%02X", iosc.vbase);
+			LOG1(Log::Detail, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹ $%02X", iosc.vbase);
 			return;
 		}
 
-		// –¢’è‹`
-		LOG2(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^‘‚«‚İ $%06X <- $%02X",
+		// æœªå®šç¾©
+		LOG2(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ $%06X <- $%02X",
 										memdev.first + addr, data);
 		return;
 	}
@@ -325,7 +325,7 @@ void FASTCALL IOSC::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::WriteWord(DWORD addr, DWORD data)
@@ -340,7 +340,7 @@ void FASTCALL IOSC::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL IOSC::ReadOnly(DWORD addr) const
@@ -350,13 +350,13 @@ DWORD FASTCALL IOSC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// 16ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 16ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x0f;
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
 
-		// $E9C001 Š„‚è‚İƒXƒe[ƒ^ƒX
+		// $E9C001 å‰²ã‚Šè¾¼ã¿ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 		if (addr == 1) {
 			data = 0;
 			if (iosc.fdc_int) {
@@ -386,22 +386,22 @@ DWORD FASTCALL IOSC::ReadOnly(DWORD addr) const
 			return data;
 		}
 
-		// $E9C003 Š„‚è‚İƒxƒNƒ^
+		// $E9C003 å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿
 		if (addr == 3) {
 			return 0xff;
 		}
 
-		// –¢’è‹`ƒAƒhƒŒƒX
+		// æœªå®šç¾©ã‚¢ãƒ‰ãƒ¬ã‚¹
 		return 0xff;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::GetIOSC(iosc_t *buffer) const
@@ -409,13 +409,13 @@ void FASTCALL IOSC::GetIOSC(iosc_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = iosc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İƒ`ƒFƒbƒN
+//	å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntChk()
@@ -424,98 +424,98 @@ void FASTCALL IOSC::IntChk()
 
 	ASSERT(this);
 
-	// Š„‚è‚İ–³‚µ
+	// å‰²ã‚Šè¾¼ã¿ç„¡ã—
 	v = -1;
 
-	// ƒvƒŠƒ“ƒ^Š„‚è‚İ
+	// ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿
 	if (iosc.prt_int && iosc.prt_en) {
 		v = iosc.vbase + 3;
 	}
 
-	// HDCŠ„‚è‚İ
+	// HDCå‰²ã‚Šè¾¼ã¿
 	if (iosc.hdc_int && iosc.hdc_en) {
 		v = iosc.vbase + 2;
 	}
 
-	// FDDŠ„‚è‚İ
+	// FDDå‰²ã‚Šè¾¼ã¿
 	if (iosc.fdd_int && iosc.fdd_en) {
 		v = iosc.vbase + 1;
 	}
 
-	// FDCŠ„‚è‚İ
+	// FDCå‰²ã‚Šè¾¼ã¿
 	if (iosc.fdc_int && iosc.fdc_en) {
 		v = iosc.vbase;
 	}
 
-	// —v‹‚µ‚½‚¢Š„‚è‚İ‚ª‚È‚¢ê‡
+	// è¦æ±‚ã—ãŸã„å‰²ã‚Šè¾¼ã¿ãŒãªã„å ´åˆ
 	if (v < 0) {
-		// Š„‚è‚İ—v‹’†‚Å‚È‚¯‚ê‚ÎAOK
+		// å‰²ã‚Šè¾¼ã¿è¦æ±‚ä¸­ã§ãªã‘ã‚Œã°ã€OK
 		if (iosc.vector < 0) {
 			return;
 		}
 
-		// ‰½‚ç‚©‚ÌŠ„‚è‚İ‚ğ—v‹‚µ‚Ä‚¢‚é‚Ì‚ÅAŠ„‚è‚İƒLƒƒƒ“ƒZƒ‹
+		// ä½•ã‚‰ã‹ã®å‰²ã‚Šè¾¼ã¿ã‚’è¦æ±‚ã—ã¦ã„ã‚‹ã®ã§ã€å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 #if defined(IOSC_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İƒLƒƒƒ“ƒZƒ‹ ƒxƒNƒ^$%02X", iosc.vector);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ« ãƒ™ã‚¯ã‚¿$%02X", iosc.vector);
 #endif	// IOSC_LOG
 		cpu->IntCancel(1);
 		iosc.vector = -1;
 		return;
 	}
 
-	// Šù‚É—v‹‚µ‚Ä‚¢‚éƒxƒNƒ^‚Æ“¯‚¶‚Å‚ ‚ê‚ÎAOK
+	// æ—¢ã«è¦æ±‚ã—ã¦ã„ã‚‹ãƒ™ã‚¯ã‚¿ã¨åŒã˜ã§ã‚ã‚Œã°ã€OK
 	if (iosc.vector == v) {
 		return;
 	}
 
-	// ˆá‚¤‚Ì‚ÅA—v‹’†‚È‚çˆê“xƒLƒƒƒ“ƒZƒ‹
+	// é•ã†ã®ã§ã€è¦æ±‚ä¸­ãªã‚‰ä¸€åº¦ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	if (iosc.vector >= 0) {
 #if defined(IOSC_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İƒLƒƒƒ“ƒZƒ‹ ƒxƒNƒ^$%02X", iosc.vector);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ« ãƒ™ã‚¯ã‚¿$%02X", iosc.vector);
 #endif	// IOSC_LOG
 		cpu->IntCancel(1);
 		iosc.vector = -1;
 	}
 
-	// Š„‚è‚İ—v‹
+	// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 #if defined(IOSC_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İ—v‹ ƒxƒNƒ^$%02X", v);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿è¦æ±‚ ãƒ™ã‚¯ã‚¿$%02X", v);
 #endif	// IOSC_LOG
 	cpu->Interrupt(1, (BYTE)v);
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	iosc.vector = v;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İ‰“š
+//	å‰²ã‚Šè¾¼ã¿å¿œç­”
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntAck()
 {
 	ASSERT(this);
 
-	// ƒŠƒZƒbƒg’¼Œã‚ÉACPU‚©‚çŠ„‚è‚İ‚ªŠÔˆá‚Á‚Ä“ü‚éê‡‚ª‚ ‚é
-	// ‚Ü‚½‚Í‘¼‚ÌƒfƒoƒCƒX
+	// ãƒªã‚»ãƒƒãƒˆç›´å¾Œã«ã€CPUã‹ã‚‰å‰²ã‚Šè¾¼ã¿ãŒé–“é•ã£ã¦å…¥ã‚‹å ´åˆãŒã‚ã‚‹
+	// ã¾ãŸã¯ä»–ã®ãƒ‡ãƒã‚¤ã‚¹
 	if (iosc.vector < 0) {
 #if defined(IOSC_LOG)
-		LOG0(Log::Warning, "—v‹‚µ‚Ä‚¢‚È‚¢Š„‚è‚İ");
+		LOG0(Log::Warning, "è¦æ±‚ã—ã¦ã„ãªã„å‰²ã‚Šè¾¼ã¿");
 #endif	// IOSC_LOG
 		return;
 	}
 
 #if defined(IOSC_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İACK ƒxƒNƒ^$%02X", iosc.vector);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ACK ãƒ™ã‚¯ã‚¿$%02X", iosc.vector);
 #endif	// IOSC_LOG
 
-	// Š„‚è‚İ‚È‚µ
+	// å‰²ã‚Šè¾¼ã¿ãªã—
 	iosc.vector = -1;
 }
 
 //---------------------------------------------------------------------------
 //
-//	FDCŠ„‚è‚İ
+//	FDCå‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntFDC(BOOL flag)
@@ -524,13 +524,13 @@ void FASTCALL IOSC::IntFDC(BOOL flag)
 
 	iosc.fdc_int = flag;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntChk();
 }
 
 //---------------------------------------------------------------------------
 //
-//	FDDŠ„‚è‚İ
+//	FDDå‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntFDD(BOOL flag)
@@ -539,13 +539,13 @@ void FASTCALL IOSC::IntFDD(BOOL flag)
 
 	iosc.fdd_int = flag;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntChk();
 }
 
 //---------------------------------------------------------------------------
 //
-//	HDCŠ„‚è‚İ
+//	HDCå‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntHDC(BOOL flag)
@@ -554,13 +554,13 @@ void FASTCALL IOSC::IntHDC(BOOL flag)
 
 	iosc.hdc_int = flag;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntChk();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒvƒŠƒ“ƒ^Š„‚è‚İ
+//	ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL IOSC::IntPRT(BOOL flag)
@@ -569,6 +569,6 @@ void FASTCALL IOSC::IntPRT(BOOL flag)
 
 	iosc.prt_int = flag;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntChk();
 }

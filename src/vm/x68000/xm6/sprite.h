@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒXƒvƒ‰ƒCƒg(CYNTHIA) ]
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ(CYNTHIA) ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,85 +14,85 @@
 
 //===========================================================================
 //
-//	ƒXƒvƒ‰ƒCƒg
+//	ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ
 //
 //===========================================================================
 class Sprite : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL connect;					// ƒAƒNƒZƒX‰Â”\ƒtƒ‰ƒO
-		BOOL disp;						// •\Ž¦(ƒEƒFƒCƒg)ƒtƒ‰ƒO
-		BYTE *mem;						// ƒXƒvƒ‰ƒCƒgƒƒ‚ƒŠ
-		BYTE *pcg;						// ƒXƒvƒ‰ƒCƒgPCGƒGƒŠƒA
+		BOOL connect;					// ã‚¢ã‚¯ã‚»ã‚¹å¯èƒ½ãƒ•ãƒ©ã‚°
+		BOOL disp;						// è¡¨ç¤º(ã‚¦ã‚§ã‚¤ãƒˆ)ãƒ•ãƒ©ã‚°
+		BYTE *mem;						// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒ¡ãƒ¢ãƒª
+		BYTE *pcg;						// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆPCGã‚¨ãƒªã‚¢
 
-		BOOL bg_on[2];					// BG•\Ž¦ON
-		DWORD bg_area[2];				// BGƒf[ƒ^ƒGƒŠƒA
-		DWORD bg_scrlx[2];				// BGƒXƒNƒ[ƒ‹X
-		DWORD bg_scrly[2];				// BGƒXƒNƒ[ƒ‹Y
-		BOOL bg_size;					// BGƒTƒCƒY
+		BOOL bg_on[2];					// BGè¡¨ç¤ºON
+		DWORD bg_area[2];				// BGãƒ‡ãƒ¼ã‚¿ã‚¨ãƒªã‚¢
+		DWORD bg_scrlx[2];				// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
+		DWORD bg_scrly[2];				// BGã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
+		BOOL bg_size;					// BGã‚µã‚¤ã‚º
 
-		DWORD h_total;					// …•½ƒg[ƒ^ƒ‹ŠúŠÔ
-		DWORD h_disp;					// …•½•\Ž¦ŠúŠÔ
-		DWORD v_disp;					// ‚’¼•\Ž¦ŠúŠÔ
-		BOOL lowres;					// 15kHzƒ‚[ƒh
-		DWORD h_res;					// …•½‰ð‘œ“x
-		DWORD v_res;					// ‚’¼‰ð‘œ“x
+		DWORD h_total;					// æ°´å¹³ãƒˆãƒ¼ã‚¿ãƒ«æœŸé–“
+		DWORD h_disp;					// æ°´å¹³è¡¨ç¤ºæœŸé–“
+		DWORD v_disp;					// åž‚ç›´è¡¨ç¤ºæœŸé–“
+		BOOL lowres;					// 15kHzãƒ¢ãƒ¼ãƒ‰
+		DWORD h_res;					// æ°´å¹³è§£åƒåº¦
+		DWORD v_res;					// åž‚ç›´è§£åƒåº¦
 	} sprite_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Sprite(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL Connect(BOOL con)		{ spr.connect = con; }
-										// Ú‘±
+										// æŽ¥ç¶š
 	BOOL FASTCALL IsConnect() const		{ return spr.connect; }
-										// Ú‘±ó‹µŽæ“¾
+										// æŽ¥ç¶šçŠ¶æ³å–å¾—
 	BOOL FASTCALL IsDisplay() const		{ return spr.disp; }
-										// •\Ž¦ó‹µŽæ“¾
+										// è¡¨ç¤ºçŠ¶æ³å–å¾—
 	void FASTCALL GetSprite(sprite_t *buffer) const;
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	const BYTE* FASTCALL GetMem() const;
-										// ƒƒ‚ƒŠƒGƒŠƒAŽæ“¾
+										// ãƒ¡ãƒ¢ãƒªã‚¨ãƒªã‚¢å–å¾—
 	const BYTE* FASTCALL GetPCG() const;
-										// PCGƒGƒŠƒAŽæ“¾ 
+										// PCGã‚¨ãƒªã‚¢å–å¾— 
 
 private:
 	void FASTCALL Control(DWORD addr, DWORD ctrl);
-										// ƒRƒ“ƒgƒ[ƒ‹
+										// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	sprite_t spr;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	BYTE *sprite;
-										// ƒXƒvƒ‰ƒCƒgRAM(64KB)
+										// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆRAM(64KB)
 };
 
 #endif	// sprite_h

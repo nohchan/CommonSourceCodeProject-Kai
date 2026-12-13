@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ MIDI(YM3802) ]
 //
 //---------------------------------------------------------------------------
@@ -26,27 +26,27 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 MIDI::MIDI(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('M', 'I', 'D', 'I');
 	dev.desc = "MIDI (YM3802)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xeae000;
 	memdev.last = 0xeaffff;
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	sync = NULL;
 
-	// ‘—Mƒoƒbƒtƒ@AóMƒoƒbƒtƒ@
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã€å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 	midi.transbuf = NULL;
 	midi.recvbuf = NULL;
 
-	// ƒ[ƒNˆê•”‰Šú‰»(©ŒÈf’f—p)
+	// ãƒ¯ãƒ¼ã‚¯ä¸€éƒ¨åˆæœŸåŒ–(è‡ªå·±è¨ºæ–­ç”¨)
 	midi.transnum = 0;
 	midi.transread = 0;
 	midi.transwrite = 0;
@@ -71,24 +71,24 @@ MIDI::MIDI(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL MIDI::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// Syncì¬
+	// Syncä½œæˆ
 	ASSERT(!sync);
 	sync = new Sync;
 	ASSERT(sync);
 
-	// ‘—Mƒoƒbƒtƒ@Šm•Û
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	try {
 		midi.transbuf = new mididata_t[TransMax];
 	}
@@ -100,7 +100,7 @@ BOOL FASTCALL MIDI::Init()
 		return FALSE;
 	}
 
-	// óMƒoƒbƒtƒ@Šm•Û
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	try {
 		midi.recvbuf = new mididata_t[RecvMax];
 	}
@@ -112,7 +112,7 @@ BOOL FASTCALL MIDI::Init()
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	event[0].SetDevice(this);
 	event[0].SetDesc("MIDI 31250bps");
 	event[0].SetUser(0);
@@ -126,11 +126,11 @@ BOOL FASTCALL MIDI::Init()
 	event[2].SetUser(2);
 	event[2].SetTime(0);
 
-	// ƒ{[ƒh‚È‚µAŠ„‚è‚İƒŒƒxƒ‹4
+	// ãƒœãƒ¼ãƒ‰ãªã—ã€å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«4
 	midi.bid = 0;
 	midi.ilevel = 4;
 
-	// óM’x‚êŠÔ0ms
+	// å—ä¿¡é…ã‚Œæ™‚é–“0ms
 	recvdelay = 0;
 
 	return TRUE;
@@ -138,38 +138,38 @@ BOOL FASTCALL MIDI::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Cleanup()
 {
 	ASSERT(this);
 
-	// óMƒoƒbƒtƒ@íœ
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡å‰Šé™¤
 	if (midi.recvbuf) {
 		delete[] midi.recvbuf;
 		midi.recvbuf = NULL;
 	}
 
-	// ‘—Mƒoƒbƒtƒ@íœ
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡å‰Šé™¤
 	if (midi.transbuf) {
 		delete[] midi.transbuf;
 		midi.transbuf = NULL;
 	}
 
-	// Syncíœ
+	// Syncå‰Šé™¤
 	if (sync) {
 		delete sync;
 		sync = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Reset()
@@ -179,18 +179,18 @@ void FASTCALL MIDI::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒAƒNƒZƒX‚È‚µ
+	// ã‚¢ã‚¯ã‚»ã‚¹ãªã—
 	midi.access = FALSE;
 
-	// ƒŠƒZƒbƒg‚ ‚è
+	// ãƒªã‚»ãƒƒãƒˆã‚ã‚Š
 	midi.reset = TRUE;
 
-	// ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 	ResetReg();
 
-	// ƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	for (i=0; i<3; i++) {
 		event[i].SetTime(0);
 	}
@@ -198,7 +198,7 @@ void FASTCALL MIDI::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL MIDI::Save(Fileio *fio, int ver)
@@ -211,20 +211,20 @@ BOOL FASTCALL MIDI::Save(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(midi_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&midi, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<3; i++) {
 		if (!event[i].Save(fio, ver)) {
 			return FALSE;
@@ -236,7 +236,7 @@ BOOL FASTCALL MIDI::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
@@ -250,12 +250,12 @@ BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// Œ»İ‚Ìƒ[ƒN‚ğ•Û‘¶
+	// ç¾åœ¨ã®ãƒ¯ãƒ¼ã‚¯ã‚’ä¿å­˜
 	bk = midi;
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -263,21 +263,21 @@ BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&midi, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<3; i++) {
 		if (!event[i].Load(fio, ver)) {
 			return FALSE;
 		}
 	}
 
-	// ƒCƒxƒ“ƒg‚ğ“®“I‚É’Ç‰ÁEíœ
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’å‹•çš„ã«è¿½åŠ ãƒ»å‰Šé™¤
 	if (midi.bid == 0) {
-		// ƒCƒxƒ“ƒgíœ
+		// ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 		if (scheduler->HasEvent(&event[0])) {
 			scheduler->DelEvent(&event[0]);
 			scheduler->DelEvent(&event[1]);
@@ -285,7 +285,7 @@ BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
 		}
 	}
 	else {
-		// ƒCƒxƒ“ƒg’Ç‰Á
+		// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 		if (!scheduler->HasEvent(&event[0])) {
 			scheduler->AddEvent(&event[0]);
 			scheduler->AddEvent(&event[1]);
@@ -293,13 +293,13 @@ BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
 		}
 	}
 
-	// ‘—Mƒoƒbƒtƒ@‚ğ•œ‹A
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚’å¾©å¸°
 	midi.transbuf = bk.transbuf;
 	midi.transread = bk.transread;
 	midi.transwrite = bk.transwrite;
 	midi.transnum = bk.transnum;
 
-	// óMƒoƒbƒtƒ@‚ğ•œ‹A
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚’å¾©å¸°
 	midi.recvbuf = bk.recvbuf;
 	midi.recvread = bk.recvread;
 	midi.recvwrite = bk.recvwrite;
@@ -310,7 +310,7 @@ BOOL FASTCALL MIDI::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::ApplyCfg(const Config *config)
@@ -319,14 +319,14 @@ void FASTCALL MIDI::ApplyCfg(const Config *config)
 	ASSERT(config);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
 	if (midi.bid != (DWORD)config->midi_bid) {
 		midi.bid = (DWORD)config->midi_bid;
 
-		// ƒCƒxƒ“ƒg‚ğ“®“I‚É’Ç‰ÁEíœ
+		// ã‚¤ãƒ™ãƒ³ãƒˆã‚’å‹•çš„ã«è¿½åŠ ãƒ»å‰Šé™¤
 		if (midi.bid == 0) {
-			// ƒCƒxƒ“ƒgíœ
+			// ã‚¤ãƒ™ãƒ³ãƒˆå‰Šé™¤
 			if (scheduler->HasEvent(&event[0])) {
 				scheduler->DelEvent(&event[0]);
 				scheduler->DelEvent(&event[1]);
@@ -334,7 +334,7 @@ void FASTCALL MIDI::ApplyCfg(const Config *config)
 			}
 		}
 		else {
-			// ƒCƒxƒ“ƒg’Ç‰Á
+			// ã‚¤ãƒ™ãƒ³ãƒˆè¿½åŠ 
 			if (!scheduler->HasEvent(&event[0])) {
 				scheduler->AddEvent(&event[0]);
 				scheduler->AddEvent(&event[1]);
@@ -347,12 +347,12 @@ void FASTCALL MIDI::ApplyCfg(const Config *config)
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -384,7 +384,7 @@ void FASTCALL MIDI::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::ReadByte(DWORD addr)
@@ -394,49 +394,49 @@ DWORD FASTCALL MIDI::ReadByte(DWORD addr)
 	ASSERT_DIAG();
 
 	switch (midi.bid) {
-		// ƒ{[ƒh–³‚µ
+		// ãƒœãƒ¼ãƒ‰ç„¡ã—
 		case 0:
 			break;
 
-		// ƒ{[ƒhID1
+		// ãƒœãƒ¼ãƒ‰ID1
 		case 1:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa00) && (addr < 0xeafa10)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return 0xff;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa00;
 				addr >>= 1;
 				return ReadReg(addr);
 			}
 			break;
 
-		// ƒ{[ƒhID2
+		// ãƒœãƒ¼ãƒ‰ID2
 		case 2:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa10) && (addr < 0xeafa20)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return 0xff;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa10;
 				addr >>= 1;
 				return ReadReg(addr);
 			}
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è“¾‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šå¾—ãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr, TRUE);
 
 	return 0xff;
@@ -444,7 +444,7 @@ DWORD FASTCALL MIDI::ReadByte(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::ReadWord(DWORD addr)
@@ -459,7 +459,7 @@ DWORD FASTCALL MIDI::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::WriteByte(DWORD addr, DWORD data)
@@ -470,20 +470,20 @@ void FASTCALL MIDI::WriteByte(DWORD addr, DWORD data)
 	ASSERT_DIAG();
 
 	switch (midi.bid) {
-		// ƒ{[ƒh–³‚µ
+		// ãƒœãƒ¼ãƒ‰ç„¡ã—
 		case 0:
 			break;
 
-		// ƒ{[ƒhID1
+		// ãƒœãƒ¼ãƒ‰ID1
 		case 1:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa00) && (addr < 0xeafa10)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa00;
 				addr >>= 1;
 				WriteReg(addr, data);
@@ -491,16 +491,16 @@ void FASTCALL MIDI::WriteByte(DWORD addr, DWORD data)
 			}
 			break;
 
-		// ƒ{[ƒhID2
+		// ãƒœãƒ¼ãƒ‰ID2
 		case 2:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa10) && (addr < 0xeafa20)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa10;
 				addr >>= 1;
 				WriteReg(addr, data);
@@ -508,19 +508,19 @@ void FASTCALL MIDI::WriteByte(DWORD addr, DWORD data)
 			}
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è“¾‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šå¾—ãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::WriteWord(DWORD addr, DWORD data)
@@ -536,7 +536,7 @@ void FASTCALL MIDI::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::ReadOnly(DWORD addr) const
@@ -546,43 +546,43 @@ DWORD FASTCALL MIDI::ReadOnly(DWORD addr) const
 	ASSERT_DIAG();
 
 	switch (midi.bid) {
-		// ƒ{[ƒh–³‚µ
+		// ãƒœãƒ¼ãƒ‰ç„¡ã—
 		case 0:
 			break;
 
-		// ƒ{[ƒhID1
+		// ãƒœãƒ¼ãƒ‰ID1
 		case 1:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa00) && (addr < 0xeafa10)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return 0xff;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa00;
 				addr >>= 1;
 				return ReadRegRO(addr);
 			}
 			break;
 
-		// ƒ{[ƒhID2
+		// ãƒœãƒ¼ãƒ‰ID2
 		case 2:
-			// ”ÍˆÍ“à‚©
+			// ç¯„å›²å†…ã‹
 			if ((addr >= 0xeafa10) && (addr < 0xeafa20)) {
-				// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+				// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 				if ((addr & 1) == 0) {
 					return 0xff;
 				}
 
-				// ƒŒƒWƒXƒ^ƒŠ[ƒh
+				// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªãƒ¼ãƒ‰
 				addr -= 0xeafa10;
 				addr >>= 1;
 				return ReadRegRO(addr);
 			}
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è“¾‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šå¾—ãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
@@ -593,7 +593,7 @@ DWORD FASTCALL MIDI::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	MIDIƒAƒNƒeƒBƒuƒ`ƒFƒbƒN
+//	MIDIã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL MIDI::IsActive() const
@@ -601,21 +601,21 @@ BOOL FASTCALL MIDI::IsActive() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒ{[ƒhID‚ª0ˆÈŠO‚Å‚ ‚è
+	// ãƒœãƒ¼ãƒ‰IDãŒ0ä»¥å¤–ã§ã‚ã‚Š
 	if (midi.bid != 0) {
-		// ƒŠƒZƒbƒgŒãA1‰ñˆÈãƒAƒNƒZƒX‚³‚ê‚Ä‚¢‚é‚±‚Æ
+		// ãƒªã‚»ãƒƒãƒˆå¾Œã€1å›ä»¥ä¸Šã‚¢ã‚¯ã‚»ã‚¹ã•ã‚Œã¦ã„ã‚‹ã“ã¨
 		if (midi.access) {
 			return TRUE;
 		}
 	}
 
-	// ƒAƒNƒeƒBƒu‚Å‚È‚¢
+	// ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã§ãªã„
 	return FALSE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL MIDI::Callback(Event *ev)
@@ -627,24 +627,24 @@ BOOL FASTCALL MIDI::Callback(Event *ev)
 	ASSERT(ev);
 	ASSERT_DIAG();
 
-	// ƒAƒNƒZƒXƒtƒ‰ƒO‚ªFALSE‚È‚çAMIDIƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚Í‘¶İ‚µ‚È‚¢
+	// ã‚¢ã‚¯ã‚»ã‚¹ãƒ•ãƒ©ã‚°ãŒFALSEãªã‚‰ã€MIDIã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã¯å­˜åœ¨ã—ãªã„
 	if (!midi.access) {
-		// ‚‘¬‰»‚Ì‚½‚ßAæ“ª‚Åƒ`ƒFƒbƒN
+		// é«˜é€ŸåŒ–ã®ãŸã‚ã€å…ˆé ­ã§ãƒã‚§ãƒƒã‚¯
 		return TRUE;
 	}
 
-	// ƒpƒ‰ƒ[ƒ^‚É‚æ‚Á‚ÄU‚è•ª‚¯
+	// ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã«ã‚ˆã£ã¦æŒ¯ã‚Šåˆ†ã‘
 	switch (ev->GetUser()) {
-		// MIDI‘—óM 31250bps
+		// MIDIé€å—ä¿¡ 31250bps
 		case 0:
-			// óM‚¨‚æ‚Ñ‘—M
+			// å—ä¿¡ãŠã‚ˆã³é€ä¿¡
 			Receive();
 			Transmit();
 			return TRUE;
 
-		// MIDIƒNƒƒbƒN(•âŠÔ‚ ‚è)
+		// MIDIã‚¯ãƒ­ãƒƒã‚¯(è£œé–“ã‚ã‚Š)
 		case 1:
-			// æ‚ÉMTR‚ğZo‚µ‚Ä‚¨‚­
+			// å…ˆã«MTRã‚’ç®—å‡ºã—ã¦ãŠã
 			if (midi.mtr <= 1) {
 				mtr = 0x40000;
 			}
@@ -652,27 +652,27 @@ BOOL FASTCALL MIDI::Callback(Event *ev)
 				mtr = midi.mtr << 4;
 			}
 
-			// ƒŒƒR[ƒfƒBƒ“ƒOƒJƒEƒ“ƒ^(8bitƒJƒEƒ“ƒ^)
+			// ãƒ¬ã‚³ãƒ¼ãƒ‡ã‚£ãƒ³ã‚°ã‚«ã‚¦ãƒ³ã‚¿(8bitã‚«ã‚¦ãƒ³ã‚¿)
 			midi.srr++;
 			midi.srr &= 0xff;
 			if (midi.srr == 0) {
-				// Š„‚è‚İ
+				// å‰²ã‚Šè¾¼ã¿
 				Interrupt(3, TRUE);
 			}
 
-			// ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^(15bitƒ_ƒEƒ“ƒJƒEƒ“ƒ^)
+			// ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿(15bitãƒ€ã‚¦ãƒ³ã‚«ã‚¦ãƒ³ã‚¿)
 			if (midi.str != 0xffff8000) {
 				midi.str--;
 			}
 			if (midi.str >= 0xffff8000) {
-				// Š„‚è‚İ
+				// å‰²ã‚Šè¾¼ã¿
 				Interrupt(2, TRUE);
 			}
 
-			// ƒNƒƒbƒN•âŠÔƒJƒEƒ“ƒ^‚ğƒfƒNƒŠƒƒ“ƒg‚µA0ƒ`ƒFƒbƒN
+			// ã‚¯ãƒ­ãƒƒã‚¯è£œé–“ã‚«ã‚¦ãƒ³ã‚¿ã‚’ãƒ‡ã‚¯ãƒªãƒ¡ãƒ³ãƒˆã—ã€0ãƒã‚§ãƒƒã‚¯
 			midi.sct--;
 			if (midi.sct != 0) {
-				// SCT=1‚Ìê‡AœZ‚É‚æ‚éØÌ‚Ä‚ğ•â‚¤‚½‚ßA•â³‚ğ‚©‚¯‚é
+				// SCT=1ã®å ´åˆã€é™¤ç®—ã«ã‚ˆã‚‹åˆ‡æ¨ã¦ã‚’è£œã†ãŸã‚ã€è£œæ­£ã‚’ã‹ã‘ã‚‹
 				if (midi.sct == 1) {
 					hus = mtr - (mtr / midi.scr) * (midi.scr - 1);
 					if (event[1].GetTime() != hus) {
@@ -683,37 +683,37 @@ BOOL FASTCALL MIDI::Callback(Event *ev)
 			}
 			midi.sct = midi.scr;
 
-			// ƒNƒƒbƒNˆ—
+			// ã‚¯ãƒ­ãƒƒã‚¯å‡¦ç†
 			Clock();
 
-			// óM—LŒø‚©
+			// å—ä¿¡æœ‰åŠ¹ã‹
 			if (midi.rcr & 1) {
-				// ƒNƒƒbƒNƒ^ƒCƒ}‚ğg‚¤‚©
+				// ã‚¯ãƒ­ãƒƒã‚¯ã‚¿ã‚¤ãƒã‚’ä½¿ã†ã‹
 				if ((midi.dmr & 0x07) == 0x03) {
 					if (midi.dmr & 0x08) {
-						// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚Ö‘}“ü
+						// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 						InsertRR(0xf8);
 					}
 				}
 			}
 
-			// ƒoƒbƒtƒ@ƒ`ƒFƒbƒN
+			// ãƒãƒƒãƒ•ã‚¡ãƒã‚§ãƒƒã‚¯
 			CheckRR();
 
-			// ƒ^ƒCƒ}’l‚Í–ˆ‰ñƒ[ƒh‚·‚é(Mu-1)
+			// ã‚¿ã‚¤ãƒå€¤ã¯æ¯å›ãƒ­ãƒ¼ãƒ‰ã™ã‚‹(Mu-1)
 			mtr /= midi.scr;
 			if (ev->GetTime() != mtr) {
 				ev->SetTime(mtr);
 			}
 			return TRUE;
 
-		// ”Ä—pƒ^ƒCƒ}
+		// æ±ç”¨ã‚¿ã‚¤ãƒ
 		case 2:
 			General();
 			return TRUE;
 	}
 
-	// ‚»‚êˆÈŠO‚ÍƒGƒ‰[B‘Å‚¿Ø‚è
+	// ãã‚Œä»¥å¤–ã¯ã‚¨ãƒ©ãƒ¼ã€‚æ‰“ã¡åˆ‡ã‚Š
 	ASSERT(FALSE);
 	ev->SetTime(0);
 	return FALSE;
@@ -721,7 +721,7 @@ BOOL FASTCALL MIDI::Callback(Event *ev)
 
 //---------------------------------------------------------------------------
 //
-//	óMƒR[ƒ‹ƒoƒbƒN
+//	å—ä¿¡ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Receive()
@@ -734,46 +734,46 @@ void FASTCALL MIDI::Receive()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒŒƒV[ƒoREADY
+	// ãƒ¬ã‚·ãƒ¼ãƒREADY
 	midi.rsr &= ~0x01;
 
-	// óMƒfƒBƒZ[ƒuƒ‹‚È‚ç‰½‚à‚µ‚È‚¢
+	// å—ä¿¡ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if ((midi.rcr & 1) == 0) {
-		// óM‚µ‚È‚©‚Á‚½
+		// å—ä¿¡ã—ãªã‹ã£ãŸ
 		return;
 	}
 
-	// óMƒpƒ‰ƒ[ƒ^‚ğƒ`ƒFƒbƒN
+	// å—ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’ãƒã‚§ãƒƒã‚¯
 	if (midi.rrr != 0x08) {
-		// 31250bps‚Å‚È‚¢
+		// 31250bpsã§ãªã„
 		return;
 	}
 	if ((midi.rmr & 0x32) != 0) {
-		// 8bitƒLƒƒƒ‰ƒNƒ^A1ƒXƒgƒbƒvƒrƒbƒgAƒmƒ“ƒpƒŠƒeƒB‚Å‚È‚¢
+		// 8bitã‚­ãƒ£ãƒ©ã‚¯ã‚¿ã€1ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆã€ãƒãƒ³ãƒ‘ãƒªãƒ†ã‚£ã§ãªã„
 		return;
 	}
 
-	// óMƒtƒ‰ƒOOFF
+	// å—ä¿¡ãƒ•ãƒ©ã‚°OFF
 	recv = FALSE;
 
-	// óMƒoƒbƒtƒ@‚Ìƒ`ƒFƒbƒN
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã®ãƒã‚§ãƒƒã‚¯
 	sync->Lock();
 	if (midi.recvnum > 0) {
-		// —LŒø‚Èƒf[ƒ^‚ª‚ ‚éBŠÔ·•ª‚ğ‚İ‚é
+		// æœ‰åŠ¹ãªãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ã€‚æ™‚é–“å·®åˆ†ã‚’ã¿ã‚‹
 		diff = scheduler->GetTotalTime();
 		p = &midi.recvbuf[midi.recvread];
 		diff -= p->vtime;
 		if (diff > recvdelay) {
-			// ¡‰ñóM‚·‚é
+			// ä»Šå›å—ä¿¡ã™ã‚‹
 			recv = TRUE;
 		}
 	}
 	sync->Unlock();
 
-	// ¡‰ñóM‚µ‚È‚¢‚Ì‚Å‚ ‚ê‚ÎAóM‚È‚µŠÔ‚ğ‰„’·
+	// ä»Šå›å—ä¿¡ã—ãªã„ã®ã§ã‚ã‚Œã°ã€å—ä¿¡ãªã—æ™‚é–“ã‚’å»¶é•·
 	if (!recv) {
 		if (midi.rcn == 0x3ff) {
-			// 327.68msóM‚È‚µ‚È‚Ì‚ÅAƒIƒtƒ‰ƒCƒ“‚ÆŠ„‚è‚İ
+			// 327.68mså—ä¿¡ãªã—ãªã®ã§ã€ã‚ªãƒ•ãƒ©ã‚¤ãƒ³ã¨å‰²ã‚Šè¾¼ã¿
 			midi.rsr |= 0x04;
 			if ((midi.imr & 4) == 0) {
 				Interrupt(4, TRUE);
@@ -784,14 +784,14 @@ void FASTCALL MIDI::Receive()
 			midi.rcn = 0;
 		}
 
-		// óM‚µ‚È‚©‚Á‚½
+		// å—ä¿¡ã—ãªã‹ã£ãŸ
 		return;
 	}
 
-	// óMƒJƒEƒ“ƒ^ƒŠƒZƒbƒg
+	// å—ä¿¡ã‚«ã‚¦ãƒ³ã‚¿ãƒªã‚»ãƒƒãƒˆ
 	midi.rcn = 0;
 
-	// óMƒoƒbƒtƒ@‚©‚çƒf[ƒ^‚ğæ‚è‚Ş
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’å–ã‚Šè¾¼ã‚€
 	sync->Lock();
 	data = midi.recvbuf[midi.recvread].data;
 	midi.recvread = (midi.recvread + 1) & (RecvMax - 1);
@@ -799,65 +799,65 @@ void FASTCALL MIDI::Receive()
 	sync->Unlock();
 
 	if (data == 0xf8) {
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚Ö‘}“ü
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 		if (midi.dmr & 0x08) {
 			InsertRR(0xf8);
 
-			// ƒNƒƒbƒNˆ—
+			// ã‚¯ãƒ­ãƒƒã‚¯å‡¦ç†
 			Clock();
 
-			// ƒoƒbƒtƒ@ƒ`ƒFƒbƒN
+			// ãƒãƒƒãƒ•ã‚¡ãƒã‚§ãƒƒã‚¯
 			CheckRR();
 		}
 
-		// ƒNƒƒbƒNƒtƒBƒ‹ƒ^
+		// ã‚¯ãƒ­ãƒƒã‚¯ãƒ•ã‚£ãƒ«ã‚¿
 		if (midi.rcr & 0x10) {
 #if defined(MIDI_LOG)
-			LOG0(Log::Normal, "MIDIƒNƒƒbƒNƒtƒBƒ‹ƒ^“®ì $F8ƒXƒLƒbƒv");
+			LOG0(Log::Normal, "MIDIã‚¯ãƒ­ãƒƒã‚¯ãƒ•ã‚£ãƒ«ã‚¿å‹•ä½œ $F8ã‚¹ã‚­ãƒƒãƒ—");
 #endif	// MIDI_LOG
 			return;
 		}
 	}
 	if ((data >= 0xf9) && (data <= 0xfd)) {
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚Ö‘}“ü
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 		if (midi.dmr & 0x08) {
 			InsertRR(data);
 		}
 	}
 
-	// ƒAƒhƒŒƒXƒnƒ“ƒ^
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿
 	if (midi.rcr & 2) {
 		if (data == 0xf0) {
-			// ƒ[ƒJIDƒ`ƒFƒbƒN‚Ö
+			// ãƒ¡ãƒ¼ã‚«IDãƒã‚§ãƒƒã‚¯ã¸
 			midi.asr = 1;
 		}
 		if (data == 0xf7) {
-			// ƒAƒhƒŒƒXƒnƒ“ƒ^I—¹
+			// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿çµ‚äº†
 			midi.asr = 0;
 		}
 		switch (midi.asr) {
-			// ƒ[ƒJIDƒ`ƒFƒbƒN’†
+			// ãƒ¡ãƒ¼ã‚«IDãƒã‚§ãƒƒã‚¯ä¸­
 			case 1:
 				if ((midi.amr & 0x7f) == data) {
 #if defined(MIDI_LOG)
-					LOG1(Log::Normal, "ƒ[ƒJIDƒ}ƒbƒ` $%02X", midi.amr & 0x7f);
+					LOG1(Log::Normal, "ãƒ¡ãƒ¼ã‚«IDãƒãƒƒãƒ $%02X", midi.amr & 0x7f);
 #endif	// MIDI_LOG
 					midi.asr = 2;
 				}
 				else {
 #if defined(MIDI_LOG)
-					LOG1(Log::Normal, "ƒ[ƒJIDƒAƒ“ƒ}ƒbƒ` $%02X", data);
+					LOG1(Log::Normal, "ãƒ¡ãƒ¼ã‚«IDã‚¢ãƒ³ãƒãƒƒãƒ $%02X", data);
 #endif	// MIDI_LOG
 					midi.asr = 3;
 				}
 				break;
 
-			// ƒfƒoƒCƒXIDƒ`ƒFƒbƒN’†
+			// ãƒ‡ãƒã‚¤ã‚¹IDãƒã‚§ãƒƒã‚¯ä¸­
 			case 2:
 				if (midi.amr & 0x80) {
 					if ((midi.adr & 0x7f) != data) {
 #if defined(MIDI_LOG)
-						LOG1(Log::Normal, "ƒfƒoƒCƒXIDƒAƒ“ƒ}ƒbƒ` $%02X", data);
+						LOG1(Log::Normal, "ãƒ‡ãƒã‚¤ã‚¹IDã‚¢ãƒ³ãƒãƒƒãƒ $%02X", data);
 #endif	// MIDI_LOG
 						midi.asr = 3;
 					}
@@ -868,25 +868,25 @@ void FASTCALL MIDI::Receive()
 				break;
 		}
 		if (midi.asr == 3) {
-			// ƒAƒhƒŒƒXƒnƒ“ƒ^“®ì’†BƒXƒLƒbƒv
+			// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿å‹•ä½œä¸­ã€‚ã‚¹ã‚­ãƒƒãƒ—
 			return;
 		}
 	}
 	else {
-		// ƒAƒhƒŒƒXƒnƒ“ƒ^ ƒfƒBƒZ[ƒuƒ‹
+		// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«
 		midi.asr = 0;
 	}
 
-	// ƒŒƒV[ƒoBUSY
+	// ãƒ¬ã‚·ãƒ¼ãƒBUSY
 	midi.rsr |= 0x01;
 
-	// •W€ƒoƒbƒtƒ@‚Ö
+	// æ¨™æº–ãƒãƒƒãƒ•ã‚¡ã¸
 	InsertStd(data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘—MƒR[ƒ‹ƒoƒbƒN
+//	é€ä¿¡ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Transmit()
@@ -894,12 +894,12 @@ void FASTCALL MIDI::Transmit()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ‘—MReady
+	// é€ä¿¡Ready
 	midi.tbs = FALSE;
 
-	// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‚Ìƒ`ƒFƒbƒN
+	// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã®ãƒã‚§ãƒƒã‚¯
 	if (midi.rtnum > 0) {
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‚Ìƒf[ƒ^‚ğ‘—Mƒoƒbƒtƒ@‚Ö“]‘—
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã®ãƒ‡ãƒ¼ã‚¿ã‚’é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸è»¢é€
 		ASSERT(midi.rtnum <= 4);
 		if (midi.tcr & 1) {
 			InsertTrans(midi.rtbuf[midi.rtread]);
@@ -907,15 +907,15 @@ void FASTCALL MIDI::Transmit()
 		midi.rtnum--;
 		midi.rtread = (midi.rtread + 1) & 3;
 
-		// ‘—MBUSYA–³‘—M‚È‚µ
+		// é€ä¿¡BUSYã€ç„¡é€ä¿¡ãªã—
 		midi.tbs = TRUE;
 		midi.tcn = 0;
 		return;
 	}
 
-	// ’Êíƒoƒbƒtƒ@‚Ìƒ`ƒFƒbƒN
+	// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã®ãƒã‚§ãƒƒã‚¯
 	if (midi.normnum > 0) {
-		// ’Êíƒoƒbƒtƒ@‚Ìƒf[ƒ^‚ğ‘—Mƒoƒbƒtƒ@‚Ö“]‘—
+		// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã®ãƒ‡ãƒ¼ã‚¿ã‚’é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸è»¢é€
 		ASSERT(midi.normnum <= 16);
 		if (midi.tcr & 1) {
 			InsertTrans(midi.normbuf[midi.normread]);
@@ -923,23 +923,23 @@ void FASTCALL MIDI::Transmit()
 		midi.normnum--;
 		midi.normread = (midi.normread + 1) & 15;
 
-		// ’Êíƒoƒbƒtƒ@‚ªƒNƒŠƒA‚³‚ê‚ê‚ÎA‘—Mƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒBŠ„‚è‚İ
+		// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ãŒã‚¯ãƒªã‚¢ã•ã‚Œã‚Œã°ã€é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£å‰²ã‚Šè¾¼ã¿
 		if (midi.normnum == 0) {
 			Interrupt(6, TRUE);
 		}
 
-		// ‘—MBUSYA–³‘—M‚È‚µ
+		// é€ä¿¡BUSYã€ç„¡é€ä¿¡ãªã—
 		midi.tbs = TRUE;
 		midi.tcn = 0;
 		return;
 	}
 
-	// ¡‰ñ‚Í‘—M‚µ‚È‚©‚Á‚½B–³‘—MŠÔ‚ğ‰„’·
+	// ä»Šå›ã¯é€ä¿¡ã—ãªã‹ã£ãŸã€‚ç„¡é€ä¿¡æ™‚é–“ã‚’å»¶é•·
 	if (midi.tcn == 0xff) {
-		// 81.92ms–³‘—M
+		// 81.92msç„¡é€ä¿¡
 		if (midi.tcr & 1) {
 			if (midi.dmr & 0x20) {
-				// ƒAƒNƒeƒBƒuƒZƒ“ƒVƒ“ƒO‘—M(DMR‚Ìƒrƒbƒgw¦‚É‚æ‚é)
+				// ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚»ãƒ³ã‚·ãƒ³ã‚°é€ä¿¡(DMRã®ãƒ“ãƒƒãƒˆæŒ‡ç¤ºã«ã‚ˆã‚‹)
 				InsertRT(0xfe);
 			}
 		}
@@ -952,7 +952,7 @@ void FASTCALL MIDI::Transmit()
 
 //---------------------------------------------------------------------------
 //
-//	MIDIƒNƒƒbƒNŒŸo
+//	MIDIã‚¯ãƒ­ãƒƒã‚¯æ¤œå‡º
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Clock()
@@ -960,10 +960,10 @@ void FASTCALL MIDI::Clock()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒNƒŠƒbƒNƒJƒEƒ“ƒ^
+	// ã‚¯ãƒªãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿
 	midi.ctr--;
 	if (midi.ctr == 0) {
-		// ƒŠƒ[ƒh
+		// ãƒªãƒ­ãƒ¼ãƒ‰
 		if (midi.cdr == 0) {
 			midi.ctr = 0x80;
 		}
@@ -971,7 +971,7 @@ void FASTCALL MIDI::Clock()
 			midi.ctr = midi.cdr;
 		}
 
-		// Š„‚è‚İ
+		// å‰²ã‚Šè¾¼ã¿
 		if ((midi.imr & 8) == 0) {
 			Interrupt(1, TRUE);
 		}
@@ -980,7 +980,7 @@ void FASTCALL MIDI::Clock()
 
 //---------------------------------------------------------------------------
 //
-//	”Ä—pƒ^ƒCƒ}ƒR[ƒ‹ƒoƒbƒN
+//	æ±ç”¨ã‚¿ã‚¤ãƒã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::General()
@@ -990,10 +990,10 @@ void FASTCALL MIDI::General()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// Š„‚è‚İ”­¶
+	// å‰²ã‚Šè¾¼ã¿ç™ºç”Ÿ
 	Interrupt(7, TRUE);
 
-	// GTR‚ª•Ï‰»‚µ‚Ä‚¢‚ê‚ÎAŠÔ‚ğÄİ’è
+	// GTRãŒå¤‰åŒ–ã—ã¦ã„ã‚Œã°ã€æ™‚é–“ã‚’å†è¨­å®š
 	hus = midi.gtr << 4;
 	if (event[2].GetTime() != hus) {
 		event[2].SetTime(hus);
@@ -1002,7 +1002,7 @@ void FASTCALL MIDI::General()
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@‚Ö‘}“ü
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertTrans(DWORD data)
@@ -1012,30 +1012,30 @@ void FASTCALL MIDI::InsertTrans(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "‘—Mƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "é€ä¿¡ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.transbuf[midi.transwrite].data = data;
 	midi.transbuf[midi.transwrite].vtime = scheduler->GetTotalTime();
 	midi.transwrite = (midi.transwrite + 1) & (TransMax - 1);
 	midi.transnum++;
 	if (midi.transnum > TransMax) {
-		// ‘—Mƒoƒbƒtƒ@‚ÌƒI[ƒo[ƒtƒ[‚Í–³‹(I/OƒGƒ~ƒ…ƒŒ[ƒVƒ‡ƒ“‚ğs‚í‚È‚¢ê‡)
+		// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã®ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼ã¯ç„¡è¦–(I/Oã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¡Œã‚ãªã„å ´åˆ)
 		midi.transnum = TransMax;
 		midi.transread = midi.transwrite;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	óMƒoƒbƒtƒ@‚Ö‘}“ü
+//	å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertRecv(DWORD data)
@@ -1045,30 +1045,30 @@ void FASTCALL MIDI::InsertRecv(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "óMƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "å—ä¿¡ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.recvbuf[midi.recvwrite].data = data;
 	midi.recvbuf[midi.recvwrite].vtime = scheduler->GetTotalTime();
 	midi.recvwrite = (midi.recvwrite + 1) & (RecvMax - 1);
 	midi.recvnum++;
 	if (midi.recvnum > RecvMax) {
-		LOG0(Log::Warning, "óMƒoƒbƒtƒ@ ƒI[ƒo[ƒtƒ[");
+		LOG0(Log::Warning, "å—ä¿¡ãƒãƒƒãƒ•ã‚¡ ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 		midi.recvnum = RecvMax;
 		midi.recvread = midi.recvwrite;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	’Êíƒoƒbƒtƒ@‚Ö‘}“ü
+//	é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertNorm(DWORD data)
@@ -1078,30 +1078,30 @@ void FASTCALL MIDI::InsertNorm(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "’Êíƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "é€šå¸¸ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.normbuf[midi.normwrite] = data;
 	midi.normwrite = (midi.normwrite + 1) & 15;
 	midi.normnum++;
 	midi.normtotal++;
 	if (midi.normnum > 16) {
-		LOG0(Log::Warning, "’Êíƒoƒbƒtƒ@ ƒI[ƒo[ƒtƒ[");
+		LOG0(Log::Warning, "é€šå¸¸ãƒãƒƒãƒ•ã‚¡ ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 		midi.normnum = 16;
 		midi.normread = midi.normwrite;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‚Ö‘}“ü
+//	ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertRT(DWORD data)
@@ -1111,30 +1111,30 @@ void FASTCALL MIDI::InsertRT(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.rtbuf[midi.rtwrite] = data;
 	midi.rtwrite = (midi.rtwrite + 1) & 3;
 	midi.rtnum++;
 	midi.rttotal++;
 	if (midi.rtnum > 4) {
-		LOG0(Log::Warning, "ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@ ƒI[ƒo[ƒtƒ[");
+		LOG0(Log::Warning, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 		midi.rtnum = 4;
 		midi.rtread = midi.rtwrite;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ˆê”Êƒoƒbƒtƒ@‚Ö‘}“ü
+//	ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertStd(DWORD data)
@@ -1144,35 +1144,35 @@ void FASTCALL MIDI::InsertStd(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ˆê”Êƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.stdbuf[midi.stdwrite] = data;
 	midi.stdwrite = (midi.stdwrite + 1) & 0x7f;
 	midi.stdnum++;
 	midi.stdtotal++;
 	if (midi.stdnum > 0x80) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Warning, "ˆê”Êƒoƒbƒtƒ@ ƒI[ƒo[ƒtƒ[");
+		LOG0(Log::Warning, "ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡ ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 #endif	// MIDI_LOG
 		midi.stdnum = 0x80;
 		midi.stdread = midi.stdwrite;
 
-		// óMƒXƒe[ƒ^ƒXİ’è(ƒI[ƒo[ƒtƒ[)
+		// å—ä¿¡ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹è¨­å®š(ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼)
 		midi.rsr |= 0x40;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 
-	// óMƒXƒe[ƒ^ƒXİ’è(óMƒf[ƒ^‚ ‚è)
+	// å—ä¿¡ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹è¨­å®š(å—ä¿¡ãƒ‡ãƒ¼ã‚¿ã‚ã‚Š)
 	midi.rsr |= 0x80;
 
-	// Š„‚è‚İ”­¶(ƒGƒ“ƒvƒeƒB¨óMƒf[ƒ^‚ ‚è)
+	// å‰²ã‚Šè¾¼ã¿ç™ºç”Ÿ(ã‚¨ãƒ³ãƒ—ãƒ†ã‚£â†’å—ä¿¡ãƒ‡ãƒ¼ã‚¿ã‚ã‚Š)
 	if (midi.stdnum == 1) {
 		Interrupt(5, TRUE);
 	}
@@ -1180,7 +1180,7 @@ void FASTCALL MIDI::InsertStd(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚Ö‘}“ü
+//	ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::InsertRR(DWORD data)
@@ -1190,32 +1190,32 @@ void FASTCALL MIDI::InsertRR(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‘}“ü $%02X", data);
+	LOG1(Log::Normal, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡æŒ¿å…¥ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‘}“ü
+	// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 	midi.rrbuf[midi.rrwrite] = data;
 	midi.rrwrite = (midi.rrwrite + 1) & 3;
 	midi.rrnum++;
 	midi.rrtotal++;
 	if (midi.rrnum > 4) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Warning, "ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@ ƒI[ƒo[ƒtƒ[");
+		LOG0(Log::Warning, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 #endif	// MIDI_LOG
 		midi.rrnum = 4;
 		midi.rrread = midi.rrwrite;
 	}
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@ŒÂ”æ“¾
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡å€‹æ•°å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetTransNum() const
@@ -1223,14 +1223,14 @@ DWORD FASTCALL MIDI::GetTransNum() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// 4ƒoƒCƒgƒf[ƒ^“Ç‚İ‚Ì‚½‚ßAƒƒbƒN‚µ‚È‚¢
-	// (1‰ñ‚Ìƒƒ‚ƒŠƒoƒXƒAƒNƒZƒX‚Åƒf[ƒ^Šm’è‚·‚é‚±‚Æ‚ª‘O’ñ)
+	// 4ãƒã‚¤ãƒˆãƒ‡ãƒ¼ã‚¿èª­ã¿ã®ãŸã‚ã€ãƒ­ãƒƒã‚¯ã—ãªã„
+	// (1å›ã®ãƒ¡ãƒ¢ãƒªãƒã‚¹ã‚¢ã‚¯ã‚»ã‚¹ã§ãƒ‡ãƒ¼ã‚¿ç¢ºå®šã™ã‚‹ã“ã¨ãŒå‰æ)
 	return  midi.transnum;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@ƒf[ƒ^æ“¾
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 const MIDI::mididata_t* FASTCALL MIDI::GetTransData(DWORD proceed)
@@ -1242,25 +1242,25 @@ const MIDI::mididata_t* FASTCALL MIDI::GetTransData(DWORD proceed)
 	ASSERT(proceed < TransMax);
 	ASSERT_DIAG();
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// æ“¾
+	// å–å¾—
 	offset = midi.transread;
 	offset += proceed;
 	offset &= (TransMax - 1);
 	ptr = &(midi.transbuf[offset]);
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 
-	// •Ô‚·
+	// è¿”ã™
 	return ptr;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@íœ
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡å‰Šé™¤
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::DelTransData(DWORD number)
@@ -1269,25 +1269,25 @@ void FASTCALL MIDI::DelTransData(DWORD number)
 	ASSERT(number < TransMax);
 	ASSERT_DIAG();
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ŒÂ”’²®
+	// å€‹æ•°èª¿æ•´
 	if (number > midi.transnum) {
 		number = midi.transnum;
 	}
 
-	// ŒÂ”‚Æreadƒ|ƒCƒ“ƒ^‚ğ•ÏX
+	// å€‹æ•°ã¨readãƒã‚¤ãƒ³ã‚¿ã‚’å¤‰æ›´
 	midi.transnum -= number;
 	midi.transread = (midi.transread + number) & (TransMax - 1);
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	‘—Mƒoƒbƒtƒ@ƒNƒŠƒA
+//	é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::ClrTransData()
@@ -1295,21 +1295,21 @@ void FASTCALL MIDI::ClrTransData()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	midi.transnum = 0;
 	midi.transread = 0;
 	midi.transwrite = 0;
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	óMƒoƒbƒtƒ@ƒf[ƒ^İ’è
+//	å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetRecvData(const BYTE *ptr, DWORD length)
@@ -1320,20 +1320,20 @@ void FASTCALL MIDI::SetRecvData(const BYTE *ptr, DWORD length)
 	ASSERT(ptr);
 	ASSERT_DIAG();
 
-	// ƒ{[ƒhID‚ª0‚Å‚ ‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ãƒœãƒ¼ãƒ‰IDãŒ0ã§ã‚ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (midi.bid == 0) {
 		return;
 	}
 
-	// óM‚Å‚«‚éê‡‚Ì‚İAó‚¯•t‚¯‚é
+	// å—ä¿¡ã§ãã‚‹å ´åˆã®ã¿ã€å—ã‘ä»˜ã‘ã‚‹
 	if (midi.rcr & 1) {
-		// óMƒoƒbƒtƒ@‚Ö‘}“ü
+		// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 		for (lp=0; lp<length; lp++) {
 			InsertRecv((DWORD)ptr[lp]);
 		}
 	}
 
-	// óM‚Å‚«‚éA‚Å‚«‚È‚¢‚É‚©‚©‚í‚ç‚¸ATHRUw’è‚ª‚ ‚ê‚Î‘—Mƒoƒbƒtƒ@‚Ö
+	// å—ä¿¡ã§ãã‚‹ã€ã§ããªã„ã«ã‹ã‹ã‚ã‚‰ãšã€THRUæŒ‡å®šãŒã‚ã‚Œã°é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸
 	if (midi.trr & 0x40) {
 		for (lp=0; lp<length; lp++) {
 			InsertTrans((DWORD)ptr[lp]);
@@ -1343,7 +1343,7 @@ void FASTCALL MIDI::SetRecvData(const BYTE *ptr, DWORD length)
 
 //---------------------------------------------------------------------------
 //
-//	óMƒfƒBƒŒƒCİ’è
+//	å—ä¿¡ãƒ‡ã‚£ãƒ¬ã‚¤è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetRecvDelay(int delay)
@@ -1352,13 +1352,13 @@ void FASTCALL MIDI::SetRecvDelay(int delay)
 	ASSERT(delay >= 0);
 	ASSERT_DIAG();
 
-	// hus’PˆÊ‚Å‚ ‚é‚±‚Æ
+	// huså˜ä½ã§ã‚ã‚‹ã“ã¨
 	recvdelay = delay;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+//	ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::ResetReg()
@@ -1367,28 +1367,28 @@ void FASTCALL MIDI::ResetReg()
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG0(Log::Normal, "ƒŒƒWƒXƒ^ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ");
 #endif	// MIDI_LOG
 
-	// Š„‚è‚İ
+	// å‰²ã‚Šè¾¼ã¿
 	midi.vector = -1;
 
-	// MCSƒŒƒWƒXƒ^(ˆê”Ê)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ä¸€èˆ¬)
 	midi.wdr = 0;
 	midi.rgr = 0xff;
 
-	// MCSƒŒƒWƒXƒ^(Š„‚è‚İ)
-	// IMR‚Íbit1‚ğ—§‚Ä‚Ä‚¨‚­(ƒX[ƒp[ƒnƒ“ƒOƒIƒ“)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(å‰²ã‚Šè¾¼ã¿)
+	// IMRã¯bit1ã‚’ç«‹ã¦ã¦ãŠã(ã‚¹ãƒ¼ãƒ‘ãƒ¼ãƒãƒ³ã‚°ã‚ªãƒ³)
 	midi.ivr = 0x10;
 	midi.isr = 0;
 	midi.imr = 0x02;
 	midi.ier = 0;
 
-	// MCSƒŒƒWƒXƒ^(ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒW)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸)
 	midi.dmr = 0;
 	midi.dcr = 0;
 
-	// MCSƒŒƒWƒXƒ^(óM)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(å—ä¿¡)
 	midi.rrr = 0;
 	midi.rmr = 0;
 	midi.rcn = 0;
@@ -1398,18 +1398,18 @@ void FASTCALL MIDI::ResetReg()
 	midi.rsr = 0;
 	midi.rcr = 0;
 
-	// MCSƒŒƒWƒXƒ^(‘—M)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(é€ä¿¡)
 	midi.trr = 0;
 	midi.tmr = 0;
 	midi.tbs = FALSE;
 	midi.tcn = 0;
 	midi.tcr = 0;
 
-	// MCSƒŒƒWƒXƒ^(FSK)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(FSK)
 	midi.fsr = 0;
 	midi.fcr = 0;
 
-	// MCSƒŒƒWƒXƒ^(ƒJƒEƒ“ƒ^)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(ã‚«ã‚¦ãƒ³ã‚¿)
 	midi.ccr = 2;
 	midi.cdr = 0;
 	midi.ctr = 0x80;
@@ -1421,72 +1421,72 @@ void FASTCALL MIDI::ResetReg()
 	midi.gtr = 0;
 	midi.mtr = 0;
 
-	// MCSƒŒƒWƒXƒ^(GPIO)
+	// MCSãƒ¬ã‚¸ã‚¹ã‚¿(GPIO)
 	midi.edr = 0;
 	midi.eor = 0;
 	midi.eir = 0;
 
-	// ’Êíƒoƒbƒtƒ@
+	// é€šå¸¸ãƒãƒƒãƒ•ã‚¡
 	midi.normnum = 0;
 	midi.normread = 0;
 	midi.normwrite = 0;
 	midi.normtotal = 0;
 
-	// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@
+	// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡
 	midi.rtnum = 0;
 	midi.rtread = 0;
 	midi.rtwrite = 0;
 	midi.rttotal = 0;
 
-	// ˆê”Êƒoƒbƒtƒ@
+	// ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡
 	midi.stdnum = 0;
 	midi.stdread = 0;
 	midi.stdwrite = 0;
 	midi.stdtotal = 0;
 
-	// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@
+	// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 	midi.rrnum = 0;
 	midi.rrread = 0;
 	midi.rrwrite = 0;
 	midi.rrtotal = 0;
 
-	// ‘—Mƒoƒbƒtƒ@
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡
 	sync->Lock();
 	midi.transnum = 0;
 	midi.transread = 0;
 	midi.transwrite = 0;
 	sync->Unlock();
 
-	// óMƒoƒbƒtƒ@
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 	sync->Lock();
 	midi.recvnum = 0;
 	midi.recvread = 0;
 	midi.recvwrite = 0;
 	sync->Unlock();
 
-	// ƒCƒxƒ“ƒg’â~(”Ä—pƒ^ƒCƒ})
+	// ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢(æ±ç”¨ã‚¿ã‚¤ãƒ)
 	event[2].SetTime(0);
 
-	// ƒCƒxƒ“ƒgŠJn(MIDIƒNƒƒbƒN)(OPMDRV3.X)
+	// ã‚¤ãƒ™ãƒ³ãƒˆé–‹å§‹(MIDIã‚¯ãƒ­ãƒƒã‚¯)(OPMDRV3.X)
 	event[1].SetDesc("Clock");
 	event[1].SetTime(0x40000);
 
-	// ƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒ^
+	// ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ã‚¿
 	ex_cnt[0] = 0;
 	ex_cnt[1] = 0;
 	ex_cnt[2] = 0;
 	ex_cnt[3] = 0;
 
-	// ‘S‚Ä‚ÌŠ„‚è‚İ‚ğƒLƒƒƒ“ƒZƒ‹
+	// å…¨ã¦ã®å‰²ã‚Šè¾¼ã¿ã‚’ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	IntCheck();
 
-	// ’Êíƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒBŠ„‚è‚İ(ÀÛ‚ÍISR‚Ì‚İ•Ï‰»)
+	// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£å‰²ã‚Šè¾¼ã¿(å®Ÿéš›ã¯ISRã®ã¿å¤‰åŒ–)
 	Interrupt(6, TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^“Ç‚İo‚µ
+//	ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::ReadReg(DWORD reg)
@@ -1497,20 +1497,20 @@ DWORD FASTCALL MIDI::ReadReg(DWORD reg)
 	ASSERT(reg < 8);
 	ASSERT_DIAG();
 
-	// ƒAƒNƒZƒXƒtƒ‰ƒOON
+	// ã‚¢ã‚¯ã‚»ã‚¹ãƒ•ãƒ©ã‚°ON
 	if (!midi.access) {
 		event[0].SetTime(640);
 		midi.access = TRUE;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(2);
 
 	switch (reg) {
 		// IVR
 		case 0:
 #if defined(MIDI_LOG)
-			LOG1(Log::Normal, "Š„‚è‚İƒxƒNƒ^“Ç‚İo‚µ $%02X", midi.ivr);
+			LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿èª­ã¿å‡ºã— $%02X", midi.ivr);
 #endif	// MIDI_LOG
 			return midi.ivr;
 
@@ -1521,26 +1521,26 @@ DWORD FASTCALL MIDI::ReadReg(DWORD reg)
 		// ISR
 		case 2:
 #if defined(MIDI_LOG)
-			LOG1(Log::Normal, "Š„‚è‚İƒT[ƒrƒXƒŒƒWƒXƒ^“Ç‚İo‚µ $%02X", midi.isr);
+			LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚µãƒ¼ãƒ“ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã— $%02X", midi.isr);
 #endif	// MIDI_LOG
 			return midi.isr;
 
 		// ICR
 		case 3:
-			LOG1(Log::Normal, "ƒŒƒWƒXƒ^“Ç‚İo‚µ R%d", reg);
+			LOG1(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã— R%d", reg);
 			return midi.wdr;
 	}
 
-	// ƒOƒ‹[ƒv‚©‚çAƒŒƒWƒXƒ^”Ô†‚ğì¬
+	// ã‚°ãƒ«ãƒ¼ãƒ—ã‹ã‚‰ã€ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ã‚’ä½œæˆ
 	group = midi.rgr & 0x0f;
 	if (group >= 0x0a) {
 		return 0xff;
 	}
 
-	// ƒŒƒWƒXƒ^”Ô†¶¬
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ç”Ÿæˆ
 	reg += (group * 10);
 
-	// ƒŒƒWƒXƒ^•Ê(ƒŒƒWƒXƒ^4ˆÈ~)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥(ãƒ¬ã‚¸ã‚¹ã‚¿4ä»¥é™)
 	switch (reg) {
 		// DSR
 		case 16:
@@ -1550,7 +1550,7 @@ DWORD FASTCALL MIDI::ReadReg(DWORD reg)
 		case 34:
 			return GetRSR();
 
-		// RDR(XV‚ ‚è)
+		// RDR(æ›´æ–°ã‚ã‚Š)
 		case 36:
 			return GetRDR();
 
@@ -1571,13 +1571,13 @@ DWORD FASTCALL MIDI::ReadReg(DWORD reg)
 			return GetEIR();
 	}
 
-	LOG1(Log::Normal, "ƒŒƒWƒXƒ^“Ç‚İo‚µ R%d", reg);
+	LOG1(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã— R%d", reg);
 	return midi.wdr;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^‘‚«‚İ
+//	ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::WriteReg(DWORD reg, DWORD data)
@@ -1589,28 +1589,28 @@ void FASTCALL MIDI::WriteReg(DWORD reg, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ƒAƒNƒZƒXƒtƒ‰ƒOON
+	// ã‚¢ã‚¯ã‚»ã‚¹ãƒ•ãƒ©ã‚°ON
 	if (!midi.access) {
 		event[0].SetTime(640);
 		midi.access = TRUE;
 	}
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(2);
 
-	// ‘‚«‚İƒf[ƒ^‚ğ•Û‘¶(–¢’è‹`‚ÌƒŒƒWƒXƒ^‚Å“Ç‚ß‚é)
+	// æ›¸ãè¾¼ã¿ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜(æœªå®šç¾©ã®ãƒ¬ã‚¸ã‚¹ã‚¿ã§èª­ã‚ã‚‹)
 	midi.wdr = data;
 
-	// ƒŒƒWƒXƒ^•Ê
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥
 	switch (reg) {
 		// IVR
 		case 0:
-			LOG2(Log::Normal, "ƒŒƒWƒXƒ^‘‚«‚İ R%d <- $%02X", reg, data);
+			LOG2(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%d <- $%02X", reg, data);
 			return;
 
 		// RGR
 		case 1:
-			// ÅãˆÊƒrƒbƒg‚ÍƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+			// æœ€ä¸Šä½ãƒ“ãƒƒãƒˆã¯ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 			if (data & 0x80) {
 				ResetReg();
 			}
@@ -1619,7 +1619,7 @@ void FASTCALL MIDI::WriteReg(DWORD reg, DWORD data)
 
 		// ISR
 		case 2:
-			LOG2(Log::Normal, "ƒŒƒWƒXƒ^‘‚«‚İ R%d <- $%02X", reg, data);
+			LOG2(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%d <- $%02X", reg, data);
 			return;
 
 		// ICR
@@ -1628,16 +1628,16 @@ void FASTCALL MIDI::WriteReg(DWORD reg, DWORD data)
 			return;
 	}
 
-	// ƒOƒ‹[ƒv‚©‚çAƒŒƒWƒXƒ^”Ô†‚ğì¬
+	// ã‚°ãƒ«ãƒ¼ãƒ—ã‹ã‚‰ã€ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ã‚’ä½œæˆ
 	group = midi.rgr & 0x0f;
 	if (group >= 0x0a) {
 		return;
 	}
 
-	// ƒŒƒWƒXƒ^”Ô†¶¬
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ç”Ÿæˆ
 	reg += (group * 10);
 
-	// ƒŒƒWƒXƒ^•Ê(ƒŒƒWƒXƒ^4ˆÈ~)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥(ãƒ¬ã‚¸ã‚¹ã‚¿4ä»¥é™)
 	switch (reg) {
 		// IOR
 		case 4:
@@ -1775,12 +1775,12 @@ void FASTCALL MIDI::WriteReg(DWORD reg, DWORD data)
 			return;
 	}
 
-	LOG2(Log::Normal, "ƒŒƒWƒXƒ^‘‚«‚İ R%d <- $%02X", reg, data);
+	LOG2(Log::Normal, "ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%d <- $%02X", reg, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^“Ç‚İo‚µ(ReadOnly)
+//	ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿å‡ºã—(ReadOnly)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::ReadRegRO(DWORD reg) const
@@ -1809,16 +1809,16 @@ DWORD FASTCALL MIDI::ReadRegRO(DWORD reg) const
 			return midi.wdr;
 	}
 
-	// ƒOƒ‹[ƒv‚©‚çAƒŒƒWƒXƒ^”Ô†‚ğì¬
+	// ã‚°ãƒ«ãƒ¼ãƒ—ã‹ã‚‰ã€ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ã‚’ä½œæˆ
 	group = midi.rgr & 0x0f;
 	if (group >= 0x0a) {
 		return 0xff;
 	}
 
-	// ƒŒƒWƒXƒ^”Ô†¶¬
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ç•ªå·ç”Ÿæˆ
 	reg += (group * 10);
 
-	// ƒŒƒWƒXƒ^•Ê(ƒŒƒWƒXƒ^4ˆÈ~)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥(ãƒ¬ã‚¸ã‚¹ã‚¿4ä»¥é™)
 	switch (reg) {
 		// DSR
 		case 16:
@@ -1854,7 +1854,7 @@ DWORD FASTCALL MIDI::ReadRegRO(DWORD reg) const
 
 //---------------------------------------------------------------------------
 //
-//	ICRİ’è
+//	ICRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetICR(DWORD data)
@@ -1864,19 +1864,19 @@ void FASTCALL MIDI::SetICR(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İƒNƒŠƒAƒŒƒWƒXƒ^İ’è $%02X", data);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚¯ãƒªã‚¢ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif
 
-	// ƒrƒbƒg”½“]ƒf[ƒ^‚ğg‚Á‚ÄAƒCƒ“ƒT[ƒrƒX‚ğƒNƒŠƒA
+	// ãƒ“ãƒƒãƒˆåè»¢ãƒ‡ãƒ¼ã‚¿ã‚’ä½¿ã£ã¦ã€ã‚¤ãƒ³ã‚µãƒ¼ãƒ“ã‚¹ã‚’ã‚¯ãƒªã‚¢
 	midi.isr &= ~data;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	IORİ’è
+//	IORè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetIOR(DWORD data)
@@ -1885,22 +1885,22 @@ void FASTCALL MIDI::SetIOR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ãˆÊ3bit‚Ì‚İ—LŒø
+	// ä¸Šä½3bitã®ã¿æœ‰åŠ¹
 	data &= 0xe0;
 
-	LOG1(Log::Detail, "Š„‚è‚İƒxƒNƒ^ƒx[ƒX $%02X", data);
+	LOG1(Log::Detail, "å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹ $%02X", data);
 
-	// IVR‚ğ•ÏX‚·‚é
+	// IVRã‚’å¤‰æ›´ã™ã‚‹
 	midi.ivr &= 0x1f;
 	midi.ivr |= data;
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	IMRİ’è
+//	IMRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetIMR(DWORD data)
@@ -1913,18 +1913,18 @@ void FASTCALL MIDI::SetIMR(DWORD data)
 
 	if (midi.imr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İƒ‚[ƒhƒŒƒWƒXƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 		midi.imr = data;
 
-		// Š„‚è‚İƒ`ƒFƒbƒN
+		// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 		IntCheck();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	IERİ’è
+//	IERè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetIER(DWORD data)
@@ -1935,20 +1935,20 @@ void FASTCALL MIDI::SetIER(DWORD data)
 
 	if (midi.ier != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İ‹–‰ÂƒŒƒWƒXƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿è¨±å¯ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.ier = data;
 
-		// Š„‚è‚İƒ`ƒFƒbƒN
+		// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 		IntCheck();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMRİ’è
+//	DMRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetDMR(DWORD data)
@@ -1957,22 +1957,22 @@ void FASTCALL MIDI::SetDMR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒøƒf[ƒ^‚¾‚¯c‚·
+	// æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿ã ã‘æ®‹ã™
 	data &= 0x3f;
 
 	if (midi.dmr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒWƒ‚[ƒhƒŒƒWƒXƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif
 
-		// İ’è
+		// è¨­å®š
 		midi.dmr = data;
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	DCRİ’è
+//	DCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetDCR(DWORD data)
@@ -1984,56 +1984,56 @@ void FASTCALL MIDI::SetDCR(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒWƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^İ’è $%02X", data);
+	LOG1(Log::Normal, "ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif
 
-	// İ’è
+	// è¨­å®š
 	midi.dcr = data;
 
-	// ƒƒbƒZ[ƒWì¬
+	// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ä½œæˆ
 	msg = data & 0x07;
 	msg += 0xf8;
 	if (msg >= 0xfe) {
-		LOG1(Log::Warning, "•s³‚ÈƒŠƒAƒ‹ƒ^ƒCƒ€ƒƒbƒZ[ƒW $%02X", msg);
+		LOG1(Log::Warning, "ä¸æ­£ãªãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ $%02X", msg);
 		return;
 	}
 
-	// MIDIƒNƒƒbƒNƒƒbƒZ[ƒW‚ÍDMR‚Ìbit2‚Å•ª‚¯‚é
+	// MIDIã‚¯ãƒ­ãƒƒã‚¯ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯DMRã®bit2ã§åˆ†ã‘ã‚‹
 	if (msg == 0xf8) {
 		if ((midi.dmr & 4) == 0) {
-			// MIDIƒNƒƒbƒNƒ^ƒCƒ}A$F8óM‚È‚Ç‚ÅƒNƒƒbƒN‚Æ‚·‚é
+			// MIDIã‚¯ãƒ­ãƒƒã‚¯ã‚¿ã‚¤ãƒã€$F8å—ä¿¡ãªã©ã§ã‚¯ãƒ­ãƒƒã‚¯ã¨ã™ã‚‹
 			return;
 		}
 
-		// ‚±‚Ìƒ^ƒCƒ~ƒ“ƒO‚ÅMIDIƒNƒƒbƒNóM‚Æ‚·‚é
+		// ã“ã®ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã§MIDIã‚¯ãƒ­ãƒƒã‚¯å—ä¿¡ã¨ã™ã‚‹
 		if (midi.rcr & 1) {
 			if (midi.dmr & 8) {
-				// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚Ö‘}“ü
+				// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸æŒ¿å…¥
 				InsertRR(0xf8);
 
-				// ƒNƒƒbƒNˆ—
+				// ã‚¯ãƒ­ãƒƒã‚¯å‡¦ç†
 				Clock();
 
-				// ƒoƒbƒtƒ@ƒ`ƒFƒbƒN
+				// ãƒãƒƒãƒ•ã‚¡ãƒã‚§ãƒƒã‚¯
 				CheckRR();
 			}
 		}
 		return;
 	}
 	else {
-		// ‚»‚êˆÈŠO‚ÌƒƒbƒZ[ƒW‚ÍAƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@ˆ¶‚©
+		// ãã‚Œä»¥å¤–ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯ã€ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡å®›ã‹
 		if ((data & 0x80) == 0) {
 			return;
 		}
 	}
 
-	// ƒŠƒAƒ‹ƒ^ƒCƒ€‘—Mƒoƒbƒtƒ@‚Öƒf[ƒ^‚ğ‘}“ü
+	// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã¸ãƒ‡ãƒ¼ã‚¿ã‚’æŒ¿å…¥
 	InsertRT(msg);
 }
 
 //---------------------------------------------------------------------------
 //
-//	DSRæ“¾
+//	DSRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetDSR() const
@@ -2041,13 +2041,13 @@ DWORD FASTCALL MIDI::GetDSR() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// FIFO-IRx‚Ìƒf[ƒ^‚ğ“Ç‚İo‚·Bƒf[ƒ^‚ª‚È‚¯‚ê‚Î0
+	// FIFO-IRxã®ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿å‡ºã™ã€‚ãƒ‡ãƒ¼ã‚¿ãŒãªã‘ã‚Œã°0
 	if (midi.rrnum == 0) {
 		return 0;
 	}
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "FIFO-IRxæ“¾ $%02X", midi.rrbuf[midi.rrread]);
+	LOG1(Log::Normal, "FIFO-IRxå–å¾— $%02X", midi.rrbuf[midi.rrread]);
 #endif	// MIDI_LOG
 
 	return midi.rrbuf[midi.rrread];
@@ -2055,7 +2055,7 @@ DWORD FASTCALL MIDI::GetDSR() const
 
 //---------------------------------------------------------------------------
 //
-//	DNRİ’è
+//	DNRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetDNR(DWORD data)
@@ -2066,23 +2066,23 @@ void FASTCALL MIDI::SetDNR(DWORD data)
 
 	if (data & 0x01) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "FIFO-IRxXV");
+		LOG0(Log::Normal, "FIFO-IRxæ›´æ–°");
 #endif	// MIDI_LOG
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@‚ğXV
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚’æ›´æ–°
 		if (midi.rrnum > 0) {
 			midi.rrnum--;
 			midi.rrread = (midi.rrread + 1) & 3;
 		}
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@Š„‚è‚İƒ`ƒFƒbƒN
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 		CheckRR();
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	RRRİ’è
+//	RRRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetRRR(DWORD data)
@@ -2091,27 +2091,27 @@ void FASTCALL MIDI::SetRRR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x38;
 
 	if (midi.rrr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "óMƒŒ[ƒgİ’è $%02X", data);
+		LOG1(Log::Normal, "å—ä¿¡ãƒ¬ãƒ¼ãƒˆè¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.rrr = data;
 	}
 
-	// óMƒŒ[ƒgƒ`ƒFƒbƒN
+	// å—ä¿¡ãƒ¬ãƒ¼ãƒˆãƒã‚§ãƒƒã‚¯
 	if (midi.rrr != 0x08) {
-		LOG1(Log::Warning, "óMƒŒ[ƒgˆÙí $%02X", midi.rrr);
+		LOG1(Log::Warning, "å—ä¿¡ãƒ¬ãƒ¼ãƒˆç•°å¸¸ $%02X", midi.rrr);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	RMRİ’è
+//	RMRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetRMR(DWORD data)
@@ -2120,27 +2120,27 @@ void FASTCALL MIDI::SetRMR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x3f;
 
 	if (midi.rmr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "óMƒpƒ‰ƒ[ƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "å—ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.rmr = data;
 	}
 
-	// óMƒpƒ‰ƒ[ƒ^ƒ`ƒFƒbƒN
+	// å—ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒã‚§ãƒƒã‚¯
 	if ((midi.rmr & 0x32) != 0) {
-		LOG1(Log::Warning, "óMƒpƒ‰ƒ[ƒ^ˆÙí $%02X", midi.rmr);
+		LOG1(Log::Warning, "å—ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ç•°å¸¸ $%02X", midi.rmr);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	AMRİ’è
+//	AMRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetAMR(DWORD data)
@@ -2152,10 +2152,10 @@ void FASTCALL MIDI::SetAMR(DWORD data)
 	if (midi.amr != data) {
 #if defined(MIDI_LOG)
 		if (data & 0x80) {
-			LOG1(Log::Normal, "óMƒ[ƒJID+ƒfƒoƒCƒXIDƒ`ƒFƒbƒNBƒ[ƒJID $%02X", data & 0x7f);
+			LOG1(Log::Normal, "å—ä¿¡æ™‚ãƒ¡ãƒ¼ã‚«ID+ãƒ‡ãƒã‚¤ã‚¹IDãƒã‚§ãƒƒã‚¯ã€‚ãƒ¡ãƒ¼ã‚«ID $%02X", data & 0x7f);
 		}
 		else {
-			LOG1(Log::Normal, "óMƒ[ƒJID‚Ì‚İƒ`ƒFƒbƒNBƒ[ƒJID $%02X", data & 0x7f);
+			LOG1(Log::Normal, "å—ä¿¡æ™‚ãƒ¡ãƒ¼ã‚«IDã®ã¿ãƒã‚§ãƒƒã‚¯ã€‚ãƒ¡ãƒ¼ã‚«ID $%02X", data & 0x7f);
 		}
 #endif	// MIDI_LOG
 
@@ -2165,7 +2165,7 @@ void FASTCALL MIDI::SetAMR(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ADRİ’è
+//	ADRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetADR(DWORD data)
@@ -2177,10 +2177,10 @@ void FASTCALL MIDI::SetADR(DWORD data)
 	if (midi.adr != data) {
 #if defined(MIDI_LOG)
 		if (data & 0x80) {
-			LOG1(Log::Normal, "ƒuƒ[ƒhƒLƒƒƒXƒg‹–‰ÂBƒfƒoƒCƒXID $%02X", data & 0x7f);
+			LOG1(Log::Normal, "ãƒ–ãƒ­ãƒ¼ãƒ‰ã‚­ãƒ£ã‚¹ãƒˆè¨±å¯ã€‚ãƒ‡ãƒã‚¤ã‚¹ID $%02X", data & 0x7f);
 		}
 		else {
-			LOG1(Log::Normal, "ƒuƒ[ƒhƒLƒƒƒXƒg‹–‰ÂBƒfƒoƒCƒXID $%02X", data & 0x7f);
+			LOG1(Log::Normal, "ãƒ–ãƒ­ãƒ¼ãƒ‰ã‚­ãƒ£ã‚¹ãƒˆè¨±å¯ã€‚ãƒ‡ãƒã‚¤ã‚¹ID $%02X", data & 0x7f);
 		}
 #endif	// MIDI_LOG
 
@@ -2190,7 +2190,7 @@ void FASTCALL MIDI::SetADR(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	RSRæ“¾
+//	RSRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetRSR() const
@@ -2199,7 +2199,7 @@ DWORD FASTCALL MIDI::GetRSR() const
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "óMƒoƒbƒtƒ@ƒXƒe[ƒ^ƒXæ“¾ $%02X", midi.rsr);
+	LOG1(Log::Normal, "å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å–å¾— $%02X", midi.rsr);
 #endif	// MIDI_LOG
 
 	return midi.rsr;
@@ -2207,7 +2207,7 @@ DWORD FASTCALL MIDI::GetRSR() const
 
 //---------------------------------------------------------------------------
 //
-//	RCRİ’è
+//	RCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetRCR(DWORD data)
@@ -2216,54 +2216,54 @@ void FASTCALL MIDI::SetRCR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0xdf;
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "óMƒRƒ“ƒgƒ[ƒ‹ $%02X", data);
+	LOG1(Log::Normal, "å—ä¿¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ« $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒf[ƒ^İ’è
+	// ãƒ‡ãƒ¼ã‚¿è¨­å®š
 	midi.rcr = data;
 
-	// ƒIƒtƒ‰ƒCƒ“ƒtƒ‰ƒOƒNƒŠƒA
+	// ã‚ªãƒ•ãƒ©ã‚¤ãƒ³ãƒ•ãƒ©ã‚°ã‚¯ãƒªã‚¢
 	if (midi.rcr & 0x04) {
 		midi.rsr &= ~0x04;
 
-		// ƒIƒtƒ‰ƒCƒ“Š„‚è‚İ‰ğœ
+		// ã‚ªãƒ•ãƒ©ã‚¤ãƒ³å‰²ã‚Šè¾¼ã¿è§£é™¤
 		if ((midi.imr & 4) == 0) {
 			Interrupt(4, FALSE);
 		}
 	}
 
-	// ƒuƒŒ[ƒNƒtƒ‰ƒOƒNƒŠƒA
+	// ãƒ–ãƒ¬ãƒ¼ã‚¯ãƒ•ãƒ©ã‚°ã‚¯ãƒªã‚¢
 	if (midi.rcr & 0x08) {
 		midi.rsr &= ~0x08;
 
-		// ƒuƒŒ[ƒNŠ„‚è‚İ‰ğœ
+		// ãƒ–ãƒ¬ãƒ¼ã‚¯å‰²ã‚Šè¾¼ã¿è§£é™¤
 		if (midi.imr & 4) {
 			Interrupt(4, FALSE);
 		}
 	}
 
-	// ƒI[ƒo[ƒtƒ[ƒtƒ‰ƒOƒNƒŠƒA
+	// ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼ãƒ•ãƒ©ã‚°ã‚¯ãƒªã‚¢
 	if (midi.rcr & 0x40) {
 		midi.rsr &= ~0x40;
 	}
 
-	// óMƒoƒbƒtƒ@ƒNƒŠƒA
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
 	if (midi.rcr & 0x80) {
-		// ’Êíƒoƒbƒtƒ@
+		// é€šå¸¸ãƒãƒƒãƒ•ã‚¡
 		midi.stdnum = 0;
 		midi.stdread = 0;
 		midi.stdwrite = 0;
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 		midi.rrnum = 0;
 		midi.rrread = 0;
 		midi.rrwrite = 0;
 
-		// Š„‚è‚İƒIƒt
+		// å‰²ã‚Šè¾¼ã¿ã‚ªãƒ•
 		Interrupt(5, FALSE);
 		Interrupt(0, FALSE);
 		if (midi.imr & 8) {
@@ -2271,36 +2271,36 @@ void FASTCALL MIDI::SetRCR(DWORD data)
 		}
 	}
 
-	// ƒAƒhƒŒƒXƒnƒ“ƒ^ƒCƒl[ƒuƒ‹
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (midi.rcr & 0x02) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "ƒAƒhƒŒƒXƒnƒ“ƒ^ ƒCƒl[ƒuƒ‹");
+		LOG0(Log::Normal, "ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ ã‚¤ãƒãƒ¼ãƒ–ãƒ«");
 #endif	// MIDI_LOG
 		midi.rsr |= 0x02;
 	}
 	else {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "ƒAƒhƒŒƒXƒnƒ“ƒ^ ƒfƒBƒZ[ƒuƒ‹");
+		LOG0(Log::Normal, "ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ³ã‚¿ ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«");
 #endif	// MIDI_LOG
 		midi.rsr &= ~0x02;
 	}
 
-	// óMƒCƒl[ƒuƒ‹
+	// å—ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 	if (midi.rcr & 0x01) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "óMƒCƒl[ƒuƒ‹");
+		LOG0(Log::Normal, "å—ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«");
 #endif	// MIDI_LOG
 	}
 	else {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "óMƒfƒBƒZ[ƒuƒ‹");
+		LOG0(Log::Normal, "å—ä¿¡ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«");
 #endif	// MIDI_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	RDRæ“¾
+//	RDRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetRDR()
@@ -2310,36 +2310,36 @@ DWORD FASTCALL MIDI::GetRDR()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‚Íwdr(–¢ŒŸØ)
+	// ãƒ‡ãƒ¼ã‚¿ã¯wdr(æœªæ¤œè¨¼)
 	data = midi.wdr;
 
-	// ƒoƒbƒtƒ@‚É—LŒøƒf[ƒ^‚ª‚ ‚é‚©
+	// ãƒãƒƒãƒ•ã‚¡ã«æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ã‹
 	if (midi.stdnum > 0) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "ˆê”Êƒoƒbƒtƒ@æ“¾ $%02X", midi.stdbuf[midi.stdread]);
+		LOG1(Log::Normal, "ä¸€èˆ¬ãƒãƒƒãƒ•ã‚¡å–å¾— $%02X", midi.stdbuf[midi.stdread]);
 #endif	// MIDI_LOG
 
-		// ƒoƒbƒtƒ@‚©‚çƒf[ƒ^‚ğ“¾‚é
+		// ãƒãƒƒãƒ•ã‚¡ã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’å¾—ã‚‹
 		data = midi.stdbuf[midi.stdread];
 
-		// ƒoƒbƒtƒ@ˆ—
+		// ãƒãƒƒãƒ•ã‚¡å‡¦ç†
 		midi.stdnum--;
 		midi.stdread = (midi.stdread + 1) & 0x7f;
 
-		// Š„‚è‚İ‰ğœ
+		// å‰²ã‚Šè¾¼ã¿è§£é™¤
 		Interrupt(5, FALSE);
 
-		// ƒoƒbƒtƒ@‚ª‹ó‚É‚È‚ê‚Î
+		// ãƒãƒƒãƒ•ã‚¡ãŒç©ºã«ãªã‚Œã°
 		if (midi.stdnum == 0) {
-			// óMƒoƒbƒtƒ@—LŒøƒtƒ‰ƒO‰ğœ
+			// å—ä¿¡ãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹ãƒ•ãƒ©ã‚°è§£é™¤
 			midi.rsr &= 0x7f;
 		}
 		else {
-			// óMƒoƒbƒtƒ@—LŒøƒtƒ‰ƒOİ’è
+			// å—ä¿¡ãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹ãƒ•ãƒ©ã‚°è¨­å®š
 			midi.rsr |= 0x80;
 		}
 
-		// ƒf[ƒ^ƒ`ƒFƒbƒN(“®ìŠm”F—p‚ÉAƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒ^‚ğã‚°‚é)
+		// ãƒ‡ãƒ¼ã‚¿ãƒã‚§ãƒƒã‚¯(å‹•ä½œç¢ºèªç”¨ã«ã€ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ã‚¿ã‚’ä¸Šã’ã‚‹)
 		if (data == 0xf0) {
 			ex_cnt[2]++;
 		}
@@ -2353,7 +2353,7 @@ DWORD FASTCALL MIDI::GetRDR()
 
 //---------------------------------------------------------------------------
 //
-//	RDRæ“¾ (Read Only)
+//	RDRå–å¾— (Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetRDRRO() const
@@ -2363,10 +2363,10 @@ DWORD FASTCALL MIDI::GetRDRRO() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‚Íwdr(–¢ŒŸØ)
+	// ãƒ‡ãƒ¼ã‚¿ã¯wdr(æœªæ¤œè¨¼)
 	data = midi.wdr;
 
-	// ƒoƒbƒtƒ@‚É—LŒøƒf[ƒ^‚ª‚ ‚é‚©
+	// ãƒãƒƒãƒ•ã‚¡ã«æœ‰åŠ¹ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚‹ã‹
 	if (midi.stdnum > 0) {
 		data = midi.stdbuf[midi.stdread];
 	}
@@ -2376,7 +2376,7 @@ DWORD FASTCALL MIDI::GetRDRRO() const
 
 //---------------------------------------------------------------------------
 //
-//	TRRİ’è
+//	TRRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetTRR(DWORD data)
@@ -2385,33 +2385,33 @@ void FASTCALL MIDI::SetTRR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x78;
 
 	if (midi.trr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "‘—MƒŒ[ƒgİ’è $%02X", data);
+		LOG1(Log::Normal, "é€ä¿¡ãƒ¬ãƒ¼ãƒˆè¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.trr = data;
 	}
 
-	// ‘—MƒŒ[ƒgƒ`ƒFƒbƒN
+	// é€ä¿¡ãƒ¬ãƒ¼ãƒˆãƒã‚§ãƒƒã‚¯
 	if ((midi.trr & 0x38) != 0x08) {
-		LOG1(Log::Warning, "‘—MƒŒ[ƒgˆÙí $%02X", midi.trr);
+		LOG1(Log::Warning, "é€ä¿¡ãƒ¬ãƒ¼ãƒˆç•°å¸¸ $%02X", midi.trr);
 	}
 
 #if defined(MIDI_LOG)
 	if (midi.trr & 0x40) {
-		LOG0(Log::Normal, "MIDI THRUİ’è");
+		LOG0(Log::Normal, "MIDI THRUè¨­å®š");
 	}
 #endif	// MIDI_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	TMRİ’è
+//	TMRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetTMR(DWORD data)
@@ -2420,27 +2420,27 @@ void FASTCALL MIDI::SetTMR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x3f;
 
 	if (midi.tmr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "‘—Mƒpƒ‰ƒ[ƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "é€ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.tmr = data;
 	}
 
-	// ‘—Mƒpƒ‰ƒ[ƒ^ƒ`ƒFƒbƒN
+	// é€ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒã‚§ãƒƒã‚¯
 	if ((midi.tmr & 0x32) != 0) {
-		LOG1(Log::Warning, "‘—Mƒpƒ‰ƒ[ƒ^ˆÙí $%02X", midi.tmr);
+		LOG1(Log::Warning, "é€ä¿¡ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ç•°å¸¸ $%02X", midi.tmr);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	TSRæ“¾
+//	TSRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetTSR() const
@@ -2450,26 +2450,26 @@ DWORD FASTCALL MIDI::GetTSR() const
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒNƒŠƒA
+	// ã‚¯ãƒªã‚¢
 	data = 0;
 
-	// bit7:’Êíƒoƒbƒtƒ@‹óƒtƒ‰ƒO
+	// bit7:é€šå¸¸ãƒãƒƒãƒ•ã‚¡ç©ºãƒ•ãƒ©ã‚°
 	if (midi.normnum == 0) {
 		data |= 0x80;
 	}
 
-	// bit6:’Êíƒoƒbƒtƒ@ƒf[ƒ^—L–³ƒtƒ‰ƒO
+	// bit6:é€šå¸¸ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿æœ‰ç„¡ãƒ•ãƒ©ã‚°
 	if (midi.normnum < 16) {
 		data |= 0x40;
 	}
 
-	// bit2:–³‘—M(81.920ms)ƒtƒ‰ƒO
+	// bit2:ç„¡é€ä¿¡(81.920ms)ãƒ•ãƒ©ã‚°
 	if (midi.tcn >= 0x100) {
 		ASSERT(midi.tcn == 0x100);
 		data |= 0x04;
 	}
 
-	// bit0:ƒgƒ‰ƒ“ƒXƒ~ƒbƒ^BUSYƒtƒ‰ƒO
+	// bit0:ãƒˆãƒ©ãƒ³ã‚¹ãƒŸãƒƒã‚¿BUSYãƒ•ãƒ©ã‚°
 	if (midi.tbs) {
 		data |= 0x01;
 	}
@@ -2479,7 +2479,7 @@ DWORD FASTCALL MIDI::GetTSR() const
 
 //---------------------------------------------------------------------------
 //
-//	TCRİ’è
+//	TCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetTCR(DWORD data)
@@ -2488,53 +2488,53 @@ void FASTCALL MIDI::SetTCR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x8d;
 
 #if defined(MIDI_LOG)
 	if (midi.tcr != data) {
-		LOG1(Log::Normal, "‘—MƒRƒ“ƒgƒ[ƒ‹ $%02X", data);
+		LOG1(Log::Normal, "é€ä¿¡ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ« $%02X", data);
 	}
 #endif	// MIDI_LOG
 
-	// —LŒø‚Èƒrƒbƒg‚Ì‚İ•Û‘¶
+	// æœ‰åŠ¹ãªãƒ“ãƒƒãƒˆã®ã¿ä¿å­˜
 	midi.tcr = data;
 
-	// ’Êíƒoƒbƒtƒ@AƒŠƒAƒ‹ƒ^ƒCƒ€ê—p‘—Mƒoƒbƒtƒ@ ƒNƒŠƒA
+	// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã€ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å°‚ç”¨é€ä¿¡ãƒãƒƒãƒ•ã‚¡ ã‚¯ãƒªã‚¢
 	if (data & 0x80) {
-		// ’Êíƒoƒbƒtƒ@
+		// é€šå¸¸ãƒãƒƒãƒ•ã‚¡
 		midi.normnum = 0;
 		midi.normread = 0;
 		midi.normwrite = 0;
 
-		// ƒŠƒAƒ‹ƒ^ƒCƒ€ê—p‘—Mƒoƒbƒtƒ@
+		// ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å°‚ç”¨é€ä¿¡ãƒãƒƒãƒ•ã‚¡
 		midi.rtnum = 0;
 		midi.rtread = 0;
 		midi.rtwrite = 0;
 
-		// Š„‚è‚İƒIƒ“
+		// å‰²ã‚Šè¾¼ã¿ã‚ªãƒ³
 		Interrupt(6, TRUE);
 	}
 
-	// –³‘—Mó‘Ô(81.920ms)ƒtƒ‰ƒO ƒNƒŠƒA
+	// ç„¡é€ä¿¡çŠ¶æ…‹(81.920ms)ãƒ•ãƒ©ã‚° ã‚¯ãƒªã‚¢
 	if (data & 0x04) {
 		midi.tcn = 0;
 	}
 
-	// ‘—MƒCƒl[ƒuƒ‹
+	// é€ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 #if defined(MIDI_LOG)
 	if (data & 0x01) {
-		LOG0(Log::Normal, "‘—MƒCƒl[ƒuƒ‹");
+		LOG0(Log::Normal, "é€ä¿¡ã‚¤ãƒãƒ¼ãƒ–ãƒ«");
 	}
 	else {
-		LOG0(Log::Normal, "‘—MƒfƒBƒZ[ƒuƒ‹");
+		LOG0(Log::Normal, "é€ä¿¡ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«");
 	}
 #endif	// MIDI_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	TDRİ’è
+//	TDRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetTDR(DWORD data)
@@ -2544,10 +2544,10 @@ void FASTCALL MIDI::SetTDR(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "‘—Mƒoƒbƒtƒ@‘‚«‚İ $%02X", data);
+	LOG1(Log::Normal, "é€ä¿¡ãƒãƒƒãƒ•ã‚¡æ›¸ãè¾¼ã¿ $%02X", data);
 #endif	// MIDI_LOG
 
-	// ƒf[ƒ^ƒ`ƒFƒbƒN(“®ìŠm”F—p‚ÉAƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒ^‚ğã‚°‚é)
+	// ãƒ‡ãƒ¼ã‚¿ãƒã‚§ãƒƒã‚¯(å‹•ä½œç¢ºèªç”¨ã«ã€ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ã‚¿ã‚’ä¸Šã’ã‚‹)
 	if (data == 0xf0) {
 		ex_cnt[0]++;
 	}
@@ -2555,26 +2555,26 @@ void FASTCALL MIDI::SetTDR(DWORD data)
 		ex_cnt[1]++;
 	}
 
-	// ‘—MğŒƒ`ƒFƒbƒN(‘—MƒfƒBƒZ[ƒuƒ‹‚Å‚à‘‚«‚ß‚é:ƒWƒIƒOƒ‰ƒtƒV[ƒ‹)
+	// é€ä¿¡æ¡ä»¶ãƒã‚§ãƒƒã‚¯(é€ä¿¡ãƒ‡ã‚£ã‚»ãƒ¼ãƒ–ãƒ«ã§ã‚‚æ›¸ãè¾¼ã‚ã‚‹:ã‚¸ã‚ªã‚°ãƒ©ãƒ•ã‚·ãƒ¼ãƒ«)
 	if ((midi.trr & 0x38) != 0x08) {
-		// ‘—MƒŒ[ƒg‚ª31250bps‚Å‚È‚¢
+		// é€ä¿¡ãƒ¬ãƒ¼ãƒˆãŒ31250bpsã§ãªã„
 		return;
 	}
 	if ((midi.tmr & 0x32) != 0) {
-		// 8bitƒf[ƒ^A1ƒXƒgƒbƒvƒrƒbƒgAƒmƒ“ƒpƒŠƒeƒB‚Å‚È‚¢
+		// 8bitãƒ‡ãƒ¼ã‚¿ã€1ã‚¹ãƒˆãƒƒãƒ—ãƒ“ãƒƒãƒˆã€ãƒãƒ³ãƒ‘ãƒªãƒ†ã‚£ã§ãªã„
 		return;
 	}
 
-	// ’Êíƒoƒbƒtƒ@‚Éƒf[ƒ^‚ğ‘}“ü
+	// é€šå¸¸ãƒãƒƒãƒ•ã‚¡ã«ãƒ‡ãƒ¼ã‚¿ã‚’æŒ¿å…¥
 	InsertNorm(data);
 
-	// ‘—Mƒoƒbƒtƒ@ƒGƒ“ƒvƒeƒBŠ„‚è‚İ‚ÍƒNƒŠƒA
+	// é€ä¿¡ãƒãƒƒãƒ•ã‚¡ã‚¨ãƒ³ãƒ—ãƒ†ã‚£å‰²ã‚Šè¾¼ã¿ã¯ã‚¯ãƒªã‚¢
 	Interrupt(6, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	FSRæ“¾
+//	FSRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetFSR() const
@@ -2583,7 +2583,7 @@ DWORD FASTCALL MIDI::GetFSR() const
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒe[ƒvSYNCƒXƒe[ƒ^ƒXæ“¾ $%02X", midi.fsr);
+	LOG1(Log::Normal, "ãƒ†ãƒ¼ãƒ—SYNCã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹å–å¾— $%02X", midi.fsr);
 #endif	// MIDI_LOG
 
 	return midi.fsr;
@@ -2591,7 +2591,7 @@ DWORD FASTCALL MIDI::GetFSR() const
 
 //---------------------------------------------------------------------------
 //
-//	FCRİ’è
+//	FCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetFCR(DWORD data)
@@ -2600,22 +2600,22 @@ void FASTCALL MIDI::SetFCR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// —LŒø•”•ª‚¾‚¯c‚·
+	// æœ‰åŠ¹éƒ¨åˆ†ã ã‘æ®‹ã™
 	data &= 0x9f;
 
 	if (midi.fcr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "ƒe[ƒvSYNCƒRƒ}ƒ“ƒhİ’è $%02X", data);
+		LOG1(Log::Normal, "ãƒ†ãƒ¼ãƒ—SYNCã‚³ãƒãƒ³ãƒ‰è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-		// İ’è
+		// è¨­å®š
 		midi.fcr = data;
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	CCRİ’è
+//	CCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetCCR(DWORD data)
@@ -2625,24 +2625,24 @@ void FASTCALL MIDI::SetCCR(DWORD data)
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒNƒŠƒbƒNƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^İ’è $%02X", data);
+	LOG1(Log::Normal, "ã‚¯ãƒªãƒƒã‚¯ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
-	// ‰ºˆÊ2bit‚Ì‚İ—LŒø
+	// ä¸‹ä½2bitã®ã¿æœ‰åŠ¹
 	data &= 0x03;
 
-	// bit1‚Í•K‚¸1
+	// bit1ã¯å¿…ãš1
 	if ((data & 2) == 0) {
-		LOG0(Log::Warning, "CLKMƒNƒƒbƒNü”g”‘I‘ğƒGƒ‰[");
+		LOG0(Log::Warning, "CLKMã‚¯ãƒ­ãƒƒã‚¯å‘¨æ³¢æ•°é¸æŠã‚¨ãƒ©ãƒ¼");
 	}
 
-	// İ’è
+	// è¨­å®š
 	midi.ccr = data;
 }
 
 //---------------------------------------------------------------------------
 //
-//	CDRİ’è
+//	CDRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetCDR(DWORD data)
@@ -2651,29 +2651,29 @@ void FASTCALL MIDI::SetCDR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// CDRİ’è
+	// CDRè¨­å®š
 	if (midi.cdr != (data & 0x7f)) {
 		midi.cdr = (data & 0x7f);
 
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "ƒNƒŠƒbƒNƒJƒEƒ“ƒ^’è”İ’è $%02X", midi.cdr);
+		LOG1(Log::Normal, "ã‚¯ãƒªãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿æ™‚å®šæ•°è¨­å®š $%02X", midi.cdr);
 #endif	// MIDI_LOG
 	}
 
-	// bit7‚ÅCTR‚É’l‚ğ‘¦ƒ[ƒh
+	// bit7ã§CTRã«å€¤ã‚’å³æ™‚ãƒ­ãƒ¼ãƒ‰
 	if (data & 0x80) {
-		// CTRİ’è
+		// CTRè¨­å®š
 		midi.ctr = midi.cdr;
 
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "ƒNƒŠƒbƒNƒJƒEƒ“ƒ^’è”İ’è‚ğƒ[ƒh");
+		LOG0(Log::Normal, "ã‚¯ãƒªãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿æ™‚å®šæ•°è¨­å®šã‚’ãƒ­ãƒ¼ãƒ‰");
 #endif	// MIDI_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	SRRæ“¾
+//	SRRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetSRR() const
@@ -2682,7 +2682,7 @@ DWORD FASTCALL MIDI::GetSRR() const
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒŒƒR[ƒfƒBƒ“ƒOƒJƒEƒ“ƒ^æ“¾ $%02X", midi.srr);
+	LOG1(Log::Normal, "ãƒ¬ã‚³ãƒ¼ãƒ‡ã‚£ãƒ³ã‚°ã‚«ã‚¦ãƒ³ã‚¿å–å¾— $%02X", midi.srr);
 #endif	// MIDI_LOG
 
 	return midi.srr;
@@ -2690,7 +2690,7 @@ DWORD FASTCALL MIDI::GetSRR() const
 
 //---------------------------------------------------------------------------
 //
-//	SCRİ’è
+//	SCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetSCR(DWORD data)
@@ -2702,20 +2702,20 @@ void FASTCALL MIDI::SetSCR(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// •âŠÔƒŒ[ƒgİ’è
+	// è£œé–“ãƒ¬ãƒ¼ãƒˆè¨­å®š
 	if (midi.scr != (data & 0x0f)) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "MIDIƒNƒƒbƒN•âŠÔŠíİ’è $%02X", data & 0x0f);
+		LOG1(Log::Normal, "MIDIã‚¯ãƒ­ãƒƒã‚¯è£œé–“å™¨è¨­å®š $%02X", data & 0x0f);
 #endif	// MIDI_LOG
 		midi.scr = (data & 0x0f);
 
-		// ƒŒ[ƒg0‚Íİ’è‹Ö~
+		// ãƒ¬ãƒ¼ãƒˆ0ã¯è¨­å®šç¦æ­¢
 		if (midi.scr == 0) {
-			LOG0(Log::Warning, "MIDIƒNƒƒbƒN•âŠÔŠí İ’è‹Ö~’l");
+			LOG0(Log::Warning, "MIDIã‚¯ãƒ­ãƒƒã‚¯è£œé–“å™¨ è¨­å®šç¦æ­¢å€¤");
 			midi.scr = 1;
 		}
 
-		// ƒCƒxƒ“ƒgÄİ’è
+		// ã‚¤ãƒ™ãƒ³ãƒˆå†è¨­å®š
 		if (midi.mtr <= 1) {
 			mtr = 0x40000;
 		}
@@ -2727,13 +2727,13 @@ void FASTCALL MIDI::SetSCR(DWORD data)
 			event[1].SetTime(mtr);
 		}
 
-		// SCT‚àƒ`ƒFƒbƒN
+		// SCTã‚‚ãƒã‚§ãƒƒã‚¯
 		if (midi.sct > midi.scr) {
 			midi.sct = midi.scr;
 		}
 		ASSERT(midi.sct > 0);
 
-		// ƒCƒxƒ“ƒg•¶š—ñ
+		// ã‚¤ãƒ™ãƒ³ãƒˆæ–‡å­—åˆ—
 		if (midi.scr == 1) {
 			event[1].SetDesc("Clock");
 		}
@@ -2743,33 +2743,33 @@ void FASTCALL MIDI::SetSCR(DWORD data)
 		}
 	}
 
-	// ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^ƒNƒŠƒA
+	// ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿ã‚¯ãƒªã‚¢
 	if (data & 0x10) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^ƒNƒŠƒA");
+		LOG0(Log::Normal, "ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿ã‚¯ãƒªã‚¢");
 #endif	// MIDI_LOG
 		midi.str = 0;
 	}
 
-	// ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^‰ÁZ
+	// ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿åŠ ç®—
 	if (data & 0x20) {
-		// ‰ÁZ
+		// åŠ ç®—
 		midi.str += midi.spr;
 
-		// ƒI[ƒo[ƒtƒ[ƒ`ƒFƒbƒN
+		// ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼ãƒã‚§ãƒƒã‚¯
 		if ((midi.str >= 0x8000) && (midi.str < 0x10000)) {
 			midi.str = 0x8000;
 		}
 
 #if defined(MIDI_LOG)
-		LOG2(Log::Normal, "ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^‰ÁZ $%04X->$%04X", midi.spr, midi.str);
+		LOG2(Log::Normal, "ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿åŠ ç®— $%04X->$%04X", midi.spr, midi.str);
 #endif	// MIDI_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	SPRİ’è
+//	SPRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetSPR(DWORD data, BOOL high)
@@ -2779,24 +2779,24 @@ void FASTCALL MIDI::SetSPR(DWORD data, BOOL high)
 	ASSERT_DIAG();
 
 	if (high) {
-		// ãˆÊ
+		// ä¸Šä½
 		midi.spr &= 0x00ff;
 		midi.spr |= ((data & 0x7f) << 8);
 	}
 	else {
-		// ‰ºˆÊ
+		// ä¸‹ä½
 		midi.spr &= 0xff00;
 		midi.spr |= data;
 	}
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "ƒvƒŒƒCƒoƒbƒNƒJƒEƒ“ƒ^’è”İ’è $%04X", midi.spr);
+	LOG1(Log::Normal, "ãƒ—ãƒ¬ã‚¤ãƒãƒƒã‚¯ã‚«ã‚¦ãƒ³ã‚¿æ™‚å®šæ•°è¨­å®š $%04X", midi.spr);
 #endif	// MIDI_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	GTRİ’è
+//	GTRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetGTR(DWORD data, BOOL high)
@@ -2806,34 +2806,34 @@ void FASTCALL MIDI::SetGTR(DWORD data, BOOL high)
 	ASSERT_DIAG();
 
 	if (high) {
-		// ãˆÊ
+		// ä¸Šä½
 		midi.gtr &= 0x00ff;
 		midi.gtr |= ((data & 0x3f) << 8);
 	}
 	else {
-		// ‰ºˆÊ
+		// ä¸‹ä½
 		midi.gtr &= 0xff00;
 		midi.gtr |= data;
 	}
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "”Ä—pƒ^ƒCƒ}ƒŒƒWƒXƒ^İ’è $%04X", midi.gtr);
+	LOG1(Log::Normal, "æ±ç”¨ã‚¿ã‚¤ãƒãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%04X", midi.gtr);
 #endif	// MIDI_LOG
 
-	// bit7‚Åƒf[ƒ^‚ğƒ[ƒh
+	// bit7ã§ãƒ‡ãƒ¼ã‚¿ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (high && (data & 0x80)) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "”Ä—pƒ^ƒCƒ}İ’è’l‚ğƒ[ƒh");
+		LOG0(Log::Normal, "æ±ç”¨ã‚¿ã‚¤ãƒè¨­å®šå€¤ã‚’ãƒ­ãƒ¼ãƒ‰");
 #endif	// MIDI_LOG
 
-		// ƒf[ƒ^‚ğƒ[ƒh‚µ‚ÄAƒ^ƒCƒ}ŠJn
+		// ãƒ‡ãƒ¼ã‚¿ã‚’ãƒ­ãƒ¼ãƒ‰ã—ã¦ã€ã‚¿ã‚¤ãƒé–‹å§‹
 		event[2].SetTime(midi.gtr << 4);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	MTRİ’è
+//	MTRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetMTR(DWORD data, BOOL high)
@@ -2845,21 +2845,21 @@ void FASTCALL MIDI::SetMTR(DWORD data, BOOL high)
 	ASSERT_DIAG();
 
 	if (high) {
-		// ãˆÊ
+		// ä¸Šä½
 		midi.mtr &= 0x00ff;
 		midi.mtr |= ((data & 0x3f) << 8);
 	}
 	else {
-		// ‰ºˆÊ
+		// ä¸‹ä½
 		midi.mtr &= 0xff00;
 		midi.mtr |= data;
 	}
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "MIDIƒNƒƒbƒNƒ^ƒCƒ}ƒŒƒWƒXƒ^İ’è $%04X", midi.mtr);
+	LOG1(Log::Normal, "MIDIã‚¯ãƒ­ãƒƒã‚¯ã‚¿ã‚¤ãƒãƒ¬ã‚¸ã‚¹ã‚¿è¨­å®š $%04X", midi.mtr);
 #endif	// MIDI_LOG
 
-	// bit7‚Åƒf[ƒ^‚ğƒ[ƒh
+	// bit7ã§ãƒ‡ãƒ¼ã‚¿ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (high) {
 		if (midi.mtr <= 1) {
 			mtr = 0x40000;
@@ -2868,7 +2868,7 @@ void FASTCALL MIDI::SetMTR(DWORD data, BOOL high)
 			mtr = midi.mtr << 4;
 		}
 
-		// SCR‚ÅŠ„‚Á‚½’l
+		// SCRã§å‰²ã£ãŸå€¤
 		ASSERT(midi.scr != 0);
 		event[1].SetTime(mtr / midi.scr);
 	}
@@ -2876,7 +2876,7 @@ void FASTCALL MIDI::SetMTR(DWORD data, BOOL high)
 
 //---------------------------------------------------------------------------
 //
-//	EDRİ’è
+//	EDRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetEDR(DWORD data)
@@ -2887,7 +2887,7 @@ void FASTCALL MIDI::SetEDR(DWORD data)
 
 	if (midi.edr != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "GPIOƒfƒBƒŒƒNƒVƒ‡ƒ“İ’è $%02X", data);
+		LOG1(Log::Normal, "GPIOãƒ‡ã‚£ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
 		midi.edr = data;
@@ -2896,7 +2896,7 @@ void FASTCALL MIDI::SetEDR(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	EORİ’è
+//	EORè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::SetEOR(DWORD data)
@@ -2907,7 +2907,7 @@ void FASTCALL MIDI::SetEOR(DWORD data)
 
 	if (midi.eor != data) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "GPIOo—Íƒf[ƒ^İ’è $%02X", data);
+		LOG1(Log::Normal, "GPIOå‡ºåŠ›ãƒ‡ãƒ¼ã‚¿è¨­å®š $%02X", data);
 #endif	// MIDI_LOG
 
 		midi.eor = data;
@@ -2916,7 +2916,7 @@ void FASTCALL MIDI::SetEOR(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	EIRæ“¾
+//	EIRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetEIR() const
@@ -2925,7 +2925,7 @@ DWORD FASTCALL MIDI::GetEIR() const
 	ASSERT_DIAG();
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "GPIO“Ç‚İo‚µ $%02X", midi.eir);
+	LOG1(Log::Normal, "GPIOèª­ã¿å‡ºã— $%02X", midi.eir);
 #endif	// MIDI_LOG
 
 	return midi.eir;
@@ -2933,7 +2933,7 @@ DWORD FASTCALL MIDI::GetEIR() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒAƒ‹ƒ^ƒCƒ€óMƒoƒbƒtƒ@ƒ`ƒFƒbƒN
+//	ãƒªã‚¢ãƒ«ã‚¿ã‚¤ãƒ å—ä¿¡ãƒãƒƒãƒ•ã‚¡ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::CheckRR()
@@ -2943,9 +2943,9 @@ void FASTCALL MIDI::CheckRR()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// óMƒoƒbƒtƒ@‚Éƒf[ƒ^‚ª‚È‚¯‚ê‚Î
+	// å—ä¿¡ãƒãƒƒãƒ•ã‚¡ã«ãƒ‡ãƒ¼ã‚¿ãŒãªã‘ã‚Œã°
 	if (midi.rrnum == 0) {
-		// Š„‚è‚İƒIƒt
+		// å‰²ã‚Šè¾¼ã¿ã‚ªãƒ•
 		Interrupt(0, FALSE);
 		if (midi.imr & 8) {
 			Interrupt(1, FALSE);
@@ -2953,7 +2953,7 @@ void FASTCALL MIDI::CheckRR()
 		return;
 	}
 
-	// Å‚àŒÃ‚¢ƒf[ƒ^‚ğ“¾‚é
+	// æœ€ã‚‚å¤ã„ãƒ‡ãƒ¼ã‚¿ã‚’å¾—ã‚‹
 	data = midi.rrbuf[midi.rrread];
 
 	// IRQ-1
@@ -2977,7 +2977,7 @@ void FASTCALL MIDI::CheckRR()
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İ—v‹
+//	å‰²ã‚Šè¾¼ã¿è¦æ±‚
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::Interrupt(int type, BOOL flag)
@@ -2986,7 +2986,7 @@ void FASTCALL MIDI::Interrupt(int type, BOOL flag)
 	ASSERT((type >= 0) && (type <= 7));
 	ASSERT_DIAG();
 
-	// ISR‚ÌŠY“–‚·‚éƒrƒbƒg‚ğ•Ï‰»‚³‚¹‚é
+	// ISRã®è©²å½“ã™ã‚‹ãƒ“ãƒƒãƒˆã‚’å¤‰åŒ–ã•ã›ã‚‹
 	if (flag) {
 		midi.isr |= (1 << type);
 	}
@@ -2994,13 +2994,13 @@ void FASTCALL MIDI::Interrupt(int type, BOOL flag)
 		midi.isr &= ~(1 << type);
 	}
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İACK
+//	å‰²ã‚Šè¾¼ã¿ACK
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::IntAck(int level)
@@ -3009,36 +3009,36 @@ void FASTCALL MIDI::IntAck(int level)
 	ASSERT((level == 2) || (level == 4));
 	ASSERT_DIAG();
 
-	// Š„‚è‚İƒŒƒxƒ‹‚ªˆê’v‚µ‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
+	// å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«ãŒä¸€è‡´ã—ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (level != (int)midi.ilevel) {
 #if defined(MIDI_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İƒŒƒxƒ‹ˆÙí ƒŒƒxƒ‹%d", level);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«ç•°å¸¸ ãƒ¬ãƒ™ãƒ«%d", level);
 #endif	// MIDI_LOG
 		return;
 	}
 
-	// Š„‚è‚İ—v‹’†‚Å‚È‚¯‚ê‚ÎA‰½‚à‚µ‚È‚¢
+	// å‰²ã‚Šè¾¼ã¿è¦æ±‚ä¸­ã§ãªã‘ã‚Œã°ã€ä½•ã‚‚ã—ãªã„
 	if (midi.vector < 0) {
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "—v‹‚µ‚Ä‚¢‚È‚¢Š„‚è‚İ");
+		LOG0(Log::Normal, "è¦æ±‚ã—ã¦ã„ãªã„å‰²ã‚Šè¾¼ã¿");
 #endif	// MIDI_LOG
 		return;
 	}
 
 #if defined(MIDI_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İACK ƒŒƒxƒ‹%d", level);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ACK ãƒ¬ãƒ™ãƒ«%d", level);
 #endif	// MIDI_LOG
 
-	// —v‹ƒxƒNƒ^‚È‚µ
+	// è¦æ±‚ãƒ™ã‚¯ã‚¿ãªã—
 	midi.vector = -1;
 
-	// Ÿ‚ÌŠ„‚è‚İ‚ğƒXƒPƒWƒ…[ƒ‹
+	// æ¬¡ã®å‰²ã‚Šè¾¼ã¿ã‚’ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ«
 	IntCheck();
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İƒ`ƒFƒbƒN
+//	å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::IntCheck()
@@ -3050,9 +3050,9 @@ void FASTCALL MIDI::IntCheck()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// Š„‚è‚İƒ‚[ƒhƒRƒ“ƒgƒ[ƒ‹bit1=1‚Å‚È‚¢‚ÆA68000Š„‚è‚İ‚É“K‡‚µ‚È‚¢
+	// å‰²ã‚Šè¾¼ã¿ãƒ¢ãƒ¼ãƒ‰ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«bit1=1ã§ãªã„ã¨ã€68000å‰²ã‚Šè¾¼ã¿ã«é©åˆã—ãªã„
 	if ((midi.imr & 0x02) == 0) {
-		// Š„‚è‚İ‚ª‚ ‚ê‚ÎƒLƒƒƒ“ƒZƒ‹‚·‚é
+		// å‰²ã‚Šè¾¼ã¿ãŒã‚ã‚Œã°ã‚­ãƒ£ãƒ³ã‚»ãƒ«ã™ã‚‹
 		if (midi.vector != -1) {
 			cpu->IntCancel(midi.ilevel);
 			midi.ivr &= 0xe0;
@@ -3062,55 +3062,55 @@ void FASTCALL MIDI::IntCheck()
 		return;
 	}
 
-	// ISR‚ğƒ`ƒFƒbƒN
+	// ISRã‚’ãƒã‚§ãƒƒã‚¯
 	bit = 0x80;
 	for (i=7; i>=0; i--) {
 		if (midi.isr & bit) {
 			if (midi.ier & bit) {
-				// Š„‚è‚İ”­¶BƒxƒNƒ^Zo
+				// å‰²ã‚Šè¾¼ã¿ç™ºç”Ÿã€‚ãƒ™ã‚¯ã‚¿ç®—å‡º
 				vector = midi.ivr;
 				vector &= 0xe0;
 				vector += (i << 1);
 
-				// Œ»İ‚Ì‚à‚Ì‚Æˆá‚Á‚½‚çA—v‹
+				// ç¾åœ¨ã®ã‚‚ã®ã¨é•ã£ãŸã‚‰ã€è¦æ±‚
 				if (midi.vector != vector) {
-					// Šù‚É‘¼‚Ì‚à‚Ì‚ª—v‹‚³‚ê‚Ä‚¢‚ê‚ÎAƒLƒƒƒ“ƒZƒ‹‚·‚é
+					// æ—¢ã«ä»–ã®ã‚‚ã®ãŒè¦æ±‚ã•ã‚Œã¦ã„ã‚Œã°ã€ã‚­ãƒ£ãƒ³ã‚»ãƒ«ã™ã‚‹
 					if (midi.vector >= 0) {
 						cpu->IntCancel(midi.ilevel);
 					}
-					// Š„‚è‚İ—v‹
+					// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 					cpu->Interrupt(midi.ilevel, vector);
 					midi.vector = vector;
 					midi.ivr = (DWORD)vector;
 
 #if defined(MIDI_LOG)
-					LOG3(Log::Normal, "Š„‚è‚İ—v‹ ƒŒƒxƒ‹%d ƒ^ƒCƒv%d ƒxƒNƒ^$%02X", midi.ilevel, i, vector);
+					LOG3(Log::Normal, "å‰²ã‚Šè¾¼ã¿è¦æ±‚ ãƒ¬ãƒ™ãƒ«%d ã‚¿ã‚¤ãƒ—%d ãƒ™ã‚¯ã‚¿$%02X", midi.ilevel, i, vector);
 #endif	// MIDI_LOG
 				}
 				return;
 			}
 		}
 
-		// Ÿ‚Ö
+		// æ¬¡ã¸
 		bit >>= 1;
 	}
 
-	// ”­¶‚³‚¹‚éŠ„‚è‚İ‚Í‚È‚¢‚Ì‚ÅAƒLƒƒƒ“ƒZƒ‹
+	// ç™ºç”Ÿã•ã›ã‚‹å‰²ã‚Šè¾¼ã¿ã¯ãªã„ã®ã§ã€ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	if (midi.vector != -1) {
-		// Š„‚è‚İƒLƒƒƒ“ƒZƒ‹
+		// å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 		cpu->IntCancel(midi.ilevel);
 		midi.vector = -1;
 		midi.ivr &= 0xe0;
 		midi.ivr |= 0x10;
 #if defined(MIDI_LOG)
-		LOG0(Log::Normal, "Š„‚è‚İƒLƒƒƒ“ƒZƒ‹");
+		LOG0(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ«");
 #endif	// MIDI_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL MIDI::GetMIDI(midi_t *buffer) const
@@ -3119,13 +3119,13 @@ void FASTCALL MIDI::GetMIDI(midi_t *buffer) const
 	ASSERT(buffer);
 	ASSERT_DIAG();
 
-	// “à•”ƒf[ƒ^‚ğƒRƒs[
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = midi;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒGƒNƒXƒNƒ‹[ƒVƒuƒJƒEƒ“ƒgæ“¾
+//	ã‚¨ã‚¯ã‚¹ã‚¯ãƒ«ãƒ¼ã‚·ãƒ–ã‚«ã‚¦ãƒ³ãƒˆå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL MIDI::GetExCount(int index) const

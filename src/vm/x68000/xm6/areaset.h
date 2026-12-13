@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2003 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒGƒŠƒAƒZƒbƒg ]
+//	Copyright (C) 2001-2003 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆ ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,45 +14,45 @@
 
 //===========================================================================
 //
-//	ƒGƒŠƒAƒZƒbƒg
+//	ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆ
 //
 //===========================================================================
 class AreaSet : public MemDevice
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	AreaSet(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	DWORD FASTCALL GetArea() const;
-										// Ý’è’lŽæ“¾
+										// è¨­å®šå€¤å–å¾—
 
 private:
 	Memory *memory;
-										// ƒƒ‚ƒŠ
+										// ãƒ¡ãƒ¢ãƒª
 	DWORD area;
-										// ƒGƒŠƒAƒZƒbƒgƒŒƒWƒXƒ^
+										// ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
 };
 
 #endif	// areaset_h

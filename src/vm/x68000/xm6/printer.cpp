@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒvƒŠƒ“ƒ^ ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ—ãƒªãƒ³ã‚¿ ]
 //
 //---------------------------------------------------------------------------
 
@@ -19,56 +19,56 @@
 
 //===========================================================================
 //
-//	ƒvƒŠƒ“ƒ^
+//	ãƒ—ãƒªãƒ³ã‚¿
 //
 //===========================================================================
 //#define PRINTER_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Printer::Printer(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('P', 'R', 'N', ' ');
 	dev.desc = "Printer";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe8c000;
 	memdev.last = 0xe8dfff;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	iosc = NULL;
 	sync = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Printer::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// IOSC‚ğæ“¾
+	// IOSCã‚’å–å¾—
 	iosc = (IOSC*)vm->SearchDevice(MAKEID('I', 'O', 'S', 'C'));
 	ASSERT(iosc);
 
-	// Syncì¬
+	// Syncä½œæˆ
 	sync = new Sync;
 
-	// Ú‘±‚µ‚È‚¢
+	// æ¥ç¶šã—ãªã„
 	printer.connect = FALSE;
 
-	// ƒoƒbƒtƒ@‚ğƒNƒŠƒA
+	// ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
 	sync->Lock();
 	printer.read = 0;
 	printer.write = 0;
@@ -80,54 +80,54 @@ BOOL FASTCALL Printer::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::Cleanup()
 {
 	ASSERT(this);
 
-	// Syncíœ
+	// Syncå‰Šé™¤
 	if (sync) {
 		delete sync;
 		sync = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::Reset()
 {
 	ASSERT(this);
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒXƒgƒ[ƒu(•‰˜_—)
+	// ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–(è² è«–ç†)
 	printer.strobe = FALSE;
 
-	// ƒŒƒfƒB(³˜_—)
+	// ãƒ¬ãƒ‡ã‚£(æ­£è«–ç†)
 	if (printer.connect) {
-		// Ú‘±‚³‚ê‚Ä‚¢‚ê‚ÎREADY
+		// æ¥ç¶šã•ã‚Œã¦ã„ã‚Œã°READY
 		printer.ready = TRUE;
 	}
 	else {
-		// ”ñÚ‘±‚È‚çBUSY
+		// éæ¥ç¶šãªã‚‰BUSY
 		printer.ready = FALSE;
 	}
 
-	// Š„‚è‚İ–³‚µ
+	// å‰²ã‚Šè¾¼ã¿ç„¡ã—
 	iosc->IntPRT(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Printer::Save(Fileio *fio, int /* ver */)
@@ -136,15 +136,15 @@ BOOL FASTCALL Printer::Save(Fileio *fio, int /* ver */)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(printer_t);
 	if (!fio->Write(&sz, (int)sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&printer, (int)sz)) {
 		return FALSE;
 	}
@@ -154,7 +154,7 @@ BOOL FASTCALL Printer::Save(Fileio *fio, int /* ver */)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Printer::Load(Fileio *fio, int /* ver */)
@@ -163,9 +163,9 @@ BOOL FASTCALL Printer::Load(Fileio *fio, int /* ver */)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -173,7 +173,7 @@ BOOL FASTCALL Printer::Load(Fileio *fio, int /* ver */)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&printer, (int)sz)) {
 		return FALSE;
 	}
@@ -183,46 +183,46 @@ BOOL FASTCALL Printer::Load(Fileio *fio, int /* ver */)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::ApplyCfg(const Config* /*config*/)
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// İ’è•ÏXAƒRƒ“ƒ|[ƒlƒ“ƒg‚©‚çConnect()‚ªŒÄ‚Î‚ê‚é‚Ì‚ÅAREADY‚ª•Ï‚í‚é
+	// è¨­å®šå¤‰æ›´æ™‚ã€ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‹ã‚‰Connect()ãŒå‘¼ã°ã‚Œã‚‹ã®ã§ã€READYãŒå¤‰ã‚ã‚‹
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Printer::ReadByte(DWORD /*addr*/)
 {
 	ASSERT(this);
 
-	// í‚É0xff(Write Only‚Ì‚½‚ß)
+	// å¸¸ã«0xff(Write Onlyã®ãŸã‚)
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Printer::ReadWord(DWORD /*addr*/)
 {
 	ASSERT(this);
 
-	// í‚É0xff(Write Only‚Ì‚½‚ß)
+	// å¸¸ã«0xff(Write Onlyã®ãŸã‚)
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::WriteByte(DWORD addr, DWORD data)
@@ -234,66 +234,66 @@ void FASTCALL Printer::WriteByte(DWORD addr, DWORD data)
 	ASSERT(printer.read < BufMax);
 	ASSERT(printer.write < BufMax);
 
-	// 4ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv(—\‘zBWriteOnlyƒ|[ƒg‚Ì‚½‚ß•s–¾)
+	// 4ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—(äºˆæƒ³ã€‚WriteOnlyãƒãƒ¼ãƒˆã®ãŸã‚ä¸æ˜)
 	addr &= 0x03;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	switch (addr) {
-		// $E8C001 o—Íƒf[ƒ^
+		// $E8C001 å‡ºåŠ›ãƒ‡ãƒ¼ã‚¿
 		case 1:
 			printer.data = (BYTE)data;
 			break;
 
-		// $E8C003 ƒXƒgƒ[ƒu
+		// $E8C003 ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–
 		case 3:
-			// ƒXƒgƒ[ƒu‚Í0(TRUE)¨1(FALSE)‚Ö‚Ì•Ï‰»‚ÅŒø—Í‚ğ‚à‚Â
+			// ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–ã¯0(TRUE)â†’1(FALSE)ã¸ã®å¤‰åŒ–ã§åŠ¹åŠ›ã‚’ã‚‚ã¤
 			if ((data & 1) == 0) {
 #if defined(PRINTER_LOG)
-				LOG0(Log::Normal, "ƒXƒgƒ[ƒu 0(TRUE)");
+				LOG0(Log::Normal, "ã‚¹ãƒˆãƒ­ãƒ¼ãƒ– 0(TRUE)");
 #endif	// PRINTER_LOG
 				printer.strobe = TRUE;
 				break;
 			}
 
-			// ƒXƒgƒ[ƒu‚ªTRUE‚Å‚È‚¯‚ê‚ÎA‚±‚±‚Ü‚Å
+			// ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–ãŒTRUEã§ãªã‘ã‚Œã°ã€ã“ã“ã¾ã§
 			if (!printer.strobe) {
 				break;
 			}
 
-			// ƒXƒgƒ[ƒu‚ğFALSE‚É
+			// ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–ã‚’FALSEã«
 			printer.strobe = FALSE;
 #if defined(PRINTER_LOG)
-			LOG0(Log::Normal, "ƒXƒgƒ[ƒu 1(FALSE)");
+			LOG0(Log::Normal, "ã‚¹ãƒˆãƒ­ãƒ¼ãƒ– 1(FALSE)");
 #endif	// PRINTER_LOG
 
-			// Ú‘±‚³‚ê‚Ä‚¢‚È‚¯‚ê‚ÎA‚±‚±‚Ü‚Å
+			// æ¥ç¶šã•ã‚Œã¦ã„ãªã‘ã‚Œã°ã€ã“ã“ã¾ã§
 			if (!printer.connect) {
 				break;
 			}
 
-			// ‚±‚±‚Åƒf[ƒ^‚ğƒ‰ƒbƒ`
+			// ã“ã“ã§ãƒ‡ãƒ¼ã‚¿ã‚’ãƒ©ãƒƒãƒ
 #if defined(PRINTER_LOG)
-			LOG1(Log::Normal, "ƒf[ƒ^Šm’è $%02X", printer.data);
+			LOG1(Log::Normal, "ãƒ‡ãƒ¼ã‚¿ç¢ºå®š $%02X", printer.data);
 #endif	// PRINTER_LOG
 
 			sync->Lock();
-			// ƒf[ƒ^‘}“ü
+			// ãƒ‡ãƒ¼ã‚¿æŒ¿å…¥
 			printer.buf[printer.write] = printer.data;
 			printer.write = (printer.write + 1) & (BufMax - 1);
 			printer.num++;
 
-			// ƒEƒFƒCƒg§Œä‚ª“ü‚é‚½‚ßAƒoƒbƒtƒ@‚Íˆì‚ê‚È‚¢‚Í‚¸
+			// ã‚¦ã‚§ã‚¤ãƒˆåˆ¶å¾¡ãŒå…¥ã‚‹ãŸã‚ã€ãƒãƒƒãƒ•ã‚¡ã¯æº¢ã‚Œãªã„ã¯ãš
 			if (printer.num > BufMax) {
 				ASSERT(FALSE);
-				LOG0(Log::Warning, "o—Íƒoƒbƒtƒ@ƒI[ƒo[ƒtƒ[");
+				LOG0(Log::Warning, "å‡ºåŠ›ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼");
 				printer.num = BufMax;
 			}
 			sync->Unlock();
 
-			// READY‚ğ—‚Æ‚·
+			// READYã‚’è½ã¨ã™
 			printer.ready = FALSE;
 
-			// Š„‚è‚İ–³‚µ
+			// å‰²ã‚Šè¾¼ã¿ç„¡ã—
 			iosc->IntPRT(FALSE);
 			break;
 	}
@@ -301,7 +301,7 @@ void FASTCALL Printer::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::WriteWord(DWORD addr, DWORD data)
@@ -315,59 +315,59 @@ void FASTCALL Printer::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL Printer::ReadOnly(DWORD /*addr*/) const
 {
 	ASSERT(this);
 
-	// í‚É0xff(Write Only‚Ì‚½‚ß)
+	// å¸¸ã«0xff(Write Onlyã®ãŸã‚)
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	H-Sync’Ê’m
+//	H-Syncé€šçŸ¥
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::HSync()
 {
 	ASSERT(this);
 
-	// ƒŒƒfƒB‚ªFALSE(ƒf[ƒ^“]‘—’†)‚Å‚È‚¯‚ê‚ÎŠÖŒW‚È‚µ
+	// ãƒ¬ãƒ‡ã‚£ãŒFALSE(ãƒ‡ãƒ¼ã‚¿è»¢é€ä¸­)ã§ãªã‘ã‚Œã°é–¢ä¿‚ãªã—
 	if (printer.ready) {
 		return;
 	}
 
-	// Ú‘±‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î
+	// æ¥ç¶šã•ã‚Œã¦ã„ãªã‘ã‚Œã°
 	if (!printer.connect) {
-		// printer.ready‚ÍFALSE‚Ì‚Ü‚Ü
+		// printer.readyã¯FALSEã®ã¾ã¾
 		return;
 	}
 
-	// ƒoƒbƒtƒ@‚ªˆê”t‚È‚çAŸ‚Ü‚Åˆø‚«‰„‚Î‚·
+	// ãƒãƒƒãƒ•ã‚¡ãŒä¸€æ¯ãªã‚‰ã€æ¬¡ã¾ã§å¼•ãå»¶ã°ã™
 	if (printer.num == BufMax) {
 #if defined(PRINTER_LOG)
-	LOG0(Log::Normal, "ƒoƒbƒtƒ@ƒtƒ‹‚Ì‚½‚ßƒEƒFƒCƒg");
+	LOG0(Log::Normal, "ãƒãƒƒãƒ•ã‚¡ãƒ•ãƒ«ã®ãŸã‚ã‚¦ã‚§ã‚¤ãƒˆ");
 #endif	// PRINTER_LOG
 		return;
 	}
 
 #if defined(PRINTER_LOG)
-	LOG0(Log::Normal, "ƒf[ƒ^‘—MŠ®—¹AREADY");
+	LOG0(Log::Normal, "ãƒ‡ãƒ¼ã‚¿é€ä¿¡å®Œäº†ã€READY");
 #endif	// PRINTER_LOG
 
-	// ƒŒƒfƒBó‘Ô
+	// ãƒ¬ãƒ‡ã‚£çŠ¶æ…‹
 	printer.ready = TRUE;
 
-	// Š„‚è‚İİ’è
+	// å‰²ã‚Šè¾¼ã¿è¨­å®š
 	iosc->IntPRT(TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::GetPrinter(printer_t *buffer) const
@@ -375,13 +375,13 @@ void FASTCALL Printer::GetPrinter(printer_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = printer;
 }
 
 //---------------------------------------------------------------------------
 //
-//	Ú‘±
+//	æ¥ç¶š
 //
 //---------------------------------------------------------------------------
 void FASTCALL Printer::Connect(BOOL flag)
@@ -391,30 +391,30 @@ void FASTCALL Printer::Connect(BOOL flag)
 	ASSERT(printer.read < BufMax);
 	ASSERT(printer.write < BufMax);
 
-	// ˆê’v‚µ‚Ä‚¢‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ä¸€è‡´ã—ã¦ã„ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (printer.connect == flag) {
 		return;
 	}
 
-	// İ’è
+	// è¨­å®š
 	printer.connect = flag;
 #if defined(PRINTER_LOG)
 	if (printer.connect) {
-		LOG0(Log::Normal, "ƒvƒŠƒ“ƒ^Ú‘±");
+		LOG0(Log::Normal, "ãƒ—ãƒªãƒ³ã‚¿æ¥ç¶š");
 	}
 	else {
-		LOG0(Log::Normal, "ƒvƒŠƒ“ƒ^Ø’f");
+		LOG0(Log::Normal, "ãƒ—ãƒªãƒ³ã‚¿åˆ‡æ–­");
 	}
 #endif	// PRINTER_LOG
 
-	// FALSE‚É‚·‚é‚È‚çAƒŒƒfƒB‰º‚ë‚·
+	// FALSEã«ã™ã‚‹ãªã‚‰ã€ãƒ¬ãƒ‡ã‚£ä¸‹ã‚ã™
 	if (!printer.connect) {
 		printer.ready = FALSE;
 		iosc->IntPRT(FALSE);
 		return;
 	}
 
-	// TRUE‚É‚·‚é‚È‚çAŸ‚ÌHSYNC‚ÅƒŒƒfƒBã‚°‚é
+	// TRUEã«ã™ã‚‹ãªã‚‰ã€æ¬¡ã®HSYNCã§ãƒ¬ãƒ‡ã‚£ä¸Šã’ã‚‹
 	sync->Lock();
 	printer.read = 0;
 	printer.write = 0;
@@ -424,7 +424,7 @@ void FASTCALL Printer::Connect(BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	æ“ªƒf[ƒ^æ“¾
+//	å…ˆé ­ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Printer::GetData(BYTE *ptr)
@@ -435,23 +435,23 @@ BOOL FASTCALL Printer::GetData(BYTE *ptr)
 	ASSERT(printer.read < BufMax);
 	ASSERT(printer.write < BufMax);
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ƒf[ƒ^‚ª‚È‚¯‚ê‚ÎFALSE
+	// ãƒ‡ãƒ¼ã‚¿ãŒãªã‘ã‚Œã°FALSE
 	if (printer.num == 0) {
 		sync->Unlock();
 		return FALSE;
 	}
 
-	// ƒf[ƒ^æ“¾
+	// ãƒ‡ãƒ¼ã‚¿å–å¾—
 	*ptr = printer.buf[printer.read];
 
-	// Ÿ‚Ö
+	// æ¬¡ã¸
 	printer.read = (printer.read + 1) & (BufMax - 1);
 	printer.num--;
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 	return TRUE;
 }

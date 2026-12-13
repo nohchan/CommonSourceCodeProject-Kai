@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2003 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒ}ƒEƒX ]
+//	Copyright (C) 2001-2003 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒã‚¦ã‚¹ ]
 //
 //---------------------------------------------------------------------------
 
@@ -15,61 +15,61 @@
 
 //===========================================================================
 //
-//	ƒ}ƒEƒX
+//	ãƒã‚¦ã‚¹
 //
 //===========================================================================
 class Mouse : public Device
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL msctrl;					// MSCTRLM†
-		BOOL reset;						// ƒŠƒZƒbƒgƒtƒ‰ƒO
-		BOOL left;						// ¶ƒ{ƒ^ƒ“
-		BOOL right;						// ‰Eƒ{ƒ^ƒ“
-		int x;							// xÀ•W
-		int y;							// yÀ•W
-		int px;							// ‘O‰ñ‚ÌxÀ•W
-		int py;							// ‘O‰ñ‚ÌyÀ•W
-		int mul;						// ƒ}ƒEƒX”{—¦(256‚Å•W€)
-		BOOL rev;						// ¶‰E”½“]ƒtƒ‰ƒO
-		int port;						// Ú‘±æƒ|[ƒg
+		BOOL msctrl;					// MSCTRLä¿¡å·
+		BOOL reset;						// ãƒªã‚»ãƒƒãƒˆãƒ•ãƒ©ã‚°
+		BOOL left;						// å·¦ãƒœã‚¿ãƒ³
+		BOOL right;						// å³ãƒœã‚¿ãƒ³
+		int x;							// xåº§æ¨™
+		int y;							// yåº§æ¨™
+		int px;							// å‰å›ã®xåº§æ¨™
+		int py;							// å‰å›ã®yåº§æ¨™
+		int mul;						// ãƒã‚¦ã‚¹å€ç‡(256ã§æ¨™æº–)
+		BOOL rev;						// å·¦å³åè»¢ãƒ•ãƒ©ã‚°
+		int port;						// æ¥ç¶šå…ˆãƒãƒ¼ãƒˆ
 	} mouse_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Mouse(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetMouse(mouse_t *buffer);
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL MSCtrl(BOOL flag, int port = 1);
-										// MSCTRL§Œä
+										// MSCTRLåˆ¶å¾¡
 	void FASTCALL SetMouse(int x, int y, BOOL left, BOOL right);
-										// ƒ}ƒEƒXƒf[ƒ^w’è
+										// ãƒã‚¦ã‚¹ãƒ‡ãƒ¼ã‚¿æŒ‡å®š
 	void FASTCALL ResetMouse();
-										// ƒ}ƒEƒXƒf[ƒ^ƒŠƒZƒbƒg
+										// ãƒã‚¦ã‚¹ãƒ‡ãƒ¼ã‚¿ãƒªã‚»ãƒƒãƒˆ
 
 private:
 	mouse_t mouse;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	SCC *scc;
 										// SCC
 };

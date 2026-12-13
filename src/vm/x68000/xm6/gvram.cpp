@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒOƒ‰ƒtƒBƒbƒNVRAM ]
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM ]
 //
 //---------------------------------------------------------------------------
 
@@ -19,14 +19,14 @@
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©
 //
 //===========================================================================
 //#define GVRAM_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAMHandler::GVRAMHandler(Render *rend, BYTE *mem, CPU *p)
@@ -42,13 +42,13 @@ GVRAMHandler::GVRAMHandler(Render *rend, BYTE *mem, CPU *p)
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(1024~1024)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(1024Ã—1024)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAM1024::GVRAM1024(Render *rend, BYTE *mem, CPU *cpu) : GVRAMHandler(rend, mem, cpu)
@@ -57,7 +57,7 @@ GVRAM1024::GVRAM1024(Render *rend, BYTE *mem, CPU *cpu) : GVRAMHandler(rend, mem
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM1024::ReadByte(DWORD addr)
@@ -67,25 +67,25 @@ DWORD FASTCALL GVRAM1024::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// ‹ô”ƒoƒCƒg‚Í“Ç‚İo‚µ‚Ä‚à0
+	// å¶æ•°ãƒã‚¤ãƒˆã¯èª­ã¿å‡ºã—ã¦ã‚‚0
 	if ((addr & 1) == 0) {
 		return 0x00;
 	}
 
-	// ‹¤’Ê€
+	// å…±é€šé …
 	offset = addr & 0x3ff;
 
-	// ã‰º¶‰E‚Å•ª‚¯‚é
+	// ä¸Šä¸‹å·¦å³ã§åˆ†ã‘ã‚‹
 	if (addr & 0x100000) {
 		if (addr & 0x400) {
-			// ƒy[ƒW3‹óŠÔ
+			// ãƒšãƒ¼ã‚¸3ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr] >> 4);
 		}
 		else {
-			// ƒy[ƒW2‹óŠÔ
+			// ãƒšãƒ¼ã‚¸2ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -94,14 +94,14 @@ DWORD FASTCALL GVRAM1024::ReadByte(DWORD addr)
 	}
 	else {
 		if (addr & 0x400) {
-			// ƒy[ƒW1‹óŠÔ
+			// ãƒšãƒ¼ã‚¸1ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr ^ 1] >> 4);
 		}
 		else {
-			// ƒy[ƒW0‹óŠÔ
+			// ãƒšãƒ¼ã‚¸0ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -112,7 +112,7 @@ DWORD FASTCALL GVRAM1024::ReadByte(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM1024::ReadWord(DWORD addr)
@@ -123,20 +123,20 @@ DWORD FASTCALL GVRAM1024::ReadWord(DWORD addr)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT((addr & 1) == 0);
 
-	// ‹¤’Ê€
+	// å…±é€šé …
 	offset = addr & 0x3ff;
 
-	// ã‰º¶‰E‚Å•ª‚¯‚é
+	// ä¸Šä¸‹å·¦å³ã§åˆ†ã‘ã‚‹
 	if (addr & 0x100000) {
 		if (addr & 0x400) {
-			// ƒy[ƒW3‹óŠÔ
+			// ãƒšãƒ¼ã‚¸3ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr ^ 1] >> 4);
 		}
 		else {
-			// ƒy[ƒW2‹óŠÔ
+			// ãƒšãƒ¼ã‚¸2ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -145,14 +145,14 @@ DWORD FASTCALL GVRAM1024::ReadWord(DWORD addr)
 	}
 	else {
 		if (addr & 0x400) {
-			// ƒy[ƒW1‹óŠÔ
+			// ãƒšãƒ¼ã‚¸1ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr] >> 4);
 		}
 		else {
-			// ƒy[ƒW0‹óŠÔ
+			// ãƒšãƒ¼ã‚¸0ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -163,7 +163,7 @@ DWORD FASTCALL GVRAM1024::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM1024::WriteByte(DWORD addr, DWORD data)
@@ -175,43 +175,43 @@ void FASTCALL GVRAM1024::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT(data < 0x100);
 
-	// ‹ô”ƒoƒCƒg‚Í‘‚«‚ß‚È‚¢
+	// å¶æ•°ãƒã‚¤ãƒˆã¯æ›¸ãè¾¼ã‚ãªã„
 	if ((addr & 1) == 0) {
 		return;
 	}
 
-	// ‹¤’Ê€
+	// å…±é€šé …
 	offset = addr & 0x3ff;
 
-	// ã‰º¶‰E‚Å•ª‚¯‚é
+	// ä¸Šä¸‹å·¦å³ã§åˆ†ã‘ã‚‹
 	if (addr & 0x100000) {
 		if (addr & 0x400) {
-			// ƒy[ƒW3‹óŠÔ
+			// ãƒšãƒ¼ã‚¸3ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ãˆÊƒjƒuƒ‹‚Ö
+			// ä¸Šä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr] & 0x0f);
 			mem |= (data << 4);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr] != mem) {
 				gvram[addr] = (BYTE)mem;
 				render->GrpMem(addr, 3);
 			}
 		}
 		else {
-			// ƒy[ƒW2‹óŠÔ
+			// ãƒšãƒ¼ã‚¸2ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ‰ºˆÊƒjƒuƒ‹‚Ö
+			// ä¸‹ä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr] != mem) {
 				gvram[addr] = (BYTE)mem;
 				render->GrpMem(addr, 2);
@@ -220,32 +220,32 @@ void FASTCALL GVRAM1024::WriteByte(DWORD addr, DWORD data)
 	}
 	else {
 		if (addr & 0x400) {
-			// ƒy[ƒW1‹óŠÔ
+			// ãƒšãƒ¼ã‚¸1ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ãˆÊƒjƒuƒ‹‚Ö
+			// ä¸Šä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr ^ 1] & 0x0f);
 			mem |= (data << 4);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 1);
 			}
 		}
 		else {
-			// ƒy[ƒW0‹óŠÔ
+			// ãƒšãƒ¼ã‚¸0ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ‰ºˆÊƒjƒuƒ‹ƒw
+			// ä¸‹ä½ãƒ‹ãƒ–ãƒ«ãƒ˜
 			mem = (gvram[addr ^ 1] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 0);
@@ -256,7 +256,7 @@ void FASTCALL GVRAM1024::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM1024::WriteWord(DWORD addr, DWORD data)
@@ -268,39 +268,39 @@ void FASTCALL GVRAM1024::WriteWord(DWORD addr, DWORD data)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT(data < 0x10000);
 
-	// ‹¤’Ê€
+	// å…±é€šé …
 	offset = addr & 0x3ff;
 
-	// ã‰º¶‰E‚Å•ª‚¯‚é
+	// ä¸Šä¸‹å·¦å³ã§åˆ†ã‘ã‚‹
 	if (addr & 0x100000) {
 		if (addr & 0x400) {
-			// ƒy[ƒW3‹óŠÔ
+			// ãƒšãƒ¼ã‚¸3ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ãˆÊƒjƒuƒ‹‚Ö
+			// ä¸Šä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr ^ 1] & 0x0f);
 			data &= 0x0f;
 			mem |= (data << 4);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 3);
 			}
 		}
 		else {
-			// ƒy[ƒW2‹óŠÔ
+			// ãƒšãƒ¼ã‚¸2ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ‰ºˆÊƒjƒuƒ‹‚Ö
+			// ä¸‹ä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr ^ 1] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 2);
@@ -309,33 +309,33 @@ void FASTCALL GVRAM1024::WriteWord(DWORD addr, DWORD data)
 	}
 	else {
 		if (addr & 0x400) {
-			// ƒy[ƒW1‹óŠÔ
+			// ãƒšãƒ¼ã‚¸1ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ãˆÊƒjƒuƒ‹‚Ö
+			// ä¸Šä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr] & 0x0f);
 			data &= 0x0f;
 			mem |= (data << 4);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr] != mem) {
 				gvram[addr] = (BYTE)mem;
 				render->GrpMem(addr, 1);
 			}
 		}
 		else {
-			// ƒy[ƒW0‹óŠÔ
+			// ãƒšãƒ¼ã‚¸0ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 
-			// ‰ºˆÊƒjƒuƒ‹‚Ö
+			// ä¸‹ä½ãƒ‹ãƒ–ãƒ«ã¸
 			mem = (gvram[addr] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr] != mem) {
 				gvram[addr] = (BYTE)mem;
 				render->GrpMem(addr, 0);
@@ -346,7 +346,7 @@ void FASTCALL GVRAM1024::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM1024::ReadOnly(DWORD addr) const
@@ -356,25 +356,25 @@ DWORD FASTCALL GVRAM1024::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// ‹ô”ƒoƒCƒg‚Í“Ç‚İo‚µ‚Ä‚à0
+	// å¶æ•°ãƒã‚¤ãƒˆã¯èª­ã¿å‡ºã—ã¦ã‚‚0
 	if ((addr & 1) == 0) {
 		return 0x00;
 	}
 
-	// ‹¤’Ê€
+	// å…±é€šé …
 	offset = addr & 0x3ff;
 
-	// ã‰º¶‰E‚Å•ª‚¯‚é
+	// ä¸Šä¸‹å·¦å³ã§åˆ†ã‘ã‚‹
 	if (addr & 0x100000) {
 		if (addr & 0x400) {
-			// ƒy[ƒW3‹óŠÔ
+			// ãƒšãƒ¼ã‚¸3ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr] >> 4);
 		}
 		else {
-			// ƒy[ƒW2‹óŠÔ
+			// ãƒšãƒ¼ã‚¸2ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -383,14 +383,14 @@ DWORD FASTCALL GVRAM1024::ReadOnly(DWORD addr) const
 	}
 	else {
 		if (addr & 0x400) {
-			// ƒy[ƒW1‹óŠÔ
+			// ãƒšãƒ¼ã‚¸1ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
 			return (gvram[addr ^ 1] >> 4);
 		}
 		else {
-			// ƒy[ƒW0‹óŠÔ
+			// ãƒšãƒ¼ã‚¸0ç©ºé–“
 			addr >>= 1;
 			addr &= 0x7fc00;
 			addr |= offset;
@@ -401,13 +401,13 @@ DWORD FASTCALL GVRAM1024::ReadOnly(DWORD addr) const
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(16F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(16è‰²)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAM16::GVRAM16(Render *rend, BYTE *mem, CPU *cpu) : GVRAMHandler(rend, mem, cpu)
@@ -416,7 +416,7 @@ GVRAM16::GVRAM16(Render *rend, BYTE *mem, CPU *cpu) : GVRAMHandler(rend, mem, cp
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM16::ReadByte(DWORD addr)
@@ -424,37 +424,37 @@ DWORD FASTCALL GVRAM16::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İ
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿
 	if (addr & 1) {
 		if (addr < 0x80000) {
-			// ƒy[ƒW0:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸0:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb0-b3
 			return (gvram[addr ^ 1] & 0x0f);
 		}
 
 		if (addr < 0x100000) {
-			// ƒy[ƒW1:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb4-b7
+			// ãƒšãƒ¼ã‚¸1:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb4-b7
 			addr &= 0x7ffff;
 			return (gvram[addr ^ 1] >> 4);
 		}
 
 		if (addr < 0x180000) {
-			// ƒy[ƒW2:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸2:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb0-b3
 			addr &= 0x7ffff;
 			return (gvram[addr] & 0x0f);
 		}
 
-		// ƒy[ƒW3:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb4-b7
+		// ãƒšãƒ¼ã‚¸3:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb4-b7
 		addr &= 0x7ffff;
 		return (gvram[addr] >> 4);
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚Íí‚É0
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯å¸¸ã«0
 	return 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM16::ReadWord(DWORD addr)
@@ -464,30 +464,30 @@ DWORD FASTCALL GVRAM16::ReadWord(DWORD addr)
 	ASSERT((addr & 1) == 0);
 
 	if (addr < 0x80000) {
-		// ƒy[ƒW0:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb0-b3
+		// ãƒšãƒ¼ã‚¸0:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb0-b3
 		return (gvram[addr] & 0x0f);
 	}
 
 	if (addr < 0x100000) {
-		// ƒy[ƒW1:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb4-b7
+		// ãƒšãƒ¼ã‚¸1:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb4-b7
 		addr &= 0x7ffff;
 		return (gvram[addr] >> 4);
 	}
 
 	if (addr < 0x180000) {
-		// ƒy[ƒW2:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb0-b3
+		// ãƒšãƒ¼ã‚¸2:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb0-b3
 		addr &= 0x7ffff;
 		return (gvram[addr ^ 1] & 0x0f);
 	}
 
-	// ƒy[ƒW3:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb4-b7
+	// ãƒšãƒ¼ã‚¸3:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb4-b7
 	addr &= 0x7ffff;
 	return (gvram[addr ^ 1] >> 4);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
@@ -498,14 +498,14 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT(data < 0x100);
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İ
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿
 	if (addr & 1) {
 		if (addr < 0x80000) {
-			// ƒy[ƒW0:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸0:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb0-b3
 			mem = (gvram[addr ^ 1] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 0);
@@ -514,12 +514,12 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 		}
 
 		if (addr < 0x100000) {
-			// ƒy[ƒW1:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb4-b7
+			// ãƒšãƒ¼ã‚¸1:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb4-b7
 			addr &= 0x7ffff;
 			mem = (gvram[addr ^ 1] & 0x0f);
 			mem |= (data << 4);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr ^ 1] != mem) {
 				gvram[addr ^ 1] = (BYTE)mem;
 				render->GrpMem(addr ^ 1, 1);
@@ -528,12 +528,12 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 		}
 
 		if (addr < 0x180000) {
-			// ƒy[ƒW2:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸2:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb0-b3
 			addr &= 0x7ffff;
 			mem = (gvram[addr] & 0xf0);
 			mem |= (data & 0x0f);
 
-			// ‘‚«‚İ
+			// æ›¸ãè¾¼ã¿
 			if (gvram[addr] != mem) {
 				gvram[addr] = (BYTE)mem;
 				render->GrpMem(addr, 2);
@@ -541,12 +541,12 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 			return;
 		}
 
-		// ƒy[ƒW3:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb4-b7
+		// ãƒšãƒ¼ã‚¸3:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb4-b7
 		addr &= 0x7ffff;
 		mem = (gvram[addr] & 0x0f);
 		mem |= (data << 4);
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (gvram[addr] != mem) {
 			gvram[addr] = (BYTE)mem;
 			render->GrpMem(addr, 3);
@@ -554,12 +554,12 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚Í‘‚«‚ß‚È‚¢
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯æ›¸ãè¾¼ã‚ãªã„
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
@@ -572,11 +572,11 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 	ASSERT(data < 0x10000);
 
 	if (addr < 0x80000) {
-		// ƒy[ƒW0:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb0-b3
+		// ãƒšãƒ¼ã‚¸0:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb0-b3
 		mem = (gvram[addr] & 0xf0);
 		mem |= (data & 0x0f);
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (gvram[addr] != mem) {
 			gvram[addr] = (BYTE)mem;
 			render->GrpMem(addr, 0);
@@ -584,13 +584,13 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 	if (addr < 0x100000) {
-		// ƒy[ƒW1:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb4-b7
+		// ãƒšãƒ¼ã‚¸1:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb4-b7
 		addr &= 0x7ffff;
 		mem = (gvram[addr] & 0x0f);
 		data &= 0x0f;
 		mem |= (data << 4);
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (gvram[addr] != mem) {
 			gvram[addr] = (BYTE)mem;
 			render->GrpMem(addr, 1);
@@ -598,12 +598,12 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 	if (addr < 0x180000) {
-		// ƒy[ƒW2:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb0-b3
+		// ãƒšãƒ¼ã‚¸2:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb0-b3
 		addr &= 0x7ffff;
 		mem = (gvram[addr ^ 1] & 0xf0);
 		mem |= (data & 0x0f);
 
-		// ‘‚«‚İ
+		// æ›¸ãè¾¼ã¿
 		if (gvram[addr ^ 1] != mem) {
 			gvram[addr ^ 1] = (BYTE)mem;
 			render->GrpMem(addr ^ 1, 2);
@@ -611,13 +611,13 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒy[ƒW3:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb4-b7
+	// ãƒšãƒ¼ã‚¸3:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb4-b7
 	addr &= 0x7ffff;
 	mem = (gvram[addr ^ 1] & 0x0f);
 	data &= 0x0f;
 	mem |= (data << 4);
 
-	// ‘‚«‚İ
+	// æ›¸ãè¾¼ã¿
 	if (gvram[addr ^ 1] != mem) {
 		gvram[addr ^ 1] = (BYTE)mem;
 		render->GrpMem(addr ^ 1, 3);
@@ -626,7 +626,7 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM16::ReadOnly(DWORD addr) const
@@ -634,43 +634,43 @@ DWORD FASTCALL GVRAM16::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İ
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿
 	if (addr & 1) {
 		if (addr < 0x80000) {
-			// ƒy[ƒW0:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸0:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb0-b3
 			return (gvram[addr ^ 1] & 0x0f);
 		}
 
 		if (addr < 0x100000) {
-			// ƒy[ƒW1:ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒgb4-b7
+			// ãƒšãƒ¼ã‚¸1:ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆb4-b7
 			addr &= 0x7ffff;
 			return (gvram[addr ^ 1] >> 4);
 		}
 
 		if (addr < 0x180000) {
-			// ƒy[ƒW2:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb0-b3
+			// ãƒšãƒ¼ã‚¸2:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb0-b3
 			addr &= 0x7ffff;
 			return (gvram[addr] & 0x0f);
 		}
 
-		// ƒy[ƒW3:ƒ[ƒh‚ÌãˆÊƒoƒCƒgb4-b7
+		// ãƒšãƒ¼ã‚¸3:ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆb4-b7
 		addr &= 0x7ffff;
 		return (gvram[addr] >> 4);
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚Íí‚É0
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯å¸¸ã«0
 	return 0;
 }
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(256F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(256è‰²)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAM256::GVRAM256(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, p)
@@ -679,7 +679,7 @@ GVRAM256::GVRAM256(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, p)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM256::ReadByte(DWORD addr)
@@ -687,33 +687,33 @@ DWORD FASTCALL GVRAM256::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// ƒy[ƒW0
+	// ãƒšãƒ¼ã‚¸0
 	if (addr < 0x80000) {
 		if (addr & 1) {
-			// ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆ
 			return gvram[addr ^ 1];
 		}
 		return 0;
 	}
 
-	// ƒy[ƒW1
+	// ãƒšãƒ¼ã‚¸1
 	if (addr < 0x100000) {
 		addr &= 0x7ffff;
 		if (addr & 1) {
-			// ƒ[ƒh‚ÌãˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆ
 			return gvram[addr];
 		}
 		return 0;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, TRUE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM256::ReadWord(DWORD addr)
@@ -722,27 +722,27 @@ DWORD FASTCALL GVRAM256::ReadWord(DWORD addr)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT((addr & 1) == 0);
 
-	// ƒy[ƒW0
+	// ãƒšãƒ¼ã‚¸0
 	if (addr < 0x80000) {
-		// ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒg
+		// ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆ
 		return gvram[addr];
 	}
 
-	// ƒy[ƒW1
+	// ãƒšãƒ¼ã‚¸1
 	if (addr < 0x100000) {
 		addr &= 0x7ffff;
-		// ƒ[ƒh‚ÌãˆÊƒoƒCƒg
+		// ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆ
 		return gvram[addr ^ 1];
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, TRUE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM256::WriteByte(DWORD addr, DWORD data)
@@ -751,10 +751,10 @@ void FASTCALL GVRAM256::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT(data < 0x100);
 
-	// ƒy[ƒW0
+	// ãƒšãƒ¼ã‚¸0
 	if (addr < 0x80000) {
 		if (addr & 1) {
-			// ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆ
 			if (gvram[addr ^ 1] != data) {
 				gvram[addr ^ 1] = (BYTE)data;
 				render->GrpMem(addr ^ 1, 0);
@@ -763,11 +763,11 @@ void FASTCALL GVRAM256::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒy[ƒW1(ƒuƒƒbƒN2)
+	// ãƒšãƒ¼ã‚¸1(ãƒ–ãƒ­ãƒƒã‚¯2)
 	if (addr < 0x100000) {
 		addr &= 0x7ffff;
 		if (addr & 1) {
-			// ƒ[ƒh‚ÌãˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆ
 			if (gvram[addr] != data) {
 				gvram[addr] = (BYTE)data;
 				render->GrpMem(addr, 2);
@@ -776,13 +776,13 @@ void FASTCALL GVRAM256::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM256::WriteWord(DWORD addr, DWORD data)
@@ -792,9 +792,9 @@ void FASTCALL GVRAM256::WriteWord(DWORD addr, DWORD data)
 	ASSERT((addr & 1) == 0);
 	ASSERT(data < 0x10000);
 
-	// ƒy[ƒW0
+	// ãƒšãƒ¼ã‚¸0
 	if (addr < 0x80000) {
-		// ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒg
+		// ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆ
 		if (gvram[addr] != data) {
 			gvram[addr] = (BYTE)data;
 			render->GrpMem(addr, 0);
@@ -802,10 +802,10 @@ void FASTCALL GVRAM256::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒy[ƒW1(ƒuƒƒbƒN2)
+	// ãƒšãƒ¼ã‚¸1(ãƒ–ãƒ­ãƒƒã‚¯2)
 	if (addr < 0x100000) {
 		addr &= 0x7ffff;
-		// ƒ[ƒh‚ÌãˆÊƒoƒCƒg
+		// ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆ
 		if (gvram[addr ^ 1] != data) {
 			gvram[addr ^ 1] = (BYTE)data;
 			render->GrpMem(addr ^ 1, 2);
@@ -813,13 +813,13 @@ void FASTCALL GVRAM256::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM256::ReadOnly(DWORD addr) const
@@ -827,38 +827,38 @@ DWORD FASTCALL GVRAM256::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// ƒy[ƒW0
+	// ãƒšãƒ¼ã‚¸0
 	if (addr < 0x80000) {
 		if (addr & 1) {
-			// ƒ[ƒh‚Ì‰ºˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸‹ä½ãƒã‚¤ãƒˆ
 			return gvram[addr ^ 1];
 		}
 		return 0;
 	}
 
-	// ƒy[ƒW1
+	// ãƒšãƒ¼ã‚¸1
 	if (addr < 0x100000) {
 		addr &= 0x7ffff;
 		if (addr & 1) {
-			// ƒ[ƒh‚ÌãˆÊƒoƒCƒg
+			// ãƒ¯ãƒ¼ãƒ‰ã®ä¸Šä½ãƒã‚¤ãƒˆ
 			return gvram[addr];
 		}
 		return 0;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	return 0xff;
 }
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(–³Œø)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(ç„¡åŠ¹)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAMNDef::GVRAMNDef(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, p)
@@ -867,7 +867,7 @@ GVRAMNDef::GVRAMNDef(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, 
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAMNDef::ReadByte(DWORD addr)
@@ -875,12 +875,12 @@ DWORD FASTCALL GVRAMNDef::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// –³Œøƒy[ƒW
+	// ç„¡åŠ¹ãƒšãƒ¼ã‚¸
 	if (addr & 0x80000) {
 		return 0;
 	}
 
-	// ‰ºˆÊƒy[ƒW
+	// ä¸‹ä½ãƒšãƒ¼ã‚¸
 	addr &= 0x7ffff;
 	if (addr & 1) {
 		return gvram[addr ^ 1];
@@ -890,7 +890,7 @@ DWORD FASTCALL GVRAMNDef::ReadByte(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAMNDef::ReadWord(DWORD addr)
@@ -899,19 +899,19 @@ DWORD FASTCALL GVRAMNDef::ReadWord(DWORD addr)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT((addr & 1) == 0);
 
-	// –³Œøƒy[ƒW
+	// ç„¡åŠ¹ãƒšãƒ¼ã‚¸
 	if (addr & 0x80000) {
 		return 0;
 	}
 
-	// ‰ºˆÊƒy[ƒW
+	// ä¸‹ä½ãƒšãƒ¼ã‚¸
 	addr &= 0x7ffff;
 	return gvram[addr ^ 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAMNDef::WriteByte(DWORD addr, DWORD data)
@@ -920,12 +920,12 @@ void FASTCALL GVRAMNDef::WriteByte(DWORD addr, DWORD data)
 	ASSERT(addr <= 0x1fffff);
 	ASSERT(data < 0x100);
 
-	// –³Œøƒy[ƒW
+	// ç„¡åŠ¹ãƒšãƒ¼ã‚¸
 	if (addr & 0x80000) {
 		return;
 	}
 
-	// ‰ºˆÊƒy[ƒW
+	// ä¸‹ä½ãƒšãƒ¼ã‚¸
 	addr &= 0x7ffff;
 	if (addr & 1) {
 		if (gvram[addr ^ 1] != data) {
@@ -937,7 +937,7 @@ void FASTCALL GVRAMNDef::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAMNDef::WriteWord(DWORD addr, DWORD data)
@@ -947,12 +947,12 @@ void FASTCALL GVRAMNDef::WriteWord(DWORD addr, DWORD data)
 	ASSERT((addr & 1) == 0);
 	ASSERT(data < 0x10000);
 
-	// –³Œøƒy[ƒW
+	// ç„¡åŠ¹ãƒšãƒ¼ã‚¸
 	if (addr & 0x80000) {
 		return;
 	}
 
-	// ‰ºˆÊƒy[ƒW
+	// ä¸‹ä½ãƒšãƒ¼ã‚¸
 	addr &= 0x7ffff;
 	if (gvram[addr ^ 1] != data) {
 		gvram[addr ^ 1] = (BYTE)data;
@@ -962,7 +962,7 @@ void FASTCALL GVRAMNDef::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAMNDef::ReadOnly(DWORD addr) const
@@ -970,12 +970,12 @@ DWORD FASTCALL GVRAMNDef::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT(addr <= 0x1fffff);
 
-	// –³Œøƒy[ƒW
+	// ç„¡åŠ¹ãƒšãƒ¼ã‚¸
 	if (addr & 0x80000) {
 		return 0;
 	}
 
-	// ‰ºˆÊƒy[ƒW
+	// ä¸‹ä½ãƒšãƒ¼ã‚¸
 	addr &= 0x7ffff;
 	if (addr & 1) {
 		return gvram[addr ^ 1];
@@ -985,13 +985,13 @@ DWORD FASTCALL GVRAMNDef::ReadOnly(DWORD addr) const
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAMƒnƒ“ƒhƒ‰(65536F)
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMãƒãƒ³ãƒ‰ãƒ©(65536è‰²)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAM64K::GVRAM64K(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, p)
@@ -1000,7 +1000,7 @@ GVRAM64K::GVRAM64K(Render *rend, BYTE *mem, CPU *p) : GVRAMHandler(rend, mem, p)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM64K::ReadByte(DWORD addr)
@@ -1012,14 +1012,14 @@ DWORD FASTCALL GVRAM64K::ReadByte(DWORD addr)
 		return gvram[addr ^ 1];
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, TRUE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM64K::ReadWord(DWORD addr)
@@ -1032,14 +1032,14 @@ DWORD FASTCALL GVRAM64K::ReadWord(DWORD addr)
 		return *(WORD*)(&gvram[addr]);
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, TRUE);
 	return 0xffff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM64K::WriteByte(DWORD addr, DWORD data)
@@ -1056,13 +1056,13 @@ void FASTCALL GVRAM64K::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM64K::WriteWord(DWORD addr, DWORD data)
@@ -1080,13 +1080,13 @@ void FASTCALL GVRAM64K::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr + 0xc00000, FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM64K::ReadOnly(DWORD addr) const
@@ -1098,36 +1098,36 @@ DWORD FASTCALL GVRAM64K::ReadOnly(DWORD addr) const
 		return gvram[addr ^ 1];
 	}
 
-	// ƒoƒXƒGƒ‰[
+	// ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	return 0xff;
 }
 
 //===========================================================================
 //
-//	ƒOƒ‰ƒtƒBƒbƒNVRAM
+//	ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 GVRAM::GVRAM(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('G', 'V', 'R', 'M');
 	dev.desc = "Graphic VRAM";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xc00000;
 	memdev.last = 0xdfffff;
 
-	// ƒ[ƒNƒGƒŠƒA
+	// ãƒ¯ãƒ¼ã‚¯ã‚¨ãƒªã‚¢
 	gvram = NULL;
 	render = NULL;
 
-	// ƒnƒ“ƒhƒ‰
+	// ãƒãƒ³ãƒ‰ãƒ©
 	handler = NULL;
 	hand1024 = NULL;
 	hand16 = NULL;
@@ -1138,19 +1138,19 @@ GVRAM::GVRAM(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL GVRAM::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠŠm•ÛAƒNƒŠƒA
+	// ãƒ¡ãƒ¢ãƒªç¢ºä¿ã€ã‚¯ãƒªã‚¢
 	try {
 		gvram = new BYTE[ 0x80000 ];
 	}
@@ -1162,28 +1162,28 @@ BOOL FASTCALL GVRAM::Init()
 	}
 	memset(gvram, 0, 0x80000);
 
-	// ƒŒƒ“ƒ_ƒ‰æ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å–å¾—
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
 
-	// ƒnƒ“ƒhƒ‰ì¬
+	// ãƒãƒ³ãƒ‰ãƒ©ä½œæˆ
 	hand1024 = new GVRAM1024(render, gvram, cpu);
 	hand16 = new GVRAM16(render, gvram, cpu);
 	hand256 = new GVRAM256(render, gvram, cpu);
 	handNDef = new GVRAMNDef(render, gvram, cpu);
 	hand64K = new GVRAM64K(render, gvram, cpu);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	gvdata.mem = TRUE;
 	gvdata.siz = 0;
 	gvdata.col = 3;
 	gvcount = 0;
 
-	// ƒnƒ“ƒhƒ‰‰Šú‰»(64K)
+	// ãƒãƒ³ãƒ‰ãƒ©åˆæœŸåŒ–(64K)
 	gvdata.type = 4;
 	handler = hand64K;
 
-	// ‚‘¬ƒNƒŠƒAƒ}ƒXƒN
+	// é«˜é€Ÿã‚¯ãƒªã‚¢ãƒã‚¹ã‚¯
 	gvdata.mask[0] = 0xfff0;
 	gvdata.mask[1] = 0xff0f;
 	gvdata.mask[2] = 0xf0ff;
@@ -1194,14 +1194,14 @@ BOOL FASTCALL GVRAM::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::Cleanup()
 {
 	ASSERT(this);
 
-	// ƒnƒ“ƒhƒ‰‰ğ•ú
+	// ãƒãƒ³ãƒ‰ãƒ©è§£æ”¾
 	if (hand64K) {
 		delete hand64K;
 		hand64K = NULL;
@@ -1224,19 +1224,19 @@ void FASTCALL GVRAM::Cleanup()
 	}
 	handler = NULL;
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	if (gvram) {
 		delete[] gvram;
 		gvram = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::Reset()
@@ -1244,28 +1244,28 @@ void FASTCALL GVRAM::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ‚‘¬ƒNƒŠƒA‚È‚µ
+	// é«˜é€Ÿã‚¯ãƒªã‚¢ãªã—
 	gvdata.plane[0] = FALSE;
 	gvdata.plane[1] = FALSE;
 	gvdata.plane[2] = FALSE;
 	gvdata.plane[3] = FALSE;
 
-	// ƒnƒ“ƒhƒ‰‰Šú‰»(64K)
+	// ãƒãƒ³ãƒ‰ãƒ©åˆæœŸåŒ–(64K)
 	gvdata.mem = TRUE;
 	gvdata.siz = 0;
 	gvdata.col = 3;
 	gvdata.type = 4;
 	handler = hand64K;
 
-	// ƒAƒNƒZƒXƒJƒEƒ“ƒg0
+	// ã‚¢ã‚¯ã‚»ã‚¹ã‚«ã‚¦ãƒ³ãƒˆ0
 	gvcount = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL GVRAM::Save(Fileio *fio, int /*ver*/)
@@ -1276,25 +1276,25 @@ BOOL FASTCALL GVRAM::Save(Fileio *fio, int /*ver*/)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒƒ‚ƒŠ‚ğƒZ[ƒu
+	// ãƒ¡ãƒ¢ãƒªã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(gvram, 0x80000)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(gvram_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&gvdata, (int)sz)) {
 		return FALSE;
 	}
 
-	// gvcount(version2.04‚Å’Ç‰Á)
+	// gvcount(version2.04ã§è¿½åŠ )
 	if (!fio->Write(&gvcount, sizeof(gvcount))) {
 		return FALSE;
 	}
@@ -1304,7 +1304,7 @@ BOOL FASTCALL GVRAM::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
@@ -1317,14 +1317,14 @@ BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒƒ‚ƒŠ‚ğƒ[ƒh
+	// ãƒ¡ãƒ¢ãƒªã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(gvram, 0x80000)) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -1332,12 +1332,12 @@ BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&gvdata, (int)sz)) {
 		return FALSE;
 	}
 
-	// gvcount(version2.04‚Å’Ç‰Á)
+	// gvcount(version2.04ã§è¿½åŠ )
 	gvcount = 0;
 	if (ver >= 0x0204) {
 		if (!fio->Read(&gvcount, sizeof(gvcount))) {
@@ -1345,7 +1345,7 @@ BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	for (line=0; line<0x200; line++) {
 		render->GrpAll(line, 0);
 		render->GrpAll(line, 1);
@@ -1353,33 +1353,33 @@ BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
 		render->GrpAll(line, 3);
 	}
 
-	// ƒnƒ“ƒhƒ‰‚ğ‘I‘ğ
+	// ãƒãƒ³ãƒ‰ãƒ©ã‚’é¸æŠ
 	switch (gvdata.type) {
 		case 0:
 			ASSERT(hand1024);
 			handler = hand1024;
 			break;
-		// 16Fƒ^ƒCƒv
+		// 16è‰²ã‚¿ã‚¤ãƒ—
 		case 1:
 			ASSERT(hand16);
 			handler = hand16;
 			break;
-		// 256Fƒ^ƒCƒv
+		// 256è‰²ã‚¿ã‚¤ãƒ—
 		case 2:
 			ASSERT(hand256);
 			handler = hand256;
 			break;
-		// –¢’è‹`ƒ^ƒCƒv
+		// æœªå®šç¾©ã‚¿ã‚¤ãƒ—
 		case 3:
 			ASSERT(handNDef);
 			handler = handNDef;
 			break;
-		// 64KFƒ^ƒCƒv
+		// 64Kè‰²ã‚¿ã‚¤ãƒ—
 		case 4:
 			ASSERT(hand64K);
 			handler = hand64K;
 			break;
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			ASSERT(FALSE);
 	}
@@ -1389,7 +1389,7 @@ BOOL FASTCALL GVRAM::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::ApplyCfg(const Config* /*config*/)
@@ -1397,18 +1397,18 @@ void FASTCALL GVRAM::ApplyCfg(const Config* /*config*/)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -1432,7 +1432,7 @@ void FASTCALL GVRAM::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM::ReadByte(DWORD addr)
@@ -1441,17 +1441,17 @@ DWORD FASTCALL GVRAM::ReadByte(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.5ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.5ã‚¦ã‚§ã‚¤ãƒˆ)
 	scheduler->Wait(gvcount);
 	gvcount ^= 1;
 
-	// ƒnƒ“ƒhƒ‰‚É”C‚¹‚é
+	// ãƒãƒ³ãƒ‰ãƒ©ã«ä»»ã›ã‚‹
 	return handler->ReadByte(addr & 0x1fffff);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM::ReadWord(DWORD addr)
@@ -1461,17 +1461,17 @@ DWORD FASTCALL GVRAM::ReadWord(DWORD addr)
 	ASSERT((addr & 1) == 0);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.5ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.5ã‚¦ã‚§ã‚¤ãƒˆ)
 	scheduler->Wait(gvcount);
 	gvcount ^= 1;
 
-	// ƒnƒ“ƒhƒ‰‚É”C‚¹‚é
+	// ãƒãƒ³ãƒ‰ãƒ©ã«ä»»ã›ã‚‹
 	return handler->ReadWord(addr & 0x1fffff);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::WriteByte(DWORD addr, DWORD data)
@@ -1481,17 +1481,17 @@ void FASTCALL GVRAM::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.5ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.5ã‚¦ã‚§ã‚¤ãƒˆ)
 	scheduler->Wait(gvcount);
 	gvcount ^= 1;
 
-	// ƒnƒ“ƒhƒ‰‚É”C‚¹‚é
+	// ãƒãƒ³ãƒ‰ãƒ©ã«ä»»ã›ã‚‹
 	handler->WriteByte(addr & 0x1fffff, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::WriteWord(DWORD addr, DWORD data)
@@ -1502,17 +1502,17 @@ void FASTCALL GVRAM::WriteWord(DWORD addr, DWORD data)
 	ASSERT(data < 0x10000);
 	ASSERT_DIAG();
 
-	// ƒEƒFƒCƒg(0.5ƒEƒFƒCƒg)
+	// ã‚¦ã‚§ã‚¤ãƒˆ(0.5ã‚¦ã‚§ã‚¤ãƒˆ)
 	scheduler->Wait(gvcount);
 	gvcount ^= 1;
 
-	// ƒnƒ“ƒhƒ‰‚É”C‚¹‚é
+	// ãƒãƒ³ãƒ‰ãƒ©ã«ä»»ã›ã‚‹
 	handler->WriteWord(addr & 0x1fffff, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL GVRAM::ReadOnly(DWORD addr) const
@@ -1521,13 +1521,13 @@ DWORD FASTCALL GVRAM::ReadOnly(DWORD addr) const
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// ƒnƒ“ƒhƒ‰‚É”C‚¹‚é
+	// ãƒãƒ³ãƒ‰ãƒ©ã«ä»»ã›ã‚‹
 	return handler->ReadOnly(addr & 0x1fffff);
 }
 
 //---------------------------------------------------------------------------
 //
-//	GVRAMæ“¾
+//	GVRAMå–å¾—
 //
 //---------------------------------------------------------------------------
 const BYTE* FASTCALL GVRAM::GetGVRAM() const
@@ -1540,7 +1540,7 @@ const BYTE* FASTCALL GVRAM::GetGVRAM() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ^ƒCƒvİ’è
+//	ã‚¿ã‚¤ãƒ—è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::SetType(DWORD type)
@@ -1553,11 +1553,11 @@ void FASTCALL GVRAM::SetType(DWORD type)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// Œ»İ‚Ì’l‚ğ•Û‘¶
+	// ç¾åœ¨ã®å€¤ã‚’ä¿å­˜
 	mem = gvdata.mem;
 	siz = gvdata.siz;
 
-	// İ’è
+	// è¨­å®š
 	if (type & 8) {
 		gvdata.mem = TRUE;
 	}
@@ -1572,10 +1572,10 @@ void FASTCALL GVRAM::SetType(DWORD type)
 	}
 	gvdata.col = type & 3;
 
-	// Œ»İ‚Ìgvdata.type‚ğ‹L‰¯
+	// ç¾åœ¨ã®gvdata.typeã‚’è¨˜æ†¶
 	prev = gvdata.type;
 
-	// V‚µ‚¢type‚ğŒ©‚é
+	// æ–°ã—ã„typeã‚’è¦‹ã‚‹
 	if (gvdata.mem) {
 		next = 4;
 	}
@@ -1588,43 +1588,43 @@ void FASTCALL GVRAM::SetType(DWORD type)
 		}
 	}
 
-	// ˆá‚Á‚Ä‚¢‚½‚çì‚è‚È‚¨‚·
+	// é•ã£ã¦ã„ãŸã‚‰ä½œã‚ŠãªãŠã™
 	if (prev != next) {
 		switch (next) {
-			// 1024Fƒ^ƒCƒv
+			// 1024è‰²ã‚¿ã‚¤ãƒ—
 			case 0:
 				ASSERT(hand1024);
 				handler = hand1024;
 				break;
-			// 16Fƒ^ƒCƒv
+			// 16è‰²ã‚¿ã‚¤ãƒ—
 			case 1:
 				ASSERT(hand16);
 				handler = hand16;
 				break;
-			// 256Fƒ^ƒCƒv
+			// 256è‰²ã‚¿ã‚¤ãƒ—
 			case 2:
 				ASSERT(hand256);
 				handler = hand256;
 				break;
-			// –¢’è‹`ƒ^ƒCƒv
+			// æœªå®šç¾©ã‚¿ã‚¤ãƒ—
 			case 3:
-				LOG0(Log::Warning, "ƒOƒ‰ƒtƒBƒbƒNVRAM –¢’è‹`ƒ^ƒCƒv");
+				LOG0(Log::Warning, "ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM æœªå®šç¾©ã‚¿ã‚¤ãƒ—");
 				ASSERT(handNDef);
 				handler = handNDef;
 				break;
-			// 64KFƒ^ƒCƒv
+			// 64Kè‰²ã‚¿ã‚¤ãƒ—
 			case 4:
 				ASSERT(hand64K);
 				handler = hand64K;
 				break;
-			// ‚»‚Ì‘¼
+			// ãã®ä»–
 			default:
 				ASSERT(FALSE);
 		}
 		gvdata.type = next;
 	}
 
-	// ƒƒ‚ƒŠƒ^ƒCƒv–”‚ÍÀ‰æ–ÊƒTƒCƒY‚ªˆÙ‚È‚Á‚Ä‚¢‚ê‚ÎAƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¡ãƒ¢ãƒªã‚¿ã‚¤ãƒ—åˆã¯å®Ÿç”»é¢ã‚µã‚¤ã‚ºãŒç•°ãªã£ã¦ã„ã‚Œã°ã€ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	if ((gvdata.mem != mem) || (gvdata.siz != siz)) {
 		render->SetVC();
 	}
@@ -1632,7 +1632,7 @@ void FASTCALL GVRAM::SetType(DWORD type)
 
 //---------------------------------------------------------------------------
 //
-//	‚‘¬ƒNƒŠƒAİ’è
+//	é«˜é€Ÿã‚¯ãƒªã‚¢è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::FastSet(DWORD mask)
@@ -1641,7 +1641,7 @@ void FASTCALL GVRAM::FastSet(DWORD mask)
 	ASSERT_DIAG();
 
 #if defined(GVRAM_LOG)
-	LOG1(Log::Normal, "‚‘¬ƒNƒŠƒAƒvƒŒ[ƒ“w’è %02X", mask);
+	LOG1(Log::Normal, "é«˜é€Ÿã‚¯ãƒªã‚¢ãƒ—ãƒ¬ãƒ¼ãƒ³æŒ‡å®š %02X", mask);
 #endif	// GVRAM_LOG
 
 	if (mask & 0x08) {
@@ -1675,7 +1675,7 @@ void FASTCALL GVRAM::FastSet(DWORD mask)
 
 //---------------------------------------------------------------------------
 //
-//	‚‘¬ƒNƒŠƒA
+//	é«˜é€Ÿã‚¯ãƒªã‚¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::FastClr(const CRTC::crtc_t *p)
@@ -1686,23 +1686,23 @@ void FASTCALL GVRAM::FastClr(const CRTC::crtc_t *p)
 	if (gvdata.siz) {
 		// 1024x1024
 		if (p->hd >= 1) {
-			// 1024~1024A512 or 768
+			// 1024Ã—1024ã€512 or 768
 			FastClr768(p);
 		}
 		else {
-			// 1024~1024A256
+			// 1024Ã—1024ã€256
 			FastClr256(p);
 		}
 	}
 	else {
-		// 512~512
+		// 512Ã—512
 		FastClr512(p);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	‚‘¬ƒNƒŠƒA 1024~1024 512/768
+//	é«˜é€Ÿã‚¯ãƒªã‚¢ 1024Ã—1024 512/768
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::FastClr768(const CRTC::crtc_t *p)
@@ -1718,10 +1718,10 @@ void FASTCALL GVRAM::FastClr768(const CRTC::crtc_t *p)
 	ASSERT_DIAG();
 
 #if defined(GVRAM_LOG)
-	LOG0(Log::Normal, "‚‘¬ƒNƒŠƒA 1024x1024 (512/768•)");
+	LOG0(Log::Normal, "é«˜é€Ÿã‚¯ãƒªã‚¢ 1024x1024 (512/768å¹…)");
 #endif	// GVRAM_LOG
 
-	// ƒIƒtƒZƒbƒgyAƒ‰ƒCƒ“”n‚ğ“¾‚é
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆyã€ãƒ©ã‚¤ãƒ³æ•°nã‚’å¾—ã‚‹
 	y = p->v_scan;
 	n = 1;
 	if ((p->v_mul == 2) && !(p->lowres)) {
@@ -1735,63 +1735,63 @@ void FASTCALL GVRAM::FastClr768(const CRTC::crtc_t *p)
 		n = 2;
 	}
 
-	// ƒ‰ƒCƒ“ƒ‹[ƒv
+	// ãƒ©ã‚¤ãƒ³ãƒ«ãƒ¼ãƒ—
 	for (j=0; j<n; j++) {
-		// ƒXƒNƒ[ƒ‹ƒŒƒWƒXƒ^‚©‚çƒIƒtƒZƒbƒg‚ğ“¾‚é
+		// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿ã‹ã‚‰ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å¾—ã‚‹
 		offset = (y + p->grp_scrly[0]) & 0x3ff;
 
-		// ã”¼•ªA‰º”¼•ª‚Å•ª‚¯‚é
+		// ä¸ŠåŠåˆ†ã€ä¸‹åŠåˆ†ã§åˆ†ã‘ã‚‹
 		if (offset < 512) {
-			// ƒ|ƒCƒ“ƒ^ì¬
+			// ãƒã‚¤ãƒ³ã‚¿ä½œæˆ
 			q = (WORD*)&gvram[offset << 10];
 
-			// ‰ºˆÊƒoƒCƒgƒNƒŠƒA
+			// ä¸‹ä½ãƒã‚¤ãƒˆã‚¯ãƒªã‚¢
 			for (k=0; k<512; k++) {
 				*q++ &= 0xff00;
 			}
 
-			// ƒtƒ‰ƒOUp
+			// ãƒ•ãƒ©ã‚°Up
 			render->GrpAll(offset, 0);
 			render->GrpAll(offset, 1);
 		}
 		else {
-			// ƒ|ƒCƒ“ƒ^ì¬
+			// ãƒã‚¤ãƒ³ã‚¿ä½œæˆ
 			offset &= 0x1ff;
 			q = (WORD*)&gvram[offset << 10];
 
-			// ãˆÊƒoƒCƒgƒNƒŠƒA
+			// ä¸Šä½ãƒã‚¤ãƒˆã‚¯ãƒªã‚¢
 			for (k=0; k<512; k++) {
 				*q++ &= 0x00ff;
 			}
 
-			// ƒtƒ‰ƒOUp
+			// ãƒ•ãƒ©ã‚°Up
 			render->GrpAll(offset, 2);
 			render->GrpAll(offset, 3);
 		}
 
-		// Ÿ‚Ìƒ‰ƒCƒ“‚Ö
+		// æ¬¡ã®ãƒ©ã‚¤ãƒ³ã¸
 		y++;
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	‚‘¬ƒNƒŠƒA 1024~1024 256
+//	é«˜é€Ÿã‚¯ãƒªã‚¢ 1024Ã—1024 256
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::FastClr256(const CRTC::crtc_t *p)
 {
 #if defined(GVRAM_LOG)
-	LOG0(Log::Normal, "‚‘¬ƒNƒŠƒA 1024x1024 (256•)");
+	LOG0(Log::Normal, "é«˜é€Ÿã‚¯ãƒªã‚¢ 1024x1024 (256å¹…)");
 #endif	// GVRAM_LOG
 
-	// b’è‘[’u
+	// æš«å®šæªç½®
 	FastClr768(p);
 }
 
 //---------------------------------------------------------------------------
 //
-//	‚‘¬ƒNƒŠƒA 512x512
+//	é«˜é€Ÿã‚¯ãƒªã‚¢ 512x512
 //
 //---------------------------------------------------------------------------
 void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
@@ -1809,10 +1809,10 @@ void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
 	ASSERT_DIAG();
 
 #if defined(GVRAM_LOG)
-	LOG1(Log::Normal, "‚‘¬ƒNƒŠƒA 512x512 Scan=%d", p->v_scan);
+	LOG1(Log::Normal, "é«˜é€Ÿã‚¯ãƒªã‚¢ 512x512 Scan=%d", p->v_scan);
 #endif	// GVRAM_LOG
 
-	// ƒIƒtƒZƒbƒgyAƒ‰ƒCƒ“”n‚ğ“¾‚é
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆyã€ãƒ©ã‚¤ãƒ³æ•°nã‚’å¾—ã‚‹
 	y = p->v_scan;
 	n = 1;
 	if ((p->v_mul == 2) && !(p->lowres)) {
@@ -1826,13 +1826,13 @@ void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
 		n = 2;
 	}
 
-	// ƒvƒŒ[ƒ“ƒ‹[ƒv
+	// ãƒ—ãƒ¬ãƒ¼ãƒ³ãƒ«ãƒ¼ãƒ—
 	for (i=0; i<4; i++) {
 		if (!gvdata.plane[i]) {
 			continue;
 		}
 
-		// •‚ğZo
+		// å¹…ã‚’ç®—å‡º
 		w[0] = p->h_dots;
 		w[1] = 0;
 		if (((p->grp_scrlx[i] & 0x1ff) + w[0]) > 512) {
@@ -1840,32 +1840,32 @@ void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
 			w[0] = 512 - (p->grp_scrlx[i] & 0x1ff);
 		}
 
-		// ƒ‰ƒCƒ“ƒ‹[ƒv
+		// ãƒ©ã‚¤ãƒ³ãƒ«ãƒ¼ãƒ—
 		for (j=0; j<n; j++) {
-			// ƒXƒNƒ[ƒ‹ƒŒƒWƒXƒ^‚©‚çƒIƒtƒZƒbƒg‚ğ“¾‚é
+			// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿ã‹ã‚‰ã‚ªãƒ•ã‚»ãƒƒãƒˆã‚’å¾—ã‚‹
 			offset = ((y + p->grp_scrly[i]) & 0x1ff) << 10;
 			q = (WORD*)&gvram[offset + ((p->grp_scrlx[i] & 0x1ff) << 1)];
 
-			// ƒNƒŠƒA(1)
+			// ã‚¯ãƒªã‚¢(1)
 			for (k=0; k<w[0]; k++) {
 				*q++ &= gvdata.mask[i];
 			}
 			if (w[1] > 0) {
-				// ƒNƒŠƒA(2)
+				// ã‚¯ãƒªã‚¢(2)
 				q = (WORD*)&gvram[offset];
 				for (k=0; k<w[1]; k++) {
 					*q++ &= gvdata.mask[i];
 				}
 			}
 
-			// ƒtƒ‰ƒOUp
+			// ãƒ•ãƒ©ã‚°Up
 			render->GrpAll(offset >> 10, i);
 
-			// Ÿ‚Ìƒ‰ƒCƒ“‚Ö
+			// æ¬¡ã®ãƒ©ã‚¤ãƒ³ã¸
 			y++;
 		}
 
-		// ƒ‰ƒCƒ“–ß‚·
+		// ãƒ©ã‚¤ãƒ³æˆ»ã™
 		y -= n;
 	}
 }

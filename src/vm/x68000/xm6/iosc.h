@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ I/OƒRƒ“ƒgƒ[ƒ‰(IOSC-2) ]
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ I/Oã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©(IOSC-2) ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,78 +14,78 @@
 
 //===========================================================================
 //
-//	I/OƒRƒ“ƒgƒ[ƒ‰
+//	I/Oã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©
 //
 //===========================================================================
 class IOSC : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL prt_int;					// ƒvƒŠƒ“ƒ^Š„‚èž‚Ý—v‹
-		BOOL prt_en;					// ƒvƒŠƒ“ƒ^Š„‚èž‚Ý‹–‰Â
-		BOOL fdd_int;					// FDDŠ„‚èž‚Ý—v‹
-		BOOL fdd_en;					// FDDŠ„‚èž‚Ý‹–‰Â
-		BOOL fdc_int;					// FDCŠ„‚èž‚Ý—v‹
-		BOOL fdc_en;					// FDCŠ„‚èž‚Ý‹–‰Â
-		BOOL hdc_int;					// HDDŠ„‚èž‚Ý—v‹
-		BOOL hdc_en;					// HDDŠ„‚èž‚Ý‹–‰Â
-		DWORD vbase;					// ƒxƒNƒ^ƒx[ƒX
-		int vector;						// —v‹’†‚ÌŠ„‚èž‚ÝƒxƒNƒ^
+		BOOL prt_int;					// ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿è¦æ±‚
+		BOOL prt_en;					// ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿è¨±å¯
+		BOOL fdd_int;					// FDDå‰²ã‚Šè¾¼ã¿è¦æ±‚
+		BOOL fdd_en;					// FDDå‰²ã‚Šè¾¼ã¿è¨±å¯
+		BOOL fdc_int;					// FDCå‰²ã‚Šè¾¼ã¿è¦æ±‚
+		BOOL fdc_en;					// FDCå‰²ã‚Šè¾¼ã¿è¨±å¯
+		BOOL hdc_int;					// HDDå‰²ã‚Šè¾¼ã¿è¦æ±‚
+		BOOL hdc_en;					// HDDå‰²ã‚Šè¾¼ã¿è¨±å¯
+		DWORD vbase;					// ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹
+		int vector;						// è¦æ±‚ä¸­ã®å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿
 	} iosc_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	IOSC(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetIOSC(iosc_t *buffer) const;
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	DWORD FASTCALL GetVector() const	{ return iosc.vbase; }
-										// ƒxƒNƒ^ƒx[ƒXŽæ“¾
+										// ãƒ™ã‚¯ã‚¿ãƒ™ãƒ¼ã‚¹å–å¾—
 	void FASTCALL IntAck();
-										// Š„‚èž‚Ý‰ž“š
+										// å‰²ã‚Šè¾¼ã¿å¿œç­”
 	void FASTCALL IntFDC(BOOL flag);
-										// FDCŠ„‚èž‚Ý
+										// FDCå‰²ã‚Šè¾¼ã¿
 	void FASTCALL IntFDD(BOOL flag);
-										// FDDŠ„‚èž‚Ý
+										// FDDå‰²ã‚Šè¾¼ã¿
 	void FASTCALL IntHDC(BOOL flag);
-										// HDCŠ„‚èž‚Ý
+										// HDCå‰²ã‚Šè¾¼ã¿
 	void FASTCALL IntPRT(BOOL flag);
-										// ƒvƒŠƒ“ƒ^Š„‚èž‚Ý
+										// ãƒ—ãƒªãƒ³ã‚¿å‰²ã‚Šè¾¼ã¿
 
 private:
 	void FASTCALL IntChk();
-										// Š„‚èž‚Ýƒ`ƒFƒbƒN
+										// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	iosc_t iosc;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Printer *printer;
-										// ƒvƒŠƒ“ƒ^
+										// ãƒ—ãƒªãƒ³ã‚¿
 };
 
 #endif	// iosc_h

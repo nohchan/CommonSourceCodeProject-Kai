@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2003 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2003 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ CRTC(VICON) ]
 //
 //---------------------------------------------------------------------------
@@ -21,147 +21,147 @@
 class CRTC : public MemDevice
 {
 public:
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BYTE reg[24 * 2];				// CRTCƒŒƒWƒXƒ^
-		BOOL hrl;						// HRL(ƒVƒXƒeƒ€ƒ|[ƒg)
-		BOOL lowres;					// 15kHzƒ‚[ƒh
-		BOOL textres;					// 768~512ƒ‚[ƒh
-		BOOL changed;					// ‰ğ‘œ“x•ÏXƒtƒ‰ƒO
+		BYTE reg[24 * 2];				// CRTCãƒ¬ã‚¸ã‚¹ã‚¿
+		BOOL hrl;						// HRL(ã‚·ã‚¹ãƒ†ãƒ ãƒãƒ¼ãƒˆ)
+		BOOL lowres;					// 15kHzãƒ¢ãƒ¼ãƒ‰
+		BOOL textres;					// 768Ã—512ãƒ¢ãƒ¼ãƒ‰
+		BOOL changed;					// è§£åƒåº¦å¤‰æ›´ãƒ•ãƒ©ã‚°
 
-		int h_sync;						// …•½“¯ŠúŠúŠÔ
-		int h_pulse;					// …•½“¯Šúƒpƒ‹ƒX•
-		int h_back;						// …•½ƒoƒbƒNƒ|[ƒ`
-		int h_front;					// …•½ƒtƒƒ“ƒgƒ|[ƒ`
-		int h_dots;						// …•½ƒhƒbƒg”
-		int h_mul;						// …•½”{—¦
-		int hd;							// 256,512,768,–¢’è‹`
+		int h_sync;						// æ°´å¹³åŒæœŸæœŸé–“
+		int h_pulse;					// æ°´å¹³åŒæœŸãƒ‘ãƒ«ã‚¹å¹…
+		int h_back;						// æ°´å¹³ãƒãƒƒã‚¯ãƒãƒ¼ãƒ
+		int h_front;					// æ°´å¹³ãƒ•ãƒ­ãƒ³ãƒˆãƒãƒ¼ãƒ
+		int h_dots;						// æ°´å¹³ãƒ‰ãƒƒãƒˆæ•°
+		int h_mul;						// æ°´å¹³å€ç‡
+		int hd;							// 256,512,768,æœªå®šç¾©
 
-		int v_sync;						// ‚’¼“¯ŠúŠúŠÔ(H’PˆÊ)
-		int v_pulse;					// ‚’¼“¯Šúƒpƒ‹ƒX•(H’PˆÊ)
-		int v_back;						// ‚’¼ƒoƒbƒNƒ|[ƒ`(H’PˆÊ)
-		int v_front;					// ‚’¼ƒtƒƒ“ƒgƒ|[ƒ`(H’PˆÊ)
-		int v_dots;						// ‚’¼ƒhƒbƒg”
-		int v_mul;						// ‚’¼”{—¦(0:interlace)
-		int vd;							// 256,512,–¢’è‹`,–¢’è‹`
+		int v_sync;						// å‚ç›´åŒæœŸæœŸé–“(Hå˜ä½)
+		int v_pulse;					// å‚ç›´åŒæœŸãƒ‘ãƒ«ã‚¹å¹…(Hå˜ä½)
+		int v_back;						// å‚ç›´ãƒãƒƒã‚¯ãƒãƒ¼ãƒ(Hå˜ä½)
+		int v_front;					// å‚ç›´ãƒ•ãƒ­ãƒ³ãƒˆãƒãƒ¼ãƒ(Hå˜ä½)
+		int v_dots;						// å‚ç›´ãƒ‰ãƒƒãƒˆæ•°
+		int v_mul;						// å‚ç›´å€ç‡(0:interlace)
+		int vd;							// 256,512,æœªå®šç¾©,æœªå®šç¾©
 
-		DWORD ns;						// nsƒJƒEƒ“ƒ^
-		DWORD hus;						// husƒJƒEƒ“ƒ^
-		DWORD v_synccnt;				// V-SYNCƒJƒEƒ“ƒ^
-		DWORD v_blankcnt;				// V-BLANKƒJƒEƒ“ƒ^
-		BOOL h_disp;					// …•½•\¦ƒtƒ‰ƒO
-		BOOL v_disp;					// V-DISPƒtƒ‰ƒO
-		BOOL v_blank;					// V-BLANKƒtƒ‰ƒO
-		DWORD v_count;					// V-DISPƒJƒEƒ“ƒ^
-		int v_scan;						// ƒXƒLƒƒƒ“ƒ‰ƒCƒ“
+		DWORD ns;						// nsã‚«ã‚¦ãƒ³ã‚¿
+		DWORD hus;						// husã‚«ã‚¦ãƒ³ã‚¿
+		DWORD v_synccnt;				// V-SYNCã‚«ã‚¦ãƒ³ã‚¿
+		DWORD v_blankcnt;				// V-BLANKã‚«ã‚¦ãƒ³ã‚¿
+		BOOL h_disp;					// æ°´å¹³è¡¨ç¤ºãƒ•ãƒ©ã‚°
+		BOOL v_disp;					// V-DISPãƒ•ãƒ©ã‚°
+		BOOL v_blank;					// V-BLANKãƒ•ãƒ©ã‚°
+		DWORD v_count;					// V-DISPã‚«ã‚¦ãƒ³ã‚¿
+		int v_scan;						// ã‚¹ã‚­ãƒ£ãƒ³ãƒ©ã‚¤ãƒ³
 
-		// ˆÈ‰º‚¢‚ç‚È‚¢
-		int h_synctime;					// …•½“¯Šú(hus)
-		int h_disptime;					// …•½•\¦(hus)
-		int v_cycletime;				// ‚’¼üŠú(hus)
-		int v_blanktime;				// ‚’¼ƒuƒ‰ƒ“ƒN(hus)
-		int v_synctime;					// ‚’¼“¯Šú(hus)
-		int v_backtime;					// ‚’¼ƒoƒbƒNƒ|[ƒ`(hus)
+		// ä»¥ä¸‹ã„ã‚‰ãªã„
+		int h_synctime;					// æ°´å¹³åŒæœŸ(hus)
+		int h_disptime;					// æ°´å¹³è¡¨ç¤º(hus)
+		int v_cycletime;				// å‚ç›´å‘¨æœŸ(hus)
+		int v_blanktime;				// å‚ç›´ãƒ–ãƒ©ãƒ³ã‚¯(hus)
+		int v_synctime;					// å‚ç›´åŒæœŸ(hus)
+		int v_backtime;					// å‚ç›´ãƒãƒƒã‚¯ãƒãƒ¼ãƒ(hus)
 
-		BOOL tmem;						// ƒeƒLƒXƒgVRAM”ñ•\¦
-		BOOL gmem;						// ƒOƒ‰ƒtƒBƒbƒNVRAM”ñ•\¦
-		DWORD siz;						// ƒOƒ‰ƒtƒBƒbƒNVRAM1024~1024ƒ‚[ƒh
-		DWORD col;						// ƒOƒ‰ƒtƒBƒbƒNVRAMFƒ‚[ƒh
+		BOOL tmem;						// ãƒ†ã‚­ã‚¹ãƒˆVRAMéè¡¨ç¤º
+		BOOL gmem;						// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMéè¡¨ç¤º
+		DWORD siz;						// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM1024Ã—1024ãƒ¢ãƒ¼ãƒ‰
+		DWORD col;						// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMè‰²ãƒ¢ãƒ¼ãƒ‰
 
-		DWORD text_scrlx;				// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹X
-		DWORD text_scrly;				// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹Y
-		DWORD grp_scrlx[4];				// ƒOƒ‰ƒtƒBƒbƒNƒXƒNƒ[ƒ‹X
-		DWORD grp_scrly[4];				// ƒOƒ‰ƒtƒBƒbƒNƒXƒNƒ[ƒ‹Y
+		DWORD text_scrlx;				// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
+		DWORD text_scrly;				// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
+		DWORD grp_scrlx[4];				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«X
+		DWORD grp_scrly[4];				// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«Y
 
-		int raster_count;				// ƒ‰ƒXƒ^ƒJƒEƒ“ƒ^
-		int raster_int;					// ƒ‰ƒXƒ^Š„‚è‚İˆÊ’u
-		BOOL raster_copy;				// ƒ‰ƒXƒ^ƒRƒs[ƒtƒ‰ƒO
-		BOOL raster_exec;				// ƒ‰ƒXƒ^ƒRƒs[Àsƒtƒ‰ƒO
-		DWORD fast_clr;					// ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒA
+		int raster_count;				// ãƒ©ã‚¹ã‚¿ã‚«ã‚¦ãƒ³ã‚¿
+		int raster_int;					// ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿ä½ç½®
+		BOOL raster_copy;				// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ãƒ•ãƒ©ã‚°
+		BOOL raster_exec;				// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼å®Ÿè¡Œãƒ•ãƒ©ã‚°
+		DWORD fast_clr;					// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢
 	} crtc_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	CRTC(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetCRTC(crtc_t *buffer) const;
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL SetHRL(BOOL h);
-										// HRLİ’è
+										// HRLè¨­å®š
 	BOOL FASTCALL GetHRL() const;
-										// HRLæ“¾
+										// HRLå–å¾—
 	void FASTCALL GetHVHz(DWORD *h, DWORD *v) const;
-										// •\¦ü”g”æ“¾
+										// è¡¨ç¤ºå‘¨æ³¢æ•°å–å¾—
 	DWORD FASTCALL GetDispCount() const	{ return crtc.v_count; }
-										// •\¦ƒJƒEƒ“ƒ^æ“¾
+										// è¡¨ç¤ºã‚«ã‚¦ãƒ³ã‚¿å–å¾—
 	const crtc_t* FASTCALL GetWorkAddr() const { return &crtc; }
-										// ƒ[ƒNƒAƒhƒŒƒXæ“¾
+										// ãƒ¯ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹å–å¾—
 
 private:
 	void FASTCALL ReCalc();
-										// ÄŒvZ
+										// å†è¨ˆç®—
 	void FASTCALL HSync();
-										// H-SYNCŠJn
+										// H-SYNCé–‹å§‹
 	void FASTCALL HDisp();
-										// H-DISPŠJn
+										// H-DISPé–‹å§‹
 	void FASTCALL VSync();
-										// V-SYNCŠJn
+										// V-SYNCé–‹å§‹
 	void FASTCALL VBlank();
-										// V-BLANKŠJn
+										// V-BLANKé–‹å§‹
 	int FASTCALL Ns2Hus(int ns)			{ return ns / 500; }
-										// ns¨0.5usŠ·Z
+										// nsâ†’0.5usæ›ç®—
 	int FASTCALL Hus2Ns(int hus)		{ return hus * 500; }
-										// 0.5us¨nsŠ·Z
+										// 0.5usâ†’nsæ›ç®—
 	void FASTCALL CheckRaster();
-										// ƒ‰ƒXƒ^Š„‚è‚İƒ`ƒFƒbƒN
+										// ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	void FASTCALL TextVRAM();
-										// ƒeƒLƒXƒgVRAMŒø‰Ê
+										// ãƒ†ã‚­ã‚¹ãƒˆVRAMåŠ¹æœ
 	int FASTCALL Get8DotClock() const;
-										// 8ƒhƒbƒgƒNƒƒbƒN‚ğ“¾‚é
+										// 8ãƒ‰ãƒƒãƒˆã‚¯ãƒ­ãƒƒã‚¯ã‚’å¾—ã‚‹
 	static const int DotClockTable[16];
-										// 8ƒhƒbƒgƒNƒƒbƒNƒe[ƒuƒ‹
+										// 8ãƒ‰ãƒƒãƒˆã‚¯ãƒ­ãƒƒã‚¯ãƒ†ãƒ¼ãƒ–ãƒ«
 	static const BYTE ResetTable[26];
-										// RESETƒŒƒWƒXƒ^ƒe[ƒuƒ‹
+										// RESETãƒ¬ã‚¸ã‚¹ã‚¿ãƒ†ãƒ¼ãƒ–ãƒ«
 	crtc_t crtc;
-										// CRTC“à•”ƒf[ƒ^
+										// CRTCå†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	TVRAM *tvram;
-										// ƒeƒLƒXƒgVRAM
+										// ãƒ†ã‚­ã‚¹ãƒˆVRAM
 	GVRAM *gvram;
-										// ƒOƒ‰ƒtƒBƒbƒNVRAM
+										// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAM
 	Sprite *sprite;
-										// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒgƒ[ƒ‰
+										// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©
 	MFP *mfp;
 										// MFP
 	Render *render;
-										// ƒŒƒ“ƒ_ƒ‰
+										// ãƒ¬ãƒ³ãƒ€ãƒ©
 	Printer *printer;
-										// ƒvƒŠƒ“ƒ^
+										// ãƒ—ãƒªãƒ³ã‚¿
 };
 
 #endif	// crtc_h

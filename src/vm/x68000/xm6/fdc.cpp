@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ FDC(uPD72065) ]
 //
 //---------------------------------------------------------------------------
@@ -28,20 +28,20 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 FDC::FDC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('F', 'D', 'C', ' ');
 	dev.desc = "FDC (uPD72065)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe94000;
 	memdev.last = 0xe95fff;
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	iosc = NULL;
 	dmac = NULL;
 	fdd = NULL;
@@ -49,38 +49,38 @@ FDC::FDC(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// IOSCæ“¾
+	// IOSCå–å¾—
 	iosc = (IOSC*)vm->SearchDevice(MAKEID('I', 'O', 'S', 'C'));
 	ASSERT(iosc);
 
-	// DMACæ“¾
+	// DMACå–å¾—
 	dmac = (DMAC*)vm->SearchDevice(MAKEID('D', 'M', 'A', 'C'));
 	ASSERT(dmac);
 
-	// FDDæ“¾
+	// FDDå–å¾—
 	fdd = (FDD*)vm->SearchDevice(MAKEID('F', 'D', 'D', ' '));
 	ASSERT(fdd);
 
-	// ƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	event.SetDevice(this);
 	event.SetDesc("Data Transfer");
 	event.SetUser(0);
 	event.SetTime(0);
 	scheduler->AddEvent(&event);
 
-	// ‚‘¬ƒ‚[ƒhƒtƒ‰ƒOAƒfƒ…ƒAƒ‹ƒhƒ‰ƒCƒuƒtƒ‰ƒO(ApplyCfg)
+	// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰ãƒ•ãƒ©ã‚°ã€ãƒ‡ãƒ¥ã‚¢ãƒ«ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ•ãƒ©ã‚°(ApplyCfg)
 	fdc.fast = FALSE;
 	fdc.dual = FALSE;
 
@@ -89,28 +89,28 @@ BOOL FASTCALL FDC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒf[ƒ^ƒŒƒWƒXƒ^EƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
+	// ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿ãƒ»ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 	fdc.dr = 0;
 	fdc.sr = 0;
 	fdc.sr |= sr_rqm;
@@ -118,7 +118,7 @@ void FASTCALL FDC::Reset()
 	fdc.sr &= ~sr_ndm;
 	fdc.sr &= ~sr_cb;
 
-	// ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^EST0-ST3
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿ãƒ»ST0-ST3
 	fdc.dcr = 0;
 	fdc.dsr = 0;
 	fdc.st[0] = 0;
@@ -126,7 +126,7 @@ void FASTCALL FDC::Reset()
 	fdc.st[2] = 0;
 	fdc.st[3] = 0;
 
-	// ƒRƒ}ƒ“ƒh‹¤’Êƒpƒ‰ƒ[ƒ^
+	// ã‚³ãƒãƒ³ãƒ‰å…±é€šãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	fdc.srt = 1 * 2000;
 	fdc.hut = 16 * 2000;
 	fdc.hlt = 2 * 2000;
@@ -141,7 +141,7 @@ void FASTCALL FDC::Reset()
 	fdc.chrn[2] = 0;
 	fdc.chrn[3] = 0;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	fdc.eot = 0;
 	fdc.gsl = 0;
 	fdc.dtl = 0;
@@ -157,16 +157,16 @@ void FASTCALL FDC::Reset()
 	fdc.tc = FALSE;
 	fdc.load = FALSE;
 
-	// “]‘—Œn
+	// è»¢é€ç³»
 	fdc.offset = 0;
 	fdc.len = 0;
 	memset(fdc.buffer, 0, sizeof(fdc.buffer));
 
-	// ƒtƒF[ƒYAƒRƒ}ƒ“ƒh
+	// ãƒ•ã‚§ãƒ¼ã‚ºã€ã‚³ãƒãƒ³ãƒ‰
 	fdc.phase = idle;
 	fdc.cmd = no_cmd;
 
-	// ƒpƒPƒbƒgŠÇ—
+	// ãƒ‘ã‚±ãƒƒãƒˆç®¡ç†
 	fdc.in_len = 0;
 	fdc.in_cnt = 0;
 	memset(fdc.in_pkt, 0, sizeof(fdc.in_pkt));
@@ -174,21 +174,21 @@ void FASTCALL FDC::Reset()
 	fdc.out_cnt = 0;
 	memset(fdc.out_pkt, 0, sizeof(fdc.out_pkt));
 
-	// ƒCƒxƒ“ƒg’â~
+	// ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	event.SetTime(0);
 
-	// ƒAƒNƒZƒX’â~(FDD‚àƒŠƒZƒbƒg‚Åfdd.selected=0‚Æ‚È‚é)
+	// ã‚¢ã‚¯ã‚»ã‚¹åœæ­¢(FDDã‚‚ãƒªã‚»ãƒƒãƒˆã§fdd.selected=0ã¨ãªã‚‹)
 	fdd->Access(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ\ƒtƒgƒEƒFƒAƒŠƒZƒbƒg
+//	ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::SoftReset()
 {
-	// “à•”ƒŒƒWƒXƒ^(FDC)
+	// å†…éƒ¨ãƒ¬ã‚¸ã‚¹ã‚¿(FDC)
 	fdc.dr = 0;
 	fdc.sr = 0;
 	fdc.sr |= sr_rqm;
@@ -233,11 +233,11 @@ void FASTCALL FDC::SoftReset()
 	fdc.offset = 0;
 	fdc.len = 0;
 
-	// ƒtƒF[ƒYAƒRƒ}ƒ“ƒh
+	// ãƒ•ã‚§ãƒ¼ã‚ºã€ã‚³ãƒãƒ³ãƒ‰
 	fdc.phase = idle;
 	fdc.cmd = fdc_reset;
 
-	// ƒpƒPƒbƒgŠÇ—
+	// ãƒ‘ã‚±ãƒƒãƒˆç®¡ç†
 	fdc.in_len = 0;
 	fdc.in_cnt = 0;
 	memset(fdc.in_pkt, 0, sizeof(fdc.in_pkt));
@@ -245,16 +245,16 @@ void FASTCALL FDC::SoftReset()
 	fdc.out_cnt = 0;
 	memset(fdc.out_pkt, 0, sizeof(fdc.out_pkt));
 
-	// ƒCƒxƒ“ƒg’â~
+	// ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	event.SetTime(0);
 
-	// ƒAƒNƒZƒX’â~
+	// ã‚¢ã‚¯ã‚»ã‚¹åœæ­¢
 	fdd->Access(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::Save(Fileio *fio, int ver)
@@ -264,20 +264,20 @@ BOOL FASTCALL FDC::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(fdc_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒZ[ƒu
+	// æœ¬ä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&fdc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -287,7 +287,7 @@ BOOL FASTCALL FDC::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::Load(Fileio *fio, int ver)
@@ -297,9 +297,9 @@ BOOL FASTCALL FDC::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhA”äŠr
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€æ¯”è¼ƒ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -307,12 +307,12 @@ BOOL FASTCALL FDC::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&fdc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -322,7 +322,7 @@ BOOL FASTCALL FDC::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::ApplyCfg(const Config *config)
@@ -330,34 +330,34 @@ void FASTCALL FDC::ApplyCfg(const Config *config)
 	ASSERT(this);
 	ASSERT(config);
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// ‚‘¬ƒ‚[ƒh
+	// é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰
 	fdc.fast = config->floppy_speed;
 #if defined(FDC_LOG)
 	if (fdc.fast) {
-		LOG0(Log::Normal, "‚‘¬ƒ‚[ƒh ON");
+		LOG0(Log::Normal, "é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰ ON");
 	}
 	else {
-		LOG0(Log::Normal, "‚‘¬ƒ‚[ƒh OFF");
+		LOG0(Log::Normal, "é«˜é€Ÿãƒ¢ãƒ¼ãƒ‰ OFF");
 	}
 #endif	// FDC_LOG
 
-	// 2DD/2HDŒ“—pƒhƒ‰ƒCƒu
+	// 2DD/2HDå…¼ç”¨ãƒ‰ãƒ©ã‚¤ãƒ–
 	fdc.dual = config->dual_fdd;
 #if defined(FDC_LOG)
 	if (fdc.dual) {
-		LOG0(Log::Normal, "2DD/2HDŒ“—pƒhƒ‰ƒCƒu");
+		LOG0(Log::Normal, "2DD/2HDå…¼ç”¨ãƒ‰ãƒ©ã‚¤ãƒ–");
 	}
 	else {
-		LOG0(Log::Normal, "2HDê—pƒhƒ‰ƒCƒu");
+		LOG0(Log::Normal, "2HDå°‚ç”¨ãƒ‰ãƒ©ã‚¤ãƒ–");
 	}
 #endif	// FDC_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDC::ReadByte(DWORD addr)
@@ -370,88 +370,88 @@ DWORD FASTCALL FDC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x07;
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
 	switch (addr) {
-		// ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0:
 			return fdc.sr;
 
-		// ƒf[ƒ^ƒŒƒWƒXƒ^
+		// ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 1:
-			// SEEKŠ®—¹Š„‚è‚İ‚Å‚È‚¯‚ê‚ÎAŠ„‚è‚İƒlƒQ[ƒg
+			// SEEKå®Œäº†å‰²ã‚Šè¾¼ã¿ã§ãªã‘ã‚Œã°ã€å‰²ã‚Šè¾¼ã¿ãƒã‚²ãƒ¼ãƒˆ
 			if (!fdc.seek) {
 				Interrupt(FALSE);
 			}
 
 			switch (fdc.phase) {
-				// ÀsƒtƒF[ƒY(ER)
+				// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(ER)
 				case read:
 					fdc.sr &= ~sr_rqm;
 					return Read();
 
-				// ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+				// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 				case result:
 					ASSERT(fdc.out_cnt >= 0);
 					ASSERT(fdc.out_cnt < 0x10);
 					ASSERT(fdc.out_len > 0);
 
-					// ƒpƒPƒbƒg‚©‚çƒf[ƒ^‚ğæ‚èo‚·
+					// ãƒ‘ã‚±ãƒƒãƒˆã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’å–ã‚Šå‡ºã™
 					data = fdc.out_pkt[fdc.out_cnt];
 					fdc.out_cnt++;
 					fdc.out_len--;
 
-					// c‚èƒŒƒ“ƒOƒX‚ª0‚É‚È‚Á‚½‚çAƒAƒCƒhƒ‹ƒtƒF[ƒY‚Ö
+					// æ®‹ã‚Šãƒ¬ãƒ³ã‚°ã‚¹ãŒ0ã«ãªã£ãŸã‚‰ã€ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚ºã¸
 					if (fdc.out_len == 0) {
 						Idle();
 					}
 					return data;
 			}
-			LOG0(Log::Warning, "FDCƒf[ƒ^ƒŒƒWƒXƒ^“Ç‚İ‚İ–³Œø");
+			LOG0(Log::Warning, "FDCãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿ç„¡åŠ¹");
 			return 0xff;
 
-		// ƒhƒ‰ƒCƒuƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 2:
 			data = 0;
 			bit = 0x08;
 			for (i=3; i>=0; i--) {
-				// DCR‚Ìƒrƒbƒg‚ª—§‚Á‚Ä‚¢‚é‚©
+				// DCRã®ãƒ“ãƒƒãƒˆãŒç«‹ã£ã¦ã„ã‚‹ã‹
 				if ((fdc.dcr & bit) != 0) {
-					// ŠY“–ƒhƒ‰ƒCƒu‚ÌƒXƒe[ƒ^ƒX‚ğOR(b7,b6‚Ì‚İ)
+					// è©²å½“ãƒ‰ãƒ©ã‚¤ãƒ–ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’OR(b7,b6ã®ã¿)
 					status = fdd->GetStatus(i);
 					data |= (DWORD)(status & 0xc0);
 				}
 				bit >>= 1;
 			}
 
-			// FDDŠ„‚è‚İ‚ğ—‚Æ‚·(FDCŠ„‚è‚İ‚Å‚Í‚È‚¢A’ˆÓ)
+			// FDDå‰²ã‚Šè¾¼ã¿ã‚’è½ã¨ã™(FDCå‰²ã‚Šè¾¼ã¿ã§ã¯ãªã„ã€æ³¨æ„)
 			iosc->IntFDD(FALSE);
 			return data;
 
-		// ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
 		case 3:
-			LOG0(Log::Warning, "ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^“Ç‚İ‚İ");
+			LOG0(Log::Warning, "ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿");
 			return 0xff;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	ASSERT(FALSE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDC::ReadWord(DWORD addr)
@@ -465,7 +465,7 @@ DWORD FASTCALL FDC::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
@@ -476,26 +476,26 @@ void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x07;
 	addr >>= 1;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
 	switch (addr) {
-		// “ÁêƒRƒ}ƒ“ƒhƒŒƒWƒXƒ^
+		// ç‰¹æ®Šã‚³ãƒãƒ³ãƒ‰ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0:
 			switch (data) {
 				// RESET STANDBY
 				case 0x34:
 #if defined(FDC_LOG)
-					LOG0(Log::Normal, "RESET STANDBYƒRƒ}ƒ“ƒh");
+					LOG0(Log::Normal, "RESET STANDBYã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 					fdc.cmd = reset_stdby;
 					Result();
@@ -503,7 +503,7 @@ void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
 				// SET STANDBY
 				case 0x35:
 #if defined(FDC_LOG)
-					LOG0(Log::Normal, "SET STANDBYƒRƒ}ƒ“ƒh");
+					LOG0(Log::Normal, "SET STANDBYã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 					fdc.cmd = set_stdby;
 					Idle();
@@ -511,77 +511,77 @@ void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
 				// SOFTWARE RESET
 				case 0x36:
 #if defined(FDC_LOG)
-					LOG0(Log::Normal, "SOFTWARE RESETƒRƒ}ƒ“ƒh");
+					LOG0(Log::Normal, "SOFTWARE RESETã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 					SoftReset();
 					return;
 			}
-			LOG1(Log::Warning, "–³Œø‚È“ÁêƒRƒ}ƒ“ƒh‘‚«‚İ %02X", data);
+			LOG1(Log::Warning, "ç„¡åŠ¹ãªç‰¹æ®Šã‚³ãƒãƒ³ãƒ‰æ›¸ãè¾¼ã¿ %02X", data);
 			return;
 
-		// ƒf[ƒ^ƒŒƒWƒXƒ^
+		// ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 1:
-			// SEEKŠ®—¹Š„‚è‚İ‚Å‚È‚¯‚ê‚ÎAŠ„‚è‚İƒlƒQ[ƒg
+			// SEEKå®Œäº†å‰²ã‚Šè¾¼ã¿ã§ãªã‘ã‚Œã°ã€å‰²ã‚Šè¾¼ã¿ãƒã‚²ãƒ¼ãƒˆ
 			if (!fdc.seek) {
 				Interrupt(FALSE);
 			}
 
 			switch (fdc.phase) {
-				// ƒAƒCƒhƒ‹ƒtƒF[ƒY
+				// ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚º
 				case idle:
 					Command(data);
 					return;
 
-				// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+				// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 				case command:
 					ASSERT(fdc.in_cnt >= 0);
 					ASSERT(fdc.in_cnt < 0x10);
 					ASSERT(fdc.in_len > 0);
 
-					// ƒpƒPƒbƒg‚Éƒf[ƒ^‚ğƒZƒbƒg
+					// ãƒ‘ã‚±ãƒƒãƒˆã«ãƒ‡ãƒ¼ã‚¿ã‚’ã‚»ãƒƒãƒˆ
 					fdc.in_pkt[fdc.in_cnt] = data;
 					fdc.in_cnt++;
 					fdc.in_len--;
 
-					// c‚èƒŒƒ“ƒOƒX‚ª0‚É‚È‚Á‚½‚çAÀsƒtƒF[ƒY‚Ö
+					// æ®‹ã‚Šãƒ¬ãƒ³ã‚°ã‚¹ãŒ0ã«ãªã£ãŸã‚‰ã€å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚ºã¸
 					if (fdc.in_len == 0) {
 						Execute();
 					}
 					return;
 
-				// ÀsƒtƒF[ƒY(EW)
+				// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(EW)
 				case write:
 					fdc.sr &= ~sr_rqm;
 					Write(data);
 					return;
 			}
-			LOG1(Log::Warning, "FDCƒf[ƒ^ƒŒƒWƒXƒ^‘‚«‚İ–³Œø $%02X", data);
+			LOG1(Log::Warning, "FDCãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ç„¡åŠ¹ $%02X", data);
 			return;
 
-		// ƒhƒ‰ƒCƒuƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 2:
-			// ‰ºˆÊ4bit‚ª1¨0‚É‚È‚Á‚½‚Æ‚±‚ë‚ğ’²‚×‚é
+			// ä¸‹ä½4bitãŒ1â†’0ã«ãªã£ãŸã¨ã“ã‚ã‚’èª¿ã¹ã‚‹
 			bit = 0x01;
 			for (i=0; i<4; i++) {
 				if ((fdc.dcr & bit) != 0) {
 					if ((data & bit) == 0) {
-						// 1¨0‚ÌƒGƒbƒW‚ÅADCR‚ÌãˆÊ4ƒrƒbƒg‚ğ“K—p
+						// 1â†’0ã®ã‚¨ãƒƒã‚¸ã§ã€DCRã®ä¸Šä½4ãƒ“ãƒƒãƒˆã‚’é©ç”¨
 						fdd->Control(i, fdc.dcr);
 					}
 				}
 				bit <<= 1;
 			}
 
-			// ’l‚ğ•Û‘¶
+			// å€¤ã‚’ä¿å­˜
 			fdc.dcr = data;
 			return;
 
-		// ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
 		case 3:
-			// ‰ºˆÊ2bit‚ÅƒAƒNƒZƒXƒhƒ‰ƒCƒu‘I‘ğ
+			// ä¸‹ä½2bitã§ã‚¢ã‚¯ã‚»ã‚¹ãƒ‰ãƒ©ã‚¤ãƒ–é¸æŠ
 			fdc.dsr = (DWORD)(data & 0x03);
 
-			// ÅãˆÊ‚Åƒ‚[ƒ^§Œä
+			// æœ€ä¸Šä½ã§ãƒ¢ãƒ¼ã‚¿åˆ¶å¾¡
 			if (data & 0x80) {
 				fdd->SetMotor(fdc.dsr, TRUE);
 			}
@@ -589,7 +589,7 @@ void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
 				fdd->SetMotor(fdc.dsr, FALSE);
 			}
 
-			// 2HD/2DDØ‚è‘Ö‚¦(ƒhƒ‰ƒCƒu‚ª2DD‘Î‰‚Å‚È‚¯‚ê‚Î–³Œø)
+			// 2HD/2DDåˆ‡ã‚Šæ›¿ãˆ(ãƒ‰ãƒ©ã‚¤ãƒ–ãŒ2DDå¯¾å¿œã§ãªã‘ã‚Œã°ç„¡åŠ¹)
 			if (fdc.dual) {
 				if (data & 0x10) {
 					fdd->SetHD(FALSE);
@@ -604,13 +604,13 @@ void FASTCALL FDC::WriteByte(DWORD addr, DWORD data)
 			return;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	ASSERT(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::WriteWord(DWORD addr, DWORD data)
@@ -624,7 +624,7 @@ void FASTCALL FDC::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL FDC::ReadOnly(DWORD addr) const
@@ -637,36 +637,36 @@ DWORD FASTCALL FDC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x07;
 	addr >>= 1;
 
 	switch (addr) {
-		// ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0:
 			return fdc.sr;
 
-		// ƒf[ƒ^ƒŒƒWƒXƒ^
+		// ãƒ‡ãƒ¼ã‚¿ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 1:
 			if (fdc.phase == result) {
-				// ƒpƒPƒbƒg‚©‚çƒf[ƒ^‚ğæ‚èo‚·(XV‚µ‚È‚¢);
+				// ãƒ‘ã‚±ãƒƒãƒˆã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’å–ã‚Šå‡ºã™(æ›´æ–°ã—ãªã„);
 				return fdc.out_pkt[fdc.out_cnt];
 			}
 			return 0xff;
 
-		// ƒhƒ‰ƒCƒuƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿
 		case 2:
 			data = 0;
 			bit = 0x08;
 			for (i=3; i>=0; i--) {
-				// DCR‚Ìƒrƒbƒg‚ª—§‚Á‚Ä‚¢‚é‚©
+				// DCRã®ãƒ“ãƒƒãƒˆãŒç«‹ã£ã¦ã„ã‚‹ã‹
 				if ((fdc.dcr & bit) != 0) {
-					// ŠY“–ƒhƒ‰ƒCƒu‚ÌƒXƒe[ƒ^ƒX‚ğOR(b7,b6‚Ì‚İ)
+					// è©²å½“ãƒ‰ãƒ©ã‚¤ãƒ–ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’OR(b7,b6ã®ã¿)
 					status = fdd->GetStatus(i);
 					data |= (DWORD)(status & 0xc0);
 				}
@@ -674,7 +674,7 @@ DWORD FASTCALL FDC::ReadOnly(DWORD addr) const
 			}
 			return data;
 
-		// ƒhƒ‰ƒCƒuƒZƒŒƒNƒgƒŒƒWƒXƒ^
+		// ãƒ‰ãƒ©ã‚¤ãƒ–ã‚»ãƒ¬ã‚¯ãƒˆãƒ¬ã‚¸ã‚¹ã‚¿
 		case 3:
 			return 0xff;
 	}
@@ -684,7 +684,7 @@ DWORD FASTCALL FDC::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::Callback(Event *ev)
@@ -695,32 +695,32 @@ BOOL FASTCALL FDC::Callback(Event *ev)
 	ASSERT(this);
 	ASSERT(ev);
 
-	// ƒAƒCƒhƒ‹ƒtƒF[ƒY‚ÍƒwƒbƒhƒAƒ“ƒ[ƒh
+	// ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚ºã¯ãƒ˜ãƒƒãƒ‰ã‚¢ãƒ³ãƒ­ãƒ¼ãƒ‰
 	if (fdc.phase == idle) {
 		fdc.load = FALSE;
 
-		// ’P”­
+		// å˜ç™º
 		return FALSE;
 	}
 
-	// ƒwƒbƒhƒ[ƒh
+	// ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰
 	fdc.load = TRUE;
 
-	// ÀsƒtƒF[ƒY
+	// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 	if (fdc.phase == execute) {
-		// ID‚à‚µ‚­‚ÍNO DATA‚ğŒ©‚Â‚¯‚é‚Ü‚Å‚ÌŠÔ
+		// IDã‚‚ã—ãã¯NO DATAã‚’è¦‹ã¤ã‘ã‚‹ã¾ã§ã®æ™‚é–“
 		Result();
 
-		// ’P”­
+		// å˜ç™º
 		return FALSE;
 	}
 
-	// Write ID‚Íê—pˆ—
+	// Write IDã¯å°‚ç”¨å‡¦ç†
 	if (fdc.cmd == write_id) {
 		ASSERT(fdc.len > 0);
 		ASSERT((fdc.len & 3) == 0);
 
-		// ŠÔÄİ’è
+		// æ™‚é–“å†è¨­å®š
 		if (fdc.fast) {
 			ev->SetTime(32 * 4);
 		}
@@ -739,34 +739,34 @@ BOOL FASTCALL FDC::Callback(Event *ev)
 		return TRUE;
 	}
 
-	// Read(Del)Data/Write(Del)Data/Scan/ReadDiagBŠÔÄİ’è
+	// Read(Del)Data/Write(Del)Data/Scan/ReadDiagã€‚æ™‚é–“å†è¨­å®š
 	EventRW();
 
-	// ƒf[ƒ^“]‘—ƒŠƒNƒGƒXƒg
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€ãƒªã‚¯ã‚¨ã‚¹ãƒˆ
 	fdc.sr |= sr_rqm;
 
-	// ƒf[ƒ^“]‘—
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€
 	if (!fdc.ndm) {
-		// DMAƒ‚[ƒh(DMAƒŠƒNƒGƒXƒg)B64ƒoƒCƒg‚Ü‚Æ‚ß‚Äs‚¤
+		// DMAãƒ¢ãƒ¼ãƒ‰(DMAãƒªã‚¯ã‚¨ã‚¹ãƒˆ)ã€‚64ãƒã‚¤ãƒˆã¾ã¨ã‚ã¦è¡Œã†
 		if (fdc.fast) {
-			// 1‰ñ‚ÌƒCƒxƒ“ƒg‚ÅA—]èCPUƒpƒ[‚Ì2/3‚¾‚¯“]‘—‚·‚é
+			// 1å›ã®ã‚¤ãƒ™ãƒ³ãƒˆã§ã€ä½™å‰°CPUãƒ‘ãƒ¯ãƒ¼ã®2/3ã ã‘è»¢é€ã™ã‚‹
 			thres = (int)scheduler->GetCPUSpeed();
 			thres <<= 1;
 			thres /= 3;
 
-			// ƒŠƒUƒ‹ƒgƒtƒF[ƒY‚É“ü‚é‚Ü‚ÅŒJ‚è•Ô‚·
+			// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã«å…¥ã‚‹ã¾ã§ç¹°ã‚Šè¿”ã™
 			while (fdc.phase != result) {
-				// CPUƒpƒ[‚ğŒ©‚È‚ª‚ç“r’†‚Å‘Å‚¿Ø‚é
+				// CPUãƒ‘ãƒ¯ãƒ¼ã‚’è¦‹ãªãŒã‚‰é€”ä¸­ã§æ‰“ã¡åˆ‡ã‚‹
 				if (scheduler->GetCPUCycle() > thres) {
 					break;
 				}
 
-				// “]‘—
+				// è»¢é€
 				dmac->ReqDMA(0);
 			}
 		}
 		else {
-			// ’ÊíB64ƒoƒCƒg‚Ü‚Æ‚ß‚Ä
+			// é€šå¸¸ã€‚64ãƒã‚¤ãƒˆã¾ã¨ã‚ã¦
 			for (i=0; i<64; i++) {
 				if (fdc.phase == result) {
 					break;
@@ -777,27 +777,27 @@ BOOL FASTCALL FDC::Callback(Event *ev)
 		return TRUE;
 	}
 
-	// Non-DMAƒ‚[ƒh(Š„‚è‚İƒŠƒNƒGƒXƒg)
+	// Non-DMAãƒ¢ãƒ¼ãƒ‰(å‰²ã‚Šè¾¼ã¿ãƒªã‚¯ã‚¨ã‚¹ãƒˆ)
 	Interrupt(TRUE);
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒ[ƒNƒAƒhƒŒƒXæ“¾
+//	å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹å–å¾—
 //
 //---------------------------------------------------------------------------
 const FDC::fdc_t* FASTCALL FDC::GetWork() const
 {
 	ASSERT(this);
 
-	// ƒAƒhƒŒƒX‚ğ—^‚¦‚é(fdc.buffer‚ª‘å‚«‚¢‚½‚ß)
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’ä¸ãˆã‚‹(fdc.bufferãŒå¤§ãã„ãŸã‚)
 	return &fdc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒV[ƒNŠ®—¹
+//	ã‚·ãƒ¼ã‚¯å®Œäº†
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::CompleteSeek(int drive, BOOL status)
@@ -807,23 +807,23 @@ void FASTCALL FDC::CompleteSeek(int drive, BOOL status)
 
 #if defined(FDC_LOG)
 	if (status) {
-		LOG2(Log::Normal, "ƒV[ƒN¬Œ÷ ƒhƒ‰ƒCƒu%d ƒVƒŠƒ“ƒ_%02X",
+		LOG2(Log::Normal, "ã‚·ãƒ¼ã‚¯æˆåŠŸ ãƒ‰ãƒ©ã‚¤ãƒ–%d ã‚·ãƒªãƒ³ãƒ€%02X",
 					drive, fdd->GetCylinder(drive));
 	}
 	else {
-		LOG2(Log::Normal, "ƒV[ƒN¸”s ƒhƒ‰ƒCƒu%d ƒVƒŠƒ“ƒ_%02X",
+		LOG2(Log::Normal, "ã‚·ãƒ¼ã‚¯å¤±æ•— ãƒ‰ãƒ©ã‚¤ãƒ–%d ã‚·ãƒªãƒ³ãƒ€%02X",
 					drive, fdd->GetCylinder(drive));
 	}
 #endif	// FDC_LOG
 
-	// recalibrate‚Ü‚½‚Íseek‚Ì‚İ—LŒø
+	// recalibrateã¾ãŸã¯seekã®ã¿æœ‰åŠ¹
 	if ((fdc.cmd == recalibrate) || (fdc.cmd == seek)) {
-		// ST0ì¬(‚½‚¾‚µUS‚Ì‚İ)
+		// ST0ä½œæˆ(ãŸã ã—USã®ã¿)
 		fdc.st[0] = fdc.us;
 
-		// ƒXƒe[ƒ^ƒX”»•Ê
+		// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹åˆ¤åˆ¥
 		if (status) {
-			// ƒhƒ‰ƒCƒu2,3‚ÍEC‚ğ—§‚Ä‚é
+			// ãƒ‰ãƒ©ã‚¤ãƒ–2,3ã¯ECã‚’ç«‹ã¦ã‚‹
 			if (drive <= 1) {
 				// Seek End
 				fdc.st[0] |= 0x20;
@@ -844,26 +844,26 @@ void FASTCALL FDC::CompleteSeek(int drive, BOOL status)
 			fdc.st[0] |= 0x40;
 		}
 
-		// SEEKŠ®—¹Š„‚è‚İ
+		// SEEKå®Œäº†å‰²ã‚Šè¾¼ã¿
 		Interrupt(TRUE);
 		fdc.seek = TRUE;
 		Idle();
 		return;
 	}
 
-	LOG1(Log::Warning, "–³Œø‚ÈƒV[ƒNŠ®—¹’Ê’m ƒhƒ‰ƒCƒu%d", drive);
+	LOG1(Log::Warning, "ç„¡åŠ¹ãªã‚·ãƒ¼ã‚¯å®Œäº†é€šçŸ¥ ãƒ‰ãƒ©ã‚¤ãƒ–%d", drive);
 }
 
 //---------------------------------------------------------------------------
 //
-//	TCƒAƒT[ƒg
+//	TCã‚¢ã‚µãƒ¼ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::SetTC()
 {
 	ASSERT(this);
 
-	// ƒAƒCƒhƒ‹ƒtƒF[ƒY‚ÅƒNƒŠƒA‚·‚é‚½‚ßAƒAƒCƒhƒ‹ƒtƒF[ƒYˆÈŠO‚È‚ç‰Â
+	// ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚ºã§ã‚¯ãƒªã‚¢ã™ã‚‹ãŸã‚ã€ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚ºä»¥å¤–ãªã‚‰å¯
 	if (fdc.phase != idle) {
 		fdc.tc = TRUE;
 	}
@@ -871,39 +871,39 @@ void FASTCALL FDC::SetTC()
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒCƒhƒ‹ƒtƒF[ƒY
+//	ã‚¢ã‚¤ãƒ‰ãƒ«ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Idle()
 {
 	ASSERT(this);
 
-	// ƒtƒF[ƒYİ’è
+	// ãƒ•ã‚§ãƒ¼ã‚ºè¨­å®š
 	fdc.phase = idle;
 	fdc.err = 0;
 	fdc.tc = FALSE;
 
-	// ƒCƒxƒ“ƒgI—¹
+	// ã‚¤ãƒ™ãƒ³ãƒˆçµ‚äº†
 	event.SetTime(0);
 
-	// ƒwƒbƒhƒ[ƒhó‘Ô‚È‚çAƒAƒ“ƒ[ƒh‚Ì‚½‚ß‚ÌƒCƒxƒ“ƒg‚ğİ’è
+	// ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰çŠ¶æ…‹ãªã‚‰ã€ã‚¢ãƒ³ãƒ­ãƒ¼ãƒ‰ã®ãŸã‚ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’è¨­å®š
 	if (fdc.load) {
-		// ƒAƒ“ƒ[ƒh‚Ì•K—v‚ ‚è
+		// ã‚¢ãƒ³ãƒ­ãƒ¼ãƒ‰ã®å¿…è¦ã‚ã‚Š
 		if (fdc.hut > 0) {
 			event.SetTime(fdc.hut);
 		}
 	}
 
-	// ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^‚ÍƒRƒ}ƒ“ƒh‘Ò‚¿
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿ã¯ã‚³ãƒãƒ³ãƒ‰å¾…ã¡
 	fdc.sr = sr_rqm;
 
-	// ƒAƒNƒZƒXI—¹
+	// ã‚¢ã‚¯ã‚»ã‚¹çµ‚äº†
 	fdd->Access(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+//	ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Command(DWORD data)
@@ -913,24 +913,24 @@ void FASTCALL FDC::Command(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ƒRƒ}ƒ“ƒhƒtƒF[ƒY(FDC BUSY)
+	// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º(FDC BUSY)
 	fdc.phase = command;
 	fdc.sr |= sr_cb;
 
-	// “ü—ÍƒpƒPƒbƒg‰Šú‰»
+	// å…¥åŠ›ãƒ‘ã‚±ãƒƒãƒˆåˆæœŸåŒ–
 	fdc.in_pkt[0] = data;
 	fdc.in_cnt = 1;
 	fdc.in_len = 0;
 
-	// ƒ}ƒXƒN(1)
+	// ãƒã‚¹ã‚¯(1)
 	mask = data;
 
-	// FDCƒŠƒZƒbƒg‚Í‚¢‚Â‚Å‚àÀs‚Å‚«‚é
+	// FDCãƒªã‚»ãƒƒãƒˆã¯ã„ã¤ã§ã‚‚å®Ÿè¡Œã§ãã‚‹
 	switch (mask) {
 		// RESET STANDBY
 		case 0x34:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "RESET STANDBYƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "RESET STANDBYã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = reset_stdby;
 			Result();
@@ -939,7 +939,7 @@ void FASTCALL FDC::Command(DWORD data)
 		// SET STANDBY
 		case 0x35:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SET STANDBYƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SET STANDBYã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = set_stdby;
 			Idle();
@@ -948,61 +948,61 @@ void FASTCALL FDC::Command(DWORD data)
 		// SOFTWARE RESET
 		case 0x36:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SOFTWARE RESETƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SOFTWARE RESETã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			SoftReset();
 			return;
 	}
 
-	// ƒV[ƒNŒnƒRƒ}ƒ“ƒhÀs’¼Œã‚ÍASENSE INTERRUPT STATUSˆÈŠO‹–‚³‚ê‚È‚¢
+	// ã‚·ãƒ¼ã‚¯ç³»ã‚³ãƒãƒ³ãƒ‰å®Ÿè¡Œç›´å¾Œã¯ã€SENSE INTERRUPT STATUSä»¥å¤–è¨±ã•ã‚Œãªã„
 	if (fdc.seek) {
 		// SENSE INTERRUPT STATUS
 		if (mask == 0x08) {
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SENSE INTERRUPT STATUSƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SENSE INTERRUPT STATUSã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = sense_int_stat;
 
-			// Š„‚è‚İƒlƒQ[ƒg
+			// å‰²ã‚Šè¾¼ã¿ãƒã‚²ãƒ¼ãƒˆ
 			fdc.sr &= 0xf0;
 			fdc.seek = FALSE;
 			Interrupt(FALSE);
 
-			// ƒpƒ‰ƒ[ƒ^‚È‚µAÀsƒtƒF[ƒY‚È‚µ
+			// ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãªã—ã€å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚ºãªã—
 			Result();
 			return;
 		}
 
-		// ‚»‚êˆÈŠO‚Í‘S‚Ä–³ŒøƒRƒ}ƒ“ƒh
+		// ãã‚Œä»¥å¤–ã¯å…¨ã¦ç„¡åŠ¹ã‚³ãƒãƒ³ãƒ‰
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "INVALIDƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "INVALIDã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		fdc.cmd = invalid;
 		Result();
 		return;
 	}
 
-	// SENSE INTERRUPT STATUS(–³Œø)
+	// SENSE INTERRUPT STATUS(ç„¡åŠ¹)
 	if (mask == 0x08) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "INVALIDƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "INVALIDã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		fdc.cmd = invalid;
 		Result();
 		return;
 	}
 
-	// ƒXƒe[ƒ^ƒX‚ğƒNƒŠƒA
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚’ã‚¯ãƒªã‚¢
 	fdc.st[0] = 0;
 	fdc.st[1] = 0;
 	fdc.st[2] = 0;
 
-	// ’Êí
+	// é€šå¸¸
 	switch (mask) {
-		// READ DIAGNOSTIC(FMƒ‚[ƒh)
+		// READ DIAGNOSTIC(FMãƒ¢ãƒ¼ãƒ‰)
 		case 0x02:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "READ DIAGNOSTICƒRƒ}ƒ“ƒh(FMƒ‚[ƒh)");
+			LOG0(Log::Normal, "READ DIAGNOSTICã‚³ãƒãƒ³ãƒ‰(FMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			CommandRW(read_diag, data);
 			return;
@@ -1010,7 +1010,7 @@ void FASTCALL FDC::Command(DWORD data)
 		// SPECIFY
 		case 0x03:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SPECIFYƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SPECIFYã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = specify;
 			fdc.in_len = 2;
@@ -1019,7 +1019,7 @@ void FASTCALL FDC::Command(DWORD data)
 		// SENSE DEVICE STATUS
 		case 0x04:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SENSE DEVICE STATUSƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SENSE DEVICE STATUSã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = sense_dev_stat;
 			fdc.in_len = 1;
@@ -1028,26 +1028,26 @@ void FASTCALL FDC::Command(DWORD data)
 		// RECALIBRATE
 		case 0x07:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "RECALIBRATEƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "RECALIBRATEã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = recalibrate;
 			fdc.in_len = 1;
 			return;
 
-		// READ ID(FMƒ‚[ƒh)
+		// READ ID(FMãƒ¢ãƒ¼ãƒ‰)
 		case 0x0a:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "READ IDƒRƒ}ƒ“ƒh(FMƒ‚[ƒh)");
+			LOG0(Log::Normal, "READ IDã‚³ãƒãƒ³ãƒ‰(FMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			fdc.cmd = read_id;
 			fdc.mfm = FALSE;
 			fdc.in_len = 1;
 			return;
 
-		// WRITE ID(FMƒ‚[ƒh)
+		// WRITE ID(FMãƒ¢ãƒ¼ãƒ‰)
 		case 0x0d:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "WRITE IDƒRƒ}ƒ“ƒh(FMƒ‚[ƒh)");
+			LOG0(Log::Normal, "WRITE IDã‚³ãƒãƒ³ãƒ‰(FMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			fdc.cmd = write_id;
 			fdc.mfm = FALSE;
@@ -1057,34 +1057,34 @@ void FASTCALL FDC::Command(DWORD data)
 		// SEEK
 		case 0x0f:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "SEEKƒRƒ}ƒ“ƒh");
+			LOG0(Log::Normal, "SEEKã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 			fdc.cmd = seek;
 			fdc.in_len = 2;
 			return;
 
-		// READ DIAGNOSTIC(MFMƒ‚[ƒh)
+		// READ DIAGNOSTIC(MFMãƒ¢ãƒ¼ãƒ‰)
 		case 0x42:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "READ DIAGNOSTICƒRƒ}ƒ“ƒh(MFMƒ‚[ƒh)");
+			LOG0(Log::Normal, "READ DIAGNOSTICã‚³ãƒãƒ³ãƒ‰(MFMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			CommandRW(read_diag, data);
 			return;
 
-		// READ ID(MFMƒ‚[ƒh)
+		// READ ID(MFMãƒ¢ãƒ¼ãƒ‰)
 		case 0x4a:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "READ IDƒRƒ}ƒ“ƒh(MFMƒ‚[ƒh)");
+			LOG0(Log::Normal, "READ IDã‚³ãƒãƒ³ãƒ‰(MFMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			fdc.cmd = read_id;
 			fdc.mfm = TRUE;
 			fdc.in_len = 1;
 			return;
 
-		// WRITE ID(MFMƒ‚[ƒh)
+		// WRITE ID(MFMãƒ¢ãƒ¼ãƒ‰)
 		case 0x4d:
 #if defined(FDC_LOG)
-			LOG0(Log::Normal, "WRITE IDƒRƒ}ƒ“ƒh(MFMƒ‚[ƒh)");
+			LOG0(Log::Normal, "WRITE IDã‚³ãƒãƒ³ãƒ‰(MFMãƒ¢ãƒ¼ãƒ‰)");
 #endif	// FDC_LOG
 			fdc.cmd = write_id;
 			fdc.mfm = TRUE;
@@ -1092,13 +1092,13 @@ void FASTCALL FDC::Command(DWORD data)
 			return;
 	}
 
-	// ƒ}ƒXƒN(2)
+	// ãƒã‚¹ã‚¯(2)
 	mask &= 0x3f;
 
 	// WRITE DATA
 	if (mask == 0x05) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "WRITE DATAƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "WRITE DATAã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(write_data, data);
 		return;
@@ -1107,19 +1107,19 @@ void FASTCALL FDC::Command(DWORD data)
 	// WRITE DELETED DATA
 	if (mask == 0x09) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "WRITE DELETED DATAƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "WRITE DELETED DATAã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(write_del_data, data);
 		return;
 	}
 
-	// ƒ}ƒXƒN(3);
+	// ãƒã‚¹ã‚¯(3);
 	mask &= 0x1f;
 
 	// READ DATA
 	if (mask == 0x06) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "READ DATAƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "READ DATAã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(read_data, data);
 		return;
@@ -1128,7 +1128,7 @@ void FASTCALL FDC::Command(DWORD data)
 	// READ DELETED DATA
 	if (mask == 0x0c) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "READ DELETED DATAƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "READ DELETED DATAã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(read_data, data);
 		return;
@@ -1137,7 +1137,7 @@ void FASTCALL FDC::Command(DWORD data)
 	// SCAN EQUAL
 	if (mask == 0x11) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "SCAN EQUALƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "SCAN EQUALã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(scan_eq, data);
 		return;
@@ -1146,7 +1146,7 @@ void FASTCALL FDC::Command(DWORD data)
 	// SCAN LOW OR EQUAL
 	if (mask == 0x19) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "SCAN LOW OR EQUALƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "SCAN LOW OR EQUALã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(scan_lo_eq, data);
 		return;
@@ -1155,20 +1155,20 @@ void FASTCALL FDC::Command(DWORD data)
 	// SCAN HIGH OR EQUAL
 	if (mask == 0x1d) {
 #if defined(FDC_LOG)
-		LOG0(Log::Normal, "SCAN HIGH OR EQUALƒRƒ}ƒ“ƒh");
+		LOG0(Log::Normal, "SCAN HIGH OR EQUALã‚³ãƒãƒ³ãƒ‰");
 #endif	// FDC_LOG
 		CommandRW(scan_hi_eq, data);
 		return;
 	}
 
-	// –¢À‘•
-	LOG1(Log::Warning, "ƒRƒ}ƒ“ƒhƒtƒF[ƒY–¢‘Î‰ƒRƒ}ƒ“ƒh $%02X", data);
+	// æœªå®Ÿè£…
+	LOG1(Log::Warning, "ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚ºæœªå¯¾å¿œã‚³ãƒãƒ³ãƒ‰ $%02X", data);
 	Idle();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ}ƒ“ƒhƒtƒF[ƒY(Read/WriteŒn)
+//	ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º(Read/Writeç³»)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::CommandRW(fdccmd cmd, DWORD data)
@@ -1176,7 +1176,7 @@ void FASTCALL FDC::CommandRW(fdccmd cmd, DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ƒRƒ}ƒ“ƒh
+	// ã‚³ãƒãƒ³ãƒ‰
 	fdc.cmd = cmd;
 
 	// MT
@@ -1195,7 +1195,7 @@ void FASTCALL FDC::CommandRW(fdccmd cmd, DWORD data)
 		fdc.mfm = FALSE;
 	}
 
-	// SK(READ/SCAN‚Ì‚İ)
+	// SK(READ/SCANã®ã¿)
 	if (data & 0x20) {
 		fdc.sk = TRUE;
 	}
@@ -1203,27 +1203,27 @@ void FASTCALL FDC::CommandRW(fdccmd cmd, DWORD data)
 		fdc.sk = FALSE;
 	}
 
-	// ƒRƒ}ƒ“ƒhƒtƒF[ƒY‚Ìc‚èƒoƒCƒg”
+	// ã‚³ãƒãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚ºã®æ®‹ã‚Šãƒã‚¤ãƒˆæ•°
 	fdc.in_len = 8;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Execute()
 {
 	ASSERT(this);
 
-	// ÀsƒtƒF[ƒY‚Ö
+	// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚ºã¸
 	fdc.phase = execute;
 
-	// ƒAƒNƒZƒXŠJnAƒCƒxƒ“ƒg’â~
+	// ã‚¢ã‚¯ã‚»ã‚¹é–‹å§‹ã€ã‚¤ãƒ™ãƒ³ãƒˆåœæ­¢
 	fdd->Access(TRUE);
 	event.SetTime(0);
 
-	// ƒRƒ}ƒ“ƒh•Ê
+	// ã‚³ãƒãƒ³ãƒ‰åˆ¥
 	switch (fdc.cmd) {
 		// SPECIFY
 		case specify:
@@ -1232,14 +1232,14 @@ void FASTCALL FDC::Execute()
 			fdc.srt = 16 - fdc.srt;
 			fdc.srt <<= 11;
 
-			// HUT (0‚Í16‚Æ“¯‚¶ˆµ‚¢Bi82078ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+			// HUT (0ã¯16ã¨åŒã˜æ‰±ã„ã€‚i82078ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 			fdc.hut = fdc.in_pkt[1] & 0x0f;
 			if (fdc.hut == 0) {
 				fdc.hut = 16;
 			}
 			fdc.hut <<= 15;
 
-			// HLT (0‚ÍHUT‚Æ“¯—l)
+			// HLT (0ã¯HUTã¨åŒæ§˜)
 			fdc.hlt = (fdc.in_pkt[2] >> 1) & 0x7f;
 			if (fdc.hlt == 0) {
 				fdc.hlt = 0x80;
@@ -1249,13 +1249,13 @@ void FASTCALL FDC::Execute()
 			// NDM
 			if (fdc.in_pkt[2] & 1) {
 				fdc.ndm = TRUE;
-				LOG0(Log::Warning, "Non-DMAƒ‚[ƒh‚Éİ’è");
+				LOG0(Log::Warning, "Non-DMAãƒ¢ãƒ¼ãƒ‰ã«è¨­å®š");
 			}
 			else {
 				fdc.ndm = FALSE;
 			}
 
-			// ƒŠƒUƒ‹ƒgƒtƒF[ƒY•s—v
+			// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºä¸è¦
 			Idle();
 			return;
 
@@ -1264,23 +1264,23 @@ void FASTCALL FDC::Execute()
 			fdc.us = fdc.in_pkt[1] & 0x03;
 			fdc.hd = fdc.in_pkt[1] & 0x04;
 
-			// ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+			// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 			Result();
 			return;
 
 		// RECALIBRATE
 		case recalibrate:
-			// ƒgƒ‰ƒbƒN0‚ÖƒV[ƒN
+			// ãƒˆãƒ©ãƒƒã‚¯0ã¸ã‚·ãƒ¼ã‚¯
 			fdc.us = fdc.in_pkt[1] & 0x03;
 			fdc.cyl[fdc.us] = 0;
 
-			// SRì¬(SEEKŒnƒRƒ}ƒ“ƒhÀs’†‚ÍNon-Busy)
+			// SRä½œæˆ(SEEKç³»ã‚³ãƒãƒ³ãƒ‰å®Ÿè¡Œä¸­ã¯Non-Busy)
 			fdc.sr &= 0xf0;
 			fdc.sr &= ~sr_cb;
 			fdc.sr &= ~sr_rqm;
 			fdc.sr |= (1 << fdc.dsr);
 
-			// ÅŒã‚ÉÀs‚ğŒÄ‚Ô(“à•”‚ÅCompleteSeek‚ªŒÄ‚Î‚ê‚é‚½‚ß)
+			// æœ€å¾Œã«å®Ÿè¡Œã‚’å‘¼ã¶(å†…éƒ¨ã§CompleteSeekãŒå‘¼ã°ã‚Œã‚‹ãŸã‚)
 			fdd->Recalibrate(fdc.srt);
 			return;
 
@@ -1288,19 +1288,19 @@ void FASTCALL FDC::Execute()
 		case seek:
 			fdc.us = fdc.in_pkt[1] & 0x03;
 
-			// SRì¬(SEEKŒnƒRƒ}ƒ“ƒhÀs’†‚ÍNon-Busy)
+			// SRä½œæˆ(SEEKç³»ã‚³ãƒãƒ³ãƒ‰å®Ÿè¡Œä¸­ã¯Non-Busy)
 			fdc.sr &= 0xf0;
 			fdc.sr &= ~sr_cb;
 			fdc.sr &= ~sr_rqm;
 			fdc.sr |= (1 << fdc.dsr);
 
-			// ÅŒã‚ÉÀs‚ğŒÄ‚Ô(“à•”‚ÅCompleteSeek‚ªŒÄ‚Î‚ê‚é‚½‚ß)
+			// æœ€å¾Œã«å®Ÿè¡Œã‚’å‘¼ã¶(å†…éƒ¨ã§CompleteSeekãŒå‘¼ã°ã‚Œã‚‹ãŸã‚)
 			if (fdc.cyl[fdc.us] < fdc.in_pkt[2]) {
-				// ƒXƒeƒbƒvƒCƒ“
+				// ã‚¹ãƒ†ãƒƒãƒ—ã‚¤ãƒ³
 				fdd->StepIn(fdc.in_pkt[2] - fdc.cyl[fdc.us], fdc.srt);
 			}
 			else {
-				// ƒXƒeƒbƒvƒAƒEƒg
+				// ã‚¹ãƒ†ãƒƒãƒ—ã‚¢ã‚¦ãƒˆ
 				fdd->StepOut(fdc.cyl[fdc.us] - fdc.in_pkt[2], fdc.srt);
 			}
 			fdc.cyl[fdc.us] = fdc.in_pkt[2];
@@ -1366,7 +1366,7 @@ void FASTCALL FDC::Execute()
 			}
 			return;
 
-		// SCANŒn
+		// SCANç³»
 		case scan_eq:
 		case scan_lo_eq:
 		case scan_hi_eq:
@@ -1377,12 +1377,12 @@ void FASTCALL FDC::Execute()
 			return;
 	}
 
-	LOG1(Log::Warning, "ÀsƒtƒF[ƒY–¢‘Î‰ƒRƒ}ƒ“ƒh $%02X", fdc.in_pkt[0]);
+	LOG1(Log::Warning, "å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚ºæœªå¯¾å¿œã‚³ãƒãƒ³ãƒ‰ $%02X", fdc.in_pkt[0]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY(ReadID)
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(ReadID)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::ReadID()
@@ -1391,20 +1391,20 @@ void FASTCALL FDC::ReadID()
 
 	ASSERT(this);
 
-	// HD, US‚ğ‹L‰¯
+	// HD, USã‚’è¨˜æ†¶
 	fdc.us = fdc.in_pkt[1] & 0x03;
 	fdc.hd = fdc.in_pkt[1] & 0x04;
 
-	// FDD‚ÉÀs‚³‚¹‚éBNOTREADY, NODATA, MAM‚ªl‚¦‚ç‚ê‚é
+	// FDDã«å®Ÿè¡Œã•ã›ã‚‹ã€‚NOTREADY, NODATA, MAMãŒè€ƒãˆã‚‰ã‚Œã‚‹
 	fdc.err = fdd->ReadID(&(fdc.out_pkt[3]), fdc.mfm, fdc.hd);
 
-	// NOT READY‚È‚ç‚·‚®ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+	// NOT READYãªã‚‰ã™ããƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	if (fdc.err & FDD_NOTREADY) {
 		Result();
 		return;
 	}
 
-	// ŒŸõ‚É‚©‚©‚éŠÔ‚ğİ’è
+	// æ¤œç´¢ã«ã‹ã‹ã‚‹æ™‚é–“ã‚’è¨­å®š
 	hus = fdd->GetSearch();
 	event.SetTime(hus);
 	fdc.sr &= ~sr_rqm;
@@ -1412,14 +1412,14 @@ void FASTCALL FDC::ReadID()
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY(Read/WriteŒn)
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Read/Writeç³»)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::ExecuteRW()
 {
 	ASSERT(this);
 
-	// 8ƒoƒCƒg‚ÌƒpƒPƒbƒg‚ğ•ªŠ„(ÅIƒoƒCƒg‚Íí‚ÉDTL‚ÉƒZƒbƒg)
+	// 8ãƒã‚¤ãƒˆã®ãƒ‘ã‚±ãƒƒãƒˆã‚’åˆ†å‰²(æœ€çµ‚ãƒã‚¤ãƒˆã¯å¸¸ã«DTLã«ã‚»ãƒƒãƒˆ)
 	fdc.us = fdc.in_pkt[1] & 0x03;
 	fdc.hd = fdc.in_pkt[1] & 0x04;
 	fdc.st[0] = fdc.us;
@@ -1437,7 +1437,7 @@ void FASTCALL FDC::ExecuteRW()
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY(Read)
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Read)
 //
 //---------------------------------------------------------------------------
 BYTE FASTCALL FDC::Read()
@@ -1447,59 +1447,59 @@ BYTE FASTCALL FDC::Read()
 	ASSERT(fdc.len > 0);
 	ASSERT(fdc.offset < 0x4000);
 
-	// ƒoƒbƒtƒ@‚©‚çƒf[ƒ^‚ğ‹Ÿ‹‹
+	// ãƒãƒƒãƒ•ã‚¡ã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’ä¾›çµ¦
 	data = fdc.buffer[fdc.offset];
 	fdc.offset++;
 	fdc.len--;
 
-	// ÅŒã‚Å‚È‚¯‚ê‚Î‚»‚Ì‚Ü‚Ü‘±‚¯‚é
+	// æœ€å¾Œã§ãªã‘ã‚Œã°ãã®ã¾ã¾ç¶šã‘ã‚‹
 	if (fdc.len > 0) {
 		return data;
 	}
 
-	// READ DIAGNOSTIC‚Ìê‡‚Í‚±‚±‚ÅI—¹
+	// READ DIAGNOSTICã®å ´åˆã¯ã“ã“ã§çµ‚äº†
 	if (fdc.cmd == read_diag) {
-		// ³íI—¹‚È‚çAƒZƒNƒ^‚ği‚ß‚é
+		// æ­£å¸¸çµ‚äº†ãªã‚‰ã€ã‚»ã‚¯ã‚¿ã‚’é€²ã‚ã‚‹
 		if (fdc.err == FDD_NOERROR) {
 			NextSector();
 		}
-		// ƒCƒxƒ“ƒg‚ğ‘Å‚¿Ø‚èAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+		// ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ‰“ã¡åˆ‡ã‚Šã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 		event.SetTime(0);
 		Result();
 		return data;
 	}
 
-	// ˆÙíI—¹‚È‚çA‚±‚ÌƒZƒNƒ^‚Å‘Å‚¿Ø‚è
+	// ç•°å¸¸çµ‚äº†ãªã‚‰ã€ã“ã®ã‚»ã‚¯ã‚¿ã§æ‰“ã¡åˆ‡ã‚Š
 	if (fdc.err != FDD_NOERROR) {
-		// ƒCƒxƒ“ƒg‚ğ‘Å‚¿Ø‚èAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+		// ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ‰“ã¡åˆ‡ã‚Šã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 		event.SetTime(0);
 		Result();
 		return data;
 	}
 
-	// ƒ}ƒ‹ƒ`ƒZƒNƒ^ˆ—
+	// ãƒãƒ«ãƒã‚»ã‚¯ã‚¿å‡¦ç†
 	if (!NextSector()) {
-		// ƒCƒxƒ“ƒg‚ğ‘Å‚¿Ø‚èAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+		// ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ‰“ã¡åˆ‡ã‚Šã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 		event.SetTime(0);
 		Result();
 		return data;
 	}
 
-	// Ÿ‚ÌƒZƒNƒ^‚ª‚ ‚é‚Ì‚ÅA€”õ
+	// æ¬¡ã®ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã®ã§ã€æº–å‚™
 	if (!ReadData()) {
-		// ƒZƒNƒ^“Ç‚İæ‚è•s”\
+		// ã‚»ã‚¯ã‚¿èª­ã¿å–ã‚Šä¸èƒ½
 		event.SetTime(0);
 		Result();
 		return data;
 	}
 
-	// OKAŸ‚ÌƒZƒNƒ^‚Ö
+	// OKã€æ¬¡ã®ã‚»ã‚¯ã‚¿ã¸
 	return data;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY(Write)
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Write)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Write(DWORD data)
@@ -1509,13 +1509,13 @@ void FASTCALL FDC::Write(DWORD data)
 	ASSERT(fdc.offset < 0x4000);
 	ASSERT(data < 0x100);
 
-	// WRITE ID‚Ìê‡‚Íƒoƒbƒtƒ@‚É—­‚ß‚é‚Ì‚İ
+	// WRITE IDã®å ´åˆã¯ãƒãƒƒãƒ•ã‚¡ã«æºœã‚ã‚‹ã®ã¿
 	if (fdc.cmd == write_id) {
 		fdc.buffer[fdc.offset] = (BYTE)data;
 		fdc.offset++;
 		fdc.len--;
 
-		// I—¹ƒ`ƒFƒbƒN
+		// çµ‚äº†ãƒã‚§ãƒƒã‚¯
 		if (fdc.len == 0) {
 			WriteBack();
 			event.SetTime(0);
@@ -1524,23 +1524,23 @@ void FASTCALL FDC::Write(DWORD data)
 		return;
 	}
 
-	// ƒXƒLƒƒƒ“Œn‚Ìê‡‚Í”äŠr
+	// ã‚¹ã‚­ãƒ£ãƒ³ç³»ã®å ´åˆã¯æ¯”è¼ƒ
 	if ((fdc.cmd == scan_eq) || (fdc.cmd == scan_lo_eq) || (fdc.cmd == scan_hi_eq)) {
 		Compare(data);
 		return;
 	}
 
-	// ƒoƒbƒtƒ@‚Öƒf[ƒ^‚ğ‘‚«‚Ş
+	// ãƒãƒƒãƒ•ã‚¡ã¸ãƒ‡ãƒ¼ã‚¿ã‚’æ›¸ãè¾¼ã‚€
 	fdc.buffer[fdc.offset] = (BYTE)data;
 	fdc.offset++;
 	fdc.len--;
 
-	// ÅŒã‚Å‚È‚¯‚ê‚Î‚»‚Ì‚Ü‚Ü‘±‚¯‚é
+	// æœ€å¾Œã§ãªã‘ã‚Œã°ãã®ã¾ã¾ç¶šã‘ã‚‹
 	if (fdc.len > 0) {
 		return;
 	}
 
-	// ‘‚«‚İI—¹
+	// æ›¸ãè¾¼ã¿çµ‚äº†
 	WriteBack();
 	if (fdc.err != FDD_NOERROR) {
 		event.SetTime(0);
@@ -1548,15 +1548,15 @@ void FASTCALL FDC::Write(DWORD data)
 		return;
 	}
 
-	// ƒ}ƒ‹ƒ`ƒZƒNƒ^ˆ—
+	// ãƒãƒ«ãƒã‚»ã‚¯ã‚¿å‡¦ç†
 	if (!NextSector()) {
-		// ƒCƒxƒ“ƒg‚ğ‘Å‚¿Ø‚èAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+		// ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ‰“ã¡åˆ‡ã‚Šã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 		event.SetTime(0);
 		Result();
 		return;
 	}
 
-	// Ÿ‚ÌƒZƒNƒ^‚ª‚ ‚é‚Ì‚ÅA€”õ
+	// æ¬¡ã®ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã®ã§ã€æº–å‚™
 	if (!WriteData()) {
 		event.SetTime(0);
 		Result();
@@ -1565,7 +1565,7 @@ void FASTCALL FDC::Write(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ÀsƒtƒF[ƒY(Compare)
+//	å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º(Compare)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Compare(DWORD data)
@@ -1574,9 +1574,9 @@ void FASTCALL FDC::Compare(DWORD data)
 	ASSERT(data < 0x100);
 
 	if (data != 0xff) {
-		// —LŒøƒoƒCƒg‚ÅA‚Ü‚¾”»’èo‚Ä‚È‚¢‚È‚ç
+		// æœ‰åŠ¹ãƒã‚¤ãƒˆã§ã€ã¾ã åˆ¤å®šå‡ºã¦ãªã„ãªã‚‰
 		if (!(fdc.err & FDD_SCANNOT)) {
-			// ”äŠr‚ª•K—v
+			// æ¯”è¼ƒãŒå¿…è¦
 			switch (fdc.cmd) {
 				case scan_eq:
 					if (fdc.buffer[fdc.offset] != (BYTE)data) {
@@ -1601,16 +1601,16 @@ void FASTCALL FDC::Compare(DWORD data)
 		}
 	}
 
-	// Ÿ‚Ìƒf[ƒ^‚Ö
+	// æ¬¡ã®ãƒ‡ãƒ¼ã‚¿ã¸
 	fdc.offset++;
 	fdc.len--;
 
-	// ÅŒã‚Å‚È‚¯‚ê‚Î‚»‚Ì‚Ü‚Ü‘±‚¯‚é
+	// æœ€å¾Œã§ãªã‘ã‚Œã°ãã®ã¾ã¾ç¶šã‘ã‚‹
 	if (fdc.len > 0) {
 		return;
 	}
 
-	// ÅŒã‚È‚Ì‚ÅAŒ‹‰Ê‚Ü‚Æ‚ß
+	// æœ€å¾Œãªã®ã§ã€çµæœã¾ã¨ã‚
 	if (!(fdc.err & FDD_SCANNOT)) {
 		// ok!
 		fdc.err |= FDD_SCANEQ;
@@ -1618,50 +1618,50 @@ void FASTCALL FDC::Compare(DWORD data)
 		Result();
 	}
 
-	// STP‚ª2‚Ì‚Æ‚«‚ÍA+1
+	// STPãŒ2ã®ã¨ãã¯ã€+1
 	if (fdc.dtl == 0x02) {
 		fdc.chrn[2]++;
 	}
 
-	// ƒ}ƒ‹ƒ`ƒZƒNƒ^ˆ—
+	// ãƒãƒ«ãƒã‚»ã‚¯ã‚¿å‡¦ç†
 	if (!NextSector()) {
-		// SCAN NOT‚Íã‚ª‚Á‚½‚Ü‚Ü‚È‚Ì‚Å“s‡‚ª‚æ‚¢
+		// SCAN NOTã¯ä¸ŠãŒã£ãŸã¾ã¾ãªã®ã§éƒ½åˆãŒã‚ˆã„
 		event.SetTime(0);
 		Result();
 		return;
 	}
 
-	// Ÿ‚ÌƒZƒNƒ^‚ª‚ ‚é‚Ì‚ÅA€”õ
+	// æ¬¡ã®ã‚»ã‚¯ã‚¿ãŒã‚ã‚‹ã®ã§ã€æº–å‚™
 	if (!Scan()) {
-		// SCAN NOT‚Íã‚ª‚Á‚½‚Ü‚Ü‚È‚Ì‚Å“s‡‚ª‚æ‚¢
+		// SCAN NOTã¯ä¸ŠãŒã£ãŸã¾ã¾ãªã®ã§éƒ½åˆãŒã‚ˆã„
 		event.SetTime(0);
 		Result();
 	}
 
-	// SCAN NOT‚ğ‰º‚°‚Ä‚à‚¤‚PƒZƒNƒ^
+	// SCAN NOTã‚’ä¸‹ã’ã¦ã‚‚ã†ï¼‘ã‚»ã‚¯ã‚¿
 	fdc.err &= ~FDD_SCANNOT;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+//	ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Result()
 {
 	ASSERT(this);
 
-	// ƒŠƒUƒ‹ƒgƒtƒF[ƒY
+	// ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	fdc.phase = result;
 	fdc.sr |= sr_rqm;
 	fdc.sr |= sr_dio;
 	fdc.sr &= ~sr_ndm;
 
-	// ƒRƒ}ƒ“ƒh•Ê
+	// ã‚³ãƒãƒ³ãƒ‰åˆ¥
 	switch (fdc.cmd) {
 		// SENSE DEVICE STATUS
 		case sense_dev_stat:
-			// ST3‚ğì¬Aƒf[ƒ^“]‘—
+			// ST3ã‚’ä½œæˆã€ãƒ‡ãƒ¼ã‚¿è»¢é€
 			MakeST3();
 			fdc.out_pkt[0] = fdc.st[3];
 			fdc.out_len = 1;
@@ -1670,7 +1670,7 @@ void FASTCALL FDC::Result()
 
 		// SENSE INTERRUPT STATUS
 		case sense_int_stat:
-			// ST0EƒVƒŠƒ“ƒ_‚ğ•Ô‚·Bƒf[ƒ^“]‘—
+			// ST0ãƒ»ã‚·ãƒªãƒ³ãƒ€ã‚’è¿”ã™ã€‚ãƒ‡ãƒ¼ã‚¿è»¢é€
 			fdc.out_pkt[0] = fdc.st[0];
 			fdc.out_pkt[1] = fdc.cyl[fdc.us];
 			fdc.out_len = 2;
@@ -1679,7 +1679,7 @@ void FASTCALL FDC::Result()
 
 		// READ ID
 		case read_id:
-			// ST0,ST1,ST2ì¬BNOTREADY, NODATA, MAM‚ªl‚¦‚ç‚ê‚é
+			// ST0,ST1,ST2ä½œæˆã€‚NOTREADY, NODATA, MAMãŒè€ƒãˆã‚‰ã‚Œã‚‹
 			fdc.st[0] = fdc.us;
 			fdc.st[0] |= fdc.hd;
 			if (fdc.err & FDD_NOTREADY) {
@@ -1697,7 +1697,7 @@ void FASTCALL FDC::Result()
 				fdc.st[2] = fdc.err & 0xff;
 			}
 
-			// ƒf[ƒ^“]‘—AƒŠƒUƒ‹ƒgƒtƒF[ƒYŠ„‚è‚İ
+			// ãƒ‡ãƒ¼ã‚¿è»¢é€ã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºå‰²ã‚Šè¾¼ã¿
 			fdc.out_pkt[0] = fdc.st[0];
 			fdc.out_pkt[1] = fdc.st[1];
 			fdc.out_pkt[2] = fdc.st[2];
@@ -1714,7 +1714,7 @@ void FASTCALL FDC::Result()
 			fdc.out_cnt = 0;
 			return;
 
-		// READ,WRITE,SCANŒn
+		// READ,WRITE,SCANç³»
 		case read_data:
 		case read_del_data:
 		case write_data:
@@ -1728,19 +1728,19 @@ void FASTCALL FDC::Result()
 			return;
 	}
 
-	LOG1(Log::Warning, "ƒŠƒUƒ‹ƒgƒtƒF[ƒY–¢‘Î‰ƒRƒ}ƒ“ƒh $%02X", fdc.in_pkt[0]);
+	LOG1(Log::Warning, "ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºæœªå¯¾å¿œã‚³ãƒãƒ³ãƒ‰ $%02X", fdc.in_pkt[0]);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒUƒ‹ƒgƒtƒF[ƒY(Read/WriteŒn)
+//	ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚º(Read/Writeç³»)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::ResultRW()
 {
 	ASSERT(this);
 
-	// ST0,ST1,ST2ì¬
+	// ST0,ST1,ST2ä½œæˆ
 	if (fdc.err & FDD_NOTREADY) {
 		// Not Ready
 		fdc.st[0] |= 0x08;
@@ -1756,14 +1756,14 @@ void FASTCALL FDC::ResultRW()
 		fdc.st[2] = fdc.err & 0xff;
 	}
 
-	// READ DIAGNOSTIC‚Í0x40‚ğo‚³‚È‚¢
+	// READ DIAGNOSTICã¯0x40ã‚’å‡ºã•ãªã„
 	if (fdc.cmd == read_diag) {
 		if (fdc.st[0] & 0x40) {
 			fdc.st[0] &= ~0x40;
 		}
 	}
 
-	// ƒŠƒUƒ‹ƒgƒpƒPƒbƒg‚ğİ’è
+	// ãƒªã‚¶ãƒ«ãƒˆãƒ‘ã‚±ãƒƒãƒˆã‚’è¨­å®š
 	fdc.out_pkt[0] = fdc.st[0];
 	fdc.out_pkt[1] = fdc.st[1];
 	fdc.out_pkt[2] = fdc.st[2];
@@ -1774,52 +1774,52 @@ void FASTCALL FDC::ResultRW()
 	fdc.out_len = 7;
 	fdc.out_cnt = 0;
 
-	// ’Êí‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒYŠ„‚è‚İ
+	// é€šå¸¸ã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºå‰²ã‚Šè¾¼ã¿
 	Interrupt(TRUE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İ
+//	å‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::Interrupt(BOOL flag)
 {
 	ASSERT(this);
 
-	// IOSC‚É’Ê’m
+	// IOSCã«é€šçŸ¥
 	iosc->IntFDC(flag);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ST3ì¬
+//	ST3ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::MakeST3()
 {
 	ASSERT(this);
 
-	// HD,US‚ğƒZƒbƒg
+	// HD,USã‚’ã‚»ãƒƒãƒˆ
 	fdc.st[3] = fdc.hd;
 	fdc.st[3] |= fdc.us;
 
-	// ƒŒƒfƒB‚©
+	// ãƒ¬ãƒ‡ã‚£ã‹
 	if (fdd->IsReady(fdc.dsr)) {
-		// ƒŒƒfƒB
+		// ãƒ¬ãƒ‡ã‚£
 		fdc.st[3] |= 0x20;
 
-		// ƒ‰ƒCƒgƒvƒƒeƒNƒg‚©
+		// ãƒ©ã‚¤ãƒˆãƒ—ãƒ­ãƒ†ã‚¯ãƒˆã‹
 		if (fdd->IsWriteP(fdc.dsr)) {
 			fdc.st[3] |= 0x40;
 		}
 	}
 	else {
-		// ƒŒƒfƒB‚Å‚È‚¢
+		// ãƒ¬ãƒ‡ã‚£ã§ãªã„
 		fdc.st[3] = 0x40;
 	}
 
-	// TRACK0‚©
+	// TRACK0ã‹
 	if (fdd->GetCylinder(fdc.dsr) == 0) {
 		fdc.st[3] |= 0x10;
 	}
@@ -1827,7 +1827,7 @@ void FASTCALL FDC::MakeST3()
 
 //---------------------------------------------------------------------------
 //
-//	READ (DELETED) DATAƒRƒ}ƒ“ƒh
+//	READ (DELETED) DATAã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::ReadData()
@@ -1838,7 +1838,7 @@ BOOL FASTCALL FDC::ReadData()
 	ASSERT(this);
 	ASSERT((fdc.cmd == read_data) || (fdc.cmd == read_del_data));
 
-	// SRİ’è
+	// SRè¨­å®š
 	fdc.sr |= sr_cb;
 	fdc.sr |= sr_dio;
 	fdc.sr &= ~sr_d3b;
@@ -1846,7 +1846,7 @@ BOOL FASTCALL FDC::ReadData()
 	fdc.sr &= ~sr_d1b;
 	fdc.sr &= ~sr_d0b;
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚éBNOTREADY,NODATA,MAM,CYLŒn,CRCŒn,DDAM
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹ã€‚NOTREADY,NODATA,MAM,CYLç³»,CRCç³»,DDAM
 #if defined(FDC_LOG)
 	LOG4(Log::Normal, "(C:%02X H:%02X R:%02X N:%02X)",
 		fdc.chrn[0], fdc.chrn[1], fdc.chrn[2], fdc.chrn[3]);
@@ -1854,29 +1854,29 @@ BOOL FASTCALL FDC::ReadData()
 	fdc.err = fdd->ReadSector(fdc.buffer, &fdc.len,
 									fdc.mfm, fdc.chrn, fdc.hd);
 
-	// DDAM(Deleted Sector)‚Ì—L–³‚ÅACM(Control Mark)‚ğŒˆ‚ß‚é
+	// DDAM(Deleted Sector)ã®æœ‰ç„¡ã§ã€CM(Control Mark)ã‚’æ±ºã‚ã‚‹
 	if (fdc.cmd == read_data) {
-		// Read Data (DDAM‚ÍƒGƒ‰[)
+		// Read Data (DDAMã¯ã‚¨ãƒ©ãƒ¼)
 		if (fdc.err & FDD_DDAM) {
 			fdc.err &= ~FDD_DDAM;
 			fdc.err |= FDD_CM;
 		}
 	}
 	else {
-		// Read Deleted Data (DDAM‚Å‚È‚¯‚ê‚ÎƒGƒ‰[)
+		// Read Deleted Data (DDAMã§ãªã‘ã‚Œã°ã‚¨ãƒ©ãƒ¼)
 		if (!(fdc.err & FDD_DDAM)) {
 			fdc.err |= FDD_CM;
 		}
 		fdc.err &= ~FDD_DDAM;
 	}
 
-	// IDCRC‚Ü‚½‚ÍDATACRC‚È‚çADATAERR‚ğæ‚¹‚é
+	// IDCRCã¾ãŸã¯DATACRCãªã‚‰ã€DATAERRã‚’ä¹—ã›ã‚‹
 	if ((fdc.err & FDD_IDCRC) || (fdc.err & FDD_DATACRC)) {
 		fdc.err &= ~FDD_IDCRC;
 		fdc.err |= FDD_DATAERR;
 	}
 
-	// N=0‚Å‚ÍN‚Æ‚µ‚ÄDTL‚ğg‚¤
+	// N=0ã§ã¯Nã¨ã—ã¦DTLã‚’ä½¿ã†
 	if (fdc.chrn[3] == 0) {
 		len = 1 << (fdc.dtl + 7);
 		if (len < fdc.len) {
@@ -1884,47 +1884,47 @@ BOOL FASTCALL FDC::ReadData()
 		}
 	}
 	else {
-		// (MacƒGƒ~ƒ…ƒŒ[ƒ^)
+		// (Macã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿)
 		len = (1 << (fdc.chrn[3] + 7));
 		if (len < fdc.len) {
 			fdc.len = len;
 		}
 	}
 
-	// Not Ready‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// Not Readyã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (fdc.err & FDD_NOTREADY) {
 		return FALSE;
 	}
 
-	// CM‚ÍSK=1‚È‚çƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö(i82078ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+	// CMã¯SK=1ãªã‚‰ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸(i82078ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 	if (fdc.err & FDD_CM) {
 		if (fdc.sk) {
 			return FALSE;
 		}
 	}
 
-	// ŒŸõŠÔ‚ğŒvZ(ƒwƒbƒhƒ[ƒh‚Íl‚¦‚È‚¢)
+	// æ¤œç´¢æ™‚é–“ã‚’è¨ˆç®—(ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰ã¯è€ƒãˆãªã„)
 	hus = fdd->GetSearch();
 
-	// No Data‚Í‚±‚ÌŠÔŒãAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// No Dataæ™‚ã¯ã“ã®æ™‚é–“å¾Œã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (fdc.err & FDD_NODATA) {
 		EventErr(hus);
 		return TRUE;
 	}
 
-	// ƒIƒtƒZƒbƒg‰Šú‰»AƒCƒxƒ“ƒgƒXƒ^[ƒgAERƒtƒF[ƒYŠJn
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆåˆæœŸåŒ–ã€ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€ERãƒ•ã‚§ãƒ¼ã‚ºé–‹å§‹
 	fdc.offset = 0;
 	EventRW();
 	fdc.phase = read;
 
-	// ŒŸõŠÔ‚ªƒwƒbƒhƒ[ƒhŠÔ‚æ‚è’Z‚¯‚ê‚ÎA‚Pü‘Ò‚¿
+	// æ¤œç´¢æ™‚é–“ãŒãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰æ™‚é–“ã‚ˆã‚ŠçŸ­ã‘ã‚Œã°ã€ï¼‘å‘¨å¾…ã¡
 	if (!fdc.load) {
 		if (hus < fdc.hlt) {
 			hus += fdd->GetRotationTime();
 		}
 	}
 
-	// ŠÔ‚ğ‰ÁZ
+	// æ™‚é–“ã‚’åŠ ç®—
 	if (!fdc.fast) {
 		hus += event.GetTime();
 		event.SetTime(hus);
@@ -1934,7 +1934,7 @@ BOOL FASTCALL FDC::ReadData()
 
 //---------------------------------------------------------------------------
 //
-//	WRITE (DELETED) DATAƒRƒ}ƒ“ƒh
+//	WRITE (DELETED) DATAã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::WriteData()
@@ -1946,7 +1946,7 @@ BOOL FASTCALL FDC::WriteData()
 	ASSERT(this);
 	ASSERT((fdc.cmd == write_data) || (fdc.cmd == write_del_data));
 
-	// SRİ’è
+	// SRè¨­å®š
 	fdc.sr |= sr_cb;
 	fdc.sr &= ~sr_dio;
 	fdc.sr &= ~sr_d3b;
@@ -1954,7 +1954,7 @@ BOOL FASTCALL FDC::WriteData()
 	fdc.sr &= ~sr_d1b;
 	fdc.sr &= ~sr_d0b;
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚éBNOTREADY,NOTWRITE,NODATA,MAM,CYLŒn,IDCRC,DDAM
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹ã€‚NOTREADY,NOTWRITE,NODATA,MAM,CYLç³»,IDCRC,DDAM
 	deleted = FALSE;
 	if (fdc.cmd == write_del_data) {
 		deleted = TRUE;
@@ -1967,13 +1967,13 @@ BOOL FASTCALL FDC::WriteData()
 									fdc.mfm, fdc.chrn, fdc.hd, deleted);
 	fdc.err &= ~FDD_DDAM;
 
-	// IDCRC‚È‚çADATAERR‚ğæ‚¹‚é
+	// IDCRCãªã‚‰ã€DATAERRã‚’ä¹—ã›ã‚‹
 	if (fdc.err & FDD_IDCRC) {
 		fdc.err &= ~FDD_IDCRC;
 		fdc.err |= FDD_DATAERR;
 	}
 
-	// N=0‚Å‚ÍN‚Æ‚µ‚ÄDTL‚ğg‚¤
+	// N=0ã§ã¯Nã¨ã—ã¦DTLã‚’ä½¿ã†
 	if (fdc.chrn[3] == 0) {
 		len = 1 << (fdc.dtl + 7);
 		if (len < fdc.len) {
@@ -1987,33 +1987,33 @@ BOOL FASTCALL FDC::WriteData()
 		}
 	}
 
-	// Not Ready, Not Writable‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// Not Ready, Not Writableã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if ((fdc.err & FDD_NOTREADY) || (fdc.err & FDD_NOTWRITE)) {
 		return FALSE;
 	}
 
-	// ŒŸõŠÔ‚ğŒvZ(ƒwƒbƒhƒ[ƒh‚Íl‚¦‚È‚¢)
+	// æ¤œç´¢æ™‚é–“ã‚’è¨ˆç®—(ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰ã¯è€ƒãˆãªã„)
 	hus = fdd->GetSearch();
 
-	// No Data‚ÍÀsŒãƒŠƒUƒ‹ƒg‚Ö
+	// No Dataã¯å®Ÿè¡Œå¾Œãƒªã‚¶ãƒ«ãƒˆã¸
 	if (fdc.err & FDD_NODATA) {
 		EventErr(hus);
 		return TRUE;
 	}
 
-	// ƒIƒtƒZƒbƒg‰Šú‰»AƒCƒxƒ“ƒgİ’èAEWƒtƒF[ƒYŠJn
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆåˆæœŸåŒ–ã€ã‚¤ãƒ™ãƒ³ãƒˆè¨­å®šã€EWãƒ•ã‚§ãƒ¼ã‚ºé–‹å§‹
 	fdc.offset = 0;
 	EventRW();
 	fdc.phase = write;
 
-	// ŒŸõŠÔ‚ªƒwƒbƒhƒ[ƒhŠÔ‚æ‚è’Z‚¯‚ê‚ÎA‚Pü‘Ò‚¿
+	// æ¤œç´¢æ™‚é–“ãŒãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰æ™‚é–“ã‚ˆã‚ŠçŸ­ã‘ã‚Œã°ã€ï¼‘å‘¨å¾…ã¡
 	if (!fdc.load) {
 		if (hus < fdc.hlt) {
 			hus += fdd->GetRotationTime();
 		}
 	}
 
-	// ŠÔ‚ğ‰ÁZ
+	// æ™‚é–“ã‚’åŠ ç®—
 	if (!fdc.fast) {
 		hus += event.GetTime();
 		event.SetTime(hus);
@@ -2023,7 +2023,7 @@ BOOL FASTCALL FDC::WriteData()
 
 //---------------------------------------------------------------------------
 //
-//	SCANŒnƒRƒ}ƒ“ƒh
+//	SCANç³»ã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::Scan()
@@ -2033,7 +2033,7 @@ BOOL FASTCALL FDC::Scan()
 
 	ASSERT(this);
 
-	// SRİ’è
+	// SRè¨­å®š
 	fdc.sr |= sr_cb;
 	fdc.sr &= ~sr_dio;
 	fdc.sr &= ~sr_d3b;
@@ -2041,7 +2041,7 @@ BOOL FASTCALL FDC::Scan()
 	fdc.sr &= ~sr_d1b;
 	fdc.sr &= ~sr_d0b;
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚éBNOTREADY,NODATA,MAM,CYLŒn,CRCŒn,DDAM
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹ã€‚NOTREADY,NODATA,MAM,CYLç³»,CRCç³»,DDAM
 #if defined(FDC_LOG)
 	LOG4(Log::Normal, "(C:%02X H:%02X R:%02X N:%02X)",
 		fdc.chrn[0], fdc.chrn[1], fdc.chrn[2], fdc.chrn[3]);
@@ -2049,19 +2049,19 @@ BOOL FASTCALL FDC::Scan()
 	fdc.err = fdd->ReadSector(fdc.buffer, &fdc.len,
 									fdc.mfm, fdc.chrn, fdc.hd);
 
-	// DDAM(Deleted Sector)‚Ì—L–³‚ÅACM(Control Mark)‚ğŒˆ‚ß‚é
+	// DDAM(Deleted Sector)ã®æœ‰ç„¡ã§ã€CM(Control Mark)ã‚’æ±ºã‚ã‚‹
 	if (fdc.err & FDD_DDAM) {
 		fdc.err &= ~FDD_DDAM;
 		fdc.err |= FDD_CM;
 	}
 
-	// IDCRC‚Ü‚½‚ÍDATACRC‚È‚çADATAERR‚ğæ‚¹‚é
+	// IDCRCã¾ãŸã¯DATACRCãªã‚‰ã€DATAERRã‚’ä¹—ã›ã‚‹
 	if ((fdc.err & FDD_IDCRC) || (fdc.err & FDD_DATACRC)) {
 		fdc.err &= ~FDD_IDCRC;
 		fdc.err |= FDD_DATAERR;
 	}
 
-	// N=0‚Å‚ÍN‚Æ‚µ‚ÄDTL‚ğg‚¤
+	// N=0ã§ã¯Nã¨ã—ã¦DTLã‚’ä½¿ã†
 	if (fdc.chrn[3] == 0) {
 		len = 1 << (fdc.dtl + 7);
 		if (len < fdc.len) {
@@ -2075,40 +2075,40 @@ BOOL FASTCALL FDC::Scan()
 		}
 	}
 
-	// Not Ready‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// Not Readyã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (fdc.err & FDD_NOTREADY) {
 		return FALSE;
 	}
 
-	// CM‚ÍSK=1‚È‚çƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö(i82078ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+	// CMã¯SK=1ãªã‚‰ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸(i82078ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 	if (fdc.err & FDD_CM) {
 		if (fdc.sk) {
 			return FALSE;
 		}
 	}
 
-	// ŒŸõŠÔ‚ğŒvZ(ƒwƒbƒhƒ[ƒh‚Íl‚¦‚È‚¢)
+	// æ¤œç´¢æ™‚é–“ã‚’è¨ˆç®—(ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰ã¯è€ƒãˆãªã„)
 	hus = fdd->GetSearch();
 
-	// No Data‚Í‚±‚ÌŠÔŒãAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// No Dataæ™‚ã¯ã“ã®æ™‚é–“å¾Œã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (fdc.err & FDD_NODATA) {
 		EventErr(hus);
 		return TRUE;
 	}
 
-	// ƒIƒtƒZƒbƒg‰Šú‰»AƒCƒxƒ“ƒgƒXƒ^[ƒgAERƒtƒF[ƒYŠJn
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆåˆæœŸåŒ–ã€ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€ERãƒ•ã‚§ãƒ¼ã‚ºé–‹å§‹
 	fdc.offset = 0;
 	EventRW();
 	fdc.phase = write;
 
-	// ŒŸõŠÔ‚ªƒwƒbƒhƒ[ƒhŠÔ‚æ‚è’Z‚¯‚ê‚ÎA‚Pü‘Ò‚¿
+	// æ¤œç´¢æ™‚é–“ãŒãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰æ™‚é–“ã‚ˆã‚ŠçŸ­ã‘ã‚Œã°ã€ï¼‘å‘¨å¾…ã¡
 	if (!fdc.load) {
 		if (hus < fdc.hlt) {
 			hus += fdd->GetRotationTime();
 		}
 	}
 
-	// ŠÔ‚ğ‰ÁZ
+	// æ™‚é–“ã‚’åŠ ç®—
 	if (!fdc.fast) {
 		hus += event.GetTime();
 		event.SetTime(hus);
@@ -2118,7 +2118,7 @@ BOOL FASTCALL FDC::Scan()
 
 //---------------------------------------------------------------------------
 //
-//	READ DIAGNOSTICƒRƒ}ƒ“ƒh
+//	READ DIAGNOSTICã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::ReadDiag()
@@ -2128,7 +2128,7 @@ BOOL FASTCALL FDC::ReadDiag()
 	ASSERT(this);
 	ASSERT(fdc.cmd == read_diag);
 
-	// SRİ’è
+	// SRè¨­å®š
 	fdc.sr |= sr_cb;
 	fdc.sr |= sr_dio;
 	fdc.sr &= ~sr_d3b;
@@ -2136,7 +2136,7 @@ BOOL FASTCALL FDC::ReadDiag()
 	fdc.sr &= ~sr_d1b;
 	fdc.sr &= ~sr_d0b;
 
-	// EOT=0‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö(NO DATA)
+	// EOT=0ã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸(NO DATA)
 	if (fdc.eot == 0) {
 		if (fdd->IsReady(fdc.dsr)) {
 			fdc.err = FDD_NODATA;
@@ -2147,18 +2147,18 @@ BOOL FASTCALL FDC::ReadDiag()
 		return FALSE;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚éBNOTREADY,NODATA,MAM,CRCŒn,DDAM
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹ã€‚NOTREADY,NODATA,MAM,CRCç³»,DDAM
 	fdc.err = fdd->ReadDiag(fdc.buffer, &fdc.len, fdc.mfm,
 								fdc.chrn, fdc.hd);
-	// Not Ready‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// Not Readyã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if (fdc.err & FDD_NOTREADY) {
 		return FALSE;
 	}
 
-	// ŒŸõŠÔ‚ğŒvZ(ƒwƒbƒhƒ[ƒh‚Íl‚¦‚È‚¢)
+	// æ¤œç´¢æ™‚é–“ã‚’è¨ˆç®—(ãƒ˜ãƒƒãƒ‰ãƒ­ãƒ¼ãƒ‰ã¯è€ƒãˆãªã„)
 	hus = fdd->GetSearch();
 
-	// MAM‚È‚çŠÔ‘Ò‚¿ŒãAƒŠƒUƒ‹ƒgƒtƒF[ƒY‚ÖBNODATA‚Å‚à‘±‚¯‚é‚½‚ß
+	// MAMãªã‚‰æ™‚é–“å¾…ã¡å¾Œã€ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸ã€‚NODATAã§ã‚‚ç¶šã‘ã‚‹ãŸã‚
 	if (fdc.err & FDD_MAM) {
 		EventErr(hus);
 		return TRUE;
@@ -2166,12 +2166,12 @@ BOOL FASTCALL FDC::ReadDiag()
 
 	ASSERT(fdc.len > 0);
 
-	// ƒIƒtƒZƒbƒg‰Šú‰»AƒCƒxƒ“ƒgƒXƒ^[ƒgAERƒtƒF[ƒYŠJn
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆåˆæœŸåŒ–ã€ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€ERãƒ•ã‚§ãƒ¼ã‚ºé–‹å§‹
 	fdc.offset = 0;
 	EventRW();
 	fdc.phase = read;
 
-	// ŠÔ‚ğ‰ÁZ
+	// æ™‚é–“ã‚’åŠ ç®—
 	if (!fdc.fast) {
 		hus += event.GetTime();
 		event.SetTime(hus);
@@ -2181,7 +2181,7 @@ BOOL FASTCALL FDC::ReadDiag()
 
 //---------------------------------------------------------------------------
 //
-//	WRITE IDƒRƒ}ƒ“ƒh
+//	WRITE IDã‚³ãƒãƒ³ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::WriteID()
@@ -2191,7 +2191,7 @@ BOOL FASTCALL FDC::WriteID()
 	ASSERT(this);
 	ASSERT(fdc.cmd == write_id);
 
-	// SRİ’è
+	// SRè¨­å®š
 	fdc.sr |= sr_cb;
 	fdc.sr &= ~sr_dio;
 	fdc.sr &= ~sr_d3b;
@@ -2199,44 +2199,44 @@ BOOL FASTCALL FDC::WriteID()
 	fdc.sr &= ~sr_d1b;
 	fdc.sr &= ~sr_d0b;
 
-	// SC=0ƒ`ƒFƒbƒN
+	// SC=0ãƒã‚§ãƒƒã‚¯
 	if (fdc.sc == 0) {
 		fdc.err = 0;
 		return FALSE;
 	}
 
-	// ƒhƒ‰ƒCƒu‚É”C‚¹‚éBNOTREADY,NOTWRITE
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ã«ä»»ã›ã‚‹ã€‚NOTREADY,NOTWRITE
 	fdc.err = fdd->WriteID(NULL, fdc.d, fdc.sc, fdc.mfm, fdc.hd, fdc.gpl);
-	// Not Ready, Not Writable‚ÍƒŠƒUƒ‹ƒgƒtƒF[ƒY‚Ö
+	// Not Ready, Not Writableã¯ãƒªã‚¶ãƒ«ãƒˆãƒ•ã‚§ãƒ¼ã‚ºã¸
 	if ((fdc.err & FDD_NOTREADY) || (fdc.err & FDD_NOTWRITE)) {
 		return FALSE;
 	}
 
-	// ƒIƒtƒZƒbƒg‰Šú‰»
+	// ã‚ªãƒ•ã‚»ãƒƒãƒˆåˆæœŸåŒ–
 	fdc.offset = 0;
 	fdc.len = fdc.sc * 4;
 
-	// ƒCƒxƒ“ƒgİ’è
+	// ã‚¤ãƒ™ãƒ³ãƒˆè¨­å®š
 	if (fdc.ndm) {
 		fdc.sr |= sr_ndm;
-		LOG0(Log::Warning, "Non-DMAƒ‚[ƒh‚ÅWrite ID");
+		LOG0(Log::Warning, "Non-DMAãƒ¢ãƒ¼ãƒ‰ã§Write ID");
 	}
 	else {
 		fdc.sr &= ~sr_ndm;
 	}
-	// N‚Í7‚Ü‚Å‚É§ŒÀ(N=7‚Í16KB/sector, ƒAƒ“ƒtƒH[ƒ}ƒbƒg)
+	// Nã¯7ã¾ã§ã«åˆ¶é™(N=7ã¯16KB/sector, ã‚¢ãƒ³ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ)
 	if (fdc.chrn[3] > 7) {
 		fdc.chrn[3] = 7;
 	}
 
-	// ŠÔ‚ğİ’èB‚Püã‚ğƒZƒNƒ^‚ÅŠ„‚Á‚½”
+	// æ™‚é–“ã‚’è¨­å®šã€‚ï¼‘å‘¨å¼±ã‚’ã‚»ã‚¯ã‚¿ã§å‰²ã£ãŸæ•°
 	hus = fdd->GetSearch();
 	hus += (fdd->GetRotationTime() / fdc.sc);
 	if (fdc.fast) {
 		hus = 32 * 4;
 	}
 
-	// ƒCƒxƒ“ƒgƒXƒ^[ƒgARQM‚ğ—‚Æ‚·
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€RQMã‚’è½ã¨ã™
 	event.SetTime(hus);
 	fdc.sr &= ~sr_rqm;
 	fdc.phase = write;
@@ -2246,14 +2246,14 @@ BOOL FASTCALL FDC::WriteID()
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg(Read/WriteŒn)
+//	ã‚¤ãƒ™ãƒ³ãƒˆ(Read/Writeç³»)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::EventRW()
 {
 	DWORD hus;
 
-	// SRİ’è(Non-DMA)
+	// SRè¨­å®š(Non-DMA)
 	if (fdc.ndm) {
 		fdc.sr |= sr_ndm;
 	}
@@ -2261,9 +2261,9 @@ void FASTCALL FDC::EventRW()
 		fdc.sr &= ~sr_ndm;
 	}
 
-	// ƒCƒxƒ“ƒgì¬
+	// ã‚¤ãƒ™ãƒ³ãƒˆä½œæˆ
 	if (fdc.ndm) {
-		// Non-DMAB16us/32us
+		// Non-DMAã€‚16us/32us
 		if (fdc.mfm) {
 			hus = 32;
 		}
@@ -2272,7 +2272,7 @@ void FASTCALL FDC::EventRW()
 		}
 	}
 	else {
-		// DMA‚Í64ƒoƒCƒg‚Ü‚Æ‚ß‚Äs‚¤B1024us/2048us
+		// DMAã¯64ãƒã‚¤ãƒˆã¾ã¨ã‚ã¦è¡Œã†ã€‚1024us/2048us
 		if (fdc.mfm) {
 			hus = 32 * 64;
 		}
@@ -2281,31 +2281,31 @@ void FASTCALL FDC::EventRW()
 		}
 	}
 
-	// DD‚Í‚»‚Ì”{
+	// DDã¯ãã®å€
 	if (!fdd->IsHD()) {
 		hus <<= 1;
 	}
 
-	// fast‚Í64usŒÅ’è(DMA‚ÉŒÀ‚é)
+	// fastæ™‚ã¯64uså›ºå®š(DMAã«é™ã‚‹)
 	if (fdc.fast) {
 		if (!fdc.ndm) {
 			hus = 128;
 		}
 	}
 
-	// ƒCƒxƒ“ƒgƒXƒ^[ƒgARQM‚ğ—‚Æ‚·
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€RQMã‚’è½ã¨ã™
 	event.SetTime(hus);
 	fdc.sr &= ~sr_rqm;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒg(ƒGƒ‰[)
+//	ã‚¤ãƒ™ãƒ³ãƒˆ(ã‚¨ãƒ©ãƒ¼)
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::EventErr(DWORD hus)
 {
-	// SRİ’è(Non-DMA)
+	// SRè¨­å®š(Non-DMA)
 	if (fdc.ndm) {
 		fdc.sr |= sr_ndm;
 	}
@@ -2313,7 +2313,7 @@ void FASTCALL FDC::EventErr(DWORD hus)
 		fdc.sr &= ~sr_ndm;
 	}
 
-	// ƒCƒxƒ“ƒgƒXƒ^[ƒgARQM‚ğ—‚Æ‚·
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚¹ã‚¿ãƒ¼ãƒˆã€RQMã‚’è½ã¨ã™
 	event.SetTime(hus);
 	fdc.sr &= ~sr_rqm;
 	fdc.phase = execute;
@@ -2321,7 +2321,7 @@ void FASTCALL FDC::EventErr(DWORD hus)
 
 //---------------------------------------------------------------------------
 //
-//	‘‚«‚İŠ®—¹
+//	æ›¸ãè¾¼ã¿å®Œäº†
 //
 //---------------------------------------------------------------------------
 void FASTCALL FDC::WriteBack()
@@ -2346,56 +2346,56 @@ void FASTCALL FDC::WriteBack()
 			return;
 	}
 
-	// ‚ ‚è‚¦‚È‚¢
+	// ã‚ã‚Šãˆãªã„
 	ASSERT(FALSE);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ŸƒZƒNƒ^
+//	æ¬¡ã‚»ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL FDC::NextSector()
 {
-	// TCƒ`ƒFƒbƒN
+	// TCãƒã‚§ãƒƒã‚¯
 	if (fdc.tc) {
-		// C,H,R,N‚ğˆÚ“®
+		// C,H,R,Nã‚’ç§»å‹•
 		if (fdc.chrn[2] < fdc.eot) {
 			fdc.chrn[2]++;
 			return FALSE;
 		}
 		fdc.chrn[2] = 0x01;
-		// MT‚É‚æ‚Á‚Ä•ª‚¯‚é
+		// MTã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 		if (fdc.mt && (!(fdc.chrn[1] & 0x01))) {
-			// ƒTƒCƒh1‚Ö
+			// ã‚µã‚¤ãƒ‰1ã¸
 			fdc.chrn[1] |= 0x01;
 			fdc.hd |= 0x04;
 			return FALSE;
 		}
-		// C+1, R=1‚ÅI—¹
+		// C+1, R=1ã§çµ‚äº†
 		fdc.chrn[0]++;
 		return FALSE;
 	}
 
-	// EOTƒ`ƒFƒbƒN
+	// EOTãƒã‚§ãƒƒã‚¯
 	if (fdc.chrn[2] < fdc.eot) {
 		fdc.chrn[2]++;
 		return TRUE;
 	}
 
-	// EOTBR=1
+	// EOTã€‚R=1
 	fdc.err |= FDD_EOT;
 	fdc.chrn[2] = 0x01;
 
-	// MT‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// MTã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (fdc.mt && (!(fdc.chrn[1] & 0x01))) {
-		// ƒTƒCƒh1‚Ö
+		// ã‚µã‚¤ãƒ‰1ã¸
 		fdc.chrn[1] |= 0x01;
 		fdc.hd |= 0x04;
 		return TRUE;
 	}
 
-	// C+1, R=1‚ÅI—¹
+	// C+1, R=1ã§çµ‚äº†
 	fdc.chrn[0]++;
 	return FALSE;
 }

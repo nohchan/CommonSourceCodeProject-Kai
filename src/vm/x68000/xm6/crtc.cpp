@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ CRTC(VICON) ]
 //
 //---------------------------------------------------------------------------
@@ -31,20 +31,20 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 CRTC::CRTC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('C', 'R', 'T', 'C');
 	dev.desc = "CRTC (VICON)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe80000;
 	memdev.last = 0xe81fff;
 
-	// ‚»‚Ì‘¼ƒ[ƒN
+	// ãã®ä»–ãƒ¯ãƒ¼ã‚¯
 	tvram = NULL;
 	gvram = NULL;
 	sprite = NULL;
@@ -55,43 +55,43 @@ CRTC::CRTC(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL CRTC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒeƒLƒXƒgVRAM‚ğæ“¾
+	// ãƒ†ã‚­ã‚¹ãƒˆVRAMã‚’å–å¾—
 	tvram = (TVRAM*)vm->SearchDevice(MAKEID('T', 'V', 'R', 'M'));
 	ASSERT(tvram);
 
-	// ƒOƒ‰ƒtƒBƒbƒNVRAM‚ğæ“¾
+	// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMã‚’å–å¾—
 	gvram = (GVRAM*)vm->SearchDevice(MAKEID('G', 'V', 'R', 'M'));
 	ASSERT(gvram);
 
-	// ƒXƒvƒ‰ƒCƒgƒRƒ“ƒgƒ[ƒ‰‚ğæ“¾
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã‚’å–å¾—
 	sprite = (Sprite*)vm->SearchDevice(MAKEID('S', 'P', 'R', ' '));
 	ASSERT(sprite);
 
-	// MFP‚ğæ“¾
+	// MFPã‚’å–å¾—
 	mfp = (MFP*)vm->SearchDevice(MAKEID('M', 'F', 'P', ' '));
 	ASSERT(mfp);
 
-	// ƒŒƒ“ƒ_ƒ‰‚ğæ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã‚’å–å¾—
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
 
-	// ƒvƒŠƒ“ƒ^‚ğæ“¾
+	// ãƒ—ãƒªãƒ³ã‚¿ã‚’å–å¾—
 	printer = (Printer*)vm->SearchDevice(MAKEID('P', 'R', 'N', ' '));
 	ASSERT(printer);
 
-	// ƒCƒxƒ“ƒg‰Šú‰»
+	// ã‚¤ãƒ™ãƒ³ãƒˆåˆæœŸåŒ–
 	event.SetDevice(this);
 	event.SetDesc("H-Sync");
 	event.SetTime(0);
@@ -102,20 +102,20 @@ BOOL FASTCALL CRTC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::Reset()
@@ -123,9 +123,9 @@ void FASTCALL CRTC::Reset()
 	int i;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒŒƒWƒXƒ^‚ğƒNƒŠƒA
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ã‚’ã‚¯ãƒªã‚¢
 	memset(crtc.reg, 0, sizeof(crtc.reg));
 	for (i=0; i<18; i++) {
 		crtc.reg[i] = ResetTable[i];
@@ -134,20 +134,20 @@ void FASTCALL CRTC::Reset()
 		crtc.reg[i + 0x28] = ResetTable[i + 18];
 	}
 
-	// ‰ğ‘œ“x
+	// è§£åƒåº¦
 	crtc.hrl = FALSE;
 	crtc.lowres = FALSE;
 	crtc.textres = TRUE;
 	crtc.changed = FALSE;
 
-	// “Áê‹@”\
+	// ç‰¹æ®Šæ©Ÿèƒ½
 	crtc.raster_count = 0;
 	crtc.raster_int = 0;
 	crtc.raster_copy = FALSE;
 	crtc.raster_exec = FALSE;
 	crtc.fast_clr = 0;
 
-	// …•½
+	// æ°´å¹³
 	crtc.h_sync = 31745;
 	crtc.h_pulse = 3450;
 	crtc.h_back = 4140;
@@ -156,7 +156,7 @@ void FASTCALL CRTC::Reset()
 	crtc.h_mul = 1;
 	crtc.hd = 2;
 
-	// ‚’¼
+	// å‚ç›´
 	crtc.v_sync = 568;
 	crtc.v_pulse = 6;
 	crtc.v_back = 35;
@@ -165,7 +165,7 @@ void FASTCALL CRTC::Reset()
 	crtc.v_mul = 1;
 	crtc.vd = 1;
 
-	// ƒCƒxƒ“ƒg
+	// ã‚¤ãƒ™ãƒ³ãƒˆ
 	crtc.ns = 0;
 	crtc.hus = 0;
 	crtc.v_synccnt = 1;
@@ -176,7 +176,7 @@ void FASTCALL CRTC::Reset()
 	crtc.v_count = 0;
 	crtc.v_scan = 0;
 
-	// ˆÈ‰º‚¢‚ç‚È‚¢
+	// ä»¥ä¸‹ã„ã‚‰ãªã„
 	crtc.h_disptime = 0;
 	crtc.h_synctime = 0;
 	crtc.v_cycletime = 0;
@@ -184,13 +184,13 @@ void FASTCALL CRTC::Reset()
 	crtc.v_backtime = 0;
 	crtc.v_synctime = 0;
 
-	// ƒƒ‚ƒŠƒ‚[ƒh
+	// ãƒ¡ãƒ¢ãƒªãƒ¢ãƒ¼ãƒ‰
 	crtc.tmem = FALSE;
 	crtc.gmem = TRUE;
 	crtc.siz = 0;
 	crtc.col = 3;
 
-	// ƒXƒNƒ[ƒ‹
+	// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 	crtc.text_scrlx = 0;
 	crtc.text_scrly = 0;
 	for (i=0; i<4; i++) {
@@ -198,13 +198,13 @@ void FASTCALL CRTC::Reset()
 		crtc.grp_scrly[i] = 0;
 	}
 
-	// H-SyncƒCƒxƒ“ƒg‚ğİ’è(31.5us)
+	// H-Syncã‚¤ãƒ™ãƒ³ãƒˆã‚’è¨­å®š(31.5us)
 	event.SetTime(63);
 }
 
 //---------------------------------------------------------------------------
 //
-//	CRTCƒŠƒZƒbƒgƒf[ƒ^
+//	CRTCãƒªã‚»ãƒƒãƒˆãƒ‡ãƒ¼ã‚¿
 //
 //---------------------------------------------------------------------------
 const BYTE CRTC::ResetTable[] = {
@@ -216,7 +216,7 @@ const BYTE CRTC::ResetTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL CRTC::Save(Fileio *fio, int ver)
@@ -225,20 +225,20 @@ BOOL FASTCALL CRTC::Save(Fileio *fio, int ver)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(crtc_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&crtc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -248,7 +248,7 @@ BOOL FASTCALL CRTC::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL CRTC::Load(Fileio *fio, int ver)
@@ -257,9 +257,9 @@ BOOL FASTCALL CRTC::Load(Fileio *fio, int ver)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒh
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -267,17 +267,17 @@ BOOL FASTCALL CRTC::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&crtc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	render->TextScrl(crtc.text_scrlx, crtc.text_scrly);
 	render->GrpScrl(0, crtc.grp_scrlx[0], crtc.grp_scrly[0]);
 	render->GrpScrl(1, crtc.grp_scrlx[1], crtc.grp_scrly[1]);
@@ -290,19 +290,19 @@ BOOL FASTCALL CRTC::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::ApplyCfg(const Config *config)
 {
 	ASSERT(this);
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL CRTC::ReadByte(DWORD addr)
@@ -312,37 +312,37 @@ DWORD FASTCALL CRTC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// $800’PˆÊ‚Åƒ‹[ƒv
+	// $800å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x7ff;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// $E80000-$E803FF : ƒŒƒWƒXƒ^ƒGƒŠƒA
+	// $E80000-$E803FF : ãƒ¬ã‚¸ã‚¹ã‚¿ã‚¨ãƒªã‚¢
 	if (addr < 0x400) {
 		addr &= 0x3f;
 		if (addr >= 0x30) {
 			return 0xff;
 		}
 
-		// R20, R21‚Ì‚İ“Ç‚İ‘‚«‰Â”\B‚»‚êˆÈŠO‚Í$00
+		// R20, R21ã®ã¿èª­ã¿æ›¸ãå¯èƒ½ã€‚ãã‚Œä»¥å¤–ã¯$00
 		if ((addr < 40) || (addr > 43)) {
 			return 0;
 		}
 
-		// “Ç‚İ‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+		// èª­ã¿è¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 		addr ^= 1;
 		return crtc.reg[addr];
 	}
 
-	// $E80480-$E804FF : “®ìƒ|[ƒg
+	// $E80480-$E804FF : å‹•ä½œãƒãƒ¼ãƒˆ
 	if ((addr >= 0x480) && (addr <= 0x4ff)) {
-		// ãˆÊƒoƒCƒg‚Í 0
+		// ä¸Šä½ãƒã‚¤ãƒˆã¯ 0
 		if ((addr & 1) == 0) {
 			return 0;
 		}
 
-		// ‰ºˆÊƒoƒCƒg‚Íƒ‰ƒXƒ^ƒRƒs[AƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒA‚Ì‚İ
+		// ä¸‹ä½ãƒã‚¤ãƒˆã¯ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ã€ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢ã®ã¿
 		data = 0;
 		if (crtc.raster_copy) {
 			data |= 0x08;
@@ -353,13 +353,13 @@ DWORD FASTCALL CRTC::ReadByte(DWORD addr)
 		return data;
 	}
 
-	LOG1(Log::Warning, "–¢À‘•ƒAƒhƒŒƒX“Ç‚İ‚İ $%06X", memdev.first + addr);
+	LOG1(Log::Warning, "æœªå®Ÿè£…ã‚¢ãƒ‰ãƒ¬ã‚¹èª­ã¿è¾¼ã¿ $%06X", memdev.first + addr);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
@@ -369,27 +369,27 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// $800’PˆÊ‚Åƒ‹[ƒv
+	// $800å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x7ff;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// $E80000-$E803FF : ƒŒƒWƒXƒ^ƒGƒŠƒA
+	// $E80000-$E803FF : ãƒ¬ã‚¸ã‚¹ã‚¿ã‚¨ãƒªã‚¢
 	if (addr < 0x400) {
 		addr &= 0x3f;
 		if (addr >= 0x30) {
 			return;
 		}
 
-		// ‘‚«‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+		// æ›¸ãè¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 		addr ^= 1;
 		if (crtc.reg[addr] == data) {
 			return;
 		}
 		crtc.reg[addr] = (BYTE)data;
 
-		// GVRAMƒAƒhƒŒƒX\¬
+		// GVRAMã‚¢ãƒ‰ãƒ¬ã‚¹æ§‹æˆ
 		if (addr == 0x29) {
 			if (data & 0x10) {
 				crtc.tmem = TRUE;
@@ -406,14 +406,14 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			crtc.siz = (data & 4) >> 2;
 			crtc.col = (data & 3);
 
-			// ƒOƒ‰ƒtƒBƒbƒNVRAM‚Ö’Ê’m
+			// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯VRAMã¸é€šçŸ¥
 			gvram->SetType(data & 0x0f);
 			return;
 		}
 
-		// ‰ğ‘œ“x•ÏX
+		// è§£åƒåº¦å¤‰æ›´
 		if ((addr <= 15) || (addr == 40)) {
-			// ƒXƒvƒ‰ƒCƒgƒƒ‚ƒŠ‚ÌÚ‘±EØ’f‚Íu‚És‚¤(OS-9/68000)
+			// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãƒ¡ãƒ¢ãƒªã®æ¥ç¶šãƒ»åˆ‡æ–­ã¯ç¬æ™‚ã«è¡Œã†(OS-9/68000)
 			if (addr == 0x28) {
 				if ((crtc.reg[0x28] & 3) >= 2) {
 					sprite->Connect(FALSE);
@@ -423,12 +423,12 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 				}
 			}
 
-			// Ÿ‚ÌüŠú‚ÅÄŒvZ
+			// æ¬¡ã®å‘¨æœŸã§å†è¨ˆç®—
 			crtc.changed = TRUE;
 			return;
 		}
 
-		// ƒ‰ƒXƒ^Š„‚è‚İ
+		// ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿
 		if ((addr == 18) || (addr == 19)) {
 			crtc.raster_int = (crtc.reg[19] << 8) + crtc.reg[18];
 			crtc.raster_int &= 0x3ff;
@@ -436,7 +436,7 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			return;
 		}
 
-		// ƒeƒLƒXƒgƒXƒNƒ[ƒ‹
+		// ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		if ((addr >= 20) && (addr <= 23)) {
 			crtc.text_scrlx = (crtc.reg[21] << 8) + crtc.reg[20];
 			crtc.text_scrlx &= 0x3ff;
@@ -445,12 +445,12 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			render->TextScrl(crtc.text_scrlx, crtc.text_scrly);
 
 #if defined(CRTC_LOG)
-			LOG2(Log::Normal, "ƒeƒLƒXƒgƒXƒNƒ[ƒ‹ x=%d y=%d", crtc.text_scrlx, crtc.text_scrly);
+			LOG2(Log::Normal, "ãƒ†ã‚­ã‚¹ãƒˆã‚¹ã‚¯ãƒ­ãƒ¼ãƒ« x=%d y=%d", crtc.text_scrlx, crtc.text_scrly);
 #endif	// CRTC_LOG
 			return;
 		}
 
-		// ƒOƒ‰ƒtƒBƒbƒNƒXƒNƒ[ƒ‹
+		// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		if ((addr >= 24) && (addr <= 39)) {
 			reg = addr & ~3;
 			addr -= 24;
@@ -470,21 +470,21 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			return;
 		}
 
-		// ƒeƒLƒXƒgVRAM
+		// ãƒ†ã‚­ã‚¹ãƒˆVRAM
 		if ((addr >= 42) && (addr <= 47)) {
 			TextVRAM();
 		}
 		return;
 	}
 
-	// $E80480-$E804FF : “®ìƒ|[ƒg
+	// $E80480-$E804FF : å‹•ä½œãƒãƒ¼ãƒˆ
 	if ((addr >= 0x480) && (addr <= 0x4ff)) {
-		// ãˆÊƒoƒCƒg‚Í‰½‚à‚È‚¢
+		// ä¸Šä½ãƒã‚¤ãƒˆã¯ä½•ã‚‚ãªã„
 		if ((addr & 1) == 0) {
 			return;
 		}
 
-		// ‰ºˆÊƒoƒCƒg‚Íƒ‰ƒXƒ^ƒRƒs[E‚‘¬ƒNƒŠƒA§Œä
+		// ä¸‹ä½ãƒã‚¤ãƒˆã¯ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ãƒ»é«˜é€Ÿã‚¯ãƒªã‚¢åˆ¶å¾¡
 		if (data & 0x08) {
 			crtc.raster_copy = TRUE;
 		}
@@ -492,29 +492,29 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			crtc.raster_copy = FALSE;
 		}
 		if (data & 0x02) {
-			// ƒ‰ƒXƒ^ƒRƒs[‚Æ‹¤—pAƒ‰ƒXƒ^ƒRƒs[—Dæ(‘åí—ªIII'90)
+			// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼ã¨å…±ç”¨ã€ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼å„ªå…ˆ(å¤§æˆ¦ç•¥III'90)
 			if ((crtc.fast_clr == 0) && !crtc.raster_copy) {
 #if defined(CRTC_LOG)
-				LOG0(Log::Normal, "ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒAw¦");
+				LOG0(Log::Normal, "ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢æŒ‡ç¤º");
 #endif	// CRTC_LOG
 				crtc.fast_clr = 1;
 			}
 #if defined(CRTC_LOG)
 			else {
-				LOG1(Log::Normal, "ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒAw¦–³Œø State=%d", crtc.fast_clr);
+				LOG1(Log::Normal, "ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢æŒ‡ç¤ºç„¡åŠ¹ State=%d", crtc.fast_clr);
 			}
 #endif	//CRTC_LOG
 		}
 		return;
 	}
 
-	LOG2(Log::Warning, "–¢À‘•ƒAƒhƒŒƒX‘‚«‚İ $%06X <- $%02X",
+	LOG2(Log::Warning, "æœªå®Ÿè£…ã‚¢ãƒ‰ãƒ¬ã‚¹æ›¸ãè¾¼ã¿ $%06X <- $%02X",
 							memdev.first + addr, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL CRTC::ReadOnly(DWORD addr) const
@@ -524,29 +524,29 @@ DWORD FASTCALL CRTC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// $800’PˆÊ‚Åƒ‹[ƒv
+	// $800å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x7ff;
 
-	// $E80000-$E803FF : ƒŒƒWƒXƒ^ƒGƒŠƒA
+	// $E80000-$E803FF : ãƒ¬ã‚¸ã‚¹ã‚¿ã‚¨ãƒªã‚¢
 	if (addr < 0x400) {
 		addr &= 0x3f;
 		if (addr >= 0x30) {
 			return 0xff;
 		}
 
-		// “Ç‚İ‚İ(ƒGƒ“ƒfƒBƒAƒ“‚ğ”½“]‚³‚¹‚é)
+		// èª­ã¿è¾¼ã¿(ã‚¨ãƒ³ãƒ‡ã‚£ã‚¢ãƒ³ã‚’åè»¢ã•ã›ã‚‹)
 		addr ^= 1;
 		return crtc.reg[addr];
 	}
 
-	// $E80480-$E804FF : “®ìƒ|[ƒg
+	// $E80480-$E804FF : å‹•ä½œãƒãƒ¼ãƒˆ
 	if ((addr >= 0x480) && (addr <= 0x4ff)) {
-		// ãˆÊƒoƒCƒg‚Í0
+		// ä¸Šä½ãƒã‚¤ãƒˆã¯0
 		if ((addr & 1) == 0) {
 			return 0;
 		}
 
-		// ‰ºˆÊƒoƒCƒg‚ÍƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒA‚Ì‚İ
+		// ä¸‹ä½ãƒã‚¤ãƒˆã¯ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢ã®ã¿
 		data = 0;
 		if (crtc.raster_copy) {
 			data |= 0x08;
@@ -562,27 +562,27 @@ DWORD FASTCALL CRTC::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::GetCRTC(crtc_t *buffer) const
 {
 	ASSERT(buffer);
 
-	// “à•”ƒf[ƒ^‚ğƒRƒs[
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = crtc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL CRTC::Callback(Event* /*ev*/)
 {
 	ASSERT(this);
 
-	// HSync,HDisp‚Ì2‚Â‚ğŒÄ‚Ñ•ª‚¯‚é
+	// HSync,HDispã®2ã¤ã‚’å‘¼ã³åˆ†ã‘ã‚‹
 	if (crtc.h_disp) {
 		HSync();
 	}
@@ -595,7 +595,7 @@ BOOL FASTCALL CRTC::Callback(Event* /*ev*/)
 
 //---------------------------------------------------------------------------
 //
-//	H-SYNCŠJn
+//	H-SYNCé–‹å§‹
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::HSync()
@@ -604,62 +604,62 @@ void FASTCALL CRTC::HSync()
 
 	ASSERT(this);
 
-	// ƒvƒŠƒ“ƒ^‚É’Ê’m(’èŠú“I‚ÉBUSY‚ğ—‚Æ‚·‚½‚ß)
+	// ãƒ—ãƒªãƒ³ã‚¿ã«é€šçŸ¥(å®šæœŸçš„ã«BUSYã‚’è½ã¨ã™ãŸã‚)
 	ASSERT(printer);
 	printer->HSync();
 
-	// V-SYNCƒJƒEƒ“ƒg
+	// V-SYNCã‚«ã‚¦ãƒ³ãƒˆ
 	crtc.v_synccnt--;
 	if (crtc.v_synccnt == 0) {
 		VSync();
 	}
 
-	// V-BLANKƒJƒEƒ“ƒg
+	// V-BLANKã‚«ã‚¦ãƒ³ãƒˆ
 	crtc.v_blankcnt--;
 	if (crtc.v_blankcnt == 0) {
 		VBlank();
 	}
 
-	// Ÿ‚Ìƒ^ƒCƒ~ƒ“ƒO(H-DISPŠJn)‚Ü‚Å‚ÌŠÔ‚ğİ’è
+	// æ¬¡ã®ã‚¿ã‚¤ãƒŸãƒ³ã‚°(H-DISPé–‹å§‹)ã¾ã§ã®æ™‚é–“ã‚’è¨­å®š
 	crtc.ns += crtc.h_pulse;
 	hus = Ns2Hus(crtc.ns);
 	hus -= crtc.hus;
 	event.SetTime(hus);
 	crtc.hus += hus;
 
-	// “¯Šúˆ—(40ms‚²‚Æ)
+	// åŒæœŸå‡¦ç†(40msã”ã¨)
 	if (crtc.hus >= 80000) {
 		crtc.hus -= 80000;
 		ASSERT(crtc.ns >= 40000000);
 		crtc.ns -= 40000000;
 	}
 
-	// ƒtƒ‰ƒOİ’è
+	// ãƒ•ãƒ©ã‚°è¨­å®š
 	crtc.h_disp = FALSE;
 
-	// GPIPİ’è
+	// GPIPè¨­å®š
 	mfp->SetGPIP(7, 1);
 
-	// •`‰æ
+	// æç”»
 	crtc.v_scan++;
 	if (!crtc.v_blank) {
-		// ƒŒƒ“ƒ_ƒŠƒ“ƒO
+		// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°
 		render->HSync(crtc.v_scan);
 	}
 
-	// ƒ‰ƒXƒ^Š„‚è‚İ
+	// ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿
 #if 0
 	CheckRaster();
 	crtc.raster_count++;
 #endif
 
-	// ƒeƒLƒXƒg‰æ–Êƒ‰ƒXƒ^ƒRƒs[
+	// ãƒ†ã‚­ã‚¹ãƒˆç”»é¢ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼
 	if (crtc.raster_copy && crtc.raster_exec) {
 		tvram->RasterCopy();
 		crtc.raster_exec = FALSE;
 	}
 
-	// ƒOƒ‰ƒtƒBƒbƒN‰æ–Ê‚‘¬ƒNƒŠƒA
+	// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ç”»é¢é«˜é€Ÿã‚¯ãƒªã‚¢
 	if (crtc.fast_clr == 2) {
 		gvram->FastClr(&crtc);
 	}
@@ -667,7 +667,7 @@ void FASTCALL CRTC::HSync()
 
 //---------------------------------------------------------------------------
 //
-//	H-DISPŠJn
+//	H-DISPé–‹å§‹
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::HDisp()
@@ -678,12 +678,12 @@ void FASTCALL CRTC::HDisp()
 	ASSERT(this);
 
 #if 1
-	// ƒ‰ƒXƒ^Š„‚è‚İ
+	// ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿
 	CheckRaster();
 	crtc.raster_count++;
 #endif
 
-	// Ÿ‚Ìƒ^ƒCƒ~ƒ“ƒO(H-SYNCŠJn)‚Ü‚Å‚ÌŠÔ‚ğİ’è
+	// æ¬¡ã®ã‚¿ã‚¤ãƒŸãƒ³ã‚°(H-SYNCé–‹å§‹)ã¾ã§ã®æ™‚é–“ã‚’è¨­å®š
 	ns = crtc.h_sync - crtc.h_pulse;
 	ASSERT(ns > 0);
 	crtc.ns += ns;
@@ -692,65 +692,65 @@ void FASTCALL CRTC::HDisp()
 	event.SetTime(hus);
 	crtc.hus += hus;
 
-	// ƒtƒ‰ƒOİ’è
+	// ãƒ•ãƒ©ã‚°è¨­å®š
 	crtc.h_disp = TRUE;
 
-	// GPIPİ’è
+	// GPIPè¨­å®š
 	mfp->SetGPIP(7,0);
 
-	// ƒ‰ƒXƒ^ƒRƒs[‹–‰Â
+	// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼è¨±å¯
 	crtc.raster_exec = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	V-SYNCŠJn(V-DISPŠJn‚ğŠÜ‚Ş)
+//	V-SYNCé–‹å§‹(V-DISPé–‹å§‹ã‚’å«ã‚€)
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::VSync()
 {
 	ASSERT(this);
 
-	// V-SYNCI—¹‚È‚ç
+	// V-SYNCçµ‚äº†ãªã‚‰
 	if (!crtc.v_disp) {
-		// ƒtƒ‰ƒOİ’è
+		// ãƒ•ãƒ©ã‚°è¨­å®š
 		crtc.v_disp = TRUE;
 
-		// ŠÔİ’è
+		// æ™‚é–“è¨­å®š
 		crtc.v_synccnt = (crtc.v_sync - crtc.v_pulse);
 		return;
 	}
 
-	// ‰ğ‘œ“x•ÏX‚ª‚ ‚ê‚ÎA‚±‚±‚Å•ÏX
+	// è§£åƒåº¦å¤‰æ›´ãŒã‚ã‚Œã°ã€ã“ã“ã§å¤‰æ›´
 	if (crtc.changed) {
 		ReCalc();
 	}
 
-	// V-SYNCI—¹‚Ü‚Å‚ÌŠÔ‚ğİ’è
+	// V-SYNCçµ‚äº†ã¾ã§ã®æ™‚é–“ã‚’è¨­å®š
 	crtc.v_synccnt = crtc.v_pulse;
 
-	// V-BLANK‚Ìó‘Ô‚ÆAŠÔ‚ğİ’è
+	// V-BLANKã®çŠ¶æ…‹ã¨ã€æ™‚é–“ã‚’è¨­å®š
 	if (crtc.v_front < 0) {
-		// ‚Ü‚¾•\¦’†(“Áê)
+		// ã¾ã è¡¨ç¤ºä¸­(ç‰¹æ®Š)
 		crtc.v_blank = FALSE;
 		crtc.v_blankcnt = (-crtc.v_front) + 1;
 	}
 	else {
-		// ‚·‚Å‚Éƒuƒ‰ƒ“ƒN’†(’Êí)
+		// ã™ã§ã«ãƒ–ãƒ©ãƒ³ã‚¯ä¸­(é€šå¸¸)
 		crtc.v_blank = TRUE;
 		crtc.v_blankcnt = (crtc.v_pulse + crtc.v_back + 1);
 	}
 
-	// ƒtƒ‰ƒOİ’è
+	// ãƒ•ãƒ©ã‚°è¨­å®š
 	crtc.v_disp = FALSE;
 
-	// ƒ‰ƒXƒ^ƒJƒEƒ“ƒg‰Šú‰»
+	// ãƒ©ã‚¹ã‚¿ã‚«ã‚¦ãƒ³ãƒˆåˆæœŸåŒ–
 	crtc.raster_count = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ÄŒvZ
+//	å†è¨ˆç®—
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::ReCalc()
@@ -762,29 +762,29 @@ void FASTCALL CRTC::ReCalc()
 	ASSERT(this);
 	ASSERT(crtc.changed);
 
-	// CRTCƒŒƒWƒXƒ^0‚ªƒNƒŠƒA‚³‚ê‚Ä‚¢‚ê‚ÎA–³Œø(MacƒGƒ~ƒ…ƒŒ[ƒ^)
+	// CRTCãƒ¬ã‚¸ã‚¹ã‚¿0ãŒã‚¯ãƒªã‚¢ã•ã‚Œã¦ã„ã‚Œã°ã€ç„¡åŠ¹(Macã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚¿)
 	if (crtc.reg[0x0] != 0) {
 #if defined(CRTC_LOG)
-		LOG0(Log::Normal, "ÄŒvZ");
+		LOG0(Log::Normal, "å†è¨ˆç®—");
 #endif	// CRTC_LOG
 
-		// ƒhƒbƒgƒNƒƒbƒN‚ğæ“¾
+		// ãƒ‰ãƒƒãƒˆã‚¯ãƒ­ãƒƒã‚¯ã‚’å–å¾—
 		dc = Get8DotClock();
 
-		// …•½(‚·‚×‚Äns’PˆÊ)
+		// æ°´å¹³(ã™ã¹ã¦nså˜ä½)
 		crtc.h_sync = (crtc.reg[0x0] + 1) * dc / 100;
 		crtc.h_pulse = (crtc.reg[0x02] + 1) * dc / 100;
 		crtc.h_back = (crtc.reg[0x04] + 5 - crtc.reg[0x02] - 1) * dc / 100;
 		crtc.h_front = (crtc.reg[0x0] + 1 - crtc.reg[0x06] - 5) * dc / 100;
 
-		// ‚’¼(‚·‚×‚ÄH-Sync’PˆÊ)
+		// å‚ç›´(ã™ã¹ã¦H-Syncå˜ä½)
 		p = (WORD *)crtc.reg;
 		crtc.v_sync = ((p[4] & 0x3ff) + 1);
 		crtc.v_pulse = ((p[5] & 0x3ff) + 1);
 		crtc.v_back = ((p[6] & 0x3ff) + 1) - crtc.v_pulse;
 		crtc.v_front = crtc.v_sync - ((p[7] & 0x3ff) + 1);
 
-		// V-FRONT‚ªƒ}ƒCƒiƒX‚·‚¬‚éê‡‚ÍA1…•½ŠúŠÔ•ª‚Ì‚İ(ƒwƒ‹ƒnƒEƒ“ƒhAƒRƒbƒgƒ“)
+		// V-FRONTãŒãƒã‚¤ãƒŠã‚¹ã™ãã‚‹å ´åˆã¯ã€1æ°´å¹³æœŸé–“åˆ†ã®ã¿(ãƒ˜ãƒ«ãƒã‚¦ãƒ³ãƒ‰ã€ã‚³ãƒƒãƒˆãƒ³)
 		if (crtc.v_front < 0) {
 			over = -crtc.v_front;
 			over -= crtc.v_back;
@@ -793,7 +793,7 @@ void FASTCALL CRTC::ReCalc()
 			}
 		}
 
-		// ƒhƒbƒg”‚ğZo
+		// ãƒ‰ãƒƒãƒˆæ•°ã‚’ç®—å‡º
 		crtc.h_dots = (crtc.reg[0x0] + 1);
 		crtc.h_dots -= (crtc.reg[0x02] + 1);
 		crtc.h_dots -= (crtc.reg[0x04] + 5 - crtc.reg[0x02] - 1);
@@ -802,10 +802,10 @@ void FASTCALL CRTC::ReCalc()
 		crtc.v_dots = crtc.v_sync - crtc.v_pulse - crtc.v_back - crtc.v_front;
 	}
 
-	// ”{—¦İ’è(…•½)
+	// å€ç‡è¨­å®š(æ°´å¹³)
 	crtc.hd = (crtc.reg[0x28] & 3);
 	if (crtc.hd == 3) {
-		LOG0(Log::Warning, "‰¡ƒhƒbƒg”50MHzƒ‚[ƒh(CompactXVI)");
+		LOG0(Log::Warning, "æ¨ªãƒ‰ãƒƒãƒˆæ•°50MHzãƒ¢ãƒ¼ãƒ‰(CompactXVI)");
 	}
 	if (crtc.hd == 0) {
 		crtc.h_mul = 2;
@@ -814,29 +814,29 @@ void FASTCALL CRTC::ReCalc()
 		crtc.h_mul = 1;
 	}
 
-	// crtc.hd‚ª2ˆÈã‚Ìê‡AƒXƒvƒ‰ƒCƒg‚ÍØ‚è—£‚³‚ê‚é
+	// crtc.hdãŒ2ä»¥ä¸Šã®å ´åˆã€ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã¯åˆ‡ã‚Šé›¢ã•ã‚Œã‚‹
 	if (crtc.hd >= 2) {
-		// 768x512 or VGAƒ‚[ƒh(ƒXƒvƒ‰ƒCƒg‚È‚µ)
+		// 768x512 or VGAãƒ¢ãƒ¼ãƒ‰(ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆãªã—)
 		sprite->Connect(FALSE);
 		crtc.textres = TRUE;
 	}
 	else {
-		// 256x256 or 512x512ƒ‚[ƒh(ƒXƒvƒ‰ƒCƒg‚ ‚è)
+		// 256x256 or 512x512ãƒ¢ãƒ¼ãƒ‰(ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚ã‚Š)
 		sprite->Connect(TRUE);
 		crtc.textres = FALSE;
 	}
 
-	// ”{—¦İ’è(‚’¼)
+	// å€ç‡è¨­å®š(å‚ç›´)
 	crtc.vd = (crtc.reg[0x28] >> 2) & 3;
 	if (crtc.reg[0x28] & 0x10) {
 		// 31kHz
 		crtc.lowres = FALSE;
 		if (crtc.vd == 3) {
-			// ƒCƒ“ƒ^ƒŒ[ƒX1024dotƒ‚[ƒh
+			// ã‚¤ãƒ³ã‚¿ãƒ¬ãƒ¼ã‚¹1024dotãƒ¢ãƒ¼ãƒ‰
 			crtc.v_mul = 0;
 		}
 		else {
-			// ƒCƒ“ƒ^ƒŒ[ƒXA’Êí512ƒ‚[ƒh(x1)A”{256dotƒ‚[ƒh(x2)
+			// ã‚¤ãƒ³ã‚¿ãƒ¬ãƒ¼ã‚¹ã€é€šå¸¸512ãƒ¢ãƒ¼ãƒ‰(x1)ã€å€256dotãƒ¢ãƒ¼ãƒ‰(x2)
 			crtc.v_mul = 2 - crtc.vd;
 		}
 	}
@@ -844,81 +844,81 @@ void FASTCALL CRTC::ReCalc()
 		// 15kHz
 		crtc.lowres = TRUE;
 		if (crtc.vd == 0) {
-			// ’Êí‚Ì256dotƒ‚[ƒh(x2)
+			// é€šå¸¸ã®256dotãƒ¢ãƒ¼ãƒ‰(x2)
 			crtc.v_mul = 2;
 		}
 		else {
-			// ƒCƒ“ƒ^ƒŒ[ƒX512dotƒ‚[ƒh(x1)
+			// ã‚¤ãƒ³ã‚¿ãƒ¬ãƒ¼ã‚¹512dotãƒ¢ãƒ¼ãƒ‰(x1)
 			crtc.v_mul = 0;
 		}
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	render->SetCRTC();
 
-	// ƒtƒ‰ƒO‚¨‚ë‚·
+	// ãƒ•ãƒ©ã‚°ãŠã‚ã™
 	crtc.changed = FALSE;
 }
 
 
 //---------------------------------------------------------------------------
 //
-//	V-BLANKŠJn(V-SCREENŠJn‚ğŠÜ‚Ş)
+//	V-BLANKé–‹å§‹(V-SCREENé–‹å§‹ã‚’å«ã‚€)
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::VBlank()
 {
 	ASSERT(this);
 
-	// •\¦’†‚Å‚ ‚ê‚ÎAƒuƒ‰ƒ“ƒNŠJn
+	// è¡¨ç¤ºä¸­ã§ã‚ã‚Œã°ã€ãƒ–ãƒ©ãƒ³ã‚¯é–‹å§‹
 	if (!crtc.v_blank) {
-		// ƒuƒ‰ƒ“ƒN‹æŠÔ‚ğİ’è
+		// ãƒ–ãƒ©ãƒ³ã‚¯åŒºé–“ã‚’è¨­å®š
 		crtc.v_blankcnt = crtc.v_pulse + crtc.v_back + crtc.v_front;
 		ASSERT((crtc.v_front < 0) || ((int)crtc.v_synccnt == crtc.v_front));
 
-		// ƒtƒ‰ƒO
+		// ãƒ•ãƒ©ã‚°
 		crtc.v_blank = TRUE;
 
 		// GPIP
 		mfp->EventCount(0, 0);
 		mfp->SetGPIP(4, 0);
 
-		// ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒA
+		// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢
 		if (crtc.fast_clr == 2) {
 #if defined(CRTC_LOG)
-			LOG0(Log::Normal, "ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒAI—¹");
+			LOG0(Log::Normal, "ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢çµ‚äº†");
 #endif	// CRTC_LOG
 			crtc.fast_clr = 0;
 		}
 
-		// ƒŒƒ“ƒ_ƒ‰‡¬I—¹
+		// ãƒ¬ãƒ³ãƒ€ãƒ©åˆæˆçµ‚äº†
 		render->EndFrame();
 		crtc.v_scan = crtc.v_dots + 1;
 		return;
 	}
 
-	// •\¦‹æŠÔ‚ğİ’è
+	// è¡¨ç¤ºåŒºé–“ã‚’è¨­å®š
 	crtc.v_blankcnt = crtc.v_sync;
 	crtc.v_blankcnt -= (crtc.v_pulse + crtc.v_back + crtc.v_front);
 
-	// ƒtƒ‰ƒO
+	// ãƒ•ãƒ©ã‚°
 	crtc.v_blank = FALSE;
 
 	// GPIP
 	mfp->EventCount(0, 1);
 	mfp->SetGPIP(4, 1);
 
-	// ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒA
+	// ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢
 	if (crtc.fast_clr == 1) {
 #if defined(CRTC_LOG)
-		LOG1(Log::Normal, "ƒOƒ‰ƒtƒBƒbƒN‚‘¬ƒNƒŠƒAŠJn data=%02X", crtc.reg[42]);
+		LOG1(Log::Normal, "ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é«˜é€Ÿã‚¯ãƒªã‚¢é–‹å§‹ data=%02X", crtc.reg[42]);
 #endif	// CRTC_LOG
 		crtc.fast_clr = 2;
 		gvram->FastSet((DWORD)crtc.reg[42]);
 		gvram->FastClr(&crtc);
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‡¬ŠJnAƒJƒEƒ“ƒ^ƒAƒbƒv
+	// ãƒ¬ãƒ³ãƒ€ãƒ©åˆæˆé–‹å§‹ã€ã‚«ã‚¦ãƒ³ã‚¿ã‚¢ãƒƒãƒ—
 	crtc.v_scan = 0;
 	render->StartFrame();
 	crtc.v_count++;
@@ -926,7 +926,7 @@ void FASTCALL CRTC::VBlank()
 
 //---------------------------------------------------------------------------
 //
-//	•\¦ü”g”æ“¾
+//	è¡¨ç¤ºå‘¨æ³¢æ•°å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::GetHVHz(DWORD *h, DWORD *v) const
@@ -938,7 +938,7 @@ void FASTCALL CRTC::GetHVHz(DWORD *h, DWORD *v) const
 	ASSERT(h);
 	ASSERT(v);
 
-	// ƒ`ƒFƒbƒN
+	// ãƒã‚§ãƒƒã‚¯
 	if ((crtc.h_sync == 0) || (crtc.v_sync < 100)) {
 		// NO SIGNAL
 		*h = 0;
@@ -962,7 +962,7 @@ void FASTCALL CRTC::GetHVHz(DWORD *h, DWORD *v) const
 
 //---------------------------------------------------------------------------
 //
-//	8ƒhƒbƒgƒNƒƒbƒN‚ğæ“¾(~100)
+//	8ãƒ‰ãƒƒãƒˆã‚¯ãƒ­ãƒƒã‚¯ã‚’å–å¾—(Ã—100)
 //
 //---------------------------------------------------------------------------
 int FASTCALL CRTC::Get8DotClock() const
@@ -973,11 +973,11 @@ int FASTCALL CRTC::Get8DotClock() const
 
 	ASSERT(this);
 
-	// HF, HD‚ğCRTC R20‚æ‚èæ“¾
+	// HF, HDã‚’CRTC R20ã‚ˆã‚Šå–å¾—
 	hf = (crtc.reg[0x28] >> 4) & 1;
 	hd = (crtc.reg[0x28] & 3);
 
-	// ƒCƒ“ƒfƒbƒNƒXì¬
+	// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ä½œæˆ
 	index = hf * 4 + hd;
 	if (crtc.hrl) {
 		index += 8;
@@ -988,8 +988,8 @@ int FASTCALL CRTC::Get8DotClock() const
 
 //---------------------------------------------------------------------------
 //
-//	8ƒhƒbƒgƒNƒƒbƒNƒe[ƒuƒ‹
-//	(HRL,HF,HD‚©‚ç“¾‚ç‚ê‚é’lB0.01ns’PˆÊ)
+//	8ãƒ‰ãƒƒãƒˆã‚¯ãƒ­ãƒƒã‚¯ãƒ†ãƒ¼ãƒ–ãƒ«
+//	(HRL,HF,HDã‹ã‚‰å¾—ã‚‰ã‚Œã‚‹å€¤ã€‚0.01nså˜ä½)
 //
 //---------------------------------------------------------------------------
 const int CRTC::DotClockTable[16] = {
@@ -1003,13 +1003,13 @@ const int CRTC::DotClockTable[16] = {
 
 //---------------------------------------------------------------------------
 //
-//	HRLİ’è
+//	HRLè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::SetHRL(BOOL flag)
 {
 	if (crtc.hrl != flag) {
-		// Ÿ‚ÌüŠú‚ÅÄŒvZ
+		// æ¬¡ã®å‘¨æœŸã§å†è¨ˆç®—
 		crtc.hrl = flag;
 		crtc.changed = TRUE;
 	}
@@ -1017,7 +1017,7 @@ void FASTCALL CRTC::SetHRL(BOOL flag)
 
 //---------------------------------------------------------------------------
 //
-//	HRLæ“¾
+//	HRLå–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL CRTC::GetHRL() const
@@ -1027,8 +1027,8 @@ BOOL FASTCALL CRTC::GetHRL() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ‰ƒXƒ^Š„‚è‚İƒ`ƒFƒbƒN
-//	¦ƒCƒ“ƒ^ƒŒ[ƒXƒ‚[ƒh‚É‚Í–¢‘Î‰
+//	ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
+//	â€»ã‚¤ãƒ³ã‚¿ãƒ¬ãƒ¼ã‚¹ãƒ¢ãƒ¼ãƒ‰ã«ã¯æœªå¯¾å¿œ
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::CheckRaster()
@@ -1038,21 +1038,21 @@ void FASTCALL CRTC::CheckRaster()
 #else
 	if (crtc.raster_count == crtc.raster_int) {
 #endif
-		// —v‹
+		// è¦æ±‚
 		mfp->SetGPIP(6, 0);
 #if defined(CRTC_LOG)
-		LOG2(Log::Normal, "ƒ‰ƒXƒ^Š„‚è‚İ—v‹ raster=%d scan=%d", crtc.raster_count, crtc.v_scan);
+		LOG2(Log::Normal, "ãƒ©ã‚¹ã‚¿å‰²ã‚Šè¾¼ã¿è¦æ±‚ raster=%d scan=%d", crtc.raster_count, crtc.v_scan);
 #endif	// CRTC_LOG
 	}
 	else {
-		// æ‚è‰º‚°
+		// å–ã‚Šä¸‹ã’
 		mfp->SetGPIP(6, 1);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒeƒLƒXƒgVRAMŒø‰Ê
+//	ãƒ†ã‚­ã‚¹ãƒˆVRAMåŠ¹æœ
 //
 //---------------------------------------------------------------------------
 void FASTCALL CRTC::TextVRAM()
@@ -1060,12 +1060,12 @@ void FASTCALL CRTC::TextVRAM()
 	DWORD b;
 	DWORD w;
 
-	// “¯ƒAƒNƒZƒX
+	// åŒæ™‚ã‚¢ã‚¯ã‚»ã‚¹
 	if (crtc.reg[43] & 1) {
 		b = (DWORD)crtc.reg[42];
 		b >>= 4;
 
-		// b4‚Íƒ}ƒ‹ƒ`ƒtƒ‰ƒO
+		// b4ã¯ãƒãƒ«ãƒãƒ•ãƒ©ã‚°
 		b |= 0x10;
 		tvram->SetMulti(b);
 	}
@@ -1073,7 +1073,7 @@ void FASTCALL CRTC::TextVRAM()
 		tvram->SetMulti(0);
 	}
 
-	// ƒAƒNƒZƒXƒ}ƒXƒN
+	// ã‚¢ã‚¯ã‚»ã‚¹ãƒã‚¹ã‚¯
 	if (crtc.reg[43] & 2) {
 		w = (DWORD)crtc.reg[47];
 		w <<= 8;
@@ -1084,7 +1084,7 @@ void FASTCALL CRTC::TextVRAM()
 		tvram->SetMask(0);
 	}
 
-	// ƒ‰ƒXƒ^ƒRƒs[
+	// ãƒ©ã‚¹ã‚¿ã‚³ãƒ”ãƒ¼
 	tvram->SetCopyRaster((DWORD)crtc.reg[45], (DWORD)crtc.reg[44],
 						(DWORD)(crtc.reg[42] & 0x0f));
 }

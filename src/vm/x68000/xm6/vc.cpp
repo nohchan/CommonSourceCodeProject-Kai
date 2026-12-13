@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰(CATHY & VIPS) ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©(CATHY & VIPS) ]
 //
 //---------------------------------------------------------------------------
 
@@ -19,49 +19,49 @@
 
 //===========================================================================
 //
-//	ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰
+//	ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©
 //
 //===========================================================================
 //#define VC_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 VC::VC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('V', 'C', ' ', ' ');
 	dev.desc = "VC (CATHY & VIPS)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe82000;
 	memdev.last = 0xe83fff;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	render = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL VC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰æ“¾
+	// ãƒ¬ãƒ³ãƒ€ãƒ©å–å¾—
 	render = (Render*)vm->SearchDevice(MAKEID('R', 'E', 'N', 'D'));
 	ASSERT(render);
 
-	// ƒpƒŒƒbƒgƒ[ƒN‚ğƒNƒŠƒA
+	// ãƒ‘ãƒ¬ãƒƒãƒˆãƒ¯ãƒ¼ã‚¯ã‚’ã‚¯ãƒªã‚¢
 	memset(palette, 0, sizeof(palette));
 
 	return TRUE;
@@ -69,31 +69,31 @@ BOOL FASTCALL VC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒrƒfƒIƒ[ƒN‚ğƒNƒŠƒA
+	// ãƒ“ãƒ‡ã‚ªãƒ¯ãƒ¼ã‚¯ã‚’ã‚¯ãƒªã‚¢
 	memset(&vc, 0, sizeof(vc));
 
-	// ‹L‰¯—pƒ[ƒN‚ğŠmÀ‚É”½“]‚³‚¹‚é
+	// è¨˜æ†¶ç”¨ãƒ¯ãƒ¼ã‚¯ã‚’ç¢ºå®Ÿã«åè»¢ã•ã›ã‚‹
 	vc.vr1h = 0xff;
 	vc.vr1l = 0xff;
 	vc.vr2h = 0xff;
@@ -102,7 +102,7 @@ void FASTCALL VC::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL VC::Save(Fileio *fio, int /*ver*/)
@@ -112,20 +112,20 @@ BOOL FASTCALL VC::Save(Fileio *fio, int /*ver*/)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(vc_t);
 	if (!fio->Write(&sz, (int)sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&vc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒpƒŒƒbƒg‚ğƒZ[ƒu
+	// ãƒ‘ãƒ¬ãƒƒãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(palette, sizeof(palette))) {
 		return FALSE;
 	}
@@ -135,7 +135,7 @@ BOOL FASTCALL VC::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL VC::Load(Fileio *fio, int /*ver*/)
@@ -146,9 +146,9 @@ BOOL FASTCALL VC::Load(Fileio *fio, int /*ver*/)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, (int)sizeof(sz))) {
 		return FALSE;
 	}
@@ -156,17 +156,17 @@ BOOL FASTCALL VC::Load(Fileio *fio, int /*ver*/)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&vc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒpƒŒƒbƒg‚ğƒ[ƒh
+	// ãƒ‘ãƒ¬ãƒƒãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(palette, sizeof(palette))) {
 		return FALSE;
 	}
 
-	// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 	render->SetVC();
 	for (addr=0; addr<0x200; addr++) {
 		render->SetPalette(addr);
@@ -177,18 +177,18 @@ BOOL FASTCALL VC::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::ApplyCfg(const Config *config)
 {
 	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::ReadByte(DWORD addr)
@@ -196,18 +196,18 @@ DWORD FASTCALL VC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// $1000’PˆÊ‚Åƒ‹[ƒv
+	// $1000å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0xfff;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if (addr < 0x400) {
-		// ƒpƒŒƒbƒgƒGƒŠƒA
+		// ãƒ‘ãƒ¬ãƒƒãƒˆã‚¨ãƒªã‚¢
 		scheduler->Wait(1);
 		addr ^= 1;
 		return palette[addr];
 	}
 
-	// ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰ƒŒƒWƒXƒ^
+	// ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¬ã‚¸ã‚¹ã‚¿
 	if (addr < 0x500) {
 		if (addr & 1) {
 			return (BYTE)GetVR0();
@@ -233,13 +233,13 @@ DWORD FASTCALL VC::ReadByte(DWORD addr)
 		}
 	}
 
-	// ƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢ƒGƒŠƒA‚Í0
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„ã‚¨ãƒªã‚¢ã¯0
 	return 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::ReadWord(DWORD addr)
@@ -248,17 +248,17 @@ DWORD FASTCALL VC::ReadWord(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT((addr & 1) == 0);
 
-	// $1000’PˆÊ‚Åƒ‹[ƒv
+	// $1000å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0xfff;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if (addr < 0x400) {
-		// ƒpƒŒƒbƒg
+		// ãƒ‘ãƒ¬ãƒƒãƒˆ
 		scheduler->Wait(1);
 		return *(WORD *)(&palette[addr]);
 	}
 
-	// ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰ƒŒƒWƒXƒ^
+	// ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¬ã‚¸ã‚¹ã‚¿
 	if (addr < 0x500) {
 		return GetVR0();
 	}
@@ -269,13 +269,13 @@ DWORD FASTCALL VC::ReadWord(DWORD addr)
 		return GetVR2();
 	}
 
-	// ƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢ƒGƒŠƒA‚Í0
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„ã‚¨ãƒªã‚¢ã¯0
 	return 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::WriteByte(DWORD addr, DWORD data)
@@ -286,30 +286,30 @@ void FASTCALL VC::WriteByte(DWORD addr, DWORD data)
 
 #if defined(VC_LOG)
 	if ((addr & 0xfff) >= 0x400) {
-		LOG2(Log::Normal, "VC‘‚«‚İ %08X <- %02X", addr, data);
+		LOG2(Log::Normal, "VCæ›¸ãè¾¼ã¿ %08X <- %02X", addr, data);
 	}
 #endif	// VC_LOG
 
-	// $1000’PˆÊ‚Åƒ‹[ƒv
+	// $1000å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0xfff;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if (addr < 0x400) {
-		// ƒpƒŒƒbƒgƒGƒŠƒA
+		// ãƒ‘ãƒ¬ãƒƒãƒˆã‚¨ãƒªã‚¢
 		scheduler->Wait(1);
 		addr ^= 1;
 
-		// ”äŠr
+		// æ¯”è¼ƒ
 		if (palette[addr] != data) {
 			palette[addr] = (BYTE)data;
 
-			// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+			// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 			render->SetPalette(addr >> 1);
 		}
 		return;
 	}
 
-	// ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰ƒŒƒWƒXƒ^
+	// ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¬ã‚¸ã‚¹ã‚¿
 	if (addr < 0x500) {
 		if (addr & 1) {
 			SetVR0L(data);
@@ -335,12 +335,12 @@ void FASTCALL VC::WriteByte(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ‚»‚êˆÈŠO‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// ãã‚Œä»¥å¤–ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::WriteWord(DWORD addr, DWORD data)
@@ -352,29 +352,29 @@ void FASTCALL VC::WriteWord(DWORD addr, DWORD data)
 
 #if defined(VC_LOG)
 	if ((addr & 0xfff) >= 0x400) {
-		LOG2(Log::Normal, "VC‘‚«‚İ %08X <- %04X", addr, data);
+		LOG2(Log::Normal, "VCæ›¸ãè¾¼ã¿ %08X <- %04X", addr, data);
 	}
 #endif	// VC_LOG
 
-	// $1000’PˆÊ‚Åƒ‹[ƒv
+	// $1000å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0xfff;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if (addr < 0x400) {
-		// ƒpƒŒƒbƒgƒGƒŠƒA
+		// ãƒ‘ãƒ¬ãƒƒãƒˆã‚¨ãƒªã‚¢
 		scheduler->Wait(1);
 
-		// ”äŠr
+		// æ¯”è¼ƒ
 		if (data != *(WORD*)(&palette[addr])) {
 			*(WORD *)(&palette[addr]) = (WORD)data;
 
-			// ƒŒƒ“ƒ_ƒ‰‚Ö’Ê’m
+			// ãƒ¬ãƒ³ãƒ€ãƒ©ã¸é€šçŸ¥
 			render->SetPalette(addr >> 1);
 		}
 		return;
 	}
 
-	// ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰ƒŒƒWƒXƒ^
+	// ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¬ã‚¸ã‚¹ã‚¿
 	if (addr < 0x500) {
 		SetVR0L((BYTE)data);
 		return;
@@ -390,12 +390,12 @@ void FASTCALL VC::WriteWord(DWORD addr, DWORD data)
 		return;
 	}
 
-	// ‚»‚êˆÈŠO‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// ãã‚Œä»¥å¤–ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::ReadOnly(DWORD addr) const
@@ -403,17 +403,17 @@ DWORD FASTCALL VC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// $1000’PˆÊ‚Åƒ‹[ƒv
+	// $1000å˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0xfff;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	if (addr < 0x400) {
-		// ƒpƒŒƒbƒgƒGƒŠƒA
+		// ãƒ‘ãƒ¬ãƒƒãƒˆã‚¨ãƒªã‚¢
 		addr ^= 1;
 		return palette[addr];
 	}
 
-	// ƒrƒfƒIƒRƒ“ƒgƒ[ƒ‰ƒŒƒWƒXƒ^
+	// ãƒ“ãƒ‡ã‚ªã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¬ã‚¸ã‚¹ã‚¿
 	if (addr < 0x500) {
 		if (addr & 1) {
 			return (BYTE)GetVR0();
@@ -439,13 +439,13 @@ DWORD FASTCALL VC::ReadOnly(DWORD addr) const
 		}
 	}
 
-	// ƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢ƒGƒŠƒA‚Í0
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„ã‚¨ãƒªã‚¢ã¯0
 	return 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::GetVC(vc_t *buffer)
@@ -453,13 +453,13 @@ void FASTCALL VC::GetVC(vc_t *buffer)
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = vc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^0(L)İ’è
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿0(L)è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::SetVR0L(DWORD data)
@@ -470,11 +470,11 @@ void FASTCALL VC::SetVR0L(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	siz = vc.siz;
 	col = vc.col;
 
-	// İ’è
+	// è¨­å®š
 	if (data & 4) {
 		vc.siz = TRUE;
 	}
@@ -483,7 +483,7 @@ void FASTCALL VC::SetVR0L(DWORD data)
 	}
 	vc.col = (data & 3);
 
-	// ”äŠr
+	// æ¯”è¼ƒ
 	if ((vc.siz != siz) || (vc.col != col)) {
 		render->SetVC();
 	}
@@ -491,7 +491,7 @@ void FASTCALL VC::SetVR0L(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^0æ“¾
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿0å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::GetVR0() const
@@ -511,7 +511,7 @@ DWORD FASTCALL VC::GetVR0() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^1(H)İ’è
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿1(H)è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::SetVR1H(DWORD data)
@@ -521,7 +521,7 @@ void FASTCALL VC::SetVR1H(DWORD data)
 
 	data &= 0x3f;
 
-	// ”äŠr
+	// æ¯”è¼ƒ
 	if (vc.vr1h == data) {
 		return;
 	}
@@ -533,13 +533,13 @@ void FASTCALL VC::SetVR1H(DWORD data)
 	data >>= 2;
 	vc.sp = data;
 
-	// ’Ê’m
+	// é€šçŸ¥
 	render->SetVC();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^1(L)İ’è
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿1(L)è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::SetVR1L(DWORD data)
@@ -547,7 +547,7 @@ void FASTCALL VC::SetVR1L(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ”äŠr
+	// æ¯”è¼ƒ
 	if (vc.vr1l == data) {
 		return;
 	}
@@ -561,13 +561,13 @@ void FASTCALL VC::SetVR1L(DWORD data)
 	data >>= 2;
 	vc.gp[3] = (data & 3);
 
-	// ’Ê’m
+	// é€šçŸ¥
 	render->SetVC();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^1æ“¾
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿1å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::GetVR1() const
@@ -595,7 +595,7 @@ DWORD FASTCALL VC::GetVR1() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^2(H)İ’è
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿2(H)è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::SetVR2H(DWORD data)
@@ -603,7 +603,7 @@ void FASTCALL VC::SetVR2H(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ƒf[ƒ^”äŠr
+	// ãƒ‡ãƒ¼ã‚¿æ¯”è¼ƒ
 	if (vc.vr2h == data) {
 		return;
 	}
@@ -673,13 +673,13 @@ void FASTCALL VC::SetVR2H(DWORD data)
 		vc.gt = FALSE;
 	}
 
-	// ’Ê’m
+	// é€šçŸ¥
 	render->SetVC();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^2(L)İ’è
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿2(L)è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL VC::SetVR2L(DWORD data)
@@ -687,7 +687,7 @@ void FASTCALL VC::SetVR2L(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ”äŠr
+	// æ¯”è¼ƒ
 	if (vc.vr2l == data) {
 		return;
 	}
@@ -757,13 +757,13 @@ void FASTCALL VC::SetVR2L(DWORD data)
 		vc.gs[0] = FALSE;
 	}
 
-	// ’Ê’m
+	// é€šçŸ¥
 	render->SetVC();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒrƒfƒIƒŒƒWƒXƒ^2æ“¾
+//	ãƒ“ãƒ‡ã‚ªãƒ¬ã‚¸ã‚¹ã‚¿2å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL VC::GetVR2() const

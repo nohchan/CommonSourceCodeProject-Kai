@@ -750,7 +750,7 @@ int main(int argc, char* argv[]) {
                 bool ins = emu->is_floppy_disk_inserted(i);
                 if (!ins && !fd_name[i].empty()) fd_name[i].clear();
                 bool busy = (acc & (1 << i)) != 0;
-                const char* led = busy ? "🔴LOAD" : (ins ? "🟢" : "⚪");
+                const char* led = busy ? "🔴" : (ins ? "🟢" : "⚪");
                 std::string nm = ins ? (fd_name[i].empty() ? "Disk" : fd_name[i]) : "---";
                 char buf[128];
                 snprintf(buf, sizeof(buf), " | FD%d:[%s]%s", i + 1, led, nm.c_str());
@@ -832,10 +832,33 @@ int main(int argc, char* argv[]) {
                 tex_w = draw_w; tex_h = draw_h;
                 texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, tex_w, tex_h);
                 argb_buf.resize(tex_w * tex_h);
-                int win_w = osd->get_vm_window_width_aspect(), win_h = osd->get_vm_window_height_aspect();
-                if (win_w <= 0) win_w = tex_w; if (win_h <= 0) win_h = tex_h;
-                SDL_SetWindowSize(window, win_w <= 640 ? win_w * 2 : win_w, win_w <= 640 ? win_h * 2 : win_h);
-                SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+
+                static bool s_win_initialized = false;
+                static float g_window_scale = 2.0f;
+                if (!s_win_initialized) {
+                    s_win_initialized = true;
+                    int base_w = osd->get_vm_window_width_aspect();
+                    int base_h = osd->get_vm_window_height_aspect();
+                    if (base_w <= 0) base_w = tex_w;
+                    if (base_h <= 0) base_h = tex_h;
+                    int target_w = (int)(base_w * g_window_scale);
+                    int target_h = (int)(base_h * g_window_scale);
+                    SDL_Rect usable;
+                    if (SDL_GetDisplayUsableBounds(0, &usable) == 0) {
+                        int max_w = usable.w - 40;
+                        int max_h = usable.h - 60;
+                        if (target_w > max_w || target_h > max_h) {
+                            float rw = (float)max_w / (float)base_w;
+                            float rh = (float)max_h / (float)base_h;
+                            float fit = (rw < rh) ? rw : rh;
+                            if (fit < 1.0f) fit = 1.0f;
+                            target_w = (int)(base_w * fit);
+                            target_h = (int)(base_h * fit);
+                        }
+                    }
+                    SDL_SetWindowSize(window, target_w, target_h);
+                    SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+                }
             }
             for (int y = 0; y < tex_h; y++) {
                 scrntype_t* src = bmp->get_buffer(y); uint32_t* dst = &argb_buf[y * tex_w];
@@ -848,7 +871,14 @@ int main(int argc, char* argv[]) {
                 }
             }
             SDL_UpdateTexture(texture, NULL, argb_buf.data(), tex_w * sizeof(uint32_t));
-            SDL_RenderClear(renderer); SDL_RenderCopy(renderer, texture, NULL, NULL); SDL_RenderPresent(renderer);
+            SDL_RenderClear(renderer); {
+                int rw = 0, rh = 0;
+                SDL_GetRendererOutputSize(renderer, &rw, &rh);
+                int pad_x = (int)(rw * 0.04f);
+                int pad_y = (int)(rh * 0.04f);
+                SDL_Rect dst_rect = { pad_x, pad_y, rw - pad_x * 2, rh - pad_y * 2 };
+                SDL_RenderCopy(renderer, texture, NULL, &dst_rect);
+            } SDL_RenderPresent(renderer);
         }
         double fps = emu->get_frame_rate(); if (fps <= 10.0 || fps > 120.0) fps = 59.94;
         const double target_ms = (1000.0 / fps) * run_frames;

@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ‰¼‘zƒ}ƒVƒ“ ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
+//	[ ä»®æƒ³ãƒžã‚·ãƒ³ ]
 //
 //---------------------------------------------------------------------------
 
@@ -17,79 +17,79 @@
 
 //===========================================================================
 //
-//	‰¼‘zƒ}ƒVƒ“
+//	ä»®æƒ³ãƒžã‚·ãƒ³
 //
 //===========================================================================
 class VM
 {
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	VM();
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒXƒe[ƒg•Û‘¶
+	// ã‚¹ãƒ†ãƒ¼ãƒˆä¿å­˜
 	DWORD FASTCALL Save(const Filepath& path);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	DWORD FASTCALL Load(const Filepath& path);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL GetPath(Filepath& path) const;
-										// ƒpƒXŽæ“¾
+										// ãƒ‘ã‚¹å–å¾—
 	void FASTCALL Clear();
-										// ƒpƒX‚ðƒNƒŠƒA
+										// ãƒ‘ã‚¹ã‚’ã‚¯ãƒªã‚¢
 
-	// ƒfƒoƒCƒXŠÇ—
+	// ãƒ‡ãƒã‚¤ã‚¹ç®¡ç†
 	void FASTCALL AddDevice(Device *device);
-										// ƒfƒoƒCƒX’Ç‰Á(Žq‚©‚çŒÄ‚Î‚ê‚é)
+										// ãƒ‡ãƒã‚¤ã‚¹è¿½åŠ (å­ã‹ã‚‰å‘¼ã°ã‚Œã‚‹)
 	void FASTCALL DelDevice(const Device *device);
-										// ƒfƒoƒCƒXíœ(Žq‚©‚çŒÄ‚Î‚ê‚é)
+										// ãƒ‡ãƒã‚¤ã‚¹å‰Šé™¤(å­ã‹ã‚‰å‘¼ã°ã‚Œã‚‹)
 	Device* FASTCALL GetFirstDevice() const	{ return first_device; }
-										// Å‰‚ÌƒfƒoƒCƒX‚ðŽæ“¾
+										// æœ€åˆã®ãƒ‡ãƒã‚¤ã‚¹ã‚’å–å¾—
 	Device* FASTCALL SearchDevice(DWORD id) const;
-										// ”CˆÓID‚ÌƒfƒoƒCƒX‚ðŽæ“¾
+										// ä»»æ„IDã®ãƒ‡ãƒã‚¤ã‚¹ã‚’å–å¾—
 
-	// ŽÀs
+	// å®Ÿè¡Œ
 	BOOL FASTCALL Exec(DWORD hus);
-										// ŽÀs
+										// å®Ÿè¡Œ
 	void FASTCALL Trace();
-										// ƒgƒŒ[ƒX
+										// ãƒˆãƒ¬ãƒ¼ã‚¹
 	void FASTCALL Break()				{ scheduler->Break(); }
-										// ŽÀs’†Ž~
+										// å®Ÿè¡Œä¸­æ­¢
 
-	// ƒo[ƒWƒ‡ƒ“
+	// ãƒãƒ¼ã‚¸ãƒ§ãƒ³
 	void FASTCALL SetVersion(DWORD major, DWORD minor);
-										// ƒo[ƒWƒ‡ƒ“Ý’è
+										// ãƒãƒ¼ã‚¸ãƒ§ãƒ³è¨­å®š
 	void FASTCALL GetVersion(DWORD& major, DWORD& minor);
-										// ƒo[ƒWƒ‡ƒ“Žæ“¾
+										// ãƒãƒ¼ã‚¸ãƒ§ãƒ³å–å¾—
 
-	// ƒVƒXƒeƒ€§Œä
+	// ã‚·ã‚¹ãƒ†ãƒ åˆ¶å¾¡
 	void FASTCALL PowerSW(BOOL sw);
-										// “dŒ¹ƒXƒCƒbƒ`§Œä
+										// é›»æºã‚¹ã‚¤ãƒƒãƒåˆ¶å¾¡
 	BOOL FASTCALL IsPowerSW() const		{ return power_sw; }
-										// “dŒ¹ƒXƒCƒbƒ`ó‘ÔŽæ“¾
+										// é›»æºã‚¹ã‚¤ãƒƒãƒçŠ¶æ…‹å–å¾—
 	void FASTCALL SetPower(BOOL flag);
-										// “dŒ¹§Œä
+										// é›»æºåˆ¶å¾¡
 	BOOL FASTCALL IsPower() const		{ return power; }
-										// “dŒ¹ó‘ÔŽæ“¾
+										// é›»æºçŠ¶æ…‹å–å¾—
 	void FASTCALL Interrupt() const		{ cpu->Interrupt(7, -1); }
-										// NMIŠ„‚èž‚Ý
+										// NMIå‰²ã‚Šè¾¼ã¿
 	Log log;
-										// ƒƒO
+										// ãƒ­ã‚°
 
 private:
 	BOOL status;
-										// ‰Šú‰»ƒXƒe[ƒ^ƒX
+										// åˆæœŸåŒ–ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	Device *first_device;
-										// Å‰‚ÌƒfƒoƒCƒX
+										// æœ€åˆã®ãƒ‡ãƒã‚¤ã‚¹
 	Scheduler *scheduler;
-										// ƒXƒPƒWƒ…[ƒ‰
+										// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 	CPU *cpu;
 										// CPU
 	MFP *mfp;
@@ -99,17 +99,17 @@ private:
 	SRAM *sram;
 										// SRAM
 	BOOL power_sw;
-										// “dŒ¹ƒXƒCƒbƒ`
+										// é›»æºã‚¹ã‚¤ãƒƒãƒ
 	BOOL power;
-										// “dŒ¹
+										// é›»æº
 	DWORD major_ver;
-										// ƒƒWƒƒ[ƒo[ƒWƒ‡ƒ“
+										// ãƒ¡ã‚¸ãƒ£ãƒ¼ãƒãƒ¼ã‚¸ãƒ§ãƒ³
 	DWORD minor_ver;
-										// ƒ}ƒCƒi[ƒo[ƒWƒ‡ƒ“
+										// ãƒžã‚¤ãƒŠãƒ¼ãƒãƒ¼ã‚¸ãƒ§ãƒ³
 	Filepath current;
-										// ƒJƒŒƒ“ƒgƒf[ƒ^
+										// ã‚«ãƒ¬ãƒ³ãƒˆãƒ‡ãƒ¼ã‚¿
 	BOOL update_boot;
-										// I—¹Žž‚É‹N“®ƒJƒEƒ“ƒ^ƒCƒ“ƒNƒŠƒƒ“ƒg
+										// çµ‚äº†æ™‚ã«èµ·å‹•ã‚«ã‚¦ãƒ³ã‚¿ã‚¤ãƒ³ã‚¯ãƒªãƒ¡ãƒ³ãƒˆ
 };
 
 #endif	// vm_h

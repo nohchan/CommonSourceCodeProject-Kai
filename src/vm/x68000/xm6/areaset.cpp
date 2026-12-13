@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒGƒŠƒAƒZƒbƒg ]
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆ ]
 //
 //---------------------------------------------------------------------------
 
@@ -18,45 +18,45 @@
 
 //===========================================================================
 //
-//	ƒGƒŠƒAƒZƒbƒg
+//	ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆ
 //
 //===========================================================================
 //#define AREASET_LOG
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 AreaSet::AreaSet(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('A', 'R', 'E', 'A');
 	dev.desc = "Area Set";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe86000;
 	memdev.last = 0xe87fff;
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	memory = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL AreaSet::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠæ“¾
+	// ãƒ¡ãƒ¢ãƒªå–å¾—
 	memory = (Memory*)vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
 	ASSERT(memory);
 
@@ -65,39 +65,39 @@ BOOL FASTCALL AreaSet::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL AreaSet::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
-//	¦³‹K‚Ì‡˜‚Å‚È‚­AMemory::MakeContext‚©‚çŒÄ‚Î‚ê‚é
+//	ãƒªã‚»ãƒƒãƒˆ
+//	â€»æ­£è¦ã®é †åºã§ãªãã€Memory::MakeContextã‹ã‚‰å‘¼ã°ã‚Œã‚‹
 //
 //---------------------------------------------------------------------------
 void FASTCALL AreaSet::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
 #if defined(AREASET_LOG)
-	LOG0(Log::Normal, "ƒGƒŠƒAƒZƒbƒgİ’è $00");
+	LOG0(Log::Normal, "ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆè¨­å®š $00");
 #endif	// AREASET_LOG
 
-	// ƒGƒŠƒAw’è‰Šú‰»
+	// ã‚¨ãƒªã‚¢æŒ‡å®šåˆæœŸåŒ–
 	area = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL AreaSet::Save(Fileio *fio, int /*ver*/)
@@ -105,15 +105,15 @@ BOOL FASTCALL AreaSet::Save(Fileio *fio, int /*ver*/)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(area);
 	if (!fio->Write(&sz, (int)sizeof(sz))) {
 		return FALSE;
 	}
 
-	// ƒGƒŠƒAî•ñ‚ğƒZ[ƒu
+	// ã‚¨ãƒªã‚¢æƒ…å ±ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&area, (int)sizeof(area))) {
 		return FALSE;
 	}
@@ -123,7 +123,7 @@ BOOL FASTCALL AreaSet::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL AreaSet::Load(Fileio *fio, int /*ver*/)
@@ -131,24 +131,24 @@ BOOL FASTCALL AreaSet::Load(Fileio *fio, int /*ver*/)
 	size_t sz;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒh
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&sz, (int)sizeof(sz))) {
 		return FALSE;
 	}
 
-	// ƒTƒCƒY‚ğ”äŠr
+	// ã‚µã‚¤ã‚ºã‚’æ¯”è¼ƒ
 	if (sz != sizeof(area)) {
 		return FALSE;
 	}
 
-	// ƒGƒŠƒAî•ñ‚ğƒ[ƒh
+	// ã‚¨ãƒªã‚¢æƒ…å ±ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&area, (int)sizeof(area))) {
 		return FALSE;
 	}
 
-	// “K—p
+	// é©ç”¨
 	memory->MakeContext(FALSE);
 
 	return TRUE;
@@ -156,18 +156,18 @@ BOOL FASTCALL AreaSet::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL AreaSet::ApplyCfg(const Config* /*config*/)
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL AreaSet::ReadByte(DWORD addr)
@@ -175,14 +175,14 @@ DWORD FASTCALL AreaSet::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// í‚ÉƒoƒXƒGƒ‰[
+	// å¸¸ã«ãƒã‚¹ã‚¨ãƒ©ãƒ¼
 	cpu->BusErr(addr, TRUE);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL AreaSet::WriteByte(DWORD addr, DWORD data)
@@ -190,27 +190,27 @@ void FASTCALL AreaSet::WriteByte(DWORD addr, DWORD data)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// 2ƒoƒCƒg‚¨‚«‚Éƒ}ƒbƒv
+	// 2ãƒã‚¤ãƒˆãŠãã«ãƒãƒƒãƒ—
 	addr &= 1;
 
-	// Šï”ƒAƒhƒŒƒX‚ÍƒGƒŠƒAƒZƒbƒg
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆ
 	if (addr & 1) {
-		LOG1(Log::Detail, "ƒGƒŠƒAƒZƒbƒgİ’è $%02X", data);
+		LOG1(Log::Detail, "ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆè¨­å®š $%02X", data);
 
-		// ƒf[ƒ^‹L‰¯
+		// ãƒ‡ãƒ¼ã‚¿è¨˜æ†¶
 		area = data;
 
-		// ƒƒ‚ƒŠƒ}ƒbƒvÄ\’z
+		// ãƒ¡ãƒ¢ãƒªãƒãƒƒãƒ—å†æ§‹ç¯‰
 		memory->MakeContext(FALSE);
 		return;
 	}
 
-	// ‹ô”ƒAƒhƒŒƒX‚ÍƒfƒR[ƒh‚³‚ê‚Ä‚¢‚È‚¢
+	// å¶æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã¯ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ãªã„
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL AreaSet::ReadOnly(DWORD addr) const
@@ -218,7 +218,7 @@ DWORD FASTCALL AreaSet::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// EVEN‚Í0xffAODD‚Íİ’è’l‚ğ•Ô‚·
+	// EVENã¯0xffã€ODDã¯è¨­å®šå€¤ã‚’è¿”ã™
 	if (addr & 1) {
 		return area;
 	}
@@ -227,7 +227,7 @@ DWORD FASTCALL AreaSet::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒGƒŠƒAƒZƒbƒgæ“¾
+//	ã‚¨ãƒªã‚¢ã‚»ãƒƒãƒˆå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL AreaSet::GetArea() const

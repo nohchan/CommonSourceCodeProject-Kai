@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ DMAC(HD63450) ]
 //
 //---------------------------------------------------------------------------
@@ -27,27 +27,27 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 DMAC::DMAC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('D', 'M', 'A', 'C');
 	dev.desc = "DMAC (HD63450)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe84000;
 	memdev.last = 0xe85fff;
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	memory = NULL;
 	fdc = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::Init()
@@ -56,20 +56,20 @@ BOOL FASTCALL DMAC::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ƒƒ‚ƒŠæ“¾
+	// ãƒ¡ãƒ¢ãƒªå–å¾—
 	memory = (Memory*)vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
 	ASSERT(memory);
 
-	// FDCæ“¾
+	// FDCå–å¾—
 	fdc = (FDC*)vm->SearchDevice(MAKEID('F', 'D', 'C', ' '));
 	ASSERT(fdc);
 
-	// ƒ`ƒƒƒlƒ‹ƒ[ƒN‚ğ‰Šú‰»
+	// ãƒãƒ£ãƒãƒ«ãƒ¯ãƒ¼ã‚¯ã‚’åˆæœŸåŒ–
 	for (ch=0; ch<4; ch++) {
 		memset(&dma[ch], 0, sizeof(dma[ch]));
 	}
@@ -79,20 +79,20 @@ BOOL FASTCALL DMAC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::Reset()
@@ -100,9 +100,9 @@ void FASTCALL DMAC::Reset()
 	int ch;
 
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒOƒ[ƒoƒ‹
+	// ã‚°ãƒ­ãƒ¼ãƒãƒ«
 	dmactrl.transfer = 0;
 	dmactrl.load = 0;
 	dmactrl.exec = FALSE;
@@ -110,7 +110,7 @@ void FASTCALL DMAC::Reset()
 	dmactrl.cpu_cycle = 0;
 	dmactrl.vector = -1;
 
-	// DMACƒ`ƒƒƒlƒ‹‚ğ‰ñ‚é
+	// DMACãƒãƒ£ãƒãƒ«ã‚’å›ã‚‹
 	for (ch=0; ch<4; ch++) {
 		ResetDMA(ch);
 	}
@@ -118,7 +118,7 @@ void FASTCALL DMAC::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::Save(Fileio *fio, int /*ver*/)
@@ -128,9 +128,9 @@ BOOL FASTCALL DMAC::Save(Fileio *fio, int /*ver*/)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒ`ƒƒƒlƒ‹•Ê
+	// ãƒãƒ£ãƒãƒ«åˆ¥
 	sz = sizeof(dma_t);
 	for (i=0; i<4; i++) {
 		if (!fio->Write(&sz, sizeof(sz))) {
@@ -141,7 +141,7 @@ BOOL FASTCALL DMAC::Save(Fileio *fio, int /*ver*/)
 		}
 	}
 
-	// ƒOƒ[ƒoƒ‹
+	// ã‚°ãƒ­ãƒ¼ãƒãƒ«
 	sz = sizeof(dmactrl_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
@@ -155,7 +155,7 @@ BOOL FASTCALL DMAC::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::Load(Fileio *fio, int /*ver*/)
@@ -165,11 +165,11 @@ BOOL FASTCALL DMAC::Load(Fileio *fio, int /*ver*/)
 
 	ASSERT(this);
 	ASSERT(fio);
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒ`ƒƒƒlƒ‹•Ê
+	// ãƒãƒ£ãƒãƒ«åˆ¥
 	for (i=0; i<4; i++) {
-		// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+		// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 		if (!fio->Read(&sz, sizeof(sz))) {
 			return FALSE;
 		}
@@ -177,13 +177,13 @@ BOOL FASTCALL DMAC::Load(Fileio *fio, int /*ver*/)
 			return FALSE;
 		}
 
-		// À‘Ì‚ğƒ[ƒh
+		// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 		if (!fio->Read(&dma[i], (int)sz)) {
 			return FALSE;
 		}
 	}
 
-	// ƒOƒ[ƒoƒ‹
+	// ã‚°ãƒ­ãƒ¼ãƒãƒ«
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -200,19 +200,19 @@ BOOL FASTCALL DMAC::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::ApplyCfg(const Config* /*config*/)
 {
 	ASSERT(this);
 //	ASSERT(config);
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::ReadByte(DWORD addr)
@@ -222,21 +222,21 @@ DWORD FASTCALL DMAC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(7);
 
-	// ƒ`ƒƒƒlƒ‹‚ÉŠ„‚è“–‚Ä
+	// ãƒãƒ£ãƒãƒ«ã«å‰²ã‚Šå½“ã¦
 	ch = (int)(addr >> 6);
 	ch &= 3;
 	addr &= 0x3f;
 
-	// ƒ`ƒƒƒlƒ‹’PˆÊ‚Ås‚¤
+	// ãƒãƒ£ãƒãƒ«å˜ä½ã§è¡Œã†
 	return ReadDMA(ch, addr);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::ReadWord(DWORD addr)
@@ -247,21 +247,21 @@ DWORD FASTCALL DMAC::ReadWord(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT((addr & 1) == 0);
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(7);
 
-	// ƒ`ƒƒƒlƒ‹‚ÉŠ„‚è“–‚Ä
+	// ãƒãƒ£ãƒãƒ«ã«å‰²ã‚Šå½“ã¦
 	ch = (int)(addr >> 6);
 	ch &= 3;
 	addr &= 0x3f;
 
-	// ƒ`ƒƒƒlƒ‹’PˆÊ‚Ås‚¤
+	// ãƒãƒ£ãƒãƒ«å˜ä½ã§è¡Œã†
 	return ((ReadDMA(ch, addr) << 8) | ReadDMA(ch, addr + 1));
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::WriteByte(DWORD addr, DWORD data)
@@ -272,21 +272,21 @@ void FASTCALL DMAC::WriteByte(DWORD addr, DWORD data)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT(data < 0x100);
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(7);
 
-	// ƒ`ƒƒƒlƒ‹‚ÉŠ„‚è“–‚Ä
+	// ãƒãƒ£ãƒãƒ«ã«å‰²ã‚Šå½“ã¦
 	ch = (int)(addr >> 6);
 	ch &= 3;
 	addr &= 0x3f;
 
-	// ƒ`ƒƒƒlƒ‹’PˆÊ‚Ås‚¤
+	// ãƒãƒ£ãƒãƒ«å˜ä½ã§è¡Œã†
 	WriteDMA(ch, addr, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::WriteWord(DWORD addr, DWORD data)
@@ -298,22 +298,22 @@ void FASTCALL DMAC::WriteWord(DWORD addr, DWORD data)
 	ASSERT((addr & 1) == 0);
 	ASSERT(data < 0x10000);
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(7);
 
-	// ƒ`ƒƒƒlƒ‹‚ÉŠ„‚è“–‚Ä
+	// ãƒãƒ£ãƒãƒ«ã«å‰²ã‚Šå½“ã¦
 	ch = (int)(addr >> 6);
 	ch &= 3;
 	addr &= 0x3f;
 
-	// ƒ`ƒƒƒlƒ‹’PˆÊ‚Ås‚¤
+	// ãƒãƒ£ãƒãƒ«å˜ä½ã§è¡Œã†
 	WriteDMA(ch, addr, (BYTE)(data >> 8));
 	WriteDMA(ch, addr + 1, (BYTE)data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::ReadOnly(DWORD addr) const
@@ -323,19 +323,19 @@ DWORD FASTCALL DMAC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// ƒ`ƒƒƒlƒ‹‚ÉŠ„‚è“–‚Ä
+	// ãƒãƒ£ãƒãƒ«ã«å‰²ã‚Šå½“ã¦
 	ch = (int)(addr >> 6);
 	ch &= 3;
 	addr &= 0x3f;
 
-	// ƒ`ƒƒƒlƒ‹’PˆÊ‚Ås‚¤
+	// ãƒãƒ£ãƒãƒ«å˜ä½ã§è¡Œã†
 	return ReadDMA(ch, addr);
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMA“Ç‚İ‚İ
-//	¦ãˆÊƒ[ƒ•ÛØ
+//	DMAèª­ã¿è¾¼ã¿
+//	â€»ä¸Šä½ã‚¼ãƒ­ä¿è¨¼
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::ReadDMA(int ch, DWORD addr) const
@@ -440,7 +440,7 @@ DWORD FASTCALL DMAC::ReadDMA(int ch, DWORD addr) const
 		// GCR
 		case 0x3f:
 			if (ch == 3) {
-				// ƒ`ƒƒƒlƒ‹3‚Ì‚İƒo[ƒXƒg“]‘—î•ñ‚ğ•Ô‚·
+				// ãƒãƒ£ãƒãƒ«3ã®ã¿ãƒãƒ¼ã‚¹ãƒˆè»¢é€æƒ…å ±ã‚’è¿”ã™
 				ASSERT(dma[ch].bt <= 3);
 				ASSERT(dma[ch].br <= 3);
 
@@ -457,8 +457,8 @@ DWORD FASTCALL DMAC::ReadDMA(int ch, DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	DMA‘‚«‚İ
-//	¦ãˆÊƒ[ƒ•ÛØ‚ğ—v‹
+//	DMAæ›¸ãè¾¼ã¿
+//	â€»ä¸Šä½ã‚¼ãƒ­ä¿è¨¼ã‚’è¦æ±‚
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::WriteDMA(int ch, DWORD addr, DWORD data)
@@ -599,7 +599,7 @@ void FASTCALL DMAC::WriteDMA(int ch, DWORD addr, DWORD data)
 		// GCR
 		case 0x3f:
 			if (ch == 3) {
-				// ƒ`ƒƒƒlƒ‹3‚Ì‚İ
+				// ãƒãƒ£ãƒãƒ«3ã®ã¿
 				SetGCR(data);
 			}
 			return;
@@ -608,7 +608,7 @@ void FASTCALL DMAC::WriteDMA(int ch, DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	DCRƒZƒbƒg
+//	DCRã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetDCR(int ch, DWORD data)
@@ -617,10 +617,10 @@ void FASTCALL DMAC::SetDCR(int ch, DWORD data)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(data < 0x100);
 
-	// ACT‚ªã‚ª‚Á‚Ä‚¢‚ê‚Îƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[
+	// ACTãŒä¸ŠãŒã£ã¦ã„ã‚Œã°ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (dma[ch].act) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[(SetDCR)", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼(SetDCR)", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x02);
 		return;
@@ -643,13 +643,13 @@ void FASTCALL DMAC::SetDCR(int ch, DWORD data)
 	// PCL
 	dma[ch].pcl = (data & 0x03);
 
-	// Š„‚è‚İƒ`ƒFƒbƒN
+	// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 	Interrupt();
 }
 
 //---------------------------------------------------------------------------
 //
-//	DCRæ“¾
+//	DCRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetDCR(int ch) const
@@ -662,7 +662,7 @@ DWORD FASTCALL DMAC::GetDCR(int ch) const
 	ASSERT(dma[ch].dtyp <= 3);
 	ASSERT(dma[ch].pcl <= 3);
 
-	// ƒf[ƒ^ì¬
+	// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	data = dma[ch].xrm;
 	data <<= 2;
 	data |= dma[ch].dtyp;
@@ -678,7 +678,7 @@ DWORD FASTCALL DMAC::GetDCR(int ch) const
 
 //---------------------------------------------------------------------------
 //
-//	OCRƒZƒbƒg
+//	OCRã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetOCR(int ch, DWORD data)
@@ -687,10 +687,10 @@ void FASTCALL DMAC::SetOCR(int ch, DWORD data)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(data < 0x100);
 
-	// ACT‚ªã‚ª‚Á‚Ä‚¢‚ê‚Îƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[
+	// ACTãŒä¸ŠãŒã£ã¦ã„ã‚Œã°ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (dma[ch].act) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[(SetOCR)", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼(SetOCR)", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x02);
 		return;
@@ -724,7 +724,7 @@ void FASTCALL DMAC::SetOCR(int ch, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	OCRæ“¾
+//	OCRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetOCR(int ch) const
@@ -737,7 +737,7 @@ DWORD FASTCALL DMAC::GetOCR(int ch) const
 	ASSERT(dma[ch].chain <= 3);
 	ASSERT(dma[ch].reqg <= 3);
 
-	// ƒf[ƒ^ì¬
+	// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	data = 0;
 	if (dma[ch].dir) {
 		data |= 0x02;
@@ -757,7 +757,7 @@ DWORD FASTCALL DMAC::GetOCR(int ch) const
 
 //---------------------------------------------------------------------------
 //
-//	SCRƒZƒbƒg
+//	SCRã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetSCR(int ch, DWORD data)
@@ -766,10 +766,10 @@ void FASTCALL DMAC::SetSCR(int ch, DWORD data)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(data < 0x100);
 
-	// ACT‚ªã‚ª‚Á‚Ä‚¢‚ê‚Îƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[
+	// ACTãŒä¸ŠãŒã£ã¦ã„ã‚Œã°ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (dma[ch].act) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[(SetSCR)", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼(SetSCR)", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x02);
 		return;
@@ -781,7 +781,7 @@ void FASTCALL DMAC::SetSCR(int ch, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	SCRæ“¾
+//	SCRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetSCR(int ch) const
@@ -793,7 +793,7 @@ DWORD FASTCALL DMAC::GetSCR(int ch) const
 	ASSERT(dma[ch].mac <= 3);
 	ASSERT(dma[ch].dac <= 3);
 
-	// ƒf[ƒ^ì¬
+	// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	data = dma[ch].mac;
 	data <<= 2;
 	data |= dma[ch].dac;
@@ -803,7 +803,7 @@ DWORD FASTCALL DMAC::GetSCR(int ch) const
 
 //---------------------------------------------------------------------------
 //
-//	CCRƒZƒbƒg
+//	CCRã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetCCR(int ch, DWORD data)
@@ -849,7 +849,7 @@ void FASTCALL DMAC::SetCCR(int ch, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	CCRæ“¾
+//	CCRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetCCR(int ch) const
@@ -859,7 +859,7 @@ DWORD FASTCALL DMAC::GetCCR(int ch) const
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// INT,HLT,STR,CNT‚¾‚¯•Ô‚·
+	// INT,HLT,STR,CNTã ã‘è¿”ã™
 	data = 0;
 	if (dma[ch].intr) {
 		data |= 0x08;
@@ -879,7 +879,7 @@ DWORD FASTCALL DMAC::GetCCR(int ch) const
 
 //---------------------------------------------------------------------------
 //
-//	CSRƒZƒbƒg
+//	CSRã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetCSR(int ch, DWORD data)
@@ -888,7 +888,7 @@ void FASTCALL DMAC::SetCSR(int ch, DWORD data)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(data < 0x100);
 
-	// ACT,PCSˆÈŠO‚Í1‚ğ‘‚«‚Ş‚±‚Æ‚É‚æ‚èƒNƒŠƒA‚Å‚«‚é
+	// ACT,PCSä»¥å¤–ã¯1ã‚’æ›¸ãè¾¼ã‚€ã“ã¨ã«ã‚ˆã‚Šã‚¯ãƒªã‚¢ã§ãã‚‹
 	if (data & 0x80) {
 		dma[ch].coc = FALSE;
 	}
@@ -908,13 +908,13 @@ void FASTCALL DMAC::SetCSR(int ch, DWORD data)
 		dma[ch].pct = FALSE;
 	}
 
-	// Š„‚è‚İˆ—
+	// å‰²ã‚Šè¾¼ã¿å‡¦ç†
 	Interrupt();
 }
 
 //---------------------------------------------------------------------------
 //
-//	CSRæ“¾
+//	CSRå–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetCSR(int ch) const
@@ -924,7 +924,7 @@ DWORD FASTCALL DMAC::GetCSR(int ch) const
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// ƒf[ƒ^ì¬
+	// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 	data = 0;
 	if (dma[ch].coc) {
 		data |= 0x80;
@@ -956,7 +956,7 @@ DWORD FASTCALL DMAC::GetCSR(int ch) const
 
 //---------------------------------------------------------------------------
 //
-//	GCRİ’è
+//	GCRè¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::SetGCR(DWORD data)
@@ -968,11 +968,11 @@ void FASTCALL DMAC::SetGCR(DWORD data)
 	ASSERT(this);
 	ASSERT(data < 0x100);
 
-	// ƒf[ƒ^•ª—£
+	// ãƒ‡ãƒ¼ã‚¿åˆ†é›¢
 	bt = (data >> 2) & 0x03;
 	br = data & 0x03;
 
-	// ‘Sƒ`ƒƒƒlƒ‹‚Éİ’è
+	// å…¨ãƒãƒ£ãƒãƒ«ã«è¨­å®š
 	for (ch=0; ch<4; ch++) {
 		dma[ch].bt = bt;
 		dma[ch].br = br;
@@ -981,7 +981,7 @@ void FASTCALL DMAC::SetGCR(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒŠƒZƒbƒg
+//	DMAãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::ResetDMA(int ch)
@@ -989,35 +989,35 @@ void FASTCALL DMAC::ResetDMA(int ch)
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// GCR‰Šú‰»
+	// GCRåˆæœŸåŒ–
 	dma[ch].bt = 0;
 	dma[ch].br = 0;
 
-	// DCR‰Šú‰»
+	// DCRåˆæœŸåŒ–
 	dma[ch].xrm = 0;
 	dma[ch].dtyp = 0;
 	dma[ch].dps = FALSE;
 	dma[ch].pcl = 0;
 
-	// OCR‰Šú‰»
+	// OCRåˆæœŸåŒ–
 	dma[ch].dir = FALSE;
 	dma[ch].btd = FALSE;
 	dma[ch].size = 0;
 	dma[ch].chain = 0;
 	dma[ch].reqg = 0;
 
-	// SCR‰Šú‰»
+	// SCRåˆæœŸåŒ–
 	dma[ch].mac = 0;
 	dma[ch].dac = 0;
 
-	// CCR‰Šú‰»
+	// CCRåˆæœŸåŒ–
 	dma[ch].str = FALSE;
 	dma[ch].cnt = FALSE;
 	dma[ch].hlt = FALSE;
 	dma[ch].sab = FALSE;
 	dma[ch].intr = FALSE;
 
-	// CSR‰Šú‰»
+	// CSRåˆæœŸåŒ–
 	dma[ch].coc = FALSE;
 	dma[ch].boc = FALSE;
 	dma[ch].ndt = FALSE;
@@ -1026,32 +1026,32 @@ void FASTCALL DMAC::ResetDMA(int ch)
 	dma[ch].dit = FALSE;
 	dma[ch].pct = FALSE;
 	if (ch == 0) {
-		// FDC‚Í'L'
+		// FDCã¯'L'
 		dma[ch].pcs = FALSE;
 	}
 	else {
-		// ‚»‚êˆÈŠO‚Í'H'
+		// ãã‚Œä»¥å¤–ã¯'H'
 		dma[ch].pcs = TRUE;
 	}
 
-	// CPR‰Šú‰»
+	// CPRåˆæœŸåŒ–
 	dma[ch].cp = 0;
 
-	// CER‰Šú‰»
+	// CERåˆæœŸåŒ–
 	dma[ch].ecode = 0;
 
-	// Š„‚è‚İƒxƒNƒ^‰Šú‰»
+	// å‰²ã‚Šè¾¼ã¿ãƒ™ã‚¯ã‚¿åˆæœŸåŒ–
 	dma[ch].niv = 0x0f;
 	dma[ch].eiv = 0x0f;
 
-	// ƒAƒhƒŒƒX‹y‚ÑƒJƒEƒ“ƒ^‚ÍƒŠƒZƒbƒg‚µ‚È‚¢(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹åŠã³ã‚«ã‚¦ãƒ³ã‚¿ã¯ãƒªã‚»ãƒƒãƒˆã—ãªã„(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 	dma[ch].mar &= 0x00ffffff;
 	dma[ch].dar &= 0x00ffffff;
 	dma[ch].bar &= 0x00ffffff;
 	dma[ch].mtc &= 0x0000ffff;
 	dma[ch].btc &= 0x0000ffff;
 
-	// “]‘—ƒ^ƒCƒvAƒJƒEƒ“ƒ^‰Šú‰»
+	// è»¢é€ã‚¿ã‚¤ãƒ—ã€ã‚«ã‚¦ãƒ³ã‚¿åˆæœŸåŒ–
 	dma[ch].type = 0;
 	dma[ch].startcnt = 0;
 	dma[ch].errorcnt = 0;
@@ -1059,7 +1059,7 @@ void FASTCALL DMAC::ResetDMA(int ch)
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒXƒ^[ƒg
+//	DMAã‚¹ã‚¿ãƒ¼ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::StartDMA(int ch)
@@ -1070,97 +1070,97 @@ void FASTCALL DMAC::StartDMA(int ch)
 	ASSERT((ch >= 0) && (ch <= 3));
 
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒXƒ^[ƒg", ch);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¹ã‚¿ãƒ¼ãƒˆ", ch);
 #endif	// DMAC_LOG
 
-	// ACT,COC,BOC,NDT,ERR‚ªã‚ª‚Á‚Ä‚¢‚ê‚Îƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[
+	// ACT,COC,BOC,NDT,ERRãŒä¸ŠãŒã£ã¦ã„ã‚Œã°ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (dma[ch].act || dma[ch].coc || dma[ch].boc || dma[ch].ndt || dma[ch].err) {
 #if defined(DMAC_LOG)
 		if (dma[ch].act) {
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[ (ACT)", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼ (ACT)", ch);
 		}
 		if (dma[ch].coc) {
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[ (COC)", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼ (COC)", ch);
 		}
 		if (dma[ch].boc) {
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[ (BOC)", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼ (BOC)", ch);
 		}
 		if (dma[ch].ndt) {
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[ (NDT)", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼ (NDT)", ch);
 		}
 		if (dma[ch].err) {
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[ (ERR)", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼ (ERR)", ch);
 		}
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x02);
 		return;
 	}
 
-	// ƒ`ƒFƒCƒ“‚È‚µ‚Ìê‡‚ÍAMTC=0‚È‚çƒƒ‚ƒŠƒJƒEƒ“ƒgƒGƒ‰[
+	// ãƒã‚§ã‚¤ãƒ³ãªã—ã®å ´åˆã¯ã€MTC=0ãªã‚‰ãƒ¡ãƒ¢ãƒªã‚«ã‚¦ãƒ³ãƒˆã‚¨ãƒ©ãƒ¼
 	if (dma[ch].chain == 0) {
 		if (dma[ch].mtc == 0) {
 #if defined(DMAC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒƒ‚ƒŠƒJƒEƒ“ƒgƒGƒ‰[", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ¡ãƒ¢ãƒªã‚«ã‚¦ãƒ³ãƒˆã‚¨ãƒ©ãƒ¼", ch);
 #endif	// DMAC_LOG
 			ErrorDMA(ch, 0x0d);
 			return;
 		}
 	}
 
-	// ƒAƒŒƒCƒ`ƒFƒCƒ“‚Ìê‡‚ÍABTC=0‚È‚çƒx[ƒXƒJƒEƒ“ƒgƒGƒ‰[
+	// ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã®å ´åˆã¯ã€BTC=0ãªã‚‰ãƒ™ãƒ¼ã‚¹ã‚«ã‚¦ãƒ³ãƒˆã‚¨ãƒ©ãƒ¼
 	if (dma[ch].chain == 0x02) {
 		if (dma[ch].btc == 0) {
 #if defined(DMAC_LOG)
-			LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒx[ƒXƒJƒEƒ“ƒgƒGƒ‰[", ch);
+			LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒ™ãƒ¼ã‚¹ã‚«ã‚¦ãƒ³ãƒˆã‚¨ãƒ©ãƒ¼", ch);
 #endif	// DMAC_LOG
 			ErrorDMA(ch, 0x0f);
 			return;
 		}
 	}
 
-	// ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“ƒGƒ‰[ƒ`ƒFƒbƒN
+	// ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ã‚¨ãƒ©ãƒ¼ãƒã‚§ãƒƒã‚¯
 	if ((dma[ch].xrm == 0x01) || (dma[ch].mac == 0x03) || (dma[ch].dac == 0x03)
 			|| (dma[ch].chain == 0x01)) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒRƒ“ƒtƒBƒOƒGƒ‰[", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚³ãƒ³ãƒ•ã‚£ã‚°ã‚¨ãƒ©ãƒ¼", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x01);
 		return;
 	}
 
-	// “]‘—ƒ^ƒCƒvì¬
+	// è»¢é€ã‚¿ã‚¤ãƒ—ä½œæˆ
 	dma[ch].type = 0;
 	if (dma[ch].dps) {
 		dma[ch].type += 4;
 	}
 	dma[ch].type += dma[ch].size;
 
-	// ƒ[ƒN‰Šú‰»
+	// ãƒ¯ãƒ¼ã‚¯åˆæœŸåŒ–
 	dma[ch].str = FALSE;
 	dma[ch].act = TRUE;
 	dma[ch].cnt = FALSE;
 	dma[ch].sab = FALSE;
 
-	// ƒJƒEƒ“ƒgƒAƒbƒv
+	// ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	dma[ch].startcnt++;
 
-	// ƒAƒŒƒCƒ`ƒFƒCƒ“‚Ü‚½‚ÍƒŠƒ“ƒNƒAƒŒƒCƒ`ƒFƒCƒ“‚ÍAÅ‰‚ÌƒuƒƒbƒN‚ğƒ[ƒh
+	// ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã¾ãŸã¯ãƒªãƒ³ã‚¯ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã¯ã€æœ€åˆã®ãƒ–ãƒ­ãƒƒã‚¯ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (dma[ch].chain != 0) {
 		LoadDMA(ch);
-		// ƒ[ƒh‚ÉƒAƒhƒŒƒXƒGƒ‰[‚Ü‚½‚ÍƒoƒXƒGƒ‰[‚ª‹N‚«‚½‚çAƒGƒ‰[ƒtƒ‰ƒO‚ªã‚ª‚é
+		// ãƒ­ãƒ¼ãƒ‰æ™‚ã«ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼ã¾ãŸã¯ãƒã‚¹ã‚¨ãƒ©ãƒ¼ãŒèµ·ããŸã‚‰ã€ã‚¨ãƒ©ãƒ¼ãƒ•ãƒ©ã‚°ãŒä¸ŠãŒã‚‹
 		if (dma[ch].err) {
 			return;
 		}
 	}
 
-	// CPUƒTƒCƒNƒ‹‚ğƒNƒŠƒA‚µ‚ÄAƒ‚[ƒh•Ê
+	// CPUã‚µã‚¤ã‚¯ãƒ«ã‚’ã‚¯ãƒªã‚¢ã—ã¦ã€ãƒ¢ãƒ¼ãƒ‰åˆ¥
 	dmactrl.cpu_cycle = 0;
 	switch (dma[ch].reqg) {
-		// ƒI[ƒgƒŠƒNƒGƒXƒgŒÀ’è
+		// ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆé™å®š
 		case 0:
-		// ƒI[ƒgƒŠƒNƒGƒXƒgÅ‘å
+		// ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆæœ€å¤§
 		case 1:
-			// Œ»İ‚Ìc‚è‚¾‚¯DMA‚ğ“®‚©‚µ‚ÄACPU‚ğ~‚ß‚é
+			// ç¾åœ¨ã®æ®‹ã‚Šã ã‘DMAã‚’å‹•ã‹ã—ã¦ã€CPUã‚’æ­¢ã‚ã‚‹
 			dmactrl.current_ch = ch;
 			dmactrl.cpu_cycle = 0;
 			dmactrl.exec = TRUE;
@@ -1171,13 +1171,13 @@ void FASTCALL DMAC::StartDMA(int ch)
 			}
 			break;
 
-		// ŠO•”—v‹“]‘—
+		// å¤–éƒ¨è¦æ±‚è»¢é€
 		case 2:
 			break;
 
-		// ƒI[ƒgƒŠƒNƒGƒXƒg{ŠO•”—v‹“]‘—
+		// ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆï¼‹å¤–éƒ¨è¦æ±‚è»¢é€
 		case 3:
-			// Œ»İ‚Ìc‚è‚¾‚¯DMA‚ğ“®‚©‚µ‚ÄACPU‚ğ~‚ß‚é
+			// ç¾åœ¨ã®æ®‹ã‚Šã ã‘DMAã‚’å‹•ã‹ã—ã¦ã€CPUã‚’æ­¢ã‚ã‚‹
 			dmactrl.current_ch = ch;
 			dmactrl.cpu_cycle = 0;
 			dmactrl.exec = TRUE;
@@ -1197,7 +1197,7 @@ void FASTCALL DMAC::StartDMA(int ch)
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒRƒ“ƒeƒBƒjƒ…[
+//	DMAã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::ContDMA(int ch)
@@ -1206,21 +1206,21 @@ void FASTCALL DMAC::ContDMA(int ch)
 	ASSERT((ch >= 0) && (ch <= 3));
 
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒRƒ“ƒeƒBƒjƒ…[", ch);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼", ch);
 #endif	// DMAC_LOG
 
-	// ACT‚ªã‚ª‚Á‚Ä‚¢‚È‚¢‚Æ“®ìƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[
+	// ACTãŒä¸ŠãŒã£ã¦ã„ãªã„ã¨å‹•ä½œã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼
 	if (!dma[ch].act) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d “®ìƒ^ƒCƒ~ƒ“ƒOƒGƒ‰[(Cont)", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d å‹•ä½œã‚¿ã‚¤ãƒŸãƒ³ã‚°ã‚¨ãƒ©ãƒ¼(Cont)", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x02);
 		return;
 }
-	// ƒ`ƒFƒCƒ“ƒ‚[ƒh‚Ìê‡‚ÍƒRƒ“ƒtƒBƒOƒGƒ‰[
+	// ãƒã‚§ã‚¤ãƒ³ãƒ¢ãƒ¼ãƒ‰ã®å ´åˆã¯ã‚³ãƒ³ãƒ•ã‚£ã‚°ã‚¨ãƒ©ãƒ¼
 	if (dma[ch].chain != 0) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒRƒ“ƒtƒBƒOƒGƒ‰[", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚³ãƒ³ãƒ•ã‚£ã‚°ã‚¨ãƒ©ãƒ¼", ch);
 #endif	// DMAC_LOG
 		ErrorDMA(ch, 0x01);
 	}
@@ -1228,7 +1228,7 @@ void FASTCALL DMAC::ContDMA(int ch)
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒ\ƒtƒgƒEƒFƒAƒAƒ{[ƒg
+//	DMAã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ã‚¢ãƒœãƒ¼ãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::AbortDMA(int ch)
@@ -1236,28 +1236,28 @@ void FASTCALL DMAC::AbortDMA(int ch)
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// ”ñƒAƒNƒeƒBƒu‚È‚çƒGƒ‰[ˆ—‚ğs‚í‚È‚¢(Marianne.pan)
+	// éã‚¢ã‚¯ãƒ†ã‚£ãƒ–ãªã‚‰ã‚¨ãƒ©ãƒ¼å‡¦ç†ã‚’è¡Œã‚ãªã„(Marianne.pan)
 	if (!dma[ch].act) {
-		// ‚³‚ç‚ÉCOC‚ğ—‚Æ‚·(ƒoƒ‰ƒfƒ…[ƒN)
+		// ã•ã‚‰ã«COCã‚’è½ã¨ã™(ãƒãƒ©ãƒ‡ãƒ¥ãƒ¼ã‚¯)
 		dma[ch].coc = FALSE;
 		return;
 	}
 
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒ\ƒtƒgƒEƒFƒAƒAƒ{[ƒg", ch);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ã‚¢ãƒœãƒ¼ãƒˆ", ch);
 #endif	// DMAC_LOG
 
-	// “]‘—Š®—¹A”ñƒAƒNƒeƒBƒu
+	// è»¢é€å®Œäº†ã€éã‚¢ã‚¯ãƒ†ã‚£ãƒ–
 	dma[ch].coc = TRUE;
 	dma[ch].act = FALSE;
 
-	// ƒ\ƒtƒgƒEƒFƒAƒAƒ{[ƒg‚ÅƒGƒ‰[”­¶
+	// ã‚½ãƒ•ãƒˆã‚¦ã‚§ã‚¢ã‚¢ãƒœãƒ¼ãƒˆã§ã‚¨ãƒ©ãƒ¼ç™ºç”Ÿ
 	ErrorDMA(ch, 0x11);
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAŸƒuƒƒbƒN‚Ìƒ[ƒh
+//	DMAæ¬¡ãƒ–ãƒ­ãƒƒã‚¯ã®ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::LoadDMA(int ch)
@@ -1268,18 +1268,18 @@ void FASTCALL DMAC::LoadDMA(int ch)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(dmactrl.load == 0);
 
-	// ƒ[ƒh’†(ReadWord‚Å‚ÌƒAƒhƒŒƒXƒGƒ‰[AƒoƒXƒGƒ‰[‚É’ˆÓ)
+	// ãƒ­ãƒ¼ãƒ‰ä¸­(ReadWordã§ã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼ã€ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã«æ³¨æ„)
 	dmactrl.load = (ch + 1);
 
 	if (dma[ch].bar & 1) {
-		// BARƒAƒhƒŒƒXƒGƒ‰[
+		// BARã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼
 		AddrErr(dma[ch].bar, TRUE);
 
 		dmactrl.load = 0;
 		return;
 	}
 
-	// MAR“Ç‚İ‚İ
+	// MARèª­ã¿è¾¼ã¿
 	dma[ch].bar &= 0xfffffe;
 	dma[ch].mar = (memory->ReadWord(dma[ch].bar) & 0x00ff);
 	dma[ch].bar += 2;
@@ -1288,30 +1288,30 @@ void FASTCALL DMAC::LoadDMA(int ch)
 	dma[ch].mar |= (memory->ReadWord(dma[ch].bar) & 0xffff);
 	dma[ch].bar += 2;
 
-	// MTC“Ç‚İ‚İ
+	// MTCèª­ã¿è¾¼ã¿
 	dma[ch].bar &= 0xfffffe;
 	dma[ch].mtc = (memory->ReadWord(dma[ch].bar) & 0xffff);
 	dma[ch].bar += 2;
 
 	if (dma[ch].err) {
-		// MAR,MTC“Ç‚İ‚İƒGƒ‰[
+		// MAR,MTCèª­ã¿è¾¼ã¿ã‚¨ãƒ©ãƒ¼
 		dmactrl.load = 0;
 		return;
 	}
 
-	// ƒAƒŒƒCƒ`ƒFƒCƒ“‚Å‚Í‚±‚±‚Ü‚Å
+	// ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã§ã¯ã“ã“ã¾ã§
 	if (dma[ch].chain == 0x02) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒAƒŒƒCƒ`ƒFƒCƒ“ŸƒuƒƒbƒN", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³æ¬¡ãƒ–ãƒ­ãƒƒã‚¯", ch);
 #endif	// DMAC_LOG
 		dma[ch].btc--;
 		dmactrl.load = 0;
 		return;
 	}
 
-	// ƒŠƒ“ƒNƒAƒŒƒCƒ`ƒFƒCƒ“(‚Å‚ÍŸ‚ÌƒŠƒ“ƒNƒAƒhƒŒƒX‚ğBAR‚Öƒ[ƒh
+	// ãƒªãƒ³ã‚¯ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³(ã§ã¯æ¬¡ã®ãƒªãƒ³ã‚¯ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’BARã¸ãƒ­ãƒ¼ãƒ‰
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒŠƒ“ƒNƒAƒŒƒCƒ`ƒFƒCƒ“ŸƒuƒƒbƒN", ch);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ãƒªãƒ³ã‚¯ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³æ¬¡ãƒ–ãƒ­ãƒƒã‚¯", ch);
 #endif	// DMAC_LOG
 	dma[ch].bar &= 0xfffffe;
 	base = (memory->ReadWord(dma[ch].bar) & 0x00ff);
@@ -1321,13 +1321,13 @@ void FASTCALL DMAC::LoadDMA(int ch)
 	base |= (memory->ReadWord(dma[ch].bar) & 0xffff);
 	dma[ch].bar = base;
 
-	// ƒ[ƒhI—¹
+	// ãƒ­ãƒ¼ãƒ‰çµ‚äº†
 	dmactrl.load = 0;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒGƒ‰[
+//	DMAã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::ErrorDMA(int ch, DWORD code)
@@ -1337,28 +1337,28 @@ void FASTCALL DMAC::ErrorDMA(int ch, DWORD code)
 	ASSERT((code >= 0x01) && (code <= 17));
 
 #if defined(DMAC_LOG)
-	LOG2(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒGƒ‰[”­¶$%02X", ch, code);
+	LOG2(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¨ãƒ©ãƒ¼ç™ºç”Ÿ$%02X", ch, code);
 #endif	// DMAC_LOG
 
-	// ACT‚ğ~‚ë‚·(ƒtƒ@ƒ‰ƒ“ƒNƒX ADPCM)
+	// ACTã‚’é™ã‚ã™(ãƒ•ã‚¡ãƒ©ãƒ³ã‚¯ã‚¹ ADPCM)
 	dma[ch].act = FALSE;
 
-	// ƒGƒ‰[ƒR[ƒh‚ğ‘‚«‚Ş
+	// ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰ã‚’æ›¸ãè¾¼ã‚€
 	dma[ch].ecode = code;
 
-	// ƒGƒ‰[ƒtƒ‰ƒO‚ğ—§‚Ä‚é
+	// ã‚¨ãƒ©ãƒ¼ãƒ•ãƒ©ã‚°ã‚’ç«‹ã¦ã‚‹
 	dma[ch].err = TRUE;
 
-	// ƒJƒEƒ“ƒgƒAƒbƒv
+	// ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	dma[ch].errorcnt++;
 
-	// Š„‚è‚İˆ—
+	// å‰²ã‚Šè¾¼ã¿å‡¦ç†
 	Interrupt();
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAŠ„‚è‚İ
+//	DMAå‰²ã‚Šè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::Interrupt()
@@ -1368,28 +1368,28 @@ void FASTCALL DMAC::Interrupt()
 
 	ASSERT(this);
 
-	// DMA‚Æ“¯‚¶—Dæ“x‚Åˆ—(ƒf[ƒ^ƒV[ƒg‚æ‚è)
+	// DMAã¨åŒã˜å„ªå…ˆåº¦ã§å‡¦ç†(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã‚ˆã‚Š)
 	for (cp=0; cp<=3; cp++) {
 		for (ch=0; ch<=3; ch++) {
-			// CPƒ`ƒFƒbƒN
+			// CPãƒã‚§ãƒƒã‚¯
 			if (cp != dma[ch].cp) {
 				continue;
 			}
 
-			// ƒCƒ“ƒ^ƒ‰ƒvƒgƒCƒl[ƒuƒ‹‚ğƒ`ƒFƒbƒN
+			// ã‚¤ãƒ³ã‚¿ãƒ©ãƒ—ãƒˆã‚¤ãƒãƒ¼ãƒ–ãƒ«ã‚’ãƒã‚§ãƒƒã‚¯
 			if (!dma[ch].intr) {
 				continue;
 			}
 
-			// ERR‚É‚æ‚èEIV‚Åo—Í
+			// ERRã«ã‚ˆã‚ŠEIVã§å‡ºåŠ›
 			if (dma[ch].err) {
 				if (dmactrl.vector != (int)dma[ch].eiv) {
-					// •Ê‚ÌŠ„‚è‚İ‚ğ—v‹‚µ‚Ä‚¢‚ê‚ÎAˆê’UƒLƒƒƒ“ƒZƒ‹
+					// åˆ¥ã®å‰²ã‚Šè¾¼ã¿ã‚’è¦æ±‚ã—ã¦ã„ã‚Œã°ã€ä¸€æ—¦ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 					if (dmactrl.vector >= 0) {
 						cpu->IntCancel(3);
 					}
 #if defined(DMAC_LOG)
-					LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒGƒ‰[Š„‚è‚İ", ch);
+					LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚¨ãƒ©ãƒ¼å‰²ã‚Šè¾¼ã¿", ch);
 #endif	// DMAC_LOG
 					cpu->Interrupt(3, (BYTE)dma[ch].eiv);
 					dmactrl.vector = (int)dma[ch].eiv;
@@ -1397,15 +1397,15 @@ void FASTCALL DMAC::Interrupt()
 				return;
 			}
 
-			// COC,BOC,NDT,PCT(Š„‚è‚İƒ‰ƒCƒ“‚Ìê‡)‚ÉNIV‚Åo—Í
+			// COC,BOC,NDT,PCT(å‰²ã‚Šè¾¼ã¿ãƒ©ã‚¤ãƒ³ã®å ´åˆ)ã«NIVã§å‡ºåŠ›
 			if (dma[ch].coc || dma[ch].boc || dma[ch].ndt) {
 				if (dmactrl.vector != (int)dma[ch].niv) {
-					// •Ê‚ÌŠ„‚è‚İ‚ğ—v‹‚µ‚Ä‚¢‚ê‚ÎAˆê’UƒLƒƒƒ“ƒZƒ‹
+					// åˆ¥ã®å‰²ã‚Šè¾¼ã¿ã‚’è¦æ±‚ã—ã¦ã„ã‚Œã°ã€ä¸€æ—¦ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 					if (dmactrl.vector >= 0) {
 						cpu->IntCancel(3);
 					}
 #if defined(DMAC_LOG)
-					LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ’ÊíŠ„‚è‚İ", ch);
+					LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d é€šå¸¸å‰²ã‚Šè¾¼ã¿", ch);
 #endif	// DMAC_LOG
 					cpu->Interrupt(3, (BYTE)dma[ch].niv);
 					dmactrl.vector = (int)dma[ch].niv;
@@ -1415,12 +1415,12 @@ void FASTCALL DMAC::Interrupt()
 
 			if ((dma[ch].pcl == 0x01) && dma[ch].pct) {
 				if (dmactrl.vector != (int)dma[ch].niv) {
-					// •Ê‚ÌŠ„‚è‚İ‚ğ—v‹‚µ‚Ä‚¢‚ê‚ÎAˆê’UƒLƒƒƒ“ƒZƒ‹
+					// åˆ¥ã®å‰²ã‚Šè¾¼ã¿ã‚’è¦æ±‚ã—ã¦ã„ã‚Œã°ã€ä¸€æ—¦ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 					if (dmactrl.vector >= 0) {
 						cpu->IntCancel(3);
 					}
 #if defined(DMAC_LOG)
-					LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d PCLŠ„‚è‚İ", ch);
+					LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d PCLå‰²ã‚Šè¾¼ã¿", ch);
 #endif	// DMAC_LOG
 					cpu->Interrupt(3, (BYTE)dma[ch].niv);
 					dmactrl.vector = (int)dma[ch].niv;
@@ -1430,10 +1430,10 @@ void FASTCALL DMAC::Interrupt()
 		}
 	}
 
-	// —v‹’†‚ÌŠ„‚è‚İ‚Í‚È‚¢
+	// è¦æ±‚ä¸­ã®å‰²ã‚Šè¾¼ã¿ã¯ãªã„
 	if (dmactrl.vector >= 0) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "Š„‚è‚İƒLƒƒƒ“ƒZƒ‹ ƒxƒNƒ^$%02X", dmactrl.vector);
+		LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿ã‚­ãƒ£ãƒ³ã‚»ãƒ« ãƒ™ã‚¯ã‚¿$%02X", dmactrl.vector);
 #endif	// DMAC_LOG
 
 		cpu->IntCancel(3);
@@ -1443,30 +1443,30 @@ void FASTCALL DMAC::Interrupt()
 
 //---------------------------------------------------------------------------
 //
-//	Š„‚è‚İACK
+//	å‰²ã‚Šè¾¼ã¿ACK
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::IntAck()
 {
 	ASSERT(this);
 
-	// ƒŠƒZƒbƒg’¼Œã‚ÉACPU‚©‚çŠ„‚è‚İ‚ªŠÔˆá‚Á‚Ä“ü‚éê‡‚ª‚ ‚é
+	// ãƒªã‚»ãƒƒãƒˆç›´å¾Œã«ã€CPUã‹ã‚‰å‰²ã‚Šè¾¼ã¿ãŒé–“é•ã£ã¦å…¥ã‚‹å ´åˆãŒã‚ã‚‹
 	if (dmactrl.vector < 0) {
-		LOG0(Log::Warning, "—v‹‚µ‚Ä‚¢‚È‚¢Š„‚è‚İ");
+		LOG0(Log::Warning, "è¦æ±‚ã—ã¦ã„ãªã„å‰²ã‚Šè¾¼ã¿");
 		return;
 	}
 
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "Š„‚è‚İ‰“š ƒxƒNƒ^$%02X", dmactrl.vector);
+	LOG1(Log::Normal, "å‰²ã‚Šè¾¼ã¿å¿œç­” ãƒ™ã‚¯ã‚¿$%02X", dmactrl.vector);
 #endif	// DMAC_LOG
 
-	// —v‹’†ƒxƒNƒ^‚È‚µ
+	// è¦æ±‚ä¸­ãƒ™ã‚¯ã‚¿ãªã—
 	dmactrl.vector = -1;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAî•ñæ“¾
+//	DMAæƒ…å ±å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::GetDMA(int ch, dma_t *buffer) const
@@ -1475,13 +1475,13 @@ void FASTCALL DMAC::GetDMA(int ch, dma_t *buffer) const
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(buffer);
 
-	// ƒ`ƒƒƒlƒ‹ƒ[ƒN‚ğƒRƒs[
+	// ãƒãƒ£ãƒãƒ«ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = dma[ch];
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMA§Œäî•ñæ“¾
+//	DMAåˆ¶å¾¡æƒ…å ±å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::GetDMACtrl(dmactrl_t *buffer) const
@@ -1489,31 +1489,31 @@ void FASTCALL DMAC::GetDMACtrl(dmactrl_t *buffer) const
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// §Œäƒ[ƒN‚ğƒRƒs[
+	// åˆ¶å¾¡ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = dmactrl;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMA“]‘—’†‚©
+//	DMAè»¢é€ä¸­ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::IsDMA() const
 {
 	ASSERT(this);
 
-	// “]‘—’†ƒtƒ‰ƒO(ƒ`ƒƒƒlƒ‹Œ“—p)‚ÆAƒ[ƒhƒtƒ‰ƒO‚ğŒ©‚é
+	// è»¢é€ä¸­ãƒ•ãƒ©ã‚°(ãƒãƒ£ãƒãƒ«å…¼ç”¨)ã¨ã€ãƒ­ãƒ¼ãƒ‰ãƒ•ãƒ©ã‚°ã‚’è¦‹ã‚‹
 	if ((dmactrl.transfer == 0) && (dmactrl.load == 0)) {
 		return FALSE;
 	}
 
-	// ‚Ç‚¿‚ç‚©‚ª“®‚¢‚Ä‚¢‚é
+	// ã©ã¡ã‚‰ã‹ãŒå‹•ã„ã¦ã„ã‚‹
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMA“]‘—‰Â”\‚©
+//	DMAè»¢é€å¯èƒ½ã‹
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::IsAct(int ch) const
@@ -1521,18 +1521,18 @@ BOOL FASTCALL DMAC::IsAct(int ch) const
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// ACT‚Å‚È‚¢‚©AERR‚©AHLT‚È‚ç“]‘—‚Å‚«‚È‚¢
+	// ACTã§ãªã„ã‹ã€ERRã‹ã€HLTãªã‚‰è»¢é€ã§ããªã„
 	if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 		return FALSE;
 	}
 
-	// “]‘—‚Å‚«‚é
+	// è»¢é€ã§ãã‚‹
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒoƒXƒGƒ‰[
+//	DMAãƒã‚¹ã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::BusErr(DWORD addr, BOOL read)
@@ -1541,28 +1541,28 @@ void FASTCALL DMAC::BusErr(DWORD addr, BOOL read)
 	ASSERT(addr <= 0xffffff);
 
 	if (read) {
-		LOG1(Log::Warning, "DMAƒoƒXƒGƒ‰[(“Ç‚İ‚İ) $%06X", addr);
+		LOG1(Log::Warning, "DMAãƒã‚¹ã‚¨ãƒ©ãƒ¼(èª­ã¿è¾¼ã¿) $%06X", addr);
 	}
 	else {
-		LOG1(Log::Warning, "DMAƒoƒXƒGƒ‰[(‘‚«‚İ) $%06X", addr);
+		LOG1(Log::Warning, "DMAãƒã‚¹ã‚¨ãƒ©ãƒ¼(æ›¸ãè¾¼ã¿) $%06X", addr);
 	}
 
-	// ƒ[ƒh’†‚ÌƒGƒ‰[‚©
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã®ã‚¨ãƒ©ãƒ¼ã‹
 	if (dmactrl.load != 0) {
-		// ƒƒ‚ƒŠEƒfƒoƒCƒXEƒx[ƒX‚Ì‹æ•Ê‚Íl—¶‚µ‚Ä‚¢‚È‚¢
+		// ãƒ¡ãƒ¢ãƒªãƒ»ãƒ‡ãƒã‚¤ã‚¹ãƒ»ãƒ™ãƒ¼ã‚¹ã®åŒºåˆ¥ã¯è€ƒæ…®ã—ã¦ã„ãªã„
 		ASSERT((dmactrl.load >= 1) && (dmactrl.load <= 4));
 		ErrorDMA(dmactrl.load - 1, 0x08);
 		return;
 	}
 
-	// ƒƒ‚ƒŠEƒfƒoƒCƒXEƒx[ƒX‚Ì‹æ•Ê‚Íl—¶‚µ‚Ä‚¢‚È‚¢
+	// ãƒ¡ãƒ¢ãƒªãƒ»ãƒ‡ãƒã‚¤ã‚¹ãƒ»ãƒ™ãƒ¼ã‚¹ã®åŒºåˆ¥ã¯è€ƒæ…®ã—ã¦ã„ãªã„
 	ASSERT((dmactrl.transfer >= 1) && (dmactrl.transfer <= 4));
 	ErrorDMA(dmactrl.transfer - 1, 0x08);
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAƒAƒhƒŒƒXƒGƒ‰[
+//	DMAã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼
 //
 //---------------------------------------------------------------------------
 void FASTCALL DMAC::AddrErr(DWORD addr, BOOL read)
@@ -1571,28 +1571,28 @@ void FASTCALL DMAC::AddrErr(DWORD addr, BOOL read)
 	ASSERT(addr <= 0xffffff);
 
 	if (read) {
-		LOG1(Log::Warning, "DMAƒAƒhƒŒƒXƒGƒ‰[(“Ç‚İ‚İ) $%06X", addr);
+		LOG1(Log::Warning, "DMAã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼(èª­ã¿è¾¼ã¿) $%06X", addr);
 	}
 	else {
-		LOG1(Log::Warning, "DMAƒAƒhƒŒƒXƒGƒ‰[(‘‚«‚İ) $%06X", addr);
+		LOG1(Log::Warning, "DMAã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼(æ›¸ãè¾¼ã¿) $%06X", addr);
 	}
 
-	// ƒ[ƒh’†‚ÌƒGƒ‰[‚©
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã®ã‚¨ãƒ©ãƒ¼ã‹
 	if (dmactrl.load != 0) {
-		// ƒƒ‚ƒŠEƒfƒoƒCƒXEƒx[ƒX‚Ì‹æ•Ê‚Íl—¶‚µ‚Ä‚¢‚È‚¢
+		// ãƒ¡ãƒ¢ãƒªãƒ»ãƒ‡ãƒã‚¤ã‚¹ãƒ»ãƒ™ãƒ¼ã‚¹ã®åŒºåˆ¥ã¯è€ƒæ…®ã—ã¦ã„ãªã„
 		ASSERT((dmactrl.load >= 1) && (dmactrl.load <= 4));
 		ErrorDMA(dmactrl.load - 1, 0x0c);
 		return;
 	}
 
-	// ƒƒ‚ƒŠEƒfƒoƒCƒXEƒx[ƒX‚Ì‹æ•Ê‚Íl—¶‚µ‚Ä‚¢‚È‚¢
+	// ãƒ¡ãƒ¢ãƒªãƒ»ãƒ‡ãƒã‚¤ã‚¹ãƒ»ãƒ™ãƒ¼ã‚¹ã®åŒºåˆ¥ã¯è€ƒæ…®ã—ã¦ã„ãªã„
 	ASSERT((dmactrl.transfer >= 1) && (dmactrl.transfer <= 4));
 	ErrorDMA(dmactrl.transfer - 1, 0x0c);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒxƒNƒ^æ“¾
+//	ãƒ™ã‚¯ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::GetVector(int type) const
@@ -1600,20 +1600,20 @@ DWORD FASTCALL DMAC::GetVector(int type) const
 	ASSERT(this);
 	ASSERT((type >= 0) && (type < 8));
 
-	// ƒm[ƒ}ƒ‹EƒGƒ‰[‚ÌƒxƒNƒ^‚ğŒğŒİ‚Éo—Í
+	// ãƒãƒ¼ãƒãƒ«ãƒ»ã‚¨ãƒ©ãƒ¼ã®ãƒ™ã‚¯ã‚¿ã‚’äº¤äº’ã«å‡ºåŠ›
 	if (type & 1) {
-		// ƒGƒ‰[
+		// ã‚¨ãƒ©ãƒ¼
 		return dma[type >> 1].eiv;
 	}
 	else {
-		// ƒm[ƒ}ƒ‹
+		// ãƒãƒ¼ãƒãƒ«
 		return dma[type >> 1].niv;
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	DMAŠO•”ƒŠƒNƒGƒXƒg
+//	DMAå¤–éƒ¨ãƒªã‚¯ã‚¨ã‚¹ãƒˆ
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::ReqDMA(int ch)
@@ -1621,22 +1621,22 @@ BOOL FASTCALL DMAC::ReqDMA(int ch)
 	ASSERT(this);
 	ASSERT((ch >= 0) && (ch <= 3));
 
-	// ACT‚Å‚È‚¢‚©AERR‚©AHLT‚È‚ç‰½‚à‚µ‚È‚¢
+	// ACTã§ãªã„ã‹ã€ERRã‹ã€HLTãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ŠO•”ƒŠƒNƒGƒXƒg¸”s", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d å¤–éƒ¨ãƒªã‚¯ã‚¨ã‚¹ãƒˆå¤±æ•—", ch);
 #endif	// DMAC_LOG
 		return FALSE;
 	}
 
-	// DMA“]‘—
+	// DMAè»¢é€
 	TransDMA(ch);
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒI[ƒgƒŠƒNƒGƒXƒg
+//	ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆ
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL DMAC::AutoDMA(DWORD cycle)
@@ -1651,149 +1651,149 @@ DWORD FASTCALL DMAC::AutoDMA(DWORD cycle)
 
 	ASSERT(this);
 
-	// ƒpƒ‰ƒ[ƒ^‹L‰¯
+	// ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿è¨˜æ†¶
 	remain = (int)cycle;
 
-	// Àsƒtƒ‰ƒO‚ªã‚ª‚Á‚Ä‚¢‚È‚¯‚ê‚ÎƒI[ƒgƒŠƒNƒGƒXƒg‚Í–³‚µ
+	// å®Ÿè¡Œãƒ•ãƒ©ã‚°ãŒä¸ŠãŒã£ã¦ã„ãªã‘ã‚Œã°ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã¯ç„¡ã—
 	if (!dmactrl.exec) {
 		return cycle;
 	}
 
-	// ÀsŒp‘±ƒtƒ‰ƒO‚ğƒŠƒZƒbƒg
+	// å®Ÿè¡Œç¶™ç¶šãƒ•ãƒ©ã‚°ã‚’ãƒªã‚»ãƒƒãƒˆ
 	flag = FALSE;
 
-	// Å‘å‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚Ìƒ`ƒƒƒlƒ‹‚ğæ‚Éˆ—
+	// æœ€å¤§é€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã®ãƒãƒ£ãƒãƒ«ã‚’å…ˆã«å‡¦ç†
 	for (i=0; i<4; i++) {
-		// Œ©‚é‚×‚«ƒ`ƒƒƒlƒ‹‚ğŒˆ’è
+		// è¦‹ã‚‹ã¹ããƒãƒ£ãƒãƒ«ã‚’æ±ºå®š
 		ch = (dmactrl.current_ch + i) & 3;
 
-		// ACT, ERR, HLT‚Ìƒ`ƒFƒbƒN
+		// ACT, ERR, HLTã®ãƒã‚§ãƒƒã‚¯
 		if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 			continue;
 		}
 
-		// Å‘å‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚©
+		// æœ€å¤§é€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã‹
 		if (dma[ch].reqg != 1) {
 			continue;
 		}
 
-		// ‰ÁZ‚µ‚ÄAÅ’á‚Å‚à10ƒTƒCƒNƒ‹‚Í•K—vB
+		// åŠ ç®—ã—ã¦ã€æœ€ä½ã§ã‚‚10ã‚µã‚¤ã‚¯ãƒ«ã¯å¿…è¦ã€‚
 		dmactrl.cpu_cycle += cycle;
 		if (dmactrl.cpu_cycle < 10) {
-			// CPU‚ÍÀs‚Å‚«‚È‚¢BDMAŒp‘±
+			// CPUã¯å®Ÿè¡Œã§ããªã„ã€‚DMAç¶™ç¶š
 			return 0;
 		}
 
-		// 2‰ñˆÈã‰ÁZ‚³‚¹‚È‚¢Aƒtƒ‰ƒOUP
+		// 2å›ä»¥ä¸ŠåŠ ç®—ã•ã›ãªã„ã€ãƒ•ãƒ©ã‚°UP
 		cycle = 0;
 		flag = TRUE;
 
-		// ƒXƒPƒWƒ…[ƒ‰‚Ìcycle(ƒI[ƒo[ƒTƒCƒNƒ‹ŒvZ)‚ğ•Û‚µAƒŠƒZƒbƒg
+		// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã®cycle(ã‚ªãƒ¼ãƒãƒ¼ã‚µã‚¤ã‚¯ãƒ«è¨ˆç®—)ã‚’ä¿æŒã—ã€ãƒªã‚»ãƒƒãƒˆ
 		backup = scheduler->GetCPUCycle();
 		scheduler->SetCPUCycle(0);
 
-		// cpu_cycle‚ªƒ}ƒCƒiƒX‚É‚È‚é‚Ü‚ÅÀsBÁ”ïŠÔ‚ÍƒXƒPƒWƒ…[ƒ‰‚æ‚è“¾‚é
+		// cpu_cycleãŒãƒã‚¤ãƒŠã‚¹ã«ãªã‚‹ã¾ã§å®Ÿè¡Œã€‚æ¶ˆè²»æ™‚é–“ã¯ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã‚ˆã‚Šå¾—ã‚‹
 		while (scheduler->GetCPUCycle() < dmactrl.cpu_cycle) {
-			// ACT, ERR, HLT‚Ìƒ`ƒFƒbƒN
+			// ACT, ERR, HLTã®ãƒã‚§ãƒƒã‚¯
 			if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 				break;
 			}
 
-			// scheulder->GetCPUCycle()‚ğg‚¢ADMACÁ”ïƒTƒCƒNƒ‹”‚ğæ“¾‚·‚é
+			// scheulder->GetCPUCycle()ã‚’ä½¿ã„ã€DMACæ¶ˆè²»ã‚µã‚¤ã‚¯ãƒ«æ•°ã‚’å–å¾—ã™ã‚‹
 			TransDMA(ch);
 		}
 
-		// Á”ïƒTƒCƒNƒ‹‚ğí‚èA•œŒ³
+		// æ¶ˆè²»ã‚µã‚¤ã‚¯ãƒ«ã‚’å‰Šã‚Šã€å¾©å…ƒ
 		dmactrl.cpu_cycle -= scheduler->GetCPUCycle();
 		remain -= scheduler->GetCPUCycle();
 		scheduler->SetCPUCycle(backup);
 
-		// ƒ`ƒƒƒlƒ‹‚ğŸ‚Ö(ƒ‰ƒEƒ“ƒhƒƒrƒ“)
+		// ãƒãƒ£ãƒãƒ«ã‚’æ¬¡ã¸(ãƒ©ã‚¦ãƒ³ãƒ‰ãƒ­ãƒ“ãƒ³)
 		dmactrl.current_ch = (dmactrl.current_ch + 1) & 3;
 
-		// ‚·‚×‚ÄŠÔ‚ğg‚¢Ø‚Á‚½‚©
+		// ã™ã¹ã¦æ™‚é–“ã‚’ä½¿ã„åˆ‡ã£ãŸã‹
 		if (dmactrl.cpu_cycle <= 0) {
-			// CPU‚ÍÀs‚Å‚«‚È‚¢
-			// ‚±‚±‚Å‘Sƒ`ƒƒƒlƒ‹‚ğŠ®—¹‚µ‚½ê‡AŸ‚ÌAudoDMA‚Åƒtƒ‰ƒO—‚Æ‚·
+			// CPUã¯å®Ÿè¡Œã§ããªã„
+			// ã“ã“ã§å…¨ãƒãƒ£ãƒãƒ«ã‚’å®Œäº†ã—ãŸå ´åˆã€æ¬¡ã®AudoDMAã§ãƒ•ãƒ©ã‚°è½ã¨ã™
 			return 0;
 		}
 	}
 
-	// Å‘å‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚ª‚È‚©‚Á‚½‚©AŠ®—¹‚µ‚ÄŠÔ‚ª—]‚Á‚½
-	// ŒÀ’è‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚Ìƒ`ƒƒƒlƒ‹‚ğˆ—
+	// æœ€å¤§é€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆãŒãªã‹ã£ãŸã‹ã€å®Œäº†ã—ã¦æ™‚é–“ãŒä½™ã£ãŸ
+	// é™å®šé€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã®ãƒãƒ£ãƒãƒ«ã‚’å‡¦ç†
 	for (i=0; i<4; i++) {
-		// Œ©‚é‚×‚«ƒ`ƒƒƒlƒ‹‚ğŒˆ’è
+		// è¦‹ã‚‹ã¹ããƒãƒ£ãƒãƒ«ã‚’æ±ºå®š
 		ch = (dmactrl.current_ch + i) & 3;
 
-		// ACT, ERR, HLT‚Ìƒ`ƒFƒbƒN
+		// ACT, ERR, HLTã®ãƒã‚§ãƒƒã‚¯
 		if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 			continue;
 		}
 
-		// Å‘å‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚Í‚ ‚è‚¦‚È‚¢(ã‚Ì•”•ª‚Å•K‚¸ˆ—)
+		// æœ€å¤§é€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã¯ã‚ã‚Šãˆãªã„(ä¸Šã®éƒ¨åˆ†ã§å¿…ãšå‡¦ç†)
 		ASSERT(dma[ch].reqg != 1);
 
-		// ŒÀ’è‘¬“xƒI[ƒgƒŠƒNƒGƒXƒg‚©
+		// é™å®šé€Ÿåº¦ã‚ªãƒ¼ãƒˆãƒªã‚¯ã‚¨ã‚¹ãƒˆã‹
 		if (dma[ch].reqg != 0) {
 			continue;
 		}
 
-		// ‰ÁZ‚µ‚ÄAÅ’á‚Å‚à10ƒTƒCƒNƒ‹‚Í•K—vB
+		// åŠ ç®—ã—ã¦ã€æœ€ä½ã§ã‚‚10ã‚µã‚¤ã‚¯ãƒ«ã¯å¿…è¦ã€‚
 		dmactrl.cpu_cycle += cycle;
 		if (dmactrl.cpu_cycle < 10) {
-			// CPU‚ÍÀs‚Å‚«‚È‚¢BDMAŒp‘±
+			// CPUã¯å®Ÿè¡Œã§ããªã„ã€‚DMAç¶™ç¶š
 			return 0;
 		}
 
-		// 2‰ñˆÈã‰ÁZ‚³‚¹‚È‚¢Aƒtƒ‰ƒOUP
+		// 2å›ä»¥ä¸ŠåŠ ç®—ã•ã›ãªã„ã€ãƒ•ãƒ©ã‚°UP
 		cycle = 0;
 		flag = TRUE;
 
-		// ƒXƒPƒWƒ…[ƒ‰‚Ìcycle(ƒI[ƒo[ƒTƒCƒNƒ‹ŒvZ)‚ğ•Û‚µAƒŠƒZƒbƒg
+		// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã®cycle(ã‚ªãƒ¼ãƒãƒ¼ã‚µã‚¤ã‚¯ãƒ«è¨ˆç®—)ã‚’ä¿æŒã—ã€ãƒªã‚»ãƒƒãƒˆ
 		backup = scheduler->GetCPUCycle();
 		scheduler->SetCPUCycle(0);
 
-		// ƒoƒXè—L—¦”{—¦‚ğŒvZ(BT=0‚È‚ç2”{‚È‚Ç)
+		// ãƒã‚¹å æœ‰ç‡å€ç‡ã‚’è¨ˆç®—(BT=0ãªã‚‰2å€ãªã©)
 		mul = (dma[ch].bt + 1);
 
-		// cpu_cycle‚ªƒoƒXè—L—¦‚ğl—¶‚µ‚½’l‚ğ’´‚¦‚Ä‚¢‚é‚©
+		// cpu_cycleãŒãƒã‚¹å æœ‰ç‡ã‚’è€ƒæ…®ã—ãŸå€¤ã‚’è¶…ãˆã¦ã„ã‚‹ã‹
 		while ((scheduler->GetCPUCycle() << mul) < dmactrl.cpu_cycle) {
-			// ACT, ERR, HLT‚Ìƒ`ƒFƒbƒN
+			// ACT, ERR, HLTã®ãƒã‚§ãƒƒã‚¯
 			if (!dma[ch].act || dma[ch].err || dma[ch].hlt) {
 				break;
 			}
 
-			// “]‘—
+			// è»¢é€
 			TransDMA(ch);
 		}
 
-		// g—pƒTƒCƒNƒ‹‚ğ‹L‰¯(Œã‚Åg‚¤‚½‚ß)
+		// ä½¿ç”¨ã‚µã‚¤ã‚¯ãƒ«ã‚’è¨˜æ†¶(å¾Œã§ä½¿ã†ãŸã‚)
 		used = scheduler->GetCPUCycle();
 		scheduler->SetCPUCycle(backup);
 
-		// ƒ`ƒƒƒlƒ‹‚ğŸ‚Ö(ƒ‰ƒEƒ“ƒhƒƒrƒ“)
+		// ãƒãƒ£ãƒãƒ«ã‚’æ¬¡ã¸(ãƒ©ã‚¦ãƒ³ãƒ‰ãƒ­ãƒ“ãƒ³)
 		dmactrl.current_ch = (dmactrl.current_ch + 1) & 3;
 
-		// ‚±‚±‚ÅI—¹‚©
+		// ã“ã“ã§çµ‚äº†ã‹
 		if (dmactrl.cpu_cycle < (used << mul)) {
-			// —\’è‚³‚ê‚Ä‚¢‚½ƒoƒXè—L—¦‚ğg‚¢Ø‚Á‚½Bc‚è‚ÍCPU‚É•Ô‹p
+			// äºˆå®šã•ã‚Œã¦ã„ãŸãƒã‚¹å æœ‰ç‡ã‚’ä½¿ã„åˆ‡ã£ãŸã€‚æ®‹ã‚Šã¯CPUã«è¿”å´
 			dmactrl.cpu_cycle -= used;
 			if (used < remain) {
-				// \•ª—]‚è‚ª‚ ‚é
+				// ååˆ†ä½™ã‚ŠãŒã‚ã‚‹
 				return (remain - used);
 			}
 			else {
-				// ‚È‚º‚©Ag‚¢‚·‚¬‚½BCPU‚Í0
+				// ãªãœã‹ã€ä½¿ã„ã™ããŸã€‚CPUã¯0
 				return 0;
 			}
 		}
 
-		// ‚Ü‚¾ƒoƒX‚Ìg—p‚ª‹–‚³‚ê‚é‚Ì‚ÅA‘¼ƒ`ƒƒƒlƒ‹‚ğ‚Ü‚í‚é
+		// ã¾ã ãƒã‚¹ã®ä½¿ç”¨ãŒè¨±ã•ã‚Œã‚‹ã®ã§ã€ä»–ãƒãƒ£ãƒãƒ«ã‚’ã¾ã‚ã‚‹
 		remain -= used;
 	}
 
 	if (!flag) {
-		// DMA‚Íg‚í‚È‚©‚Á‚½Bdmactrl.exec‚ğ~‚ë‚·
+		// DMAã¯ä½¿ã‚ãªã‹ã£ãŸã€‚dmactrl.execã‚’é™ã‚ã™
 		dmactrl.exec = FALSE;
 		scheduler->dma_active = FALSE;
 	}
@@ -1803,7 +1803,7 @@ DWORD FASTCALL DMAC::AutoDMA(DWORD cycle)
 
 //---------------------------------------------------------------------------
 //
-//	DMA1‰ñ“]‘—
+//	DMA1å›è»¢é€
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL DMAC::TransDMA(int ch)
@@ -1814,18 +1814,18 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 	ASSERT((ch >= 0) && (ch <= 3));
 	ASSERT(dmactrl.transfer == 0);
 
-	// “]‘—ƒtƒ‰ƒOON
+	// è»¢é€ãƒ•ãƒ©ã‚°ON
 	dmactrl.transfer = ch + 1;
 
-	// ƒ^ƒCƒvAƒfƒBƒŒƒNƒVƒ‡ƒ“‚É‰‚¶‚Ä“]‘—
+	// ã‚¿ã‚¤ãƒ—ã€ãƒ‡ã‚£ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ã«å¿œã˜ã¦è»¢é€
 	switch (dma[ch].type) {
-		// 8bit, PackƒoƒCƒg, 8bitƒ|[ƒg
+		// 8bit, Packãƒã‚¤ãƒˆ, 8bitãƒãƒ¼ãƒˆ
 		case 0:
-		// 8bit, UnpackƒoƒCƒg, 8bitƒ|[ƒg
+		// 8bit, Unpackãƒã‚¤ãƒˆ, 8bitãƒãƒ¼ãƒˆ
 		case 3:
-		// 8bit, UnpackƒoƒCƒg, 16bitƒ|[ƒg
+		// 8bit, Unpackãƒã‚¤ãƒˆ, 16bitãƒãƒ¼ãƒˆ
 		case 7:
-			// SCSIƒfƒBƒXƒN ƒxƒ“ƒ`ƒ}[ƒN(dskbench.x)‚æ‚è
+			// SCSIãƒ‡ã‚£ã‚¹ã‚¯ ãƒ™ãƒ³ãƒãƒãƒ¼ã‚¯(dskbench.x)ã‚ˆã‚Š
 			if (dma[ch].dir) {
 				memory->WriteByte(dma[ch].mar, (BYTE)(memory->ReadByte(dma[ch].dar)));
 				scheduler->Wait(11);
@@ -1836,8 +1836,8 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// 8bit, PackƒoƒCƒg, 16bitƒ|[ƒg(Unpack‚æ‚è‘¬‚­‚·‚é:ƒpƒƒfƒBƒEƒX‚¾!)
-		// Wait12:ƒpƒƒfƒBƒEƒX‚¾!AWait?:Moon Fighter
+		// 8bit, Packãƒã‚¤ãƒˆ, 16bitãƒãƒ¼ãƒˆ(Unpackã‚ˆã‚Šé€Ÿãã™ã‚‹:ãƒ‘ãƒ­ãƒ‡ã‚£ã‚¦ã‚¹ã !)
+		// Wait12:ãƒ‘ãƒ­ãƒ‡ã‚£ã‚¦ã‚¹ã !ã€Wait?:Moon Fighter
 		case 4:
 			if (dma[ch].dir) {
 				memory->WriteByte(dma[ch].mar, (BYTE)(memory->ReadByte(dma[ch].dar)));
@@ -1849,7 +1849,7 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// 8bit, ƒ[ƒh
+		// 8bit, ãƒ¯ãƒ¼ãƒ‰
 		case 1:
 			if (dma[ch].dir) {
 				data = (BYTE)(memory->ReadByte(dma[ch].dar));
@@ -1866,7 +1866,7 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// 8bit, ƒƒ“ƒOƒ[ƒh
+		// 8bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
 		case 2:
 			if (dma[ch].dir) {
 				data = (BYTE)(memory->ReadByte(dma[ch].dar));
@@ -1892,9 +1892,9 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// 16bit, ƒ[ƒh
+		// 16bit, ãƒ¯ãƒ¼ãƒ‰
 		case 5:
-			// ‚ ‚Ü‚è’x‚­‚·‚é‚ÆFM‰¹Œ¹Š„‚è‚İ‚ª‚Ğ‚«‚¸‚ç‚ê‚é(ƒOƒ‰ƒfƒBƒEƒXII)
+			// ã‚ã¾ã‚Šé…ãã™ã‚‹ã¨FMéŸ³æºå‰²ã‚Šè¾¼ã¿ãŒã²ããšã‚‰ã‚Œã‚‹(ã‚°ãƒ©ãƒ‡ã‚£ã‚¦ã‚¹II)
 			if (dma[ch].dir) {
 				data = memory->ReadWord(dma[ch].dar);
 				memory->WriteWord(dma[ch].mar, (WORD)data);
@@ -1907,7 +1907,7 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// 16bit, ƒƒ“ƒOƒ[ƒh
+		// 16bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
 		case 6:
 			if (dma[ch].dir) {
 				data = memory->ReadWord(dma[ch].dar);
@@ -1927,77 +1927,77 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 			}
 			break;
 
-		// ‚»‚êˆÈŠO
+		// ãã‚Œä»¥å¤–
 		default:
 			ASSERT(FALSE);
 	}
 
-	// “]‘—ƒtƒ‰ƒOOFF
+	// è»¢é€ãƒ•ãƒ©ã‚°OFF
 	dmactrl.transfer = 0;
 
-	// “]‘—ƒGƒ‰[‚Ìƒ`ƒFƒbƒN(ƒoƒXƒGƒ‰[‹y‚ÑƒAƒhƒŒƒXƒGƒ‰[)
+	// è»¢é€ã‚¨ãƒ©ãƒ¼ã®ãƒã‚§ãƒƒã‚¯(ãƒã‚¹ã‚¨ãƒ©ãƒ¼åŠã³ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚¨ãƒ©ãƒ¼)
 	if (dma[ch].err) {
-		// ƒAƒhƒŒƒXXV‘O‚É”²‚¯‚é(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+		// ã‚¢ãƒ‰ãƒ¬ã‚¹æ›´æ–°å‰ã«æŠœã‘ã‚‹(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 		return FALSE;
 	}
 
-	// ƒAƒhƒŒƒXXV(12bit‚É§ŒÀ:Racing Champ)
+	// ã‚¢ãƒ‰ãƒ¬ã‚¹æ›´æ–°(12bitã«åˆ¶é™:Racing Champ)
 	dma[ch].mar += MemDiffTable[ dma[ch].type ][ dma[ch].mac ];
 	dma[ch].mar &= 0xffffff;
 	dma[ch].dar += DevDiffTable[ dma[ch].type ][ dma[ch].dac ];
 	dma[ch].dar &= 0xffffff;
 
-	// ƒƒ‚ƒŠƒJƒEƒ“ƒg‚ğƒfƒNƒŠƒƒ“ƒg
+	// ãƒ¡ãƒ¢ãƒªã‚«ã‚¦ãƒ³ãƒˆã‚’ãƒ‡ã‚¯ãƒªãƒ¡ãƒ³ãƒˆ
 	dma[ch].mtc--;
 	if (dma[ch].mtc > 0) {
-		// I‚í‚é’¼‘O‚ÉDONE‚ğƒAƒT[ƒg¨FDC‚Ì‚İTC‚ğİ’è(DCII)
+		// çµ‚ã‚ã‚‹ç›´å‰ã«DONEã‚’ã‚¢ã‚µãƒ¼ãƒˆâ†’FDCã®ã¿TCã‚’è¨­å®š(DCII)
 		if ((ch == 0) && (dma[ch].mtc == 1)) {
 			fdc->SetTC();
 		}
 		return TRUE;
 	}
 
-	// ƒRƒ“ƒeƒBƒjƒ…[‚Ìˆ—
+	// ã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼ã®å‡¦ç†
 	if (dma[ch].cnt) {
 #if defined(DMAC_LOG)
-		LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d ƒRƒ“ƒeƒBƒjƒ…[ŸƒuƒƒbƒN", ch);
+		LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d ã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼æ¬¡ãƒ–ãƒ­ãƒƒã‚¯", ch);
 #endif	// DMAC_LOG
 
-		// BAR,BFC,BTC‚ğMAR,MFC,MTC‚É“]‘—
+		// BAR,BFC,BTCã‚’MAR,MFC,MTCã«è»¢é€
 		dma[ch].mar = dma[ch].bar;
 		dma[ch].mfc = dma[ch].bfc;
 		dma[ch].mtc = dma[ch].btc;
 
-		// BOC‚ğã‚°‚é
+		// BOCã‚’ä¸Šã’ã‚‹
 		dma[ch].boc = TRUE;
 		Interrupt();
 		return TRUE;
 	}
 
-	// ƒAƒŒƒCƒ`ƒFƒCƒ“‚Ìˆ—
+	// ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã®å‡¦ç†
 	if (dma[ch].chain == 0x02) {
 		if (dma[ch].btc > 0) {
-			// Ÿ‚ÌƒuƒƒbƒN‚ª‚ ‚é
+			// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ãŒã‚ã‚‹
 			LoadDMA(ch);
 			return TRUE;
 		}
 	}
 
-	// ƒŠƒ“ƒNƒAƒŒƒCƒ`ƒFƒCƒ“‚Ìˆ—
+	// ãƒªãƒ³ã‚¯ã‚¢ãƒ¬ã‚¤ãƒã‚§ã‚¤ãƒ³ã®å‡¦ç†
 	if (dma[ch].chain == 0x03) {
 		if (dma[ch].bar != 0) {
-			// Ÿ‚ÌƒuƒƒbƒN‚ª‚ ‚é
+			// æ¬¡ã®ãƒ–ãƒ­ãƒƒã‚¯ãŒã‚ã‚‹
 			LoadDMA(ch);
 			return TRUE;
 		}
 	}
 
-	// DMAŠ®—¹
+	// DMAå®Œäº†
 #if defined(DMAC_LOG)
-	LOG1(Log::Normal, "ƒ`ƒƒƒlƒ‹%d DMAŠ®—¹", ch);
+	LOG1(Log::Normal, "ãƒãƒ£ãƒãƒ«%d DMAå®Œäº†", ch);
 #endif	// DMAC_LOG
 
-	// ƒtƒ‰ƒOİ’èAŠ„‚è‚İ
+	// ãƒ•ãƒ©ã‚°è¨­å®šã€å‰²ã‚Šè¾¼ã¿
 	dma[ch].act = FALSE;
 	dma[ch].coc = TRUE;
 	Interrupt();
@@ -2007,32 +2007,32 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒ‚ƒŠƒAƒhƒŒƒXXVƒe[ƒuƒ‹
+//	ãƒ¡ãƒ¢ãƒªã‚¢ãƒ‰ãƒ¬ã‚¹æ›´æ–°ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const int DMAC::MemDiffTable[8][4] = {
-	{ 0, 1, -1, 0},		// 8bit, ƒoƒCƒg
-	{ 0, 2, -2, 0},		// 8bit, ƒ[ƒh
-	{ 0, 4, -4, 0},		// 8bit, ƒƒ“ƒOƒ[ƒh
-	{ 0, 1, -1, 0},		// 8bit, ƒpƒbƒNƒoƒCƒg
-	{ 0, 1, -1, 0},		// 16bit, ƒoƒCƒg
-	{ 0, 2, -2, 0},		// 16bit, ƒ[ƒh
-	{ 0, 4, -4, 0},		// 16bit, ƒƒ“ƒOƒ[ƒh
-	{ 0, 1, -1, 0}		// 16bit, ƒpƒbƒNƒoƒCƒg
+	{ 0, 1, -1, 0},		// 8bit, ãƒã‚¤ãƒˆ
+	{ 0, 2, -2, 0},		// 8bit, ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 4, -4, 0},		// 8bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 1, -1, 0},		// 8bit, ãƒ‘ãƒƒã‚¯ãƒã‚¤ãƒˆ
+	{ 0, 1, -1, 0},		// 16bit, ãƒã‚¤ãƒˆ
+	{ 0, 2, -2, 0},		// 16bit, ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 4, -4, 0},		// 16bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 1, -1, 0}		// 16bit, ãƒ‘ãƒƒã‚¯ãƒã‚¤ãƒˆ
 };
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒoƒCƒXƒAƒhƒŒƒXXVƒe[ƒuƒ‹
+//	ãƒ‡ãƒã‚¤ã‚¹ã‚¢ãƒ‰ãƒ¬ã‚¹æ›´æ–°ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const int DMAC::DevDiffTable[8][4] = {
-	{ 0, 2, -2, 0},		// 8bit, ƒoƒCƒg
-	{ 0, 4, -4, 0},		// 8bit, ƒ[ƒh
-	{ 0, 8, -8, 0},		// 8bit, ƒƒ“ƒOƒ[ƒh
-	{ 0, 2, -2, 0},		// 8bit, ƒpƒbƒNƒoƒCƒg
-	{ 0, 1, -1, 0},		// 16bit, ƒoƒCƒg
-	{ 0, 2, -2, 0},		// 16bit, ƒ[ƒh
-	{ 0, 4, -4, 0},		// 16bit, ƒƒ“ƒOƒ[ƒh
-	{ 0, 1, -1, 0}		// 16bit, ƒpƒbƒNƒoƒCƒg
+	{ 0, 2, -2, 0},		// 8bit, ãƒã‚¤ãƒˆ
+	{ 0, 4, -4, 0},		// 8bit, ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 8, -8, 0},		// 8bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 2, -2, 0},		// 8bit, ãƒ‘ãƒƒã‚¯ãƒã‚¤ãƒˆ
+	{ 0, 1, -1, 0},		// 16bit, ãƒã‚¤ãƒˆ
+	{ 0, 2, -2, 0},		// 16bit, ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 4, -4, 0},		// 16bit, ãƒ­ãƒ³ã‚°ãƒ¯ãƒ¼ãƒ‰
+	{ 0, 1, -1, 0}		// 16bit, ãƒ‘ãƒƒã‚¯ãƒã‚¤ãƒˆ
 };

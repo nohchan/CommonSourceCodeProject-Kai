@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2004 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒvƒŠƒ“ƒ^ ]
+//	Copyright (C) 2001-2004 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ—ãƒªãƒ³ã‚¿ ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,77 +14,77 @@
 
 //===========================================================================
 //
-//	ƒvƒŠƒ“ƒ^
+//	ãƒ—ãƒªãƒ³ã‚¿
 //
 //===========================================================================
 class Printer : public MemDevice
 {
 public:
-	// ’è”’l
+	// å®šæ•°å€¤
 	enum {
-		BufMax = 0x1000				// ƒoƒbƒtƒ@ƒTƒCƒY(2‚Ì”{”)
+		BufMax = 0x1000				// ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º(2ã®å€æ•°)
 	};
 
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		BOOL connect;					// Ú‘±
-		BOOL strobe;					// ƒXƒgƒ[ƒu
-		BOOL ready;						// ƒŒƒfƒB
-		BYTE data;						// ‘‚«‚İƒf[ƒ^
-		BYTE buf[BufMax];				// ƒoƒbƒtƒ@ƒf[ƒ^
-		DWORD read;						// ƒoƒbƒtƒ@“Ç‚İ‚İˆÊ’u
-		DWORD write;					// ƒoƒbƒtƒ@‘‚«‚İˆÊ’u
-		DWORD num;						// ƒoƒbƒtƒ@—LŒø”
+		BOOL connect;					// æ¥ç¶š
+		BOOL strobe;					// ã‚¹ãƒˆãƒ­ãƒ¼ãƒ–
+		BOOL ready;						// ãƒ¬ãƒ‡ã‚£
+		BYTE data;						// æ›¸ãè¾¼ã¿ãƒ‡ãƒ¼ã‚¿
+		BYTE buf[BufMax];				// ãƒãƒƒãƒ•ã‚¡ãƒ‡ãƒ¼ã‚¿
+		DWORD read;						// ãƒãƒƒãƒ•ã‚¡èª­ã¿è¾¼ã¿ä½ç½®
+		DWORD write;					// ãƒãƒƒãƒ•ã‚¡æ›¸ãè¾¼ã¿ä½ç½®
+		DWORD num;						// ãƒãƒƒãƒ•ã‚¡æœ‰åŠ¹æ•°
 	} printer_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Printer(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// İ’è“K—p
+										// è¨­å®šé©ç”¨
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚İ‚İ
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚İ‚İ
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«‚İ
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«‚İ
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚İ‚İ‚Ì‚İ
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	BOOL FASTCALL IsReady() const		{ return printer.ready; }
-										// ƒŒƒfƒBæ“¾
+										// ãƒ¬ãƒ‡ã‚£å–å¾—
 	void FASTCALL HSync();
-										// H-Sync’Ê’m
+										// H-Syncé€šçŸ¥
 	void FASTCALL GetPrinter(printer_t *buffer) const;
-										// “à•”ƒf[ƒ^æ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	void FASTCALL Connect(BOOL flag);
-										// ƒvƒŠƒ“ƒ^Ú‘±
+										// ãƒ—ãƒªãƒ³ã‚¿æ¥ç¶š
 	BOOL FASTCALL GetData(BYTE *ptr);
-										// æ“ªƒf[ƒ^æ“¾
+										// å…ˆé ­ãƒ‡ãƒ¼ã‚¿å–å¾—
 
 private:
 	IOSC *iosc;
 										// IOSC
 	Sync *sync;
-										// “¯ŠúƒIƒuƒWƒFƒNƒg
+										// åŒæœŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	printer_t printer;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 };
 
 #endif	// printer_h

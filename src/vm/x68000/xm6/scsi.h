@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼Ž(ytanaka@ipc-tokai.or.jp)
 //	[ SCSI(MB89352) ]
 //
 //---------------------------------------------------------------------------
@@ -22,330 +22,330 @@
 class SCSI : public MemDevice
 {
 public:
-	// Å‘å”
+	// æœ€å¤§æ•°
 	enum {
-		DeviceMax = 8,					// Å‘åSCSIƒfƒoƒCƒX”
-		HDMax = 5						// Å‘åSCSI HD”
+		DeviceMax = 8,					// æœ€å¤§SCSIãƒ‡ãƒã‚¤ã‚¹æ•°
+		HDMax = 5						// æœ€å¤§SCSI HDæ•°
 	};
 
-	// ƒtƒF[ƒY’è‹`
+	// ãƒ•ã‚§ãƒ¼ã‚ºå®šç¾©
 	enum phase_t {
-		busfree,						// ƒoƒXƒtƒŠ[ƒtƒF[ƒY
-		arbitration,					// ƒA[ƒrƒgƒŒ[ƒVƒ‡ƒ“ƒtƒF[ƒY
-		selection,						// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY
-		reselection,					// ƒŠƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY
-		command,						// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
-		execute,						// ŽÀsƒtƒF[ƒY
-		msgin,							// ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
-		msgout,							// ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
-		datain,							// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
-		dataout,						// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
-		status							// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+		busfree,						// ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º
+		arbitration,					// ã‚¢ãƒ¼ãƒ“ãƒˆãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
+		selection,						// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
+		reselection,					// ãƒªã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
+		command,						// ã‚³ãƒžãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
+		execute,						// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
+		msgin,							// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
+		msgout,							// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
+		datain,							// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
+		dataout,						// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
+		status							// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 	};
 
-	// “à•”ƒf[ƒ^’è‹`
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å®šç¾©
 	typedef struct {
-		// ‘S”Ê
-		int type;						// SCSIƒ^ƒCƒv(0:‚È‚µ 1:ŠO•t 2:“à‘ )
-		phase_t phase;					// ƒtƒF[ƒY
-		int id;							// ƒJƒŒƒ“ƒgID(0-7)
+		// å…¨èˆ¬
+		int type;						// SCSIã‚¿ã‚¤ãƒ—(0:ãªã— 1:å¤–ä»˜ 2:å†…è”µ)
+		phase_t phase;					// ãƒ•ã‚§ãƒ¼ã‚º
+		int id;							// ã‚«ãƒ¬ãƒ³ãƒˆID(0-7)
 
-		// Š„‚èž‚Ý
-		int vector;						// —v‹ƒxƒNƒ^(-1‚Å—v‹‚È‚µ)
-		int ilevel;						// Š„‚èž‚ÝƒŒƒxƒ‹
+		// å‰²ã‚Šè¾¼ã¿
+		int vector;						// è¦æ±‚ãƒ™ã‚¯ã‚¿(-1ã§è¦æ±‚ãªã—)
+		int ilevel;						// å‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«
 
-		// M†
-		BOOL bsy;						// BusyM†
-		BOOL sel;						// SelectM†
-		BOOL atn;						// AttentionM†
-		BOOL msg;						// MessageM†
-		BOOL cd;						// Command/DataM†
-		BOOL io;						// Input/OutputM†
-		BOOL req;						// RequestM†
-		BOOL ack;						// AckM†
-		BOOL rst;						// ResetM†
+		// ä¿¡å·
+		BOOL bsy;						// Busyä¿¡å·
+		BOOL sel;						// Selectä¿¡å·
+		BOOL atn;						// Attentionä¿¡å·
+		BOOL msg;						// Messageä¿¡å·
+		BOOL cd;						// Command/Dataä¿¡å·
+		BOOL io;						// Input/Outputä¿¡å·
+		BOOL req;						// Requestä¿¡å·
+		BOOL ack;						// Ackä¿¡å·
+		BOOL rst;						// Resetä¿¡å·
 
-		// ƒŒƒWƒXƒ^
-		DWORD bdid;						// BDIDƒŒƒWƒXƒ^(ƒrƒbƒg•\Ž¦)
-		DWORD sctl;						// SCTLƒŒƒWƒXƒ^
-		DWORD scmd;						// SCMDƒŒƒWƒXƒ^
-		DWORD ints;						// INTSƒŒƒWƒXƒ^
-		DWORD sdgc;						// SDGCƒŒƒWƒXƒ^
-		DWORD pctl;						// PCTLƒŒƒWƒXƒ^
-		DWORD mbc;						// MBCƒŒƒWƒXƒ^
-		DWORD temp;						// TEMPƒŒƒWƒXƒ^
-		DWORD tc;						// TCH,TCM,TCLƒŒƒWƒXƒ^
+		// ãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD bdid;						// BDIDãƒ¬ã‚¸ã‚¹ã‚¿(ãƒ“ãƒƒãƒˆè¡¨ç¤º)
+		DWORD sctl;						// SCTLãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD scmd;						// SCMDãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD ints;						// INTSãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD sdgc;						// SDGCãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD pctl;						// PCTLãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD mbc;						// MBCãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD temp;						// TEMPãƒ¬ã‚¸ã‚¹ã‚¿
+		DWORD tc;						// TCH,TCM,TCLãƒ¬ã‚¸ã‚¹ã‚¿
 
-		// ƒRƒ}ƒ“ƒh
-		DWORD cmd[10];					// ƒRƒ}ƒ“ƒhƒf[ƒ^
-		DWORD status;					// ƒXƒe[ƒ^ƒXƒf[ƒ^
-		DWORD message;					// ƒƒbƒZ[ƒWƒf[ƒ^
+		// ã‚³ãƒžãƒ³ãƒ‰
+		DWORD cmd[10];					// ã‚³ãƒžãƒ³ãƒ‰ãƒ‡ãƒ¼ã‚¿
+		DWORD status;					// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ‡ãƒ¼ã‚¿
+		DWORD message;					// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ãƒ‡ãƒ¼ã‚¿
 
-		// “]‘—
-		BOOL trans;						// “]‘—ƒtƒ‰ƒO
-		BYTE buffer[0x800];				// “]‘—ƒoƒbƒtƒ@
-		DWORD blocks;					// “]‘—ƒuƒƒbƒN”
-		DWORD next;						// ŽŸ‚ÌƒŒƒR[ƒh
-		DWORD offset;					// “]‘—ƒIƒtƒZƒbƒg
-		DWORD length;					// “]‘—Žc‚è’·‚³
+		// è»¢é€
+		BOOL trans;						// è»¢é€ãƒ•ãƒ©ã‚°
+		BYTE buffer[0x800];				// è»¢é€ãƒãƒƒãƒ•ã‚¡
+		DWORD blocks;					// è»¢é€ãƒ–ãƒ­ãƒƒã‚¯æ•°
+		DWORD next;						// æ¬¡ã®ãƒ¬ã‚³ãƒ¼ãƒ‰
+		DWORD offset;					// è»¢é€ã‚ªãƒ•ã‚»ãƒƒãƒˆ
+		DWORD length;					// è»¢é€æ®‹ã‚Šé•·ã•
 
-		// ƒRƒ“ƒtƒBƒO
-		int scsi_drives;				// SCSIƒhƒ‰ƒCƒu”
-		BOOL memsw;						// ƒƒ‚ƒŠƒXƒCƒbƒ`XV
-		BOOL mo_first;					// MO—Dæƒtƒ‰ƒO(SxSI)
+		// ã‚³ãƒ³ãƒ•ã‚£ã‚°
+		int scsi_drives;				// SCSIãƒ‰ãƒ©ã‚¤ãƒ–æ•°
+		BOOL memsw;						// ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒæ›´æ–°
+		BOOL mo_first;					// MOå„ªå…ˆãƒ•ãƒ©ã‚°(SxSI)
 
-		// ƒfƒBƒXƒN
-		Disk *disk[DeviceMax];			// ƒfƒoƒCƒX
+		// ãƒ‡ã‚£ã‚¹ã‚¯
+		Disk *disk[DeviceMax];			// ãƒ‡ãƒã‚¤ã‚¹
 		Disk *hd[HDMax];				// HD
 		SCSIMO *mo;						// MO
 		SCSICD *cdrom;					// CD-ROM
 	} scsi_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	SCSI(VM *p);
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init();
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 	BOOL FASTCALL Save(Fileio *fio, int ver);
-										// ƒZ[ƒu
+										// ã‚»ãƒ¼ãƒ–
 	BOOL FASTCALL Load(Fileio *fio, int ver);
-										// ƒ[ƒh
+										// ãƒ­ãƒ¼ãƒ‰
 	void FASTCALL ApplyCfg(const Config *config);
-										// Ý’è“K—p
+										// è¨­å®šé©ç”¨
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// ƒƒ‚ƒŠƒfƒoƒCƒX
+	// ãƒ¡ãƒ¢ãƒªãƒ‡ãƒã‚¤ã‚¹
 	DWORD FASTCALL ReadByte(DWORD addr);
-										// ƒoƒCƒg“Ç‚Ýž‚Ý
+										// ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 	DWORD FASTCALL ReadWord(DWORD addr);
-										// ƒ[ƒh“Ç‚Ýž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 	void FASTCALL WriteByte(DWORD addr, DWORD data);
-										// ƒoƒCƒg‘‚«ž‚Ý
+										// ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 	void FASTCALL WriteWord(DWORD addr, DWORD data);
-										// ƒ[ƒh‘‚«ž‚Ý
+										// ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 	DWORD FASTCALL ReadOnly(DWORD addr) const;
-										// “Ç‚Ýž‚Ý‚Ì‚Ý
+										// èª­ã¿è¾¼ã¿ã®ã¿
 
-	// ŠO•”API
+	// å¤–éƒ¨API
 	void FASTCALL GetSCSI(scsi_t *buffer) const;
-										// “à•”ƒf[ƒ^Žæ“¾
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 	BOOL FASTCALL Callback(Event *ev);
-										// ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+										// ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	void FASTCALL IntAck(int level);
-										// Š„‚èž‚ÝACK
+										// å‰²ã‚Šè¾¼ã¿ACK
 	int FASTCALL GetSCSIID() const;
-										// SCSI-IDŽæ“¾
+										// SCSI-IDå–å¾—
 	BOOL FASTCALL IsBusy() const;
-										// BUSY‚©
+										// BUSYã‹
 	DWORD FASTCALL GetBusyDevice() const;
-										// BUSYƒfƒoƒCƒXŽæ“¾
+										// BUSYãƒ‡ãƒã‚¤ã‚¹å–å¾—
 
-	// MO/CDƒAƒNƒZƒX
+	// MO/CDã‚¢ã‚¯ã‚»ã‚¹
 	BOOL FASTCALL Open(const Filepath& path, BOOL mo = TRUE);
-										// MO/CD ƒI[ƒvƒ“
+										// MO/CD ã‚ªãƒ¼ãƒ—ãƒ³
 	void FASTCALL Eject(BOOL force, BOOL mo = TRUE);
-										// MO/CD ƒCƒWƒFƒNƒg
+										// MO/CD ã‚¤ã‚¸ã‚§ã‚¯ãƒˆ
 	void FASTCALL WriteP(BOOL writep);
-										// MO ‘‚«ž‚Ý‹ÖŽ~
+										// MO æ›¸ãè¾¼ã¿ç¦æ­¢
 	BOOL FASTCALL IsWriteP() const;
-										// MO ‘‚«ž‚Ý‹ÖŽ~ƒ`ƒFƒbƒN
+										// MO æ›¸ãè¾¼ã¿ç¦æ­¢ãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsReadOnly() const;
-										// MO ReadOnlyƒ`ƒFƒbƒN
+										// MO ReadOnlyãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsLocked(BOOL mo = TRUE) const;
-										// MO/CD Lockƒ`ƒFƒbƒN
+										// MO/CD Lockãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsReady(BOOL mo = TRUE) const;
-										// MO/CD Readyƒ`ƒFƒbƒN
+										// MO/CD Readyãƒã‚§ãƒƒã‚¯
 	BOOL FASTCALL IsValid(BOOL mo = TRUE) const;
-										// MO/CD —LŒøƒ`ƒFƒbƒN
+										// MO/CD æœ‰åŠ¹ãƒã‚§ãƒƒã‚¯
 	void FASTCALL GetPath(Filepath &path, BOOL mo = TRUE) const;
-										// MO/CD ƒpƒXŽæ“¾
+										// MO/CD ãƒ‘ã‚¹å–å¾—
 
 	// CD-DA
 	void FASTCALL GetBuf(DWORD *buffer, int samples, DWORD rate);
-										// CD-DAƒoƒbƒtƒ@Žæ“¾
+										// CD-DAãƒãƒƒãƒ•ã‚¡å–å¾—
 
 private:
-	// ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿
 	void FASTCALL ResetReg();
-										// ƒŒƒWƒXƒ^ƒŠƒZƒbƒg
+										// ãƒ¬ã‚¸ã‚¹ã‚¿ãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL ResetCtrl();
-										// “]‘—ƒŠƒZƒbƒg
+										// è»¢é€ãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL ResetBus(BOOL reset);
-										// ƒoƒXƒŠƒZƒbƒg
+										// ãƒã‚¹ãƒªã‚»ãƒƒãƒˆ
 	void FASTCALL SetBDID(DWORD data);
-										// BDIDÝ’è
+										// BDIDè¨­å®š
 	void FASTCALL SetSCTL(DWORD data);
-										// SCTLÝ’è
+										// SCTLè¨­å®š
 	void FASTCALL SetSCMD(DWORD data);
-										// SCMDÝ’è
+										// SCMDè¨­å®š
 	void FASTCALL SetINTS(DWORD data);
-										// INTSÝ’è
+										// INTSè¨­å®š
 	DWORD FASTCALL GetPSNS() const;
-										// PSNSŽæ“¾
+										// PSNSå–å¾—
 	void FASTCALL SetSDGC(DWORD data);
-										// SDGCÝ’è
+										// SDGCè¨­å®š
 	DWORD FASTCALL GetSSTS() const;
-										// SSTSŽæ“¾
+										// SSTSå–å¾—
 	DWORD FASTCALL GetSERR() const;
-										// SERRŽæ“¾
+										// SERRå–å¾—
 	void FASTCALL SetPCTL(DWORD data);
-										// PCTLÝ’è
+										// PCTLè¨­å®š
 	DWORD FASTCALL GetDREG();
-										// DREGŽæ“¾
+										// DREGå–å¾—
 	void FASTCALL SetDREG(DWORD data);
-										// DREGÝ’è
+										// DREGè¨­å®š
 	void FASTCALL SetTEMP(DWORD data);
-										// TEMPÝ’è
+										// TEMPè¨­å®š
 	void FASTCALL SetTCH(DWORD data);
-										// TCHÝ’è
+										// TCHè¨­å®š
 	void FASTCALL SetTCM(DWORD data);
-										// TCMÝ’è
+										// TCMè¨­å®š
 	void FASTCALL SetTCL(DWORD data);
-										// TCLÝ’è
+										// TCLè¨­å®š
 
-	// SPCƒRƒ}ƒ“ƒh
+	// SPCã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL BusRelease();
-										// ƒoƒXƒŠƒŠ[ƒX
+										// ãƒã‚¹ãƒªãƒªãƒ¼ã‚¹
 	void FASTCALL Select();
-										// ƒZƒŒƒNƒVƒ‡ƒ“/ƒŠƒZƒŒƒNƒVƒ‡ƒ“
+										// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³/ãƒªã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³
 	void FASTCALL ResetATN();
-										// ATNƒ‰ƒCƒ“=0
+										// ATNãƒ©ã‚¤ãƒ³=0
 	void FASTCALL SetATN();
-										// ATNƒ‰ƒCƒ“=1
+										// ATNãƒ©ã‚¤ãƒ³=1
 	void FASTCALL Transfer();
-										// “]‘—
+										// è»¢é€
 	void FASTCALL TransPause();
-										// “]‘—’†’f
+										// è»¢é€ä¸­æ–­
 	void FASTCALL TransComplete();
-										// “]‘—Š®—¹
+										// è»¢é€å®Œäº†
 	void FASTCALL ResetACKREQ();
-										// ACK/REQƒ‰ƒCƒ“=0
+										// ACK/REQãƒ©ã‚¤ãƒ³=0
 	void FASTCALL SetACKREQ();
-										// ACK/REQƒ‰ƒCƒ“=1
+										// ACK/REQãƒ©ã‚¤ãƒ³=1
 
-	// ƒf[ƒ^“]‘—
+	// ãƒ‡ãƒ¼ã‚¿è»¢é€
 	void FASTCALL Xfer(DWORD *reg);
-										// ƒf[ƒ^“]‘—
+										// ãƒ‡ãƒ¼ã‚¿è»¢é€
 	void FASTCALL XferNext();
-										// ƒf[ƒ^“]‘—Œp‘±
+										// ãƒ‡ãƒ¼ã‚¿è»¢é€ç¶™ç¶š
 	BOOL FASTCALL XferIn();
-										// ƒf[ƒ^“]‘—IN
+										// ãƒ‡ãƒ¼ã‚¿è»¢é€IN
 	BOOL FASTCALL XferOut(BOOL cont);
-										// ƒf[ƒ^“]‘—OUT
+										// ãƒ‡ãƒ¼ã‚¿è»¢é€OUT
 	BOOL FASTCALL XferMsg(DWORD msg);
-										// ƒf[ƒ^“]‘—MSG
+										// ãƒ‡ãƒ¼ã‚¿è»¢é€MSG
 
-	// ƒtƒF[ƒY
+	// ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL BusFree();
-										// ƒoƒXƒtƒŠ[ƒtƒF[ƒY
+										// ãƒã‚¹ãƒ•ãƒªãƒ¼ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL Arbitration();
-										// ƒA[ƒrƒgƒŒ[ƒVƒ‡ƒ“ƒtƒF[ƒY
+										// ã‚¢ãƒ¼ãƒ“ãƒˆãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL Selection();
-										// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY
+										// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL SelectTime();
-										// ƒZƒŒƒNƒVƒ‡ƒ“ƒtƒF[ƒY(ŽžŠÔÝ’è)
+										// ã‚»ãƒ¬ã‚¯ã‚·ãƒ§ãƒ³ãƒ•ã‚§ãƒ¼ã‚º(æ™‚é–“è¨­å®š)
 	void FASTCALL Command();
-										// ƒRƒ}ƒ“ƒhƒtƒF[ƒY
+										// ã‚³ãƒžãƒ³ãƒ‰ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL Execute();
-										// ŽÀsƒtƒF[ƒY
+										// å®Ÿè¡Œãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL MsgIn();
-										// ƒƒbƒZ[ƒWƒCƒ“ƒtƒF[ƒY
+										// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL MsgOut();
-										// ƒƒbƒZ[ƒWƒAƒEƒgƒtƒF[ƒY
+										// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL DataIn();
-										// ƒf[ƒ^ƒCƒ“ƒtƒF[ƒY
+										// ãƒ‡ãƒ¼ã‚¿ã‚¤ãƒ³ãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL DataOut();
-										// ƒf[ƒ^ƒAƒEƒgƒtƒF[ƒY
+										// ãƒ‡ãƒ¼ã‚¿ã‚¢ã‚¦ãƒˆãƒ•ã‚§ãƒ¼ã‚º
 	void FASTCALL Status();
-										// ƒXƒe[ƒ^ƒXƒtƒF[ƒY
+										// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ•ã‚§ãƒ¼ã‚º
 
-	// Š„‚èž‚Ý
+	// å‰²ã‚Šè¾¼ã¿
 	void FASTCALL Interrupt(int type, BOOL flag);
-										// Š„‚èž‚Ý—v‹
+										// å‰²ã‚Šè¾¼ã¿è¦æ±‚
 	void FASTCALL IntCheck();
-										// Š„‚èž‚Ýƒ`ƒFƒbƒN
+										// å‰²ã‚Šè¾¼ã¿ãƒã‚§ãƒƒã‚¯
 
-	// SCSIƒRƒ}ƒ“ƒh‹¤’Ê
+	// SCSIã‚³ãƒžãƒ³ãƒ‰å…±é€š
 	void FASTCALL Error();
-										// ‹¤’ÊƒGƒ‰[
+										// å…±é€šã‚¨ãƒ©ãƒ¼
 
-	// SCSIƒRƒ}ƒ“ƒh•Ê
+	// SCSIã‚³ãƒžãƒ³ãƒ‰åˆ¥
 	void FASTCALL TestUnitReady();
-										// TEST UNIT READYƒRƒ}ƒ“ƒh
+										// TEST UNIT READYã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Rezero();
-										// REZERO UNITƒRƒ}ƒ“ƒh
+										// REZERO UNITã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL RequestSense();
-										// REQUEST SENSEƒRƒ}ƒ“ƒh
+										// REQUEST SENSEã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Format();
-										// FORMAT UNITƒRƒ}ƒ“ƒh
+										// FORMAT UNITã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Reassign();
-										// REASSIGN BLOCKSƒRƒ}ƒ“ƒh
+										// REASSIGN BLOCKSã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Read6();
-										// READ(6)ƒRƒ}ƒ“ƒh
+										// READ(6)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Write6();
-										// WRITE(6)ƒRƒ}ƒ“ƒh
+										// WRITE(6)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Seek6();
-										// SEEK(6)ƒRƒ}ƒ“ƒh
+										// SEEK(6)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Inquiry();
-										// INQUIRYƒRƒ}ƒ“ƒh
+										// INQUIRYã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL ModeSelect();
-										// MODE SELECTƒRƒ}ƒ“ƒh
+										// MODE SELECTã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL ModeSense();
-										// MODE SENSEƒRƒ}ƒ“ƒh
+										// MODE SENSEã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL StartStop();
-										// START STOP UNITƒRƒ}ƒ“ƒh
+										// START STOP UNITã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL SendDiag();
-										// SEND DIAGNOSTICƒRƒ}ƒ“ƒh
+										// SEND DIAGNOSTICã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Removal();
-										// PREVENT/ALLOW MEDIUM REMOVALƒRƒ}ƒ“ƒh
+										// PREVENT/ALLOW MEDIUM REMOVALã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL ReadCapacity();
-										// READ CAPACITYƒRƒ}ƒ“ƒh
+										// READ CAPACITYã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Read10();
-										// READ(10)ƒRƒ}ƒ“ƒh
+										// READ(10)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Write10();
-										// WRITE(10)ƒRƒ}ƒ“ƒh
+										// WRITE(10)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Seek10();
-										// SEEK(10)ƒRƒ}ƒ“ƒh
+										// SEEK(10)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL Verify();
-										// VERIFYƒRƒ}ƒ“ƒh
+										// VERIFYã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL ReadToc();
-										// READ TOCƒRƒ}ƒ“ƒh
+										// READ TOCã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL PlayAudio10();
-										// PLAY AUDIO(10)ƒRƒ}ƒ“ƒh
+										// PLAY AUDIO(10)ã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL PlayAudioMSF();
-										// PLAY AUDIO MSFƒRƒ}ƒ“ƒh
+										// PLAY AUDIO MSFã‚³ãƒžãƒ³ãƒ‰
 	void FASTCALL PlayAudioTrack();
-										// PLAY AUDIO TRACK INDEXƒRƒ}ƒ“ƒh
+										// PLAY AUDIO TRACK INDEXã‚³ãƒžãƒ³ãƒ‰
 
-	// CD-ROMECD-DA
+	// CD-ROMãƒ»CD-DA
 	Event cdda;
-										// ƒtƒŒ[ƒ€ƒCƒxƒ“ƒg
+										// ãƒ•ãƒ¬ãƒ¼ãƒ ã‚¤ãƒ™ãƒ³ãƒˆ
 
-	// ƒhƒ‰ƒCƒuEƒtƒ@ƒCƒ‹ƒpƒX
+	// ãƒ‰ãƒ©ã‚¤ãƒ–ãƒ»ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
 	void FASTCALL Construct();
-										// ƒhƒ‰ƒCƒu\’z
+										// ãƒ‰ãƒ©ã‚¤ãƒ–æ§‹ç¯‰
 	Filepath scsihd[DeviceMax];
-										// SCSI-HDƒtƒ@ƒCƒ‹ƒpƒX
+										// SCSI-HDãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
 
-	// ‚»‚Ì‘¼
+	// ãã®ä»–
 	scsi_t scsi;
-										// “à•”ƒf[ƒ^
+										// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿
 	BYTE verifybuf[0x800];
-										// ƒxƒŠƒtƒ@ƒCƒoƒbƒtƒ@
+										// ãƒ™ãƒªãƒ•ã‚¡ã‚¤ãƒãƒƒãƒ•ã‚¡
 	Event event;
-										// ƒCƒxƒ“ƒg
+										// ã‚¤ãƒ™ãƒ³ãƒˆ
 	BOOL cache_wb;
-										// ƒLƒƒƒbƒVƒ…ƒ‚[ƒh
+										// ã‚­ãƒ£ãƒƒã‚·ãƒ¥ãƒ¢ãƒ¼ãƒ‰
 	Memory *memory;
-										// ƒƒ‚ƒŠ
+										// ãƒ¡ãƒ¢ãƒª
 	SRAM *sram;
 										// SRAM
 };

@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2005 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2005 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ RTC(RP5C15) ]
 //
 //---------------------------------------------------------------------------
@@ -25,50 +25,50 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 RTC::RTC(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('R', 'T', 'C', ' ');
 	dev.desc = "RTC (RP5C15)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe8a000;
 	memdev.last = 0xe8bfff;
 
-	// ƒ[ƒNƒNƒŠƒA
+	// ãƒ¯ãƒ¼ã‚¯ã‚¯ãƒªã‚¢
 	mfp = NULL;
 }
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::Init()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// MFP‚ğæ“¾
+	// MFPã‚’å–å¾—
 	ASSERT(!mfp);
 	mfp = (MFP*)vm->SearchDevice(MAKEID('M', 'F', 'P', ' '));
 	ASSERT(mfp);
 
-	// ƒCƒxƒ“ƒg‚ğì¬(32Hz)
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ä½œæˆ(32Hz)
 	event.SetDevice(this);
 	event.SetDesc("Clock 16Hz");
 	event.SetUser(0);
 	event.SetTime(62500);
 	scheduler->AddEvent(&event);
 
-	// “à•”ƒŒƒWƒXƒ^‚ğƒNƒŠƒA
+	// å†…éƒ¨ãƒ¬ã‚¸ã‚¹ã‚¿ã‚’ã‚¯ãƒªã‚¢
 	rtc.sec = 0;
 	rtc.min = 0;
 	rtc.hour = 0;
@@ -105,10 +105,10 @@ BOOL FASTCALL RTC::Init()
 	rtc.alarm = FALSE;
 	rtc.alarmout = FALSE;
 
-	// Œ»İ‚ğİ’è
+	// ç¾åœ¨æ™‚åˆ»ã‚’è¨­å®š
 	Adjust(TRUE);
 
-	// MFP‚Ö’Ê’m(ALARMM†ƒIƒt)
+	// MFPã¸é€šçŸ¥(ALARMä¿¡å·ã‚ªãƒ•)
 	mfp->SetGPIP(0, 1);
 
 	return TRUE;
@@ -116,31 +116,31 @@ BOOL FASTCALL RTC::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::Cleanup()
 {
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::Reset()
 {
 	ASSERT(this);
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::Save(Fileio *fio, int ver)
@@ -150,20 +150,20 @@ BOOL FASTCALL RTC::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(rtc_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒZ[ƒu
+	// æœ¬ä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&rtc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event.Save(fio, ver)) {
 		return FALSE;
 	}
@@ -173,7 +173,7 @@ BOOL FASTCALL RTC::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::Load(Fileio *fio, int ver)
@@ -183,9 +183,9 @@ BOOL FASTCALL RTC::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -193,12 +193,12 @@ BOOL FASTCALL RTC::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&rtc, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event.Load(fio, ver)) {
 		return FALSE;
 	}
@@ -208,19 +208,19 @@ BOOL FASTCALL RTC::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::ApplyCfg(const Config* /*config*/)
 {
 	ASSERT(this);
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL RTC::ReadByte(DWORD addr)
@@ -230,52 +230,52 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
-		// ROM IOCS‚Åƒ[ƒh“Ç‚İo‚µ‚ğs‚Á‚Ä‚¢‚éBƒoƒXƒGƒ‰[‚Í”­¶‚µ‚È‚¢
+		// ROM IOCSã§ãƒ¯ãƒ¼ãƒ‰èª­ã¿å‡ºã—ã‚’è¡Œã£ã¦ã„ã‚‹ã€‚ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã¯ç™ºç”Ÿã—ãªã„
 		return 0xff;
 	}
 
-	// 32ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 32ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x1f;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒŒƒWƒXƒ^•Ê‚É•ª—Ş(ƒŒƒWƒXƒ^0`ƒŒƒWƒXƒ^28)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥ã«åˆ†é¡(ãƒ¬ã‚¸ã‚¹ã‚¿0ï½ãƒ¬ã‚¸ã‚¹ã‚¿28)
 	addr >>= 1;
 	ASSERT((rtc.bank == 0) || (rtc.bank == 1));
 	if (rtc.bank > 0) {
-		// ƒoƒ“ƒN1‚Íæ“ª13ƒoƒCƒg‚É—LŒø
+		// ãƒãƒ³ã‚¯1ã¯å…ˆé ­13ãƒã‚¤ãƒˆã«æœ‰åŠ¹
 		if (addr <= 0x0c) {
 			addr += 0x10;
 		}
 	}
 
 	switch (addr) {
-		// •b(1)
+		// ç§’(1)
 		case 0x00:
 			data = rtc.sec % 10;
 			return (0xf0 | data);
 
-		// •b(10)
+		// ç§’(10)
 		case 0x01:
 			data = rtc.sec / 10;
 			return (0xf0 | data);
 
-		// •ª(1)
+		// åˆ†(1)
 		case 0x02:
 			data = rtc.min % 10;
 			return (0xf0 | data);
 
-		// •ª(10)
+		// åˆ†(10)
 		case 0x03:
 			data = rtc.min / 10;
 			return (0xf0 | data);
 
-		// (1)
+		// æ™‚(1)
 		case 0x04:
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			data = rtc.hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -283,9 +283,9 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			data %= 10;
 			return (0xf0 | data);
 
-		// (10)
+		// æ™‚(10)
 		case 0x05:
-			// 12h,24h‚Å•ª‚¯‚éB12h‚ÌPM‚Íb1‚ğ—§‚Ä‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹ã€‚12hã®PMã¯b1ã‚’ç«‹ã¦ã‚‹
 			data = rtc.hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -296,41 +296,41 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			}
 			return (0xf0 | data);
 
-		// —j“ú
+		// æ›œæ—¥
 		case 0x06:
 			return (0xf0 | rtc.week);
 
-		// “ú(1)
+		// æ—¥(1)
 		case 0x07:
 			data = rtc.day % 10;
 			return (0xf0 | data);
 
-		// “ú(10)
+		// æ—¥(10)
 		case 0x08:
 			data = rtc.day / 10;
 			return (0xf0 | data);
 
-		// Œ(1)
+		// æœˆ(1)
 		case 0x09:
 			data = rtc.month % 10;
 			return (0xf0 | data);
 
-		// Œ(10)
+		// æœˆ(10)
 		case 0x0a:
 			data = rtc.month / 10;
 			return (0xf0 | data);
 
-		// ”N(1)
+		// å¹´(1)
 		case 0x0b:
 			data = rtc.year % 10;
 			return (0xf0 | data);
 
-		// ”N(10)
+		// å¹´(10)
 		case 0x0c:
 			data = rtc.year / 10;
 			return (0xf0 | data);
 
-		// MODEƒŒƒWƒXƒ^
+		// MODEãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x0d:
 			data = 0xf0;
 			if (rtc.timer_en) {
@@ -344,11 +344,11 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			}
 			return data;
 
-		// TESTƒŒƒWƒXƒ^(Write Only)
+		// TESTãƒ¬ã‚¸ã‚¹ã‚¿(Write Only)
 		case 0x0e:
 			return 0xf0;
 
-		// RESETƒŒƒWƒXƒ^(Write only‚Å‚Í‚È‚¢HSi.x v2);
+		// RESETãƒ¬ã‚¸ã‚¹ã‚¿(Write onlyã§ã¯ãªã„ï¼ŸSi.x v2);
 		case 0x0f:
 			data = 0xf0;
 			if (!rtc.alarm_1hz) {
@@ -359,28 +359,28 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			}
 			return data;
 
-		// CLKOUTƒŒƒWƒXƒ^
+		// CLKOUTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x10:
 			ASSERT(rtc.clkout < 0x08);
 			return (0xf0 | rtc.clkout);
 
-		// ADJUSTƒŒƒWƒXƒ^
+		// ADJUSTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x11:
 			return (0xf0 | rtc.adjust);
 
-		// ƒAƒ‰[ƒ€•ª(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(1)
 		case 0x12:
 			data = rtc.alarm_min % 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€•ª(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(10)
 		case 0x13:
 			data = rtc.alarm_min / 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(1)
 		case 0x14:
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			data = rtc.alarm_hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -388,9 +388,9 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			data %= 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(10)
 		case 0x15:
-			// 12h,24h‚Å•ª‚¯‚éB12h‚ÌPM‚Íb1‚ğ—§‚Ä‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹ã€‚12hã®PMã¯b1ã‚’ç«‹ã¦ã‚‹
 			data = rtc.alarm_hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -401,40 +401,40 @@ DWORD FASTCALL RTC::ReadByte(DWORD addr)
 			}
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€—j“ú
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ›œæ—¥
 		case 0x16:
 			return (0xf0 | rtc.alarm_week);
 
-		// ƒAƒ‰[ƒ€“ú(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(1)
 		case 0x17:
 			data = rtc.alarm_day % 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€“ú(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(10)
 		case 0x18:
 			data = rtc.alarm_day / 10;
 			return (0xf0 | data);
 
-		// 12h,24hØ‚è‘Ö‚¦
+		// 12h,24håˆ‡ã‚Šæ›¿ãˆ
 		case 0x1a:
 			if (rtc.fullhour) {
 				return 0xf1;
 			}
 			return 0xf0;
 
-		// ‰[”NƒJƒEƒ“ƒ^
+		// é–å¹´ã‚«ã‚¦ãƒ³ã‚¿
 		case 0x1b:
 			ASSERT(rtc.leap <= 3);
 			return (0xf0 | rtc.leap);
 	}
 
-	LOG1(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^“Ç‚İ‚İ R%02d", addr);
+	LOG1(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿ R%02d", addr);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL RTC::ReadWord(DWORD addr)
@@ -448,7 +448,7 @@ DWORD FASTCALL RTC::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
@@ -457,30 +457,30 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT(data < 0x100);
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
-		// ƒoƒXƒGƒ‰[‚Í”­¶‚µ‚È‚¢
+		// ãƒã‚¹ã‚¨ãƒ©ãƒ¼ã¯ç™ºç”Ÿã—ãªã„
 		return;
 	}
 
-	// 32ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 32ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x1f;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒŒƒWƒXƒ^•Ê‚É•ª—Ş(ƒŒƒWƒXƒ^0`ƒŒƒWƒXƒ^28)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥ã«åˆ†é¡(ãƒ¬ã‚¸ã‚¹ã‚¿0ï½ãƒ¬ã‚¸ã‚¹ã‚¿28)
 	addr >>= 1;
 	ASSERT((rtc.bank == 0) || (rtc.bank == 1));
 	if (rtc.bank > 0) {
-		// ƒoƒ“ƒN1‚Íæ“ª13ƒoƒCƒg‚É—LŒø
+		// ãƒãƒ³ã‚¯1ã¯å…ˆé ­13ãƒã‚¤ãƒˆã«æœ‰åŠ¹
 		if (addr <= 0x0c) {
 			addr += 0x10;
 		}
 	}
 
 	switch (addr) {
-		// •b(1)
+		// ç§’(1)
 		case 0x00:
 			data &= 0x0f;
 			rtc.sec /= 10;
@@ -488,7 +488,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.sec += data;
 			return;
 
-		// •b(10)
+		// ç§’(10)
 		case 0x01:
 			data &= 0x07;
 			data *= 10;
@@ -496,7 +496,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.sec += data;
 			return;
 
-		// •ª(1)
+		// åˆ†(1)
 		case 0x02:
 			data &= 0x0f;
 			rtc.min /= 10;
@@ -504,7 +504,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.min += data;
 			return;
 
-		// •ª(10)
+		// åˆ†(10)
 		case 0x03:
 			data &= 0x07;
 			data *= 10;
@@ -512,10 +512,10 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.min += data;
 			return;
 
-		// (1)
+		// æ™‚(1)
 		case 0x04:
 			data &= 0x0f;
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			if (rtc.fullhour || (rtc.hour < 12)) {
 				// 24h or 12h(AM)
 				rtc.hour /= 10;
@@ -532,10 +532,10 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// (10)
+		// æ™‚(10)
 		case 0x05:
 			data &= 0x03;
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			if (rtc.fullhour) {
 				// 24h
 				data *= 10;
@@ -544,7 +544,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			else {
 				if (data & 0x02) {
-					// 12h,PM‹­§‘I‘ğ(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+					// 12h,PMå¼·åˆ¶é¸æŠ(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 					data &= 0x01;
 					data *= 10;
 					rtc.hour %= 10;
@@ -552,7 +552,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 					rtc.hour += 12;
 				}
 				else {
-					// 12h,AM‹­§‘I‘ğ(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+					// 12h,AMå¼·åˆ¶é¸æŠ(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 					data &= 0x01;
 					data *= 10;
 					rtc.hour %= 10;
@@ -561,13 +561,13 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// —j“ú
+		// æ›œæ—¥
 		case 0x06:
 			data &= 0x07;
 			rtc.week = data;
 			return;
 
-		// “ú(1)
+		// æ—¥(1)
 		case 0x07:
 			data &= 0x0f;
 			rtc.day /= 10;
@@ -575,7 +575,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.day += data;
 			return;
 
-		// “ú(10)
+		// æ—¥(10)
 		case 0x08:
 			data &= 0x03;
 			data *= 10;
@@ -583,7 +583,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.day += data;
 			return;
 
-		// Œ(1)
+		// æœˆ(1)
 		case 0x09:
 			data &= 0x0f;
 			rtc.month /= 10;
@@ -591,7 +591,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.month += data;
 			return;
 
-		// Œ(10)
+		// æœˆ(10)
 		case 0x0a:
 			data &= 0x01;
 			data *= 10;
@@ -599,7 +599,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.month += data;
 			return;
 
-		// ”N(1)
+		// å¹´(1)
 		case 0x0b:
 			data &= 0x0f;
 			rtc.year /= 10;
@@ -607,7 +607,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.year += data;
 			return;
 
-		// ”N(10)
+		// å¹´(10)
 		case 0x0c:
 			data &= 0x0f;
 			data *= 10;
@@ -615,12 +615,12 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.year += data;
 			return;
 
-		// MODEƒŒƒWƒXƒ^
+		// MODEãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x0d:
-			// ƒ^ƒCƒ}ƒCƒl[ƒuƒ‹
+			// ã‚¿ã‚¤ãƒã‚¤ãƒãƒ¼ãƒ–ãƒ«
 			if (data & 0x08) {
 				rtc.timer_en = TRUE;
-				// ƒLƒƒƒŠ[‚ªc‚Á‚Ä‚¢‚ê‚ÎA‚Í‚«‚¾‚·
+				// ã‚­ãƒ£ãƒªãƒ¼ãŒæ®‹ã£ã¦ã„ã‚Œã°ã€ã¯ãã ã™
 				if (rtc.carry) {
 					SecUp();
 				}
@@ -629,7 +629,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 				rtc.timer_en = FALSE;
 			}
 
-			// ƒAƒ‰[ƒ€ƒCƒl[ƒuƒ‹
+			// ã‚¢ãƒ©ãƒ¼ãƒ ã‚¤ãƒãƒ¼ãƒ–ãƒ«
 			if (data & 0x04) {
 				rtc.alarm_en = TRUE;
 			}
@@ -638,7 +638,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			AlarmOut();
 
-			// ƒoƒ“ƒNƒZƒŒƒNƒg
+			// ãƒãƒ³ã‚¯ã‚»ãƒ¬ã‚¯ãƒˆ
 			if (data & 0x01) {
 				rtc.bank = 1;
 			}
@@ -647,17 +647,17 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// TESTƒŒƒWƒXƒ^
+		// TESTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x0e:
 			rtc.test = (data & 0x0f);
 			if (rtc.test != 0) {
-				LOG1(Log::Warning, "ƒeƒXƒgƒ‚[ƒhİ’è $%02X", rtc.test);
+				LOG1(Log::Warning, "ãƒ†ã‚¹ãƒˆãƒ¢ãƒ¼ãƒ‰è¨­å®š $%02X", rtc.test);
 			}
 			return;
 
-		// RESETƒŒƒWƒXƒ^
+		// RESETãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x0f:
-			// 1Hz, 16Hzƒpƒ‹ƒXo—Í
+			// 1Hz, 16Hzãƒ‘ãƒ«ã‚¹å‡ºåŠ›
 			if (data & 0x08) {
 				rtc.alarm_1hz = FALSE;
 			}
@@ -674,18 +674,18 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 
 			if (data & 0x02) {
 				rtc.under_reset = TRUE;
-				// ƒCƒxƒ“ƒg‚ğƒŠƒZƒbƒg‚·‚é
+				// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒªã‚»ãƒƒãƒˆã™ã‚‹
 				event.SetTime(event.GetTime());
 			}
 			else {
 				rtc.under_reset = FALSE;
 			}
 			if (data & 0x01) {
-				// ALARMM†‚ğHƒŒƒxƒ‹‚É‚µ‚½Œã‚Å
+				// ALARMä¿¡å·ã‚’Hãƒ¬ãƒ™ãƒ«ã«ã—ãŸå¾Œã§
 				rtc.alarm_reset = TRUE;
 				rtc.alarm = FALSE;
 				AlarmOut();
-				// Œ»İ‚Æˆê’v‚³‚¹‚é
+				// ç¾åœ¨æ™‚åˆ»ã¨ä¸€è‡´ã•ã›ã‚‹
 				rtc.alarm_min = rtc.min;
 				rtc.alarm_hour = rtc.hour;
 				rtc.alarm_week = rtc.week;
@@ -696,31 +696,31 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// CLKOUTƒŒƒWƒXƒ^
+		// CLKOUTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x10:
 			rtc.clkout = (data & 0x07);
 #if defined(RTC_LOG)
-			LOG1(Log::Normal, "CLKOUTƒZƒbƒg %d", rtc.clkout);
+			LOG1(Log::Normal, "CLKOUTã‚»ãƒƒãƒˆ %d", rtc.clkout);
 #endif	// RTC_LOG
 			return;
 
-		// ADJƒŒƒWƒXƒ^
+		// ADJãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x11:
 			rtc.adjust = (data & 0x01);
 			if (data & 0x01) {
-				// 1‚Å•bƒAƒWƒƒƒXƒg
+				// 1ã§ç§’ã‚¢ã‚¸ãƒ£ã‚¹ãƒˆ
 				if (rtc.sec < 30) {
-					// Ø‚èÌ‚Ä
+					// åˆ‡ã‚Šæ¨ã¦
 					rtc.sec = 0;
 				}
 				else {
-					// Ø‚èã‚°
+					// åˆ‡ã‚Šä¸Šã’
 					MinUp();
 				}
 			}
 			return;
 
-		// ƒAƒ‰[ƒ€•ª(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(1)
 		case 0x12:
 			data &= 0x0f;
 			rtc.alarm_min /= 10;
@@ -728,7 +728,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.alarm_min += data;
 			return;
 
-		// ƒAƒ‰[ƒ€•ª(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(10)
 		case 0x13:
 			data &= 0x07;
 			data *= 10;
@@ -736,10 +736,10 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.alarm_min += data;
 			return;
 
-		// ƒAƒ‰[ƒ€(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(1)
 		case 0x14:
 			data &= 0x0f;
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			if (rtc.fullhour || (rtc.alarm_hour < 12)) {
 				// 24h or 12h(AM)
 				rtc.alarm_hour /= 10;
@@ -756,10 +756,10 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// ƒAƒ‰[ƒ€(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(10)
 		case 0x15:
 			data &= 0x03;
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			if (rtc.fullhour) {
 				// 24h
 				data *= 10;
@@ -768,7 +768,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			else {
 				if (data & 0x02) {
-					// 12h,PM‹­§‘I‘ğ(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+					// 12h,PMå¼·åˆ¶é¸æŠ(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 					data &= 0x01;
 					data *= 10;
 					rtc.alarm_hour %= 10;
@@ -776,7 +776,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 					rtc.alarm_hour += 12;
 				}
 				else {
-					// 12h,AM‹­§‘I‘ğ(ƒf[ƒ^ƒV[ƒg‚É‚æ‚é)
+					// 12h,AMå¼·åˆ¶é¸æŠ(ãƒ‡ãƒ¼ã‚¿ã‚·ãƒ¼ãƒˆã«ã‚ˆã‚‹)
 					data &= 0x01;
 					data *= 10;
 					rtc.alarm_hour %= 10;
@@ -785,13 +785,13 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			}
 			return;
 
-		// ƒAƒ‰[ƒ€—j“ú
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ›œæ—¥
 		case 0x16:
 			data &= 0x07;
 			rtc.alarm_week = data;
 			return;
 
-		// ƒAƒ‰[ƒ€“ú(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(1)
 		case 0x17:
 			data &= 0x0f;
 			rtc.alarm_day /= 10;
@@ -799,7 +799,7 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.alarm_day += data;
 			return;
 
-		// ƒAƒ‰[ƒ€“ú(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(10)
 		case 0x18:
 			data &= 0x03;
 			data *= 10;
@@ -807,35 +807,35 @@ void FASTCALL RTC::WriteByte(DWORD addr, DWORD data)
 			rtc.alarm_day += data;
 			return;
 
-		// 12h,24hØ‚è‘Ö‚¦
+		// 12h,24håˆ‡ã‚Šæ›¿ãˆ
 		case 0x1a:
 			if (data & 0x01) {
 				rtc.fullhour = TRUE;
 #if defined(RTC_LOG)
-				LOG0(Log::Normal, "24ŠÔ§");
+				LOG0(Log::Normal, "24æ™‚é–“åˆ¶");
 #endif	// RTC_LOG
 			}
 			else {
 				rtc.fullhour = FALSE;
 #if defined(RTC_LOG)
-				LOG0(Log::Normal, "12ŠÔ§");
+				LOG0(Log::Normal, "12æ™‚é–“åˆ¶");
 #endif	// RTC_LOG
 			}
 			return;
 
-		// ‰[”NƒJƒEƒ“ƒ^
+		// é–å¹´ã‚«ã‚¦ãƒ³ã‚¿
 		case 0x1b:
 			rtc.leap = (data & 0x03);
 			return;
 	}
 
-	LOG2(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^‘‚«‚İ R%02d <- $%02X",
+	LOG2(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%02d <- $%02X",
 							addr, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::WriteWord(DWORD addr, DWORD data)
@@ -850,7 +850,7 @@ void FASTCALL RTC::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
@@ -860,48 +860,48 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 	ASSERT(this);
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
-	// 32ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 32ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 0x1f;
 
-	// ƒŒƒWƒXƒ^•Ê‚É•ª—Ş(ƒŒƒWƒXƒ^0`ƒŒƒWƒXƒ^28)
+	// ãƒ¬ã‚¸ã‚¹ã‚¿åˆ¥ã«åˆ†é¡(ãƒ¬ã‚¸ã‚¹ã‚¿0ï½ãƒ¬ã‚¸ã‚¹ã‚¿28)
 	addr >>= 1;
 	ASSERT((rtc.bank == 0) || (rtc.bank == 1));
 	if (rtc.bank > 0) {
-		// ƒoƒ“ƒN1‚Íæ“ª13ƒoƒCƒg‚É—LŒø
+		// ãƒãƒ³ã‚¯1ã¯å…ˆé ­13ãƒã‚¤ãƒˆã«æœ‰åŠ¹
 		if (addr <= 0x0c) {
 			addr += 0x10;
 		}
 	}
 
 	switch (addr) {
-		// •b(1)
+		// ç§’(1)
 		case 0x00:
 			data = rtc.sec % 10;
 			return (0xf0 | data);
 
-		// •b(10)
+		// ç§’(10)
 		case 0x01:
 			data = rtc.sec / 10;
 			return (0xf0 | data);
 
-		// •ª(1)
+		// åˆ†(1)
 		case 0x02:
 			data = rtc.min % 10;
 			return (0xf0 | data);
 
-		// •ª(10)
+		// åˆ†(10)
 		case 0x03:
 			data = rtc.min / 10;
 			return (0xf0 | data);
 
-		// (1)
+		// æ™‚(1)
 		case 0x04:
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			data = rtc.hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -909,9 +909,9 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			data %= 10;
 			return (0xf0 | data);
 
-		// (10)
+		// æ™‚(10)
 		case 0x05:
-			// 12h,24h‚Å•ª‚¯‚éB12h‚ÌPM‚Íb1‚ğ—§‚Ä‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹ã€‚12hã®PMã¯b1ã‚’ç«‹ã¦ã‚‹
 			data = rtc.hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -922,41 +922,41 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			}
 			return (0xf0 | data);
 
-		// —j“ú
+		// æ›œæ—¥
 		case 0x06:
 			return (0xf0 | rtc.week);
 
-		// “ú(1)
+		// æ—¥(1)
 		case 0x07:
 			data = rtc.day % 10;
 			return (0xf0 | data);
 
-		// “ú(10)
+		// æ—¥(10)
 		case 0x08:
 			data = rtc.day / 10;
 			return (0xf0 | data);
 
-		// Œ(1)
+		// æœˆ(1)
 		case 0x09:
 			data = rtc.month % 10;
 			return (0xf0 | data);
 
-		// Œ(10)
+		// æœˆ(10)
 		case 0x0a:
 			data = rtc.month / 10;
 			return (0xf0 | data);
 
-		// ”N(1)
+		// å¹´(1)
 		case 0x0b:
 			data = rtc.year % 10;
 			return (0xf0 | data);
 
-		// ”N(10)
+		// å¹´(10)
 		case 0x0c:
 			data = rtc.year / 10;
 			return (0xf0 | data);
 
-		// MODEƒŒƒWƒXƒ^
+		// MODEãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x0d:
 			data = 0xf0;
 			if (rtc.timer_en) {
@@ -970,11 +970,11 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			}
 			return data;
 
-		// TESTƒŒƒWƒXƒ^(Write Only)
+		// TESTãƒ¬ã‚¸ã‚¹ã‚¿(Write Only)
 		case 0x0e:
 			return 0xf0;
 
-		// RESETƒŒƒWƒXƒ^(Write only‚Å‚Í‚È‚¢HSi.x v2);
+		// RESETãƒ¬ã‚¸ã‚¹ã‚¿(Write onlyã§ã¯ãªã„ï¼ŸSi.x v2);
 		case 0x0f:
 			data = 0xf0;
 			if (!rtc.alarm_1hz) {
@@ -985,28 +985,28 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			}
 			return data;
 
-		// CLKOUTƒŒƒWƒXƒ^
+		// CLKOUTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x10:
 			ASSERT(rtc.clkout < 0x08);
 			return (0xf0 | rtc.clkout);
 
-		// ADJUSTƒŒƒWƒXƒ^
+		// ADJUSTãƒ¬ã‚¸ã‚¹ã‚¿
 		case 0x11:
 			return (0xf0 | rtc.adjust);
 
-		// ƒAƒ‰[ƒ€•ª(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(1)
 		case 0x12:
 			data = rtc.alarm_min % 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€•ª(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ åˆ†(10)
 		case 0x13:
 			data = rtc.alarm_min / 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(1)
 		case 0x14:
-			// 12h,24h‚Å•ª‚¯‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹
 			data = rtc.alarm_hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -1014,9 +1014,9 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			data %= 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ™‚(10)
 		case 0x15:
-			// 12h,24h‚Å•ª‚¯‚éB12h‚ÌPM‚Íb1‚ğ—§‚Ä‚é
+			// 12h,24hã§åˆ†ã‘ã‚‹ã€‚12hã®PMã¯b1ã‚’ç«‹ã¦ã‚‹
 			data = rtc.alarm_hour;
 			if (!rtc.fullhour) {
 				data %= 12;
@@ -1027,28 +1027,28 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 			}
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€—j“ú
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ›œæ—¥
 		case 0x16:
 			return (0xf0 | rtc.alarm_week);
 
-		// ƒAƒ‰[ƒ€“ú(1)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(1)
 		case 0x17:
 			data = rtc.alarm_day % 10;
 			return (0xf0 | data);
 
-		// ƒAƒ‰[ƒ€“ú(10)
+		// ã‚¢ãƒ©ãƒ¼ãƒ æ—¥(10)
 		case 0x18:
 			data = rtc.alarm_day / 10;
 			return (0xf0 | data);
 
-		// 12h,24hØ‚è‘Ö‚¦
+		// 12h,24håˆ‡ã‚Šæ›¿ãˆ
 		case 0x1a:
 			if (rtc.fullhour) {
 				return 0xf1;
 			}
 			return 0xf0;
 
-		// ‰[”NƒJƒEƒ“ƒ^
+		// é–å¹´ã‚«ã‚¦ãƒ³ã‚¿
 		case 0x1b:
 			ASSERT(rtc.leap <= 3);
 			return (0xf0 | rtc.leap);
@@ -1059,7 +1059,7 @@ DWORD FASTCALL RTC::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::GetRTC(rtc_t *buffer)
@@ -1067,55 +1067,55 @@ void FASTCALL RTC::GetRTC(rtc_t *buffer)
 	ASSERT(this);
 	ASSERT(buffer);
 
-	// “à•”ƒf[ƒ^‚ğƒRƒs[
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = rtc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::Callback(Event* /*ev*/)
 {
 	ASSERT(this);
 
-	// ƒuƒŠƒ“ƒNˆ—
+	// ãƒ–ãƒªãƒ³ã‚¯å‡¦ç†
 	rtc.signal_blink--;
 	if (rtc.signal_blink == 0) {
 		rtc.signal_blink = 25;
 	}
 
-	// M†‚ğ”½“]
+	// ä¿¡å·ã‚’åè»¢
 	rtc.signal_16hz = !(rtc.signal_16hz);
 
-	// 16‰ñ‚¨‚«‚Éˆ—
+	// 16å›ãŠãã«å‡¦ç†
 	rtc.signal_count++;
 	if (rtc.signal_count < 0x10) {
-		// ALARMM†‚Ì‡¬‚Æo—Í
+		// ALARMä¿¡å·ã®åˆæˆã¨å‡ºåŠ›
 		AlarmOut();
 		return TRUE;
 	}
 	rtc.signal_count = 0;
 
-	// 1HzM†‚ğ”½“]
+	// 1Hzä¿¡å·ã‚’åè»¢
 	rtc.signal_1hz = !(rtc.signal_1hz);
 
-	// ALARMM†‚Ì‡¬‚Æo—Í
+	// ALARMä¿¡å·ã®åˆæˆã¨å‡ºåŠ›
 	AlarmOut();
 
-	// TRUE¨FALSE(—§‚¿‰º‚ª‚è)‚Åˆ—(Si.x v2)
+	// TRUEâ†’FALSE(ç«‹ã¡ä¸‹ãŒã‚Š)ã§å‡¦ç†(Si.x v2)
 	if (rtc.signal_1hz) {
 		return TRUE;
 	}
 
-	// ƒ^ƒCƒ}[disable‚È‚çAƒLƒƒƒŠ[‚ğƒZƒbƒg‚µ‚ÄI—¹
+	// ã‚¿ã‚¤ãƒãƒ¼disableãªã‚‰ã€ã‚­ãƒ£ãƒªãƒ¼ã‚’ã‚»ãƒƒãƒˆã—ã¦çµ‚äº†
 	if (!rtc.timer_en) {
 		rtc.carry = TRUE;
 		return TRUE;
 	}
 
-	// •bƒAƒbƒv
+	// ç§’ã‚¢ãƒƒãƒ—
 	SecUp();
 
 	return TRUE;
@@ -1123,7 +1123,7 @@ BOOL FASTCALL RTC::Callback(Event* /*ev*/)
 
 //---------------------------------------------------------------------------
 //
-//	Œ»İ‚ğƒZƒbƒg
+//	ç¾åœ¨æ™‚åˆ»ã‚’ã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::Adjust(BOOL alarm)
@@ -1134,11 +1134,11 @@ void FASTCALL RTC::Adjust(BOOL alarm)
 
     ASSERT(this);
 
-	// ‚ğæ“¾
+	// æ™‚åˆ»ã‚’å–å¾—
 	ltime = time(NULL);
 	now = localtime(&ltime);
 
-	// •ÏŠ·
+	// å¤‰æ›
 	rtc.year = (now->tm_year + 20) % 100;
 	rtc.month = now->tm_mon + 1;
 	rtc.day = now->tm_mday;
@@ -1147,12 +1147,12 @@ void FASTCALL RTC::Adjust(BOOL alarm)
 	rtc.min = now->tm_min;
 	rtc.sec = now->tm_sec;
 
-	// leap‚ğŒvZ(2100”N‚É‚Í–¢‘Î‰)
+	// leapã‚’è¨ˆç®—(2100å¹´ã«ã¯æœªå¯¾å¿œ)
 	leap = now->tm_year;
 	leap %= 4;
 	rtc.leap = leap;
 
-	// ƒAƒ‰[ƒ€‚É‚Í“¯‚¶ŠÔ‚ğİ’è
+	// ã‚¢ãƒ©ãƒ¼ãƒ ã«ã¯åŒã˜æ™‚é–“ã‚’è¨­å®š
 	if (alarm) {
 		rtc.alarm_min = rtc.min;
 		rtc.alarm_hour = rtc.hour;
@@ -1163,7 +1163,7 @@ void FASTCALL RTC::Adjust(BOOL alarm)
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒ‰[ƒ€‡¬
+//	ã‚¢ãƒ©ãƒ¼ãƒ åˆæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::AlarmOut()
@@ -1172,25 +1172,25 @@ void FASTCALL RTC::AlarmOut()
 
 	flag = FALSE;
 
-	// ƒAƒ‰[ƒ€‡¬
+	// ã‚¢ãƒ©ãƒ¼ãƒ åˆæˆ
 	if (rtc.alarm_en) {
 		flag = rtc.alarm;
 	}
 
-	// 1Hz‡¬
+	// 1Hzåˆæˆ
 	if (rtc.alarm_1hz) {
 		flag = rtc.signal_1hz;
 	}
 
-	// 16Hz‡¬
+	// 16Hzåˆæˆ
 	if (rtc.alarm_16hz) {
 		flag = rtc.signal_16hz;
 	}
 
-	// ‹L‰¯
+	// è¨˜æ†¶
 	rtc.alarmout = flag;
 
-	// MFP‚Ö’Ê’m
+	// MFPã¸é€šçŸ¥
 	if (flag) {
 		mfp->SetGPIP(0, 0);
 	}
@@ -1201,7 +1201,7 @@ void FASTCALL RTC::AlarmOut()
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒ‰[ƒ€M†æ“¾
+//	ã‚¢ãƒ©ãƒ¼ãƒ ä¿¡å·å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::GetAlarmOut() const
@@ -1213,7 +1213,7 @@ BOOL FASTCALL RTC::GetAlarmOut() const
 
 //---------------------------------------------------------------------------
 //
-//	FDD—p“_–ÅM†æ“¾
+//	FDDç”¨ç‚¹æ»…ä¿¡å·å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::GetBlink(int drive) const
@@ -1221,7 +1221,7 @@ BOOL FASTCALL RTC::GetBlink(int drive) const
 	ASSERT(this);
 	ASSERT((drive == 0) || (drive == 1));
 
-	// ƒhƒ‰ƒCƒu0Aƒhƒ‰ƒCƒu1‚Å•ª‚¯‚é
+	// ãƒ‰ãƒ©ã‚¤ãƒ–0ã€ãƒ‰ãƒ©ã‚¤ãƒ–1ã§åˆ†ã‘ã‚‹
 	if (drive == 0) {
 		if (rtc.signal_blink >  13) {
 			return FALSE;
@@ -1229,7 +1229,7 @@ BOOL FASTCALL RTC::GetBlink(int drive) const
 		return TRUE;
 	}
 
-	// 0`25‚Ü‚Å“®‚­‚Ì‚ÅA1/4‚Å
+	// 0ï½25ã¾ã§å‹•ãã®ã§ã€1/4ã§
 	if ((rtc.signal_blink >  6) && (rtc.signal_blink < 19)) {
 		return FALSE;
 	}
@@ -1238,7 +1238,7 @@ BOOL FASTCALL RTC::GetBlink(int drive) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ^ƒCƒ}[LED‚ğæ“¾
+//	ã‚¿ã‚¤ãƒãƒ¼LEDã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL RTC::GetTimerLED() const
@@ -1248,7 +1248,7 @@ BOOL FASTCALL RTC::GetTimerLED() const
 	ASSERT(this);
 	ASSERT(rtc.clkout <= 7);
 
-	// 0(HƒŒƒxƒ‹)‚©‚ç3(128Hz)‚Ü‚Å‚Íí‚É“_“”‚Æ‚İ‚È‚·
+	// 0(Hãƒ¬ãƒ™ãƒ«)ã‹ã‚‰3(128Hz)ã¾ã§ã¯å¸¸ã«ç‚¹ç¯ã¨ã¿ãªã™
 	led = TRUE;
 	if (rtc.clkout <= 3) {
 		return led;
@@ -1265,7 +1265,7 @@ BOOL FASTCALL RTC::GetTimerLED() const
 			led = rtc.signal_1hz;
 			break;
 
-		// 1/60Hz(sec‚ª0`29, 30`59‚Å•ª‚¯‚é)
+		// 1/60Hz(secãŒ0ï½29, 30ï½59ã§åˆ†ã‘ã‚‹)
 		case 6:
 			if (rtc.sec < 30) {
 				led = TRUE;
@@ -1275,7 +1275,7 @@ BOOL FASTCALL RTC::GetTimerLED() const
 			}
 			break;
 
-		// LƒŒƒxƒ‹
+		// Lãƒ¬ãƒ™ãƒ«
 		case 7:
 			led = FALSE;
 			break;
@@ -1286,60 +1286,60 @@ BOOL FASTCALL RTC::GetTimerLED() const
 
 //---------------------------------------------------------------------------
 //
-//	•bƒAƒbƒv
+//	ç§’ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::SecUp()
 {
 	ASSERT(this);
 
-	// ^‚Áæ‚ÉƒLƒƒƒŠ[‚ğ~‚ë‚·
+	// çœŸã£å…ˆã«ã‚­ãƒ£ãƒªãƒ¼ã‚’é™ã‚ã™
 	rtc.carry = FALSE;
 
-	// ƒJƒEƒ“ƒgƒAƒbƒv
+	// ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	rtc.sec++;
 
-	// 60‚Å‚È‚¯‚ê‚ÎI—¹
+	// 60ã§ãªã‘ã‚Œã°çµ‚äº†
 	if (rtc.sec < 60) {
 		return;
 	}
 
-	// •ªƒAƒbƒv‚Öˆø‚«Œp‚®
+	// åˆ†ã‚¢ãƒƒãƒ—ã¸å¼•ãç¶™ã
 	MinUp();
 }
 
 //---------------------------------------------------------------------------
 //
-//	•ªƒAƒbƒv
+//	åˆ†ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::MinUp()
 {
 	ASSERT(this);
 
-	// •bƒNƒŠƒA
+	// ç§’ã‚¯ãƒªã‚¢
 	rtc.sec = 0;
 
-	// ƒJƒEƒ“ƒgƒAƒbƒv
+	// ã‚«ã‚¦ãƒ³ãƒˆã‚¢ãƒƒãƒ—
 	rtc.min++;
 
-	// 60‚Å‚È‚¯‚ê‚ÎƒAƒ‰[ƒ€ƒ`ƒFƒbƒN‚µ‚ÄI—¹
+	// 60ã§ãªã‘ã‚Œã°ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯ã—ã¦çµ‚äº†
 	if (rtc.min < 60) {
 		AlarmCheck();
 		return;
 	}
 
-	// ŠÔƒAƒbƒv
+	// æ™‚é–“ã‚¢ãƒƒãƒ—
 	rtc.min = 0;
 	rtc.hour++;
 
-	// 24‚Å‚È‚¯‚ê‚ÎƒAƒ‰[ƒ€ƒ`ƒFƒbƒN‚µ‚ÄI—¹
+	// 24ã§ãªã‘ã‚Œã°ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯ã—ã¦çµ‚äº†
 	if (rtc.hour < 24) {
 		AlarmCheck();
 		return;
 	}
 
-	// “úƒAƒbƒv
+	// æ—¥ã‚¢ãƒƒãƒ—
 	rtc.hour = 0;
 	rtc.day++;
 	rtc.week++;
@@ -1347,33 +1347,33 @@ void FASTCALL RTC::MinUp()
 		rtc.week = 0;
 	}
 
-	// ŒƒGƒ“ƒhƒ`ƒFƒbƒN
+	// æœˆã‚¨ãƒ³ãƒ‰ãƒã‚§ãƒƒã‚¯
 	if (rtc.day <= DayTable[rtc.month]) {
-		// ‚Ü‚¾Œ‚Ìc‚è‚ª‚ ‚éBƒAƒ‰[ƒ€ƒ`ƒFƒbƒN‚µ‚ÄI—¹
+		// ã¾ã æœˆã®æ®‹ã‚ŠãŒã‚ã‚‹ã€‚ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯ã—ã¦çµ‚äº†
 		AlarmCheck();
 		return;
 	}
 
-	// 2Œ‚Í‰[”N‚ğƒ`ƒFƒbƒN
+	// 2æœˆã¯é–å¹´ã‚’ãƒã‚§ãƒƒã‚¯
 	if ((rtc.month == 2) && (rtc.day == 29)) {
-		// leap‚ª0‚È‚ç‰[”N‚È‚Ì‚ÅAŸ‚ÌŒ‚És‚Á‚Ä‚Í‚¢‚¯‚È‚¢
+		// leapãŒ0ãªã‚‰é–å¹´ãªã®ã§ã€æ¬¡ã®æœˆã«è¡Œã£ã¦ã¯ã„ã‘ãªã„
 		if (rtc.leap == 0) {
 			AlarmCheck();
 			return;
 		}
 	}
 
-	// ŒƒAƒbƒv
+	// æœˆã‚¢ãƒƒãƒ—
 	rtc.day = 1;
 	rtc.month++;
 
-	// 13‚Å‚È‚¯‚ê‚ÎƒAƒ‰[ƒ€ƒ`ƒFƒbƒN‚µ‚ÄI—¹
+	// 13ã§ãªã‘ã‚Œã°ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯ã—ã¦çµ‚äº†
 	if (rtc.hour < 13) {
 		AlarmCheck();
 		return;
 	}
 
-	// —‚”N
+	// ç¿Œå¹´
 	rtc.month = 1;
 	rtc.year++;
 	AlarmCheck();
@@ -1381,7 +1381,7 @@ void FASTCALL RTC::MinUp()
 
 //---------------------------------------------------------------------------
 //
-//	ƒAƒ‰[ƒ€ƒ`ƒFƒbƒN
+//	ã‚¢ãƒ©ãƒ¼ãƒ ãƒã‚§ãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 void FASTCALL RTC::AlarmCheck()
@@ -1390,7 +1390,7 @@ void FASTCALL RTC::AlarmCheck()
 
 	flag = TRUE;
 
-	// •ªAA—j“úA“ú‚ª‚·‚×‚Äˆê’v‚·‚é‚Æƒtƒ‰ƒOƒAƒbƒv
+	// åˆ†ã€æ™‚ã€æ›œæ—¥ã€æ—¥ãŒã™ã¹ã¦ä¸€è‡´ã™ã‚‹ã¨ãƒ•ãƒ©ã‚°ã‚¢ãƒƒãƒ—
 	if (rtc.alarm_min != rtc.min) {
 		flag = FALSE;
 	}
@@ -1410,7 +1410,7 @@ void FASTCALL RTC::AlarmCheck()
 
 //---------------------------------------------------------------------------
 //
-//	“ú•tƒe[ƒuƒ‹
+//	æ—¥ä»˜ãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const DWORD RTC::DayTable[] = {

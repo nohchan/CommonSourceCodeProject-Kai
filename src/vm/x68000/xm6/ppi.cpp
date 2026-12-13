@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ PPI(i8255A) ]
 //
 //---------------------------------------------------------------------------
@@ -26,25 +26,25 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 PPI::PPI(VM *p) : MemDevice(p)
 {
 	int i;
 
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('P', 'P', 'I', ' ');
 	dev.desc = "PPI (i8255A)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe9a000;
 	memdev.last = 0xe9bfff;
 
-	// “à•”ƒ[ƒN
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯
 	memset(&ppi, 0, sizeof(ppi));
 
-	// ƒIƒuƒWƒFƒNƒg
+	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	adpcm = NULL;
 	for (i=0; i<PortMax; i++) {
 		joy[i] = NULL;
@@ -53,7 +53,7 @@ PPI::PPI(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL PPI::Init()
@@ -62,17 +62,17 @@ BOOL FASTCALL PPI::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// ADPCMæ“¾
+	// ADPCMå–å¾—
 	ASSERT(!adpcm);
 	adpcm = (ADPCM*)vm->SearchDevice(MAKEID('A', 'P', 'C', 'M'));
 	ASSERT(adpcm);
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒ^ƒCƒv
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚¿ã‚¤ãƒ—
 	for (i=0; i<PortMax; i++) {
 		ppi.type[i] = 0;
 		ASSERT(!joy[i]);
@@ -84,7 +84,7 @@ BOOL FASTCALL PPI::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::Cleanup()
@@ -93,20 +93,20 @@ void FASTCALL PPI::Cleanup()
 
 	ASSERT(this);
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX‚ğ‰ğ•ú
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹ã‚’è§£æ”¾
 	for (i=0; i<PortMax; i++) {
 		ASSERT(joy[i]);
 		delete joy[i];
 		joy[i] = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::Reset()
@@ -116,17 +116,17 @@ void FASTCALL PPI::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒ|[ƒgC
+	// ãƒãƒ¼ãƒˆC
 	ppi.portc = 0;
 
-	// ƒRƒ“ƒgƒ[ƒ‹
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	for (i=0; i<PortMax; i++) {
 		ppi.ctl[i] = 0;
 	}
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX‚É‘Î‚µ‚ÄAƒŠƒZƒbƒg‚ğ’Ê’m
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹ã«å¯¾ã—ã¦ã€ãƒªã‚»ãƒƒãƒˆã‚’é€šçŸ¥
 	for (i=0; i<PortMax; i++) {
 		joy[i]->Reset();
 	}
@@ -134,7 +134,7 @@ void FASTCALL PPI::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL PPI::Save(Fileio *fio, int ver)
@@ -148,28 +148,28 @@ BOOL FASTCALL PPI::Save(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(ppi_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒZ[ƒu
+	// å®Ÿä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&ppi, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒfƒoƒCƒX‚ğƒZ[ƒu
+	// ãƒ‡ãƒã‚¤ã‚¹ã‚’ã‚»ãƒ¼ãƒ–
 	for (i=0; i<PortMax; i++) {
-		// ƒfƒoƒCƒXƒ^ƒCƒv
+		// ãƒ‡ãƒã‚¤ã‚¹ã‚¿ã‚¤ãƒ—
 		type = joy[i]->GetType();
 		if (!fio->Write(&type, sizeof(type))) {
 			return FALSE;
 		}
 
-		// ƒfƒoƒCƒXÀ‘Ì
+		// ãƒ‡ãƒã‚¤ã‚¹å®Ÿä½“
 		if (!joy[i]->Save(fio, ver)) {
 			return FALSE;
 		}
@@ -180,7 +180,7 @@ BOOL FASTCALL PPI::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL PPI::Load(Fileio *fio, int ver)
@@ -194,9 +194,9 @@ BOOL FASTCALL PPI::Load(Fileio *fio, int ver)
 	ASSERT(ver >= 0x0200);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -204,37 +204,37 @@ BOOL FASTCALL PPI::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// À‘Ì‚ğƒ[ƒh
+	// å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&ppi, (int)sz)) {
 		return FALSE;
 	}
 
-	// version2.00‚Å‚ ‚ê‚Î‚±‚±‚Ü‚Å
+	// version2.00ã§ã‚ã‚Œã°ã“ã“ã¾ã§
 	if (ver <= 0x200) {
 		return TRUE;
 	}
 
-	// ƒfƒoƒCƒX‚ğƒ[ƒh
+	// ãƒ‡ãƒã‚¤ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
 	for (i=0; i<PortMax; i++) {
-		// ƒfƒoƒCƒXƒ^ƒCƒv‚ğ“¾‚é
+		// ãƒ‡ãƒã‚¤ã‚¹ã‚¿ã‚¤ãƒ—ã‚’å¾—ã‚‹
 		if (!fio->Read(&type, sizeof(type))) {
 			return FALSE;
 		}
 
-		// Œ»İ‚ÌƒfƒoƒCƒX‚Æˆê’v‚µ‚Ä‚¢‚È‚¯‚ê‚ÎAì‚è’¼‚·
+		// ç¾åœ¨ã®ãƒ‡ãƒã‚¤ã‚¹ã¨ä¸€è‡´ã—ã¦ã„ãªã‘ã‚Œã°ã€ä½œã‚Šç›´ã™
 		if (joy[i]->GetType() != type) {
 			delete joy[i];
 			joy[i] = NULL;
 
-			// PPI‚É‹L‰¯‚µ‚Ä‚¢‚éƒ^ƒCƒv‚à‚ ‚í‚¹‚Ä•ÏX
+			// PPIã«è¨˜æ†¶ã—ã¦ã„ã‚‹ã‚¿ã‚¤ãƒ—ã‚‚ã‚ã‚ã›ã¦å¤‰æ›´
 			ppi.type[i] = (int)type;
 
-			// Äì¬
+			// å†ä½œæˆ
 			joy[i] = CreateJoy(i, ppi.type[i]);
 			ASSERT(joy[i]->GetType() == type);
 		}
 
-		// ƒfƒoƒCƒXŒÅ—L
+		// ãƒ‡ãƒã‚¤ã‚¹å›ºæœ‰
 		if (!joy[i]->Load(fio, ver)) {
 			return FALSE;
 		}
@@ -245,7 +245,7 @@ BOOL FASTCALL PPI::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::ApplyCfg(const Config *config)
@@ -256,21 +256,21 @@ void FASTCALL PPI::ApplyCfg(const Config *config)
 	ASSERT(config);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 
-	// ƒ|[ƒgƒ‹[ƒv
+	// ãƒãƒ¼ãƒˆãƒ«ãƒ¼ãƒ—
 	for (i=0; i<PortMax; i++) {
-		// ƒ^ƒCƒvˆê’v‚È‚çŸ‚Ö
+		// ã‚¿ã‚¤ãƒ—ä¸€è‡´ãªã‚‰æ¬¡ã¸
 		if (config->joy_type[i] == ppi.type[i]) {
 			continue;
 		}
 
-		// Œ»İ‚ÌƒfƒoƒCƒX‚ğíœ
+		// ç¾åœ¨ã®ãƒ‡ãƒã‚¤ã‚¹ã‚’å‰Šé™¤
 		ASSERT(joy[i]);
 		delete joy[i];
 		joy[i] = NULL;
 
-		// ƒ^ƒCƒv‹L‰¯AƒWƒ‡ƒCƒXƒeƒBƒbƒNì¬
+		// ã‚¿ã‚¤ãƒ—è¨˜æ†¶ã€ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ä½œæˆ
 		ppi.type[i] = config->joy_type[i];
 		joy[i] = CreateJoy(i, config->joy_type[i]);
 	}
@@ -279,7 +279,7 @@ void FASTCALL PPI::ApplyCfg(const Config *config)
 #if defined(_DEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::AssertDiag() const
@@ -295,7 +295,7 @@ void FASTCALL PPI::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL PPI::ReadByte(DWORD addr)
@@ -307,31 +307,31 @@ DWORD FASTCALL PPI::ReadByte(DWORD addr)
 	ASSERT(PortMax >= 2);
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 7;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	addr >>= 1;
 	switch (addr) {
-		// ƒ|[ƒgA
+		// ãƒãƒ¼ãƒˆA
 		case 0:
 #if defined(PPI_LOG)
 			data = joy[0]->ReadPort(ppi.ctl[0]);
-			LOG2(Log::Normal, "ƒ|[ƒg1“Ç‚İo‚µ ƒRƒ“ƒgƒ[ƒ‹$%02X ƒf[ƒ^$%02X",
+			LOG2(Log::Normal, "ãƒãƒ¼ãƒˆ1èª­ã¿å‡ºã— ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«$%02X ãƒ‡ãƒ¼ã‚¿$%02X",
 								ppi.ctl[0], data);
 #else
 			data = joy[0]->ReadPort(ppi.ctl[0]);
 #endif	// PPI_LOG
 
-			// PC7,PC6‚ğl—¶
+			// PC7,PC6ã‚’è€ƒæ…®
 			if (ppi.ctl[0] & 0x80) {
 				data &= ~0x40;
 			}
@@ -340,29 +340,29 @@ DWORD FASTCALL PPI::ReadByte(DWORD addr)
 			}
 			return data;
 
-		// ƒ|[ƒgB
+		// ãƒãƒ¼ãƒˆB
 		case 1:
 #if defined(PPI_LOG)
 			data = joy[1]->ReadPort(ppi.ctl[1]);
-			LOG2(Log::Normal, "ƒ|[ƒg2“Ç‚İo‚µ ƒRƒ“ƒgƒ[ƒ‹$%02X ƒf[ƒ^$%02X",
+			LOG2(Log::Normal, "ãƒãƒ¼ãƒˆ2èª­ã¿å‡ºã— ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«$%02X ãƒ‡ãƒ¼ã‚¿$%02X",
 								ppi.ctl[1], data);
 			return data;
 #else
 			return joy[1]->ReadPort(ppi.ctl[1]);
 #endif	// PPI_LOG
 
-		// ƒ|[ƒgC
+		// ãƒãƒ¼ãƒˆC
 		case 2:
 			return ppi.portc;
 	}
 
-	LOG1(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^“Ç‚İ‚İ R%02d", addr);
+	LOG1(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿èª­ã¿è¾¼ã¿ R%02d", addr);
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh“Ç‚İ‚İ
+//	ãƒ¯ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL PPI::ReadWord(DWORD addr)
@@ -377,7 +377,7 @@ DWORD FASTCALL PPI::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::WriteByte(DWORD addr, DWORD data)
@@ -390,28 +390,28 @@ void FASTCALL PPI::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 7;
 
-	// ƒEƒFƒCƒg
+	// ã‚¦ã‚§ã‚¤ãƒˆ
 	scheduler->Wait(1);
 
-	// ƒ|[ƒgC‚Ö‚ÌWrite
+	// ãƒãƒ¼ãƒˆCã¸ã®Write
 	if (addr == 5) {
-		// ƒWƒ‡ƒCƒXƒeƒBƒbƒNEADPCMƒRƒ“ƒgƒ[ƒ‹
+		// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ»ADPCMã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		SetPortC(data);
 		return;
 	}
 
-	// ƒ‚[ƒhƒRƒ“ƒgƒ[ƒ‹
+	// ãƒ¢ãƒ¼ãƒ‰ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 	if (addr == 7) {
 		if (data < 0x80) {
-			// ƒrƒbƒgƒZƒbƒgEƒŠƒZƒbƒgƒ‚[ƒh
+			// ãƒ“ãƒƒãƒˆã‚»ãƒƒãƒˆãƒ»ãƒªã‚»ãƒƒãƒˆãƒ¢ãƒ¼ãƒ‰
 			i = ((data >> 1) & 0x07);
 			bit = (DWORD)(1 << i);
 			if (data & 1) {
@@ -423,20 +423,20 @@ void FASTCALL PPI::WriteByte(DWORD addr, DWORD data)
 			return;
 		}
 
-		// ƒ‚[ƒhƒRƒ“ƒgƒ[ƒ‹
+		// ãƒ¢ãƒ¼ãƒ‰ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 		if (data != 0x92) {
-			LOG0(Log::Warning, "ƒTƒ|[ƒgŠOƒ‚[ƒhw’è $%02X");
+			LOG0(Log::Warning, "ã‚µãƒãƒ¼ãƒˆå¤–ãƒ¢ãƒ¼ãƒ‰æŒ‡å®š $%02X");
 		}
 		return;
 	}
 
-	LOG2(Log::Warning, "–¢À‘•ƒŒƒWƒXƒ^‘‚«‚İ R%02d <- $%02X",
+	LOG2(Log::Warning, "æœªå®Ÿè£…ãƒ¬ã‚¸ã‚¹ã‚¿æ›¸ãè¾¼ã¿ R%02d <- $%02X",
 							addr, data);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::WriteWord(DWORD addr, DWORD data)
@@ -452,7 +452,7 @@ void FASTCALL PPI::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL PPI::ReadOnly(DWORD addr) const
@@ -464,23 +464,23 @@ DWORD FASTCALL PPI::ReadOnly(DWORD addr) const
 	ASSERT(PortMax >= 2);
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) == 0) {
 		return 0xff;
 	}
 
-	// 8ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+	// 8ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 	addr &= 7;
 
-	// ƒfƒR[ƒh
+	// ãƒ‡ã‚³ãƒ¼ãƒ‰
 	addr >>= 1;
 	switch (addr) {
-		// ƒ|[ƒgA
+		// ãƒãƒ¼ãƒˆA
 		case 0:
-			// ƒf[ƒ^æ“¾
+			// ãƒ‡ãƒ¼ã‚¿å–å¾—
 			data = joy[0]->ReadOnly(ppi.ctl[0]);
 
-			// PC7,PC6‚ğl—¶
+			// PC7,PC6ã‚’è€ƒæ…®
 			if (ppi.ctl[0] & 0x80) {
 				data &= ~0x40;
 			}
@@ -489,11 +489,11 @@ DWORD FASTCALL PPI::ReadOnly(DWORD addr) const
 			}
 			return data;
 
-		// ƒ|[ƒgB
+		// ãƒãƒ¼ãƒˆB
 		case 1:
 			return joy[1]->ReadOnly(ppi.ctl[1]);
 
-		// ƒ|[ƒgC
+		// ãƒãƒ¼ãƒˆC
 		case 2:
 			return ppi.portc;
 	}
@@ -503,7 +503,7 @@ DWORD FASTCALL PPI::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒgCƒZƒbƒg
+//	ãƒãƒ¼ãƒˆCã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::SetPortC(DWORD data)
@@ -513,20 +513,20 @@ void FASTCALL PPI::SetPortC(DWORD data)
 	ASSERT(PortMax >= 2);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‚ğ‹L‰¯
+	// ãƒ‡ãƒ¼ã‚¿ã‚’è¨˜æ†¶
 	ppi.portc = data;
 
-	// ƒRƒ“ƒgƒ[ƒ‹ƒf[ƒ^‘g‚İ—§‚Ä(ƒ|[ƒgA)...bit0‚ªPC4Abit6,7‚ªPC6,7‚ğ¦‚·
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ‡ãƒ¼ã‚¿çµ„ã¿ç«‹ã¦(ãƒãƒ¼ãƒˆA)...bit0ãŒPC4ã€bit6,7ãŒPC6,7ã‚’ç¤ºã™
 	ppi.ctl[0] = ppi.portc & 0xc0;
 	if (ppi.portc & 0x10) {
 		ppi.ctl[0] |= 0x01;
 	}
 #if defined(PPI_LOG)
-	LOG1(Log::Normal, "ƒ|[ƒg1 ƒRƒ“ƒgƒ[ƒ‹ $%02X", ppi.ctl[0]);
+	LOG1(Log::Normal, "ãƒãƒ¼ãƒˆ1 ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ« $%02X", ppi.ctl[0]);
 #endif	// PPI_LOG
 	joy[0]->Control(ppi.ctl[0]);
 
-	// ƒRƒ“ƒgƒ[ƒ‹ƒf[ƒ^‘g‚İ—§‚Ä(ƒ|[ƒgB)...bit0‚ªPC5‚ğ¦‚·
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ‡ãƒ¼ã‚¿çµ„ã¿ç«‹ã¦(ãƒãƒ¼ãƒˆB)...bit0ãŒPC5ã‚’ç¤ºã™
 	if (ppi.portc & 0x20) {
 		ppi.ctl[1] = 0x01;
 	}
@@ -534,20 +534,20 @@ void FASTCALL PPI::SetPortC(DWORD data)
 		ppi.ctl[1] = 0x00;
 	}
 #if defined(PPI_LOG)
-	LOG1(Log::Normal, "ƒ|[ƒg2 ƒRƒ“ƒgƒ[ƒ‹ $%02X", ppi.ctl[1]);
+	LOG1(Log::Normal, "ãƒãƒ¼ãƒˆ2 ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ« $%02X", ppi.ctl[1]);
 #endif	// PPI_LOG
 	joy[1]->Control(ppi.ctl[1]);
 
-	// ADPCMƒpƒ“ƒ|ƒbƒg
+	// ADPCMãƒ‘ãƒ³ãƒãƒƒãƒˆ
 	adpcm->SetPanpot(data & 3);
 
-	// ADPCM‘¬“x”ä—¦
+	// ADPCMé€Ÿåº¦æ¯”ç‡
 	adpcm->SetRatio((data >> 2) & 3);
 }
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::GetPPI(ppi_t *buffer)
@@ -556,13 +556,13 @@ void FASTCALL PPI::GetPPI(ppi_t *buffer)
 	ASSERT(buffer);
 	ASSERT_DIAG();
 
-	// “à•”ƒ[ƒN‚ğƒRƒs[
+	// å†…éƒ¨ãƒ¯ãƒ¼ã‚¯ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = ppi;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñİ’è
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL PPI::SetJoyInfo(int port, const joyinfo_t *info)
@@ -573,22 +573,22 @@ void FASTCALL PPI::SetJoyInfo(int port, const joyinfo_t *info)
 	ASSERT(PortMax >= 2);
 	ASSERT_DIAG();
 
-	// ”äŠr‚µ‚ÄAˆê’v‚µ‚Ä‚¢‚ê‚Î‰½‚à‚µ‚È‚¢
+	// æ¯”è¼ƒã—ã¦ã€ä¸€è‡´ã—ã¦ã„ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (memcmp(&ppi.info[port], info, sizeof(joyinfo_t)) == 0) {
 		return;
 	}
 
-	// •Û‘¶
+	// ä¿å­˜
 	memcpy(&ppi.info[port], info, sizeof(joyinfo_t));
 
-	// ‚»‚Ìƒ|[ƒg‚É‘Î‰‚·‚éƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX‚ÖA’Ê’m
+	// ãã®ãƒãƒ¼ãƒˆã«å¯¾å¿œã™ã‚‹ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹ã¸ã€é€šçŸ¥
 	ASSERT(joy[port]);
 	joy[port]->Notify();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñæ“¾
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±å–å¾—
 //
 //---------------------------------------------------------------------------
 const PPI::joyinfo_t* FASTCALL PPI::GetJoyInfo(int port) const
@@ -603,7 +603,7 @@ const PPI::joyinfo_t* FASTCALL PPI::GetJoyInfo(int port) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒXì¬
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹ä½œæˆ
 //
 //---------------------------------------------------------------------------
 JoyDevice* FASTCALL PPI::CreateJoy(int port, int type)
@@ -613,33 +613,33 @@ JoyDevice* FASTCALL PPI::CreateJoy(int port, int type)
 	ASSERT((port >= 0) && (port < PortMax));
 	ASSERT(PortMax >= 2);
 
-	// ƒ^ƒCƒv•Ê
+	// ã‚¿ã‚¤ãƒ—åˆ¥
 	switch (type) {
-		// Ú‘±‚È‚µ
+		// æ¥ç¶šãªã—
 		case 0:
 			return new JoyDevice(this, port);
 
-		// ATARI•W€
+		// ATARIæ¨™æº–
 		case 1:
 			return new JoyAtari(this, port);
 
-		// ATARI•W€+START/SELCT
+		// ATARIæ¨™æº–+START/SELCT
 		case 2:
 			return new JoyASS(this, port);
 
-		// ƒTƒCƒo[ƒXƒeƒBƒbƒN(ƒAƒiƒƒO)
+		// ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ã‚¢ãƒŠãƒ­ã‚°)
 		case 3:
 			return new JoyCyberA(this, port);
 
-		// ƒTƒCƒo[ƒXƒeƒBƒbƒN(ƒfƒWƒ^ƒ‹)
+		// ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ãƒ‡ã‚¸ã‚¿ãƒ«)
 		case 4:
 			return new JoyCyberD(this, port);
 
-		// MD3ƒ{ƒ^ƒ“
+		// MD3ãƒœã‚¿ãƒ³
 		case 5:
 			return new JoyMd3(this, port);
 
-		// MD6ƒ{ƒ^ƒ“
+		// MD6ãƒœã‚¿ãƒ³
 		case 6:
 			return new JoyMd6(this, port);
 
@@ -651,7 +651,7 @@ JoyDevice* FASTCALL PPI::CreateJoy(int port, int type)
 		case 8:
 			return new JoyCpsfMd(this, port);
 
-		// ƒ}ƒWƒJƒ‹ƒpƒbƒh
+		// ãƒã‚¸ã‚«ãƒ«ãƒ‘ãƒƒãƒ‰
 		case 9:
 			return new JoyMagical(this, port);
 
@@ -659,72 +659,72 @@ JoyDevice* FASTCALL PPI::CreateJoy(int port, int type)
 		case 10:
 			return new JoyLR(this, port);
 
-		// ƒpƒbƒNƒ‰ƒ“ƒhê—pƒpƒbƒh
+		// ãƒ‘ãƒƒã‚¯ãƒ©ãƒ³ãƒ‰å°‚ç”¨ãƒ‘ãƒƒãƒ‰
 		case 11:
 			return new JoyPacl(this, port);
 
-		// BM68ê—pƒRƒ“ƒgƒ[ƒ‰
+		// BM68å°‚ç”¨ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©
 		case 12:
 			return new JoyBM(this, port);
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			ASSERT(FALSE);
 			break;
 	}
 
-	// ’ÊíA‚±‚±‚É‚Í‚±‚È‚¢
+	// é€šå¸¸ã€ã“ã“ã«ã¯ã“ãªã„
 	return new JoyDevice(this, port);
 }
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyDevice::JoyDevice(PPI *parent, int no)
 {
 	ASSERT((no >= 0) || (no < PPI::PortMax));
 
-	// ƒ^ƒCƒvNULL
+	// ã‚¿ã‚¤ãƒ—NULL
 	id = MAKEID('N', 'U', 'L', 'L');
 	type = 0;
 
-	// eƒfƒoƒCƒX(PPI)‚ğ‹L‰¯Aƒ|[ƒg”Ô†İ’è
+	// è¦ªãƒ‡ãƒã‚¤ã‚¹(PPI)ã‚’è¨˜æ†¶ã€ãƒãƒ¼ãƒˆç•ªå·è¨­å®š
 	ppi = parent;
 	port = no;
 
-	// ²Eƒ{ƒ^ƒ“‚È‚µAƒfƒWƒ^ƒ‹Aƒf[ƒ^”0
+	// è»¸ãƒ»ãƒœã‚¿ãƒ³ãªã—ã€ãƒ‡ã‚¸ã‚¿ãƒ«ã€ãƒ‡ãƒ¼ã‚¿æ•°0
 	axes = 0;
 	buttons = 0;
 	analog = FALSE;
 	datas = 0;
 
-	// •\¦
+	// è¡¨ç¤º
 	axis_desc = NULL;
 	button_desc = NULL;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@‚ÍNULL
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ã¯NULL
 	data = NULL;
 
-	// XVƒ`ƒFƒbƒN—v
+	// æ›´æ–°ãƒã‚§ãƒƒã‚¯è¦
 	changed = TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒfƒXƒgƒ‰ƒNƒ^
+//	ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyDevice::~JoyDevice()
 {
-	// ƒf[ƒ^ƒoƒbƒtƒ@‚ª‚ ‚ê‚Î‰ğ•ú
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ãŒã‚ã‚Œã°è§£æ”¾
 	if (data) {
 		delete[] data;
 		data = NULL;
@@ -733,7 +733,7 @@ JoyDevice::~JoyDevice()
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyDevice::Reset()
@@ -743,7 +743,7 @@ void FASTCALL JoyDevice::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyDevice::Save(Fileio *fio, int /*ver*/)
@@ -751,13 +751,13 @@ BOOL FASTCALL JoyDevice::Save(Fileio *fio, int /*ver*/)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// ƒf[ƒ^”‚ª0‚È‚çƒZ[ƒu‚µ‚È‚¢
+	// ãƒ‡ãƒ¼ã‚¿æ•°ãŒ0ãªã‚‰ã‚»ãƒ¼ãƒ–ã—ãªã„
 	if (datas <= 0) {
 		ASSERT(datas == 0);
 		return TRUE;
 	}
 
-	// ƒf[ƒ^”‚¾‚¯•Û‘¶
+	// ãƒ‡ãƒ¼ã‚¿æ•°ã ã‘ä¿å­˜
 	if (!fio->Write(data, sizeof(DWORD) * datas)) {
 		return FALSE;
 	}
@@ -767,7 +767,7 @@ BOOL FASTCALL JoyDevice::Save(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyDevice::Load(Fileio *fio, int /*ver*/)
@@ -775,16 +775,16 @@ BOOL FASTCALL JoyDevice::Load(Fileio *fio, int /*ver*/)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// ƒf[ƒ^”‚ª0‚È‚çƒ[ƒh‚µ‚È‚¢
+	// ãƒ‡ãƒ¼ã‚¿æ•°ãŒ0ãªã‚‰ãƒ­ãƒ¼ãƒ‰ã—ãªã„
 	if (datas <= 0) {
 		ASSERT(datas == 0);
 		return TRUE;
 	}
 
-	// XV‚ ‚è
+	// æ›´æ–°ã‚ã‚Š
 	changed = TRUE;
 
-	// ƒf[ƒ^À‘Ì‚ğƒ[ƒh
+	// ãƒ‡ãƒ¼ã‚¿å®Ÿä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(data, sizeof(DWORD) * datas)) {
 		return FALSE;
 	}
@@ -794,7 +794,7 @@ BOOL FASTCALL JoyDevice::Load(Fileio *fio, int /*ver*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyDevice::ReadPort(DWORD ctl)
@@ -804,35 +804,35 @@ DWORD FASTCALL JoyDevice::ReadPort(DWORD ctl)
 	ASSERT(ppi);
 	ASSERT(ctl < 0x100);
 
-	// •ÏXƒtƒ‰ƒO‚ğƒ`ƒFƒbƒN
+	// å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’ãƒã‚§ãƒƒã‚¯
 	if (changed) {
-		// ƒtƒ‰ƒO—‚Æ‚·
+		// ãƒ•ãƒ©ã‚°è½ã¨ã™
 		changed = FALSE;
 
-		// ƒf[ƒ^ì¬
+		// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 		MakeData();
 	}
 
-	// ReadOnly‚Æ“¯‚¶ƒf[ƒ^‚ğ•Ô‚·
+	// ReadOnlyã¨åŒã˜ãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	return ReadOnly(ctl);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyDevice::ReadOnly(DWORD /*ctl*/) const
 {
 	ASSERT(this);
 
-	// –¢Ú‘±
+	// æœªæ¥ç¶š
 	return 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒgƒ[ƒ‹
+//	ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyDevice::Control(DWORD /*ctl*/)
@@ -842,7 +842,7 @@ void FASTCALL JoyDevice::Control(DWORD /*ctl*/)
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyDevice::MakeData()
@@ -852,7 +852,7 @@ void FASTCALL JoyDevice::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦
+//	è»¸è¡¨ç¤º
 //
 //---------------------------------------------------------------------------
 const char* FASTCALL JoyDevice::GetAxisDesc(int axis) const
@@ -860,23 +860,23 @@ const char* FASTCALL JoyDevice::GetAxisDesc(int axis) const
 	ASSERT(this);
 	ASSERT(axis >= 0);
 
-	// ²”‚ğ’´‚¦‚Ä‚¢‚ê‚ÎNULL
+	// è»¸æ•°ã‚’è¶…ãˆã¦ã„ã‚Œã°NULL
 	if (axis >= axes) {
 		return NULL;
 	}
 
-	// ²•\¦ƒe[ƒuƒ‹‚ª‚È‚¯‚ê‚ÎNULL
+	// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«ãŒãªã‘ã‚Œã°NULL
 	if (!axis_desc) {
 		return NULL;
 	}
 
-	// ²•\¦ƒe[ƒuƒ‹‚©‚ç•Ô‚·
+	// è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«ã‹ã‚‰è¿”ã™
 	return axis_desc[axis];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦
+//	ãƒœã‚¿ãƒ³è¡¨ç¤º
 //
 //---------------------------------------------------------------------------
 const char* FASTCALL JoyDevice::GetButtonDesc(int button) const
@@ -884,56 +884,56 @@ const char* FASTCALL JoyDevice::GetButtonDesc(int button) const
 	ASSERT(this);
 	ASSERT(button >= 0);
 
-	// ƒ{ƒ^ƒ“”‚ğ’´‚¦‚Ä‚¢‚ê‚ÎNULL
+	// ãƒœã‚¿ãƒ³æ•°ã‚’è¶…ãˆã¦ã„ã‚Œã°NULL
 	if (button >= buttons) {
 		return NULL;
 	}
 
-	// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹‚ª‚È‚¯‚ê‚ÎNULL
+	// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«ãŒãªã‘ã‚Œã°NULL
 	if (!button_desc) {
 		return NULL;
 	}
 
-	// ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹‚©‚ç•Ô‚·
+	// ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«ã‹ã‚‰è¿”ã™
 	return button_desc[button];
 }
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ATARI•W€)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ATARIæ¨™æº–)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyAtari::JoyAtari(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvATAR
+	// ã‚¿ã‚¤ãƒ—ATAR
 	id = MAKEID('A', 'T', 'A', 'R');
 	type = 1;
 
-	// 2²2ƒ{ƒ^ƒ“Aƒf[ƒ^”1
+	// 2è»¸2ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°1
 	axes = 2;
 	buttons = 2;
 	datas = 1;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyAtari::ReadOnly(DWORD ctl) const
@@ -941,18 +941,18 @@ DWORD FASTCALL JoyAtari::ReadOnly(DWORD ctl) const
 	ASSERT(this);
 	ASSERT(ctl < 0x100);
 
-	// PC4‚ª1‚È‚çA0xff
+	// PC4ãŒ1ãªã‚‰ã€0xff
 	if (ctl & 1) {
 		return 0xff;
 	}
 
-	// ì¬Ï‚İ‚Ìƒf[ƒ^‚ğ•Ô‚·
+	// ä½œæˆæ¸ˆã¿ã®ãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	return data[0];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyAtari::MakeData()
@@ -963,7 +963,7 @@ void FASTCALL JoyAtari::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 
@@ -987,12 +987,12 @@ void FASTCALL JoyAtari::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[0] &= ~0x20;
 	}
@@ -1000,7 +1000,7 @@ void FASTCALL JoyAtari::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyAtari::AxisDescTable[] = {
@@ -1010,7 +1010,7 @@ const char* JoyAtari::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyAtari::ButtonDescTable[] = {
@@ -1020,40 +1020,40 @@ const char* JoyAtari::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ATARI•W€+START/SELECT)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ATARIæ¨™æº–+START/SELECT)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyASS::JoyASS(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvATSS
+	// ã‚¿ã‚¤ãƒ—ATSS
 	id = MAKEID('A', 'T', 'S', 'S');
 	type = 2;
 
-	// 2²4ƒ{ƒ^ƒ“Aƒf[ƒ^”1
+	// 2è»¸4ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°1
 	axes = 2;
 	buttons = 4;
 	datas = 1;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyASS::ReadOnly(DWORD ctl) const
@@ -1061,18 +1061,18 @@ DWORD FASTCALL JoyASS::ReadOnly(DWORD ctl) const
 	ASSERT(this);
 	ASSERT(ctl < 0x100);
 
-	// PC4‚ª1‚È‚çA0xff
+	// PC4ãŒ1ãªã‚‰ã€0xff
 	if (ctl & 1) {
 		return 0xff;
 	}
 
-	// ì¬Ï‚İ‚Ìƒf[ƒ^‚ğ•Ô‚·
+	// ä½œæˆæ¸ˆã¿ã®ãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	return data[0];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyASS::MakeData()
@@ -1083,7 +1083,7 @@ void FASTCALL JoyASS::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 
@@ -1107,22 +1107,22 @@ void FASTCALL JoyASS::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[0] &= ~0x20;
 	}
 
-	// START(¶‰E“¯‰Ÿ‚µ‚Æ‚µ‚Ä•\Œ»)
+	// START(å·¦å³åŒæ™‚æŠ¼ã—ã¨ã—ã¦è¡¨ç¾)
 	if (info->button[2]) {
 		data[0] &= ~0x0c;
 	}
 
-	// SELECT(ã‰º“¯‰Ÿ‚µ‚Æ‚µ‚Ä•\Œ»)
+	// SELECT(ä¸Šä¸‹åŒæ™‚æŠ¼ã—ã¨ã—ã¦è¡¨ç¾)
 	if (info->button[3]) {
 		data[0] &= ~0x03;
 	}
@@ -1130,7 +1130,7 @@ void FASTCALL JoyASS::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyASS::AxisDescTable[] = {
@@ -1140,7 +1140,7 @@ const char* JoyASS::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyASS::ButtonDescTable[] = {
@@ -1152,39 +1152,39 @@ const char* JoyASS::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒTƒCƒo[ƒXƒeƒBƒbƒNEƒAƒiƒƒO)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ»ã‚¢ãƒŠãƒ­ã‚°)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyCyberA::JoyCyberA(PPI *parent, int no) : JoyDevice(parent, no)
 {
 	int i;
 
-	// ƒ^ƒCƒvCYBA
+	// ã‚¿ã‚¤ãƒ—CYBA
 	id = MAKEID('C', 'Y', 'B', 'A');
 	type = 3;
 
-	// 3²8ƒ{ƒ^ƒ“AƒAƒiƒƒOAƒf[ƒ^”11
+	// 3è»¸8ãƒœã‚¿ãƒ³ã€ã‚¢ãƒŠãƒ­ã‚°ã€ãƒ‡ãƒ¼ã‚¿æ•°11
 	axes = 3;
 	buttons = 8;
 	analog = TRUE;
 	datas = 12;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	for (i=0; i<12; i++) {
-		// ACK,L/H,ƒ{ƒ^ƒ“
+		// ACK,L/H,ãƒœã‚¿ãƒ³
 		if (i & 1) {
 			data[i] = 0xbf;
 		}
@@ -1192,24 +1192,24 @@ JoyCyberA::JoyCyberA(PPI *parent, int no) : JoyDevice(parent, no)
 			data[i] = 0x9f;
 		}
 
-		// ƒZƒ“ƒ^’l‚Í0x7f‚Æ‚·‚é
+		// ã‚»ãƒ³ã‚¿å€¤ã¯0x7fã¨ã™ã‚‹
 		if ((i >= 2) && (i <= 5)) {
-			// ƒAƒiƒƒOƒf[ƒ^H‚ğ7‚É‚·‚é
+			// ã‚¢ãƒŠãƒ­ã‚°ãƒ‡ãƒ¼ã‚¿Hã‚’7ã«ã™ã‚‹
 			data[i] &= 0xf7;
 		}
 	}
 
-	// ƒXƒPƒWƒ…[ƒ‰æ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å–å¾—
 	scheduler = (Scheduler*)ppi->GetVM()->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// ©“®ƒŠƒZƒbƒg(ƒRƒ“ƒgƒ[ƒ‰‚ğ·‚µ‘Ö‚¦‚½ê‡‚É”õ‚¦‚é)
+	// è‡ªå‹•ãƒªã‚»ãƒƒãƒˆ(ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã‚’å·®ã—æ›¿ãˆãŸå ´åˆã«å‚™ãˆã‚‹)
 	Reset();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCyberA::Reset()
@@ -1217,22 +1217,22 @@ void FASTCALL JoyCyberA::Reset()
 	ASSERT(this);
 	ASSERT(scheduler);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	JoyDevice::Reset();
 
-	// ƒV[ƒPƒ“ƒX‰Šú‰»
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹åˆæœŸåŒ–
 	seq = 0;
 
-	// ƒRƒ“ƒgƒ[ƒ‹0
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«0
 	ctrl = 0;
 
-	// ŠÔ‹L‰¯
+	// æ™‚é–“è¨˜æ†¶
 	hus = scheduler->GetTotalTime();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyCyberA::Save(Fileio *fio, int ver)
@@ -1240,22 +1240,22 @@ BOOL FASTCALL JoyCyberA::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!JoyDevice::Save(fio, ver)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚ğƒZ[ƒu
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&seq, sizeof(seq))) {
 		return FALSE;
 	}
 
-	// ƒRƒ“ƒgƒ[ƒ‹‚ğƒZ[ƒu
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&ctrl, sizeof(ctrl))) {
 		return FALSE;
 	}
 
-	// ŠÔ‚ğƒZ[ƒu
+	// æ™‚é–“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&hus, sizeof(hus))) {
 		return FALSE;
 	}
@@ -1265,7 +1265,7 @@ BOOL FASTCALL JoyCyberA::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyCyberA::Load(Fileio *fio, int ver)
@@ -1273,22 +1273,22 @@ BOOL FASTCALL JoyCyberA::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!JoyDevice::Load(fio, ver)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚ğƒ[ƒh
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&seq, sizeof(seq))) {
 		return FALSE;
 	}
 
-	// ƒRƒ“ƒgƒ[ƒ‹‚ğƒ[ƒh
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&ctrl, sizeof(ctrl))) {
 		return FALSE;
 	}
 
-	// ŠÔ‚ğƒ[ƒh
+	// æ™‚é–“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&hus, sizeof(hus))) {
 		return FALSE;
 	}
@@ -1298,16 +1298,16 @@ BOOL FASTCALL JoyCyberA::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	‰“š‘¬“xİ’è(À‹@‚Æ‚Ì”äŠr‚ÉŠî‚Ã‚­)
-//	¦³Šm‚É‚ÍPC4‚ğÅ‰‚É—§‚Ä‚Ä‚©‚çAPA4‚Ìb5¨b6‚ª—‚¿‚é‚Ü‚Å‚É100usˆÈã
-//	‚©‚©‚Á‚Ä‚¢‚é•µˆÍ‹C‚ª‚ ‚é‚ªA‚»‚±‚Ü‚Å‚ÍƒGƒ~ƒ…ƒŒ[ƒVƒ‡ƒ“‚µ‚È‚¢
+//	å¿œç­”é€Ÿåº¦è¨­å®š(å®Ÿæ©Ÿã¨ã®æ¯”è¼ƒã«åŸºã¥ã)
+//	â€»æ­£ç¢ºã«ã¯PC4ã‚’æœ€åˆã«ç«‹ã¦ã¦ã‹ã‚‰ã€PA4ã®b5â†’b6ãŒè½ã¡ã‚‹ã¾ã§ã«100usä»¥ä¸Š
+//	ã‹ã‹ã£ã¦ã„ã‚‹é›°å›²æ°—ãŒã‚ã‚‹ãŒã€ãã“ã¾ã§ã¯ã‚¨ãƒŸãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ã—ãªã„
 //
 //---------------------------------------------------------------------------
 #define JOYCYBERA_CYCLE		108
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyCyberA::ReadPort(DWORD ctl)
@@ -1315,46 +1315,46 @@ DWORD FASTCALL JoyCyberA::ReadPort(DWORD ctl)
 	DWORD diff;
 	DWORD n;
 
-	// ƒV[ƒPƒ“ƒX0‚Í–³Œø
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹0ã¯ç„¡åŠ¹
 	if (seq == 0) {
 		return 0xff;
 	}
 
-	// ƒV[ƒPƒ“ƒX12ˆÈã‚à–³Œø
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹12ä»¥ä¸Šã‚‚ç„¡åŠ¹
 	if (seq >= 13) {
-		// ƒV[ƒPƒ“ƒX0
+		// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹0
 		seq = 0;
 		return 0xff;
 	}
 
-	// •ÏXƒtƒ‰ƒO‚ğƒ`ƒFƒbƒN
+	// å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’ãƒã‚§ãƒƒã‚¯
 	if (changed) {
-		// ƒtƒ‰ƒO—‚Æ‚·
+		// ãƒ•ãƒ©ã‚°è½ã¨ã™
 		changed = FALSE;
 
-		// ƒf[ƒ^ì¬
+		// ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 		MakeData();
 	}
 
 	ASSERT((seq >= 1) && (seq <= 12));
 
-	// ·•ªæ“¾
+	// å·®åˆ†å–å¾—
 	diff = scheduler->GetTotalTime();
 	diff -= hus;
 
-	// ·•ª‚©‚çŒvZ
+	// å·®åˆ†ã‹ã‚‰è¨ˆç®—
 	if (diff >= JOYCYBERA_CYCLE) {
 		n = diff / JOYCYBERA_CYCLE;
 		diff %= JOYCYBERA_CYCLE;
 
-		// ƒV[ƒPƒ“ƒX‚ğƒŠƒZƒbƒg
+		// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’ãƒªã‚»ãƒƒãƒˆ
 		if ((seq & 1) == 0) {
 			seq--;
 		}
-		// 2’PˆÊ‚Åi‚ß‚é
+		// 2å˜ä½ã§é€²ã‚ã‚‹
 		seq += (2 * n);
 
-		// ŠÔ‚ğ•â³
+		// æ™‚é–“ã‚’è£œæ­£
 		hus += (JOYCYBERA_CYCLE * n);
 
 		// +1
@@ -1363,50 +1363,50 @@ DWORD FASTCALL JoyCyberA::ReadPort(DWORD ctl)
 			seq++;
 		}
 
-		// ƒV[ƒPƒ“ƒXƒI[ƒo[‘Îô
+		// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚ªãƒ¼ãƒãƒ¼å¯¾ç­–
 		if (seq >= 13) {
 			seq = 0;
 			return 0xff;
 		}
 	}
 	if (diff >= (JOYCYBERA_CYCLE / 2)) {
-		// Œã”¼‚Éİ’è
+		// å¾ŒåŠã«è¨­å®š
 		if (seq & 1) {
 			seq++;
 		}
 	}
 
-	// ƒf[ƒ^æ“¾
+	// ãƒ‡ãƒ¼ã‚¿å–å¾—
 	return ReadOnly(ctl);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyCyberA::ReadOnly(DWORD /*ctl*/) const
 {
 	ASSERT(this);
 
-	// ƒV[ƒPƒ“ƒX0‚Í–³Œø
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹0ã¯ç„¡åŠ¹
 	if (seq == 0) {
 		return 0xff;
 	}
 
-	// ƒV[ƒPƒ“ƒX12ˆÈã‚à–³Œø
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹12ä»¥ä¸Šã‚‚ç„¡åŠ¹
 	if (seq >= 13) {
 		return 0xff;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚É]‚Á‚½ƒf[ƒ^‚ğ•Ô‚·
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã«å¾“ã£ãŸãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	ASSERT((seq >= 1) && (seq <= 12));
 	return data[seq - 1];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒgƒ[ƒ‹
+//	ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCyberA::Control(DWORD ctl)
@@ -1414,17 +1414,17 @@ void FASTCALL JoyCyberA::Control(DWORD ctl)
 	ASSERT(this);
 	ASSERT(ctl < 0x100);
 
-	// ƒV[ƒPƒ“ƒX0(–³Œø)‚ÆƒV[ƒPƒ“ƒX11ˆÈ~
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹0(ç„¡åŠ¹)æ™‚ã¨ã‚·ãƒ¼ã‚±ãƒ³ã‚¹11ä»¥é™
 	if ((seq == 0) || (seq >= 11)) {
-		// 1¨0‚ÅAƒV[ƒPƒ“ƒXŠJn
+		// 1â†’0ã§ã€ã‚·ãƒ¼ã‚±ãƒ³ã‚¹é–‹å§‹
 		if (ctl) {
-			// ¡‰ñ1‚É‚µ‚½
+			// ä»Šå›1ã«ã—ãŸ
 			ctrl = 1;
 		}
 		else {
-			// ¡‰ñ0‚É‚µ‚½
+			// ä»Šå›0ã«ã—ãŸ
 			if (ctrl) {
-				// 1¨0‚Ö‚Ì—§‚¿‰º‚°
+				// 1â†’0ã¸ã®ç«‹ã¡ä¸‹ã’
 				seq = 1;
 				hus = scheduler->GetTotalTime();
 			}
@@ -1433,25 +1433,25 @@ void FASTCALL JoyCyberA::Control(DWORD ctl)
 		return;
 	}
 
-	// ƒV[ƒPƒ“ƒX1ˆÈ~‚Å‚ÍAACK‚Ì‚İ—LŒø
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹1ä»¥é™ã§ã¯ã€ACKã®ã¿æœ‰åŠ¹
 	ctrl = ctl;
 	if (ctl) {
 		return;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚ğ2’PˆÊ‚Åi‚ß‚éŒø‰Ê‚ğ‚à‚Â
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’2å˜ä½ã§é€²ã‚ã‚‹åŠ¹æœã‚’ã‚‚ã¤
 	if ((seq & 1) == 0) {
 		seq--;
 	}
 	seq += 2;
 
-	// ŠÔ‚ğ‹L‰¯
+	// æ™‚é–“ã‚’è¨˜æ†¶
 	hus = scheduler->GetTotalTime();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCyberA::MakeData()
@@ -1462,10 +1462,10 @@ void FASTCALL JoyCyberA::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒNî•ñæ“¾
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯æƒ…å ±å–å¾—
 	info = ppi->GetJoyInfo(port);
 
-	// data[0]:ƒ{ƒ^ƒ“A,ƒ{ƒ^ƒ“B,ƒ{ƒ^ƒ“C,ƒ{ƒ^ƒ“D
+	// data[0]:ãƒœã‚¿ãƒ³A,ãƒœã‚¿ãƒ³B,ãƒœã‚¿ãƒ³C,ãƒœã‚¿ãƒ³D
 	data[0] |= 0x0f;
 	if (info->button[0]) {
 		data[0] &= ~0x08;
@@ -1480,7 +1480,7 @@ void FASTCALL JoyCyberA::MakeData()
 		data[0] &= ~0x01;
 	}
 
-	// data[1]:ƒ{ƒ^ƒ“E1,ƒ{ƒ^ƒ“E2,ƒ{ƒ^ƒ“F,ƒ{ƒ^ƒ“G
+	// data[1]:ãƒœã‚¿ãƒ³E1,ãƒœã‚¿ãƒ³E2,ãƒœã‚¿ãƒ³F,ãƒœã‚¿ãƒ³G
 	data[1] |= 0x0f;
 	if (info->button[4]) {
 		data[1] &= ~0x08;
@@ -1513,7 +1513,7 @@ void FASTCALL JoyCyberA::MakeData()
 	data[4] &= 0xf0;
 	data[4] |= (axis >> 4);
 
-	// data[5]:4H(—\–ñ‚Æ‚È‚Á‚Ä‚¢‚éBÀ‹@‚Å‚Í0)
+	// data[5]:4H(äºˆç´„ã¨ãªã£ã¦ã„ã‚‹ã€‚å®Ÿæ©Ÿã§ã¯0)
 	data[5] &= 0xf0;
 
 	// data[6]:1L
@@ -1534,12 +1534,12 @@ void FASTCALL JoyCyberA::MakeData()
 	data[8] &= 0xf0;
 	data[8] |= (axis & 0x0f);
 
-	// data[9]:4L(—\–ñ‚Æ‚È‚Á‚Ä‚¢‚éBÀ‹@‚Å‚Í0)
+	// data[9]:4L(äºˆç´„ã¨ãªã£ã¦ã„ã‚‹ã€‚å®Ÿæ©Ÿã§ã¯0)
 	data[9] &= 0xf0;
 
 	// data[10]:A,B,A',B'
-	// A,B‚ÍƒŒƒo[ˆê‘Ì‚Ìƒ~ƒjƒ{ƒ^ƒ“AA'B'‚Í’Êí‚Ì‰Ÿ‚µƒ{ƒ^ƒ“
-	// ƒŒƒo[ˆê‘Ì‚Ìƒ~ƒjƒ{ƒ^ƒ“‚Æ‚µ‚Äˆµ‚¤(ƒAƒtƒ^[ƒo[ƒi[II)
+	// A,Bã¯ãƒ¬ãƒãƒ¼ä¸€ä½“ã®ãƒŸãƒ‹ãƒœã‚¿ãƒ³ã€A'B'ã¯é€šå¸¸ã®æŠ¼ã—ãƒœã‚¿ãƒ³
+	// ãƒ¬ãƒãƒ¼ä¸€ä½“ã®ãƒŸãƒ‹ãƒœã‚¿ãƒ³ã¨ã—ã¦æ‰±ã†(ã‚¢ãƒ•ã‚¿ãƒ¼ãƒãƒ¼ãƒŠãƒ¼II)
 	data[10] &= 0xf0;
 	data[10] |= 0x0f;
 	if (info->button[0]) {
@@ -1552,7 +1552,7 @@ void FASTCALL JoyCyberA::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCyberA::AxisDescTable[] = {
@@ -1563,7 +1563,7 @@ const char* JoyCyberA::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCyberA::ButtonDescTable[] = {
@@ -1579,41 +1579,41 @@ const char* JoyCyberA::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒTƒCƒo[ƒXƒeƒBƒbƒNEƒfƒWƒ^ƒ‹)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ã‚µã‚¤ãƒãƒ¼ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ»ãƒ‡ã‚¸ã‚¿ãƒ«)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyCyberD::JoyCyberD(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvCYBD
+	// ã‚¿ã‚¤ãƒ—CYBD
 	id = MAKEID('C', 'Y', 'B', 'D');
 	type = 4;
 
-	// 3²6ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 3è»¸6ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 3;
 	buttons = 6;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 	data[1] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyCyberD::ReadOnly(DWORD ctl) const
@@ -1623,7 +1623,7 @@ DWORD FASTCALL JoyCyberD::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -1634,7 +1634,7 @@ DWORD FASTCALL JoyCyberD::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCyberD::MakeData()
@@ -1645,7 +1645,7 @@ void FASTCALL JoyCyberD::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 	data[1] = 0xff;
@@ -1670,42 +1670,42 @@ void FASTCALL JoyCyberD::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒXƒƒbƒgƒ‹Up
+	// ã‚¹ãƒ­ãƒƒãƒˆãƒ«Up
 	axis = info->axis[2];
 	if ((axis >= 0xfffff800) && (axis < 0xfffffc00)) {
 		data[1] &= ~0x01;
 	}
-	// ƒXƒƒbƒgƒ‹Down
+	// ã‚¹ãƒ­ãƒƒãƒˆãƒ«Down
 	if ((axis >= 0x00000400) && (axis < 0x00000800)) {
 		data[1] &= ~0x02;
 	}
 
-	// ƒ{ƒ^ƒ“C
+	// ãƒœã‚¿ãƒ³C
 	if (info->button[2]) {
 		data[1] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“D
+	// ãƒœã‚¿ãƒ³D
 	if (info->button[3]) {
 		data[1] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“E1
+	// ãƒœã‚¿ãƒ³E1
 	if (info->button[4]) {
 		data[1] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“E2
+	// ãƒœã‚¿ãƒ³E2
 	if (info->button[5]) {
 		data[1] &= ~0x40;
 	}
@@ -1713,7 +1713,7 @@ void FASTCALL JoyCyberD::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCyberD::AxisDescTable[] = {
@@ -1724,7 +1724,7 @@ const char* JoyCyberD::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCyberD::ButtonDescTable[] = {
@@ -1738,41 +1738,41 @@ const char* JoyCyberD::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(MD3ƒ{ƒ^ƒ“)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(MD3ãƒœã‚¿ãƒ³)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyMd3::JoyMd3(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvMD3B
+	// ã‚¿ã‚¤ãƒ—MD3B
 	id = MAKEID('M', 'D', '3', 'B');
 	type = 5;
 
-	// 2²4ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 2è»¸4ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 2;
 	buttons = 4;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xf3;
 	data[1] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyMd3::ReadOnly(DWORD ctl) const
@@ -1782,7 +1782,7 @@ DWORD FASTCALL JoyMd3::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -1793,7 +1793,7 @@ DWORD FASTCALL JoyMd3::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyMd3::MakeData()
@@ -1804,7 +1804,7 @@ void FASTCALL JoyMd3::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xf3;
 	data[1] = 0xff;
@@ -1831,22 +1831,22 @@ void FASTCALL JoyMd3::MakeData()
 		data[1] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[1] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“C
+	// ãƒœã‚¿ãƒ³C
 	if (info->button[2]) {
 		data[1] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒXƒ^[ƒgƒ{ƒ^ƒ“
+	// ã‚¹ã‚¿ãƒ¼ãƒˆãƒœã‚¿ãƒ³
 	if (info->button[3]) {
 		data[0] &= ~0x40;
 	}
@@ -1854,7 +1854,7 @@ void FASTCALL JoyMd3::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMd3::AxisDescTable[] = {
@@ -1864,7 +1864,7 @@ const char* JoyMd3::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMd3::ButtonDescTable[] = {
@@ -1876,51 +1876,51 @@ const char* JoyMd3::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(MD6ƒ{ƒ^ƒ“)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(MD6ãƒœã‚¿ãƒ³)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyMd6::JoyMd6(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvMD6B
+	// ã‚¿ã‚¤ãƒ—MD6B
 	id = MAKEID('M', 'D', '6', 'B');
 	type = 6;
 
-	// 2²8ƒ{ƒ^ƒ“Aƒf[ƒ^”3
+	// 2è»¸8ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°3
 	axes = 2;
 	buttons = 8;
 	datas = 5;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xf3;
 	data[1] = 0xff;
 	data[2] = 0xf0;
 	data[3] = 0xff;
 	data[4] = 0xff;
 
-	// ƒXƒPƒWƒ…[ƒ‰æ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©å–å¾—
 	scheduler = (Scheduler*)ppi->GetVM()->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// ©“®ƒŠƒZƒbƒg(ƒRƒ“ƒgƒ[ƒ‰‚ğ·‚µ‘Ö‚¦‚½ê‡‚É”õ‚¦‚é)
+	// è‡ªå‹•ãƒªã‚»ãƒƒãƒˆ(ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã‚’å·®ã—æ›¿ãˆãŸå ´åˆã«å‚™ãˆã‚‹)
 	Reset();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyMd6::Reset()
@@ -1928,10 +1928,10 @@ void FASTCALL JoyMd6::Reset()
 	ASSERT(this);
 	ASSERT(scheduler);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	JoyDevice::Reset();
 
-	// ƒV[ƒPƒ“ƒXAƒRƒ“ƒgƒ[ƒ‹AŠÔ‚ğ‰Šú‰»
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã€ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã€æ™‚é–“ã‚’åˆæœŸåŒ–
 	seq = 0;
 	ctrl = 0;
 	hus = scheduler->GetTotalTime();
@@ -1939,7 +1939,7 @@ void FASTCALL JoyMd6::Reset()
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyMd6::Save(Fileio *fio, int ver)
@@ -1947,22 +1947,22 @@ BOOL FASTCALL JoyMd6::Save(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!JoyDevice::Save(fio, ver)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚ğƒZ[ƒu
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&seq, sizeof(seq))) {
 		return FALSE;
 	}
 
-	// ƒRƒ“ƒgƒ[ƒ‹‚ğƒZ[ƒu
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&ctrl, sizeof(ctrl))) {
 		return FALSE;
 	}
 
-	// ŠÔ‚ğƒZ[ƒu
+	// æ™‚é–“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&hus, sizeof(hus))) {
 		return FALSE;
 	}
@@ -1972,7 +1972,7 @@ BOOL FASTCALL JoyMd6::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL JoyMd6::Load(Fileio *fio, int ver)
@@ -1980,22 +1980,22 @@ BOOL FASTCALL JoyMd6::Load(Fileio *fio, int ver)
 	ASSERT(this);
 	ASSERT(fio);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!JoyDevice::Load(fio, ver)) {
 		return FALSE;
 	}
 
-	// ƒV[ƒPƒ“ƒX‚ğƒ[ƒh
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&seq, sizeof(seq))) {
 		return FALSE;
 	}
 
-	// ƒRƒ“ƒgƒ[ƒ‹‚ğƒ[ƒh
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&ctrl, sizeof(ctrl))) {
 		return FALSE;
 	}
 
-	// ŠÔ‚ğƒ[ƒh
+	// æ™‚é–“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&hus, sizeof(hus))) {
 		return FALSE;
 	}
@@ -2005,7 +2005,7 @@ BOOL FASTCALL JoyMd6::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyMd6::ReadOnly(DWORD /*ctl*/) const
@@ -2017,45 +2017,45 @@ DWORD FASTCALL JoyMd6::ReadOnly(DWORD /*ctl*/) const
 	ASSERT(data[3] < 0x100);
 	ASSERT(data[4] < 0x100);
 
-	// ƒV[ƒPƒ“ƒX•Ê
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹åˆ¥
 	switch (seq) {
-		// ‰Šúó‘Ô CTL=0
+		// åˆæœŸçŠ¶æ…‹ CTL=0
 		case 0:
 			return data[0];
 
-		// 1‰ñ–Ú CTL=1
+		// 1å›ç›® CTL=1
 		case 1:
 			return data[1];
 
-		// 1‰ñ–Ú CTL=0
+		// 1å›ç›® CTL=0
 		case 2:
 			return data[0];
 
-		// 2‰ñ–Ú CTL=1
+		// 2å›ç›® CTL=1
 		case 3:
 			return data[1];
 
-		// 6BŠm’èŒã CTL=0
+		// 6Bç¢ºå®šå¾Œ CTL=0
 		case 4:
 			return data[2];
 
-		// 6BŠm’èŒã CTL=1
+		// 6Bç¢ºå®šå¾Œ CTL=1
 		case 5:
 			return data[3];
 
-		// 6BŠm’èŒã CTL=0
+		// 6Bç¢ºå®šå¾Œ CTL=0
 		case 6:
 			return data[4];
 
-		// 6BŠm’èŒã CTL=1
+		// 6Bç¢ºå®šå¾Œ CTL=1
 		case 7:
 			return data[1];
 
-		// 6BŠm’èŒã CTL=0
+		// 6Bç¢ºå®šå¾Œ CTL=0
 		case 8:
 			return data[0];
 
-		// ‚»‚Ì‘¼(‚ ‚è“¾‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šå¾—ãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
@@ -2066,7 +2066,7 @@ DWORD FASTCALL JoyMd6::ReadOnly(DWORD /*ctl*/) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒgƒ[ƒ‹
+//	ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyMd6::Control(DWORD ctl)
@@ -2076,19 +2076,19 @@ void FASTCALL JoyMd6::Control(DWORD ctl)
 	ASSERT(this);
 	ASSERT(ctl < 0x100);
 
-	// bit0‚Ì‚İ•K—v
+	// bit0ã®ã¿å¿…è¦
 	ctl &= 0x01;
 
-	// •K‚¸XV
+	// å¿…ãšæ›´æ–°
 	ctrl = ctl;
 
-	// seq >= 3‚È‚çA‘O‰ñ‚Ì‹N“®‚©‚ç1.8ms(3600hus)Œo‰ß‚µ‚½‚©ƒ`ƒFƒbƒN
-	// Œo‰ß‚µ‚Ä‚¢‚ê‚ÎAseq=0 or seq=1‚ÉƒŠƒZƒbƒg(—’éí‹LV4)
+	// seq >= 3ãªã‚‰ã€å‰å›ã®èµ·å‹•ã‹ã‚‰1.8ms(3600hus)çµŒéã—ãŸã‹ãƒã‚§ãƒƒã‚¯
+	// çµŒéã—ã¦ã„ã‚Œã°ã€seq=0 or seq=1ã«ãƒªã‚»ãƒƒãƒˆ(å¥³å¸æˆ¦è¨˜V4)
 	if (seq >= 3) {
 		diff = scheduler->GetTotalTime();
 		diff -= hus;
 		if (diff >= 3600) {
-			// ƒŠƒZƒbƒg
+			// ãƒªã‚»ãƒƒãƒˆ
 			if (ctl) {
 				seq = 1;
 				hus = scheduler->GetTotalTime();
@@ -2101,84 +2101,84 @@ void FASTCALL JoyMd6::Control(DWORD ctl)
 	}
 
 	switch (seq) {
-		// ƒV[ƒPƒ“ƒXŠO CTL=0
+		// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹å¤– CTL=0
 		case 0:
-			// 1‚È‚çAƒV[ƒPƒ“ƒX1‚ÆŠÔ‹L‰¯
+			// 1ãªã‚‰ã€ã‚·ãƒ¼ã‚±ãƒ³ã‚¹1ã¨æ™‚é–“è¨˜æ†¶
 			if (ctl) {
 				seq = 1;
 				hus = scheduler->GetTotalTime();
 			}
 			break;
 
-		// Å‰‚Ì1‚ÌŒã CTL=1
+		// æœ€åˆã®1ã®å¾Œ CTL=1
 		case 1:
-			// 0‚È‚çAƒV[ƒPƒ“ƒX2
+			// 0ãªã‚‰ã€ã‚·ãƒ¼ã‚±ãƒ³ã‚¹2
 			if (!ctl) {
 				seq = 2;
 			}
 			break;
 
-		// 1¨0‚ÌŒã CTL=0
+		// 1â†’0ã®å¾Œ CTL=0
 		case 2:
-			// 1‚È‚çAŠÔƒ`ƒFƒbƒN
+			// 1ãªã‚‰ã€æ™‚é–“ãƒã‚§ãƒƒã‚¯
 			if (ctl) {
 				diff = scheduler->GetTotalTime();
 				diff -= hus;
 				if (diff <= 2200) {
-					// 1.1ms(2200hus)ˆÈ‰º‚È‚çŸ‚ÌƒV[ƒPƒ“ƒX‚Ö(6B“Ç‚İæ‚è)
+					// 1.1ms(2200hus)ä»¥ä¸‹ãªã‚‰æ¬¡ã®ã‚·ãƒ¼ã‚±ãƒ³ã‚¹ã¸(6Bèª­ã¿å–ã‚Š)
 					seq = 3;
 				}
 				else {
-					// \•ªŠÔ‚ª‹ó‚¢‚Ä‚¢‚é‚Ì‚ÅAƒV[ƒPƒ“ƒX1‚Æ“¯‚¶‚Æ‚İ‚È‚·(3B“Ç‚İæ‚è)
+					// ååˆ†æ™‚é–“ãŒç©ºã„ã¦ã„ã‚‹ã®ã§ã€ã‚·ãƒ¼ã‚±ãƒ³ã‚¹1ã¨åŒã˜ã¨ã¿ãªã™(3Bèª­ã¿å–ã‚Š)
 					seq = 1;
 					hus = scheduler->GetTotalTime();
 				}
 			}
 			break;
 
-		// 6BŠm’èŒã CTL=1
+		// 6Bç¢ºå®šå¾Œ CTL=1
 		case 3:
 			if (!ctl) {
 				seq = 4;
 			}
 			break;
 
-		// 6BŠm’èŒã CTL=0
+		// 6Bç¢ºå®šå¾Œ CTL=0
 		case 4:
 			if (ctl) {
 				seq = 5;
 			}
 			break;
 
-		// 6BŠm’èŒã CTL=1
+		// 6Bç¢ºå®šå¾Œ CTL=1
 		case 5:
 			if (!ctl) {
 				seq = 6;
 			}
 			break;
 
-		// 6BŠm’èŒã CTL=0
+		// 6Bç¢ºå®šå¾Œ CTL=0
 		case 6:
 			if (ctl) {
 				seq = 7;
 			}
 			break;
 
-		// 1.8ms‚Ì‘Ò‚¿
+		// 1.8msã®å¾…ã¡
 		case 7:
 			if (!ctl) {
 				seq = 8;
 			}
 			break;
 
-		// 1.8ms‚Ì‘Ò‚¿
+		// 1.8msã®å¾…ã¡
 		case 8:
 			if (ctl) {
 				seq = 7;
 			}
 			break;
 
-		// ‚»‚Ì‘¼(‚ ‚è“¾‚È‚¢)
+		// ãã®ä»–(ã‚ã‚Šå¾—ãªã„)
 		default:
 			ASSERT(FALSE);
 			break;
@@ -2187,7 +2187,7 @@ void FASTCALL JoyMd6::Control(DWORD ctl)
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyMd6::MakeData()
@@ -2198,7 +2198,7 @@ void FASTCALL JoyMd6::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xf3;
 	data[1] = 0xff;
@@ -2232,67 +2232,67 @@ void FASTCALL JoyMd6::MakeData()
 		data[4] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“B(data[1], data[3], data[4])
+	// ãƒœã‚¿ãƒ³B(data[1], data[3], data[4])
 	if (info->button[1]) {
-		// 3BŒİŠ·
+		// 3Bäº’æ›
 		data[1] &= ~0x20;
 
-		// (—’éí‹LV4)
+		// (å¥³å¸æˆ¦è¨˜V4)
 		data[3] &= ~0x20;
 
 		// (SFII'patch)
 		data[4] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“C(data[1], data[3])
+	// ãƒœã‚¿ãƒ³C(data[1], data[3])
 	if (info->button[2]) {
-		// 3BŒİŠ·
+		// 3Bäº’æ›
 		data[1] &= ~0x40;
 
 		// (SFII'patch)
 		data[3] &= ~0x20;
 
-		// (—’éí‹LV4)
+		// (å¥³å¸æˆ¦è¨˜V4)
 		data[3] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“A(data[0], data[2], data[4])
+	// ãƒœã‚¿ãƒ³A(data[0], data[2], data[4])
 	if (info->button[0]) {
-		// 3BŒİŠ·
+		// 3Bäº’æ›
 		data[0] &= ~0x20;
 
-		// 6Bƒ}[ƒJ
+		// 6Bãƒãƒ¼ã‚«
 		data[2] &= ~0x20;
 
 		// (SFII'patch)
 		data[4] &= ~0x20;
 	}
 
-	// ƒXƒ^[ƒgƒ{ƒ^ƒ“(data[0], data[2])
+	// ã‚¹ã‚¿ãƒ¼ãƒˆãƒœã‚¿ãƒ³(data[0], data[2])
 	if (info->button[6]) {
-		// 3BŒİŠ·
+		// 3Bäº’æ›
 		data[0] &= ~0x40;
 
-		// 6Bƒ}[ƒJ
+		// 6Bãƒãƒ¼ã‚«
 		data[2] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“X(data[3])
+	// ãƒœã‚¿ãƒ³X(data[3])
 	if (info->button[3]) {
 		data[3] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“Y(data[3])
+	// ãƒœã‚¿ãƒ³Y(data[3])
 	if (info->button[4]) {
 		data[3] &= ~0x02;
 	}
 
-	// ƒ{ƒ^ƒ“Z(data[3])
+	// ãƒœã‚¿ãƒ³Z(data[3])
 	if (info->button[5]) {
 		data[3] &= ~0x01;
 	}
 
-	// MODEƒ{ƒ^ƒ“(data[3])
+	// MODEãƒœã‚¿ãƒ³(data[3])
 	if (info->button[7]) {
 		data[3] &= ~0x08;
 	}
@@ -2300,7 +2300,7 @@ void FASTCALL JoyMd6::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMd6::AxisDescTable[] = {
@@ -2310,7 +2310,7 @@ const char* JoyMd6::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMd6::ButtonDescTable[] = {
@@ -2326,41 +2326,41 @@ const char* JoyMd6::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(CPSF-SFC)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(CPSF-SFC)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyCpsf::JoyCpsf(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvCPSF
+	// ã‚¿ã‚¤ãƒ—CPSF
 	id = MAKEID('C', 'P', 'S', 'F');
 	type = 7;
 
-	// 2²8ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 2è»¸8ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 2;
 	buttons = 8;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 	data[1] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyCpsf::ReadOnly(DWORD ctl) const
@@ -2370,7 +2370,7 @@ DWORD FASTCALL JoyCpsf::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -2381,7 +2381,7 @@ DWORD FASTCALL JoyCpsf::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCpsf::MakeData()
@@ -2392,7 +2392,7 @@ void FASTCALL JoyCpsf::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 	data[1] = 0xff;
@@ -2417,42 +2417,42 @@ void FASTCALL JoyCpsf::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“Y
+	// ãƒœã‚¿ãƒ³Y
 	if (info->button[0]) {
 		data[1] &= ~0x02;
 	}
 
-	// ƒ{ƒ^ƒ“X
+	// ãƒœã‚¿ãƒ³X
 	if (info->button[1]) {
 		data[1] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[2]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[3]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“L
+	// ãƒœã‚¿ãƒ³L
 	if (info->button[4]) {
 		data[1] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“R
+	// ãƒœã‚¿ãƒ³R
 	if (info->button[5]) {
 		data[1] &= ~0x01;
 	}
 
-	// ƒXƒ^[ƒgƒ{ƒ^ƒ“
+	// ã‚¹ã‚¿ãƒ¼ãƒˆãƒœã‚¿ãƒ³
 	if (info->button[6]) {
 		data[1] &= ~0x40;
 	}
 
-	// ƒZƒŒƒNƒgƒ{ƒ^ƒ“
+	// ã‚»ãƒ¬ã‚¯ãƒˆãƒœã‚¿ãƒ³
 	if (info->button[7]) {
 		data[1] &= ~0x08;
 	}
@@ -2460,7 +2460,7 @@ void FASTCALL JoyCpsf::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCpsf::AxisDescTable[] = {
@@ -2470,7 +2470,7 @@ const char* JoyCpsf::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCpsf::ButtonDescTable[] = {
@@ -2486,41 +2486,41 @@ const char* JoyCpsf::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(CPSF-MD)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(CPSF-MD)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyCpsfMd::JoyCpsfMd(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvCPSM
+	// ã‚¿ã‚¤ãƒ—CPSM
 	id = MAKEID('C', 'P', 'S', 'M');
 	type = 8;
 
-	// 2²8ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 2è»¸8ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 2;
 	buttons = 8;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 	data[1] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyCpsfMd::ReadOnly(DWORD ctl) const
@@ -2530,7 +2530,7 @@ DWORD FASTCALL JoyCpsfMd::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -2541,7 +2541,7 @@ DWORD FASTCALL JoyCpsfMd::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyCpsfMd::MakeData()
@@ -2552,7 +2552,7 @@ void FASTCALL JoyCpsfMd::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 	data[1] = 0xff;
@@ -2577,42 +2577,42 @@ void FASTCALL JoyCpsfMd::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“C
+	// ãƒœã‚¿ãƒ³C
 	if (info->button[2]) {
 		data[1] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“X
+	// ãƒœã‚¿ãƒ³X
 	if (info->button[3]) {
 		data[1] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“Y
+	// ãƒœã‚¿ãƒ³Y
 	if (info->button[4]) {
 		data[1] &= ~0x02;
 	}
 
-	// ƒ{ƒ^ƒ“Z
+	// ãƒœã‚¿ãƒ³Z
 	if (info->button[5]) {
 		data[1] &= ~0x01;
 	}
 
-	// ƒXƒ^[ƒgƒ{ƒ^ƒ“
+	// ã‚¹ã‚¿ãƒ¼ãƒˆãƒœã‚¿ãƒ³
 	if (info->button[6]) {
 		data[1] &= ~0x40;
 	}
 
-	// MODEƒ{ƒ^ƒ“
+	// MODEãƒœã‚¿ãƒ³
 	if (info->button[7]) {
 		data[1] &= ~0x08;
 	}
@@ -2620,7 +2620,7 @@ void FASTCALL JoyCpsfMd::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCpsfMd::AxisDescTable[] = {
@@ -2630,7 +2630,7 @@ const char* JoyCpsfMd::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyCpsfMd::ButtonDescTable[] = {
@@ -2646,41 +2646,41 @@ const char* JoyCpsfMd::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒ}ƒWƒJƒ‹ƒpƒbƒh)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ãƒã‚¸ã‚«ãƒ«ãƒ‘ãƒƒãƒ‰)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyMagical::JoyMagical(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvMAGI
+	// ã‚¿ã‚¤ãƒ—MAGI
 	id = MAKEID('M', 'A', 'G', 'I');
 	type = 9;
 
-	// 2²6ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 2è»¸6ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 2;
 	buttons = 6;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 	data[1] = 0xfc;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyMagical::ReadOnly(DWORD ctl) const
@@ -2690,7 +2690,7 @@ DWORD FASTCALL JoyMagical::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -2701,7 +2701,7 @@ DWORD FASTCALL JoyMagical::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyMagical::MakeData()
@@ -2712,7 +2712,7 @@ void FASTCALL JoyMagical::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 	data[1] = 0xfc;
@@ -2737,32 +2737,32 @@ void FASTCALL JoyMagical::MakeData()
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[1] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“C
+	// ãƒœã‚¿ãƒ³C
 	if (info->button[2]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“D
+	// ãƒœã‚¿ãƒ³D
 	if (info->button[3]) {
 		data[1] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“R
+	// ãƒœã‚¿ãƒ³R
 	if (info->button[4]) {
 		data[1] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“L
+	// ãƒœã‚¿ãƒ³L
 	if (info->button[5]) {
 		data[1] &= ~0x04;
 	}
@@ -2770,7 +2770,7 @@ void FASTCALL JoyMagical::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMagical::AxisDescTable[] = {
@@ -2780,7 +2780,7 @@ const char* JoyMagical::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyMagical::ButtonDescTable[] = {
@@ -2794,41 +2794,41 @@ const char* JoyMagical::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(XPD-1LR)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(XPD-1LR)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyLR::JoyLR(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvXPLR
+	// ã‚¿ã‚¤ãƒ—XPLR
 	id = MAKEID('X', 'P', 'L', 'R');
 	type = 10;
 
-	// 4²2ƒ{ƒ^ƒ“Aƒf[ƒ^”2
+	// 4è»¸2ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°2
 	axes = 4;
 	buttons = 2;
 	datas = 2;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	axis_desc = AxisDescTable;
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 	data[1] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyLR::ReadOnly(DWORD ctl) const
@@ -2838,7 +2838,7 @@ DWORD FASTCALL JoyLR::ReadOnly(DWORD ctl) const
 	ASSERT(data[0] < 0x100);
 	ASSERT(data[1] < 0x100);
 
-	// PC4‚É‚æ‚Á‚Ä•ª‚¯‚é
+	// PC4ã«ã‚ˆã£ã¦åˆ†ã‘ã‚‹
 	if (ctl & 1) {
 		return data[1];
 	}
@@ -2849,7 +2849,7 @@ DWORD FASTCALL JoyLR::ReadOnly(DWORD ctl) const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyLR::MakeData()
@@ -2860,67 +2860,67 @@ void FASTCALL JoyLR::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 	data[1] = 0xff;
 
-	// ‰E‘¤Up
+	// å³å´Up
 	axis = info->axis[3];
 	if ((axis >= 0xfffff800) && (axis < 0xfffffc00)) {
 		data[1] &= ~0x01;
 	}
-	// ‰E‘¤Down
+	// å³å´Down
 	if ((axis >= 0x00000400) && (axis < 0x00000800)) {
 		data[1] &= ~0x02;
 	}
 
-	// ‰E‘¤Left
+	// å³å´Left
 	axis = info->axis[2];
 	if ((axis >= 0xfffff800) && (axis < 0xfffffc00)) {
 		data[1] &= ~0x04;
 	}
-	// ‰E‘¤Right
+	// å³å´Right
 	if ((axis >= 0x00000400) && (axis < 0x00000800)) {
 		data[1] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[1] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[1] &= ~0x20;
 	}
 
-	// ¶‘¤Up
+	// å·¦å´Up
 	axis = info->axis[1];
 	if ((axis >= 0xfffff800) && (axis < 0xfffffc00)) {
 		data[0] &= ~0x01;
 	}
-	// ¶‘¤Down
+	// å·¦å´Down
 	if ((axis >= 0x00000400) && (axis < 0x00000800)) {
 		data[0] &= ~0x02;
 	}
 
-	// ‰E‘¤Left
+	// å³å´Left
 	axis = info->axis[0];
 	if ((axis >= 0xfffff800) && (axis < 0xfffffc00)) {
 		data[0] &= ~0x04;
 	}
-	// ‰E‘¤Right
+	// å³å´Right
 	if ((axis >= 0x00000400) && (axis < 0x00000800)) {
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“A
+	// ãƒœã‚¿ãƒ³A
 	if (info->button[0]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“B
+	// ãƒœã‚¿ãƒ³B
 	if (info->button[1]) {
 		data[0] &= ~0x20;
 	}
@@ -2928,7 +2928,7 @@ void FASTCALL JoyLR::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	²•\¦ƒe[ƒuƒ‹
+//	è»¸è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyLR::AxisDescTable[] = {
@@ -2940,7 +2940,7 @@ const char* JoyLR::AxisDescTable[] = {
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyLR::ButtonDescTable[] = {
@@ -2950,39 +2950,39 @@ const char* JoyLR::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(ƒpƒbƒNƒ‰ƒ“ƒhê—pƒpƒbƒh)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(ãƒ‘ãƒƒã‚¯ãƒ©ãƒ³ãƒ‰å°‚ç”¨ãƒ‘ãƒƒãƒ‰)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyPacl::JoyPacl(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvPACL
+	// ã‚¿ã‚¤ãƒ—PACL
 	id = MAKEID('P', 'A', 'C', 'L');
 	type = 11;
 
-	// 0²3ƒ{ƒ^ƒ“Aƒf[ƒ^”1
+	// 0è»¸3ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°1
 	axes = 0;
 	buttons = 3;
 	datas = 1;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyPacl::ReadOnly(DWORD ctl) const
@@ -2991,18 +2991,18 @@ DWORD FASTCALL JoyPacl::ReadOnly(DWORD ctl) const
 	ASSERT(ctl < 0x100);
 	ASSERT(data[0] < 0x100);
 
-	// PC4‚ª1‚È‚çA0xff
+	// PC4ãŒ1ãªã‚‰ã€0xff
 	if (ctl & 1) {
 		return 0xff;
 	}
 
-	// ì¬Ï‚İ‚Ìƒf[ƒ^‚ğ•Ô‚·
+	// ä½œæˆæ¸ˆã¿ã®ãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	return data[0];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyPacl::MakeData()
@@ -3012,21 +3012,21 @@ void FASTCALL JoyPacl::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 
-	// ƒ{ƒ^ƒ“A(Left)
+	// ãƒœã‚¿ãƒ³A(Left)
 	if (info->button[0]) {
 		data[0] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“B(Jump)
+	// ãƒœã‚¿ãƒ³B(Jump)
 	if (info->button[1]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“C(Right)
+	// ãƒœã‚¿ãƒ³C(Right)
 	if (info->button[2]) {
 		data[0] &= ~0x08;
 	}
@@ -3034,7 +3034,7 @@ void FASTCALL JoyPacl::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyPacl::ButtonDescTable[] = {
@@ -3045,39 +3045,39 @@ const char* JoyPacl::ButtonDescTable[] = {
 
 //===========================================================================
 //
-//	ƒWƒ‡ƒCƒXƒeƒBƒbƒN(BM68ê—pƒRƒ“ƒgƒ[ƒ‰)
+//	ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯(BM68å°‚ç”¨ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©)
 //
 //===========================================================================
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 JoyBM::JoyBM(PPI *parent, int no) : JoyDevice(parent, no)
 {
-	// ƒ^ƒCƒvBM68
+	// ã‚¿ã‚¤ãƒ—BM68
 	id = MAKEID('B', 'M', '6', '8');
 	type = 12;
 
-	// 0²6ƒ{ƒ^ƒ“Aƒf[ƒ^”1
+	// 0è»¸6ãƒœã‚¿ãƒ³ã€ãƒ‡ãƒ¼ã‚¿æ•°1
 	axes = 0;
 	buttons = 6;
 	datas = 1;
 
-	// •\¦ƒe[ƒuƒ‹
+	// è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 	button_desc = ButtonDescTable;
 
-	// ƒf[ƒ^ƒoƒbƒtƒ@Šm•Û
+	// ãƒ‡ãƒ¼ã‚¿ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	data = new DWORD[datas];
 
-	// ‰Šúƒf[ƒ^İ’è
+	// åˆæœŸãƒ‡ãƒ¼ã‚¿è¨­å®š
 	data[0] = 0xff;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ|[ƒg“Ç‚İæ‚è(Read Only)
+//	ãƒãƒ¼ãƒˆèª­ã¿å–ã‚Š(Read Only)
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL JoyBM::ReadOnly(DWORD ctl) const
@@ -3086,18 +3086,18 @@ DWORD FASTCALL JoyBM::ReadOnly(DWORD ctl) const
 	ASSERT(ctl < 0x100);
 	ASSERT(data[0] < 0x100);
 
-	// PC4‚ª1‚È‚çA0xff
+	// PC4ãŒ1ãªã‚‰ã€0xff
 	if (ctl & 1) {
 		return 0xff;
 	}
 
-	// ì¬Ï‚İ‚Ìƒf[ƒ^‚ğ•Ô‚·
+	// ä½œæˆæ¸ˆã¿ã®ãƒ‡ãƒ¼ã‚¿ã‚’è¿”ã™
 	return data[0];
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^ì¬
+//	ãƒ‡ãƒ¼ã‚¿ä½œæˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL JoyBM::MakeData()
@@ -3107,36 +3107,36 @@ void FASTCALL JoyBM::MakeData()
 	ASSERT(this);
 	ASSERT(ppi);
 
-	// ƒf[ƒ^‰Šú‰»
+	// ãƒ‡ãƒ¼ã‚¿åˆæœŸåŒ–
 	info = ppi->GetJoyInfo(port);
 	data[0] = 0xff;
 
-	// ƒ{ƒ^ƒ“1(C)
+	// ãƒœã‚¿ãƒ³1(C)
 	if (info->button[0]) {
 		data[0] &= ~0x08;
 	}
 
-	// ƒ{ƒ^ƒ“2(C+,D-)
+	// ãƒœã‚¿ãƒ³2(C+,D-)
 	if (info->button[1]) {
 		data[0] &= ~0x04;
 	}
 
-	// ƒ{ƒ^ƒ“3(D)
+	// ãƒœã‚¿ãƒ³3(D)
 	if (info->button[2]) {
 		data[0] &= ~0x40;
 	}
 
-	// ƒ{ƒ^ƒ“4(D+,E-)
+	// ãƒœã‚¿ãƒ³4(D+,E-)
 	if (info->button[3]) {
 		data[0] &= ~0x20;
 	}
 
-	// ƒ{ƒ^ƒ“5(E)
+	// ãƒœã‚¿ãƒ³5(E)
 	if (info->button[4]) {
 		data[0] &= ~0x02;
 	}
 
-	// ƒ{ƒ^ƒ“F(Hat)
+	// ãƒœã‚¿ãƒ³F(Hat)
 	if (info->button[5]) {
 		data[0] &= ~0x01;
 	}
@@ -3144,7 +3144,7 @@ void FASTCALL JoyBM::MakeData()
 
 //---------------------------------------------------------------------------
 //
-//	ƒ{ƒ^ƒ“•\¦ƒe[ƒuƒ‹
+//	ãƒœã‚¿ãƒ³è¡¨ç¤ºãƒ†ãƒ¼ãƒ–ãƒ«
 //
 //---------------------------------------------------------------------------
 const char* JoyBM::ButtonDescTable[] = {

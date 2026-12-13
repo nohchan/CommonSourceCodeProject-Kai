@@ -2,7 +2,7 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
 //	[ OPM(YM2151) ]
 //
 //---------------------------------------------------------------------------
@@ -29,20 +29,20 @@
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 OPMIF::OPMIF(VM *p) : MemDevice(p)
 {
-	// ƒfƒoƒCƒXID‚ğ‰Šú‰»
+	// ãƒ‡ãƒã‚¤ã‚¹IDã‚’åˆæœŸåŒ–
 	dev.id = MAKEID('O', 'P', 'M', ' ');
 	dev.desc = "OPM (YM2151)";
 
-	// ŠJnƒAƒhƒŒƒXAI—¹ƒAƒhƒŒƒX
+	// é–‹å§‹ã‚¢ãƒ‰ãƒ¬ã‚¹ã€çµ‚äº†ã‚¢ãƒ‰ãƒ¬ã‚¹
 	memdev.first = 0xe90000;
 	memdev.last = 0xe91fff;
 
-	// ƒ[ƒNƒNƒŠƒA
+	// ãƒ¯ãƒ¼ã‚¯ã‚¯ãƒªã‚¢
 	mfp = NULL;
 	fdd = NULL;
 	adpcm = NULL;
@@ -52,7 +52,7 @@ OPMIF::OPMIF(VM *p) : MemDevice(p)
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL OPMIF::Init()
@@ -61,27 +61,27 @@ BOOL FASTCALL OPMIF::Init()
 
 	ASSERT(this);
 
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	if (!MemDevice::Init()) {
 		return FALSE;
 	}
 
-	// MFPæ“¾
+	// MFPå–å¾—
 	ASSERT(!mfp);
 	mfp = (MFP*)vm->SearchDevice(MAKEID('M', 'F', 'P', ' '));
 	ASSERT(mfp);
 
-	// ADPCMæ“¾
+	// ADPCMå–å¾—
 	ASSERT(!adpcm);
 	adpcm = (ADPCM*)vm->SearchDevice(MAKEID('A', 'P', 'C', 'M'));
 	ASSERT(adpcm);
 
-	// FDDæ“¾
+	// FDDå–å¾—
 	ASSERT(!fdd);
 	fdd = (FDD*)vm->SearchDevice(MAKEID('F', 'D', 'D', ' '));
 	ASSERT(fdd);
 
-	// ƒCƒxƒ“ƒgì¬
+	// ã‚¤ãƒ™ãƒ³ãƒˆä½œæˆ
 	event[0].SetDevice(this);
 	event[0].SetDesc("Timer-A");
 	event[1].SetDevice(this);
@@ -92,7 +92,7 @@ BOOL FASTCALL OPMIF::Init()
 		scheduler->AddEvent(&event[i]);
 	}
 
-	// ƒoƒbƒtƒ@Šm•Û
+	// ãƒãƒƒãƒ•ã‚¡ç¢ºä¿
 	try {
 		opmbuf = new DWORD [BufMax * 2];
 	}
@@ -103,16 +103,16 @@ BOOL FASTCALL OPMIF::Init()
 		return FALSE;
 	}
 
-	// ƒ[ƒNƒNƒŠƒA
+	// ãƒ¯ãƒ¼ã‚¯ã‚¯ãƒªã‚¢
 	memset(&opm, 0, sizeof(opm));
 	memset(&bufinfo, 0, sizeof(bufinfo));
 	bufinfo.max = BufMax;
 	bufinfo.sound = TRUE;
 
-	// ƒoƒbƒtƒ@‰Šú‰»
+	// ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 	InitBuf(44100);
 
-	// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ÍƒIƒt
+	// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã¯ã‚ªãƒ•
 	for (i=0; i<8; i++) {
 		chmask[i] = FALSE;
 	}
@@ -122,7 +122,7 @@ BOOL FASTCALL OPMIF::Init()
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::Cleanup()
@@ -134,13 +134,13 @@ void FASTCALL OPMIF::Cleanup()
 		opmbuf = NULL;
 	}
 
-	// Šî–{ƒNƒ‰ƒX‚Ö
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹ã¸
 	MemDevice::Cleanup();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::Reset()
@@ -150,21 +150,21 @@ void FASTCALL OPMIF::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒŠƒZƒbƒg");
+	LOG0(Log::Normal, "ãƒªã‚»ãƒƒãƒˆ");
 
-	// ƒCƒxƒ“ƒg‚ğ~‚ß‚é
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ­¢ã‚ã‚‹
 	event[0].SetTime(0);
 	event[1].SetTime(0);
 
-	// ƒoƒbƒtƒ@ƒNƒŠƒA
+	// ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
 	memset(opmbuf, 0, sizeof(DWORD) * (BufMax * 2));
 
-	// ƒGƒ“ƒWƒ“‚ªw’è‚³‚ê‚Ä‚¢‚ê‚ÎƒŠƒZƒbƒg
+	// ã‚¨ãƒ³ã‚¸ãƒ³ãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚Œã°ãƒªã‚»ãƒƒãƒˆ
 	if (engine) {
 		engine->Reset();
 	}
 
-	// ƒŒƒWƒXƒ^ƒNƒŠƒA
+	// ãƒ¬ã‚¸ã‚¹ã‚¿ã‚¯ãƒªã‚¢
 	for (i=0; i<0x100; i++) {
 		if (i == 8) {
 			continue;
@@ -185,7 +185,7 @@ void FASTCALL OPMIF::Reset()
 		opm.key[i] = i;
 	}
 
-	// ‚»‚Ì‘¼ƒ[ƒNƒGƒŠƒA‚ğ‰Šú‰»
+	// ãã®ä»–ãƒ¯ãƒ¼ã‚¯ã‚¨ãƒªã‚¢ã‚’åˆæœŸåŒ–
 	opm.addr = 0;
 	opm.busy = FALSE;
 	for (i=0; i<2; i++) {
@@ -196,13 +196,13 @@ void FASTCALL OPMIF::Reset()
 	}
 	opm.started = FALSE;
 
-	// Š„‚è‚İ—v‹‚È‚µ
+	// å‰²ã‚Šè¾¼ã¿è¦æ±‚ãªã—
 	mfp->SetGPIP(3, 1);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒZ[ƒu
+//	ã‚»ãƒ¼ãƒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL OPMIF::Save(Fileio *fio, int ver)
@@ -213,31 +213,31 @@ BOOL FASTCALL OPMIF::Save(Fileio *fio, int ver)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒZ[ƒu");
+	LOG0(Log::Normal, "ã‚»ãƒ¼ãƒ–");
 
-	// ƒTƒCƒY‚ğƒZ[ƒu
+	// ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(opm_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒZ[ƒu
+	// æœ¬ä½“ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&opm, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒoƒbƒtƒ@î•ñ‚ÌƒTƒCƒY‚ğƒZ[ƒu
+	// ãƒãƒƒãƒ•ã‚¡æƒ…å ±ã®ã‚µã‚¤ã‚ºã‚’ã‚»ãƒ¼ãƒ–
 	sz = sizeof(opmbuf_t);
 	if (!fio->Write(&sz, sizeof(sz))) {
 		return FALSE;
 	}
 
-	// ƒoƒbƒtƒ@î•ñ‚ğƒZ[ƒu
+	// ãƒãƒƒãƒ•ã‚¡æƒ…å ±ã‚’ã‚»ãƒ¼ãƒ–
 	if (!fio->Write(&bufinfo, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒZ[ƒu
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ã‚»ãƒ¼ãƒ–
 	if (!event[0].Save(fio, ver)) {
 		return FALSE;
 	}
@@ -245,7 +245,7 @@ BOOL FASTCALL OPMIF::Save(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ğƒZ[ƒu(version2.06ˆÈ~)
+	// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã‚’ã‚»ãƒ¼ãƒ–(version2.06ä»¥é™)
 	if (!fio->Write(chmask, sizeof(chmask))) {
 		return FALSE;
 	}
@@ -255,7 +255,7 @@ BOOL FASTCALL OPMIF::Save(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh
+//	ãƒ­ãƒ¼ãƒ‰
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
@@ -268,9 +268,9 @@ BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
 	ASSERT(fio);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "ƒ[ƒh");
+	LOG0(Log::Normal, "ãƒ­ãƒ¼ãƒ‰");
 
-	// ƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -278,12 +278,12 @@ BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// –{‘Ì‚ğƒ[ƒh
+	// æœ¬ä½“ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&opm, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒoƒbƒtƒ@î•ñ‚ÌƒTƒCƒY‚ğƒ[ƒhAÆ‡
+	// ãƒãƒƒãƒ•ã‚¡æƒ…å ±ã®ã‚µã‚¤ã‚ºã‚’ãƒ­ãƒ¼ãƒ‰ã€ç…§åˆ
 	if (!fio->Read(&sz, sizeof(sz))) {
 		return FALSE;
 	}
@@ -291,12 +291,12 @@ BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒoƒbƒtƒ@î•ñ‚ğƒ[ƒh
+	// ãƒãƒƒãƒ•ã‚¡æƒ…å ±ã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!fio->Read(&bufinfo, (int)sz)) {
 		return FALSE;
 	}
 
-	// ƒCƒxƒ“ƒg‚ğƒ[ƒh
+	// ã‚¤ãƒ™ãƒ³ãƒˆã‚’ãƒ­ãƒ¼ãƒ‰
 	if (!event[0].Load(fio, ver)) {
 		return FALSE;
 	}
@@ -304,49 +304,49 @@ BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
 		return FALSE;
 	}
 
-	// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ğƒ[ƒh(version2.06ˆÈ~)
+	// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã‚’ãƒ­ãƒ¼ãƒ‰(version2.06ä»¥é™)
 	if (ver >= 0x0206) {
 		if (!fio->Read(chmask, sizeof(chmask))) {
 			return FALSE;
 		}
 	}
 
-	// ƒoƒbƒtƒ@‚ğƒNƒŠƒA
+	// ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
 	InitBuf(bufinfo.rate * 100);
 
-	// ƒGƒ“ƒWƒ“‚Ö‚ÌƒŒƒWƒXƒ^Äİ’è
+	// ã‚¨ãƒ³ã‚¸ãƒ³ã¸ã®ãƒ¬ã‚¸ã‚¹ã‚¿å†è¨­å®š
 	if (engine) {
-		// ƒŒƒWƒXƒ^•œ‹Œ:ƒmƒCƒYALFOAPMDAAMDACSM
+		// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ãƒã‚¤ã‚ºã€LFOã€PMDã€AMDã€CSM
 		engine->SetReg(0x0f, opm.reg[0x0f]);
 		engine->SetReg(0x14, opm.reg[0x14] & 0x80);
 		engine->SetReg(0x18, opm.reg[0x18]);
 		engine->SetReg(0x19, opm.reg[0x19]);
 
-		// ƒŒƒWƒXƒ^•œ‹Œ:ƒŒƒWƒXƒ^
+		// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ãƒ¬ã‚¸ã‚¹ã‚¿
 		for (i=0x20; i<0x100; i++) {
-			// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ğl—¶
+			// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã‚’è€ƒæ…®
 			if ((i >= 0x60) && (i <= 0x7f)) {
-				// ƒ`ƒƒƒlƒ‹‚ğæ“¾
+				// ãƒãƒ£ãƒãƒ«ã‚’å–å¾—
 				ch = i & 7;
 				ASSERT((ch >= 0) && (ch < 8));
 
-				// ƒ}ƒXƒN‚³‚ê‚Ä‚¢‚ê‚ÎA0x7f‚Ö•ÏX
+				// ãƒã‚¹ã‚¯ã•ã‚Œã¦ã„ã‚Œã°ã€0x7fã¸å¤‰æ›´
 				if (chmask[ch]) {
 					engine->SetReg(i, 0x7f);
 					continue;
 				}
 			}
 
-			// ƒGƒ“ƒWƒ“‚Öo—Í
+			// ã‚¨ãƒ³ã‚¸ãƒ³ã¸å‡ºåŠ›
 			engine->SetReg(i, opm.reg[i]);
 		}
 
-		// ƒŒƒWƒXƒ^•œ‹Œ:ƒL[
+		// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ã‚­ãƒ¼
 		for (i=0; i<8; i++) {
 			engine->SetReg(8, opm.key[i]);
 		}
 
-		// ƒŒƒWƒXƒ^•œ‹Œ:LFO
+		// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:LFO
 		engine->SetReg(1, 2);
 		engine->SetReg(1, 0);
 	}
@@ -356,7 +356,7 @@ BOOL FASTCALL OPMIF::Load(Fileio *fio, int ver)
 
 //---------------------------------------------------------------------------
 //
-//	İ’è“K—p
+//	è¨­å®šé©ç”¨
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::ApplyCfg(const Config* /*config*/)
@@ -364,18 +364,18 @@ void FASTCALL OPMIF::ApplyCfg(const Config* /*config*/)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	LOG0(Log::Normal, "İ’è“K—p");
+	LOG0(Log::Normal, "è¨­å®šé©ç”¨");
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::AssertDiag() const
 {
-	// Šî–{ƒNƒ‰ƒX
+	// åŸºæœ¬ã‚¯ãƒ©ã‚¹
 	MemDevice::AssertDiag();
 
 	ASSERT(this);
@@ -407,7 +407,7 @@ void FASTCALL OPMIF::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg“Ç‚İ‚İ
+//	ãƒã‚¤ãƒˆèª­ã¿è¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL OPMIF::ReadByte(DWORD addr)
@@ -418,25 +418,25 @@ DWORD FASTCALL OPMIF::ReadByte(DWORD addr)
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 4ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 4ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 3;
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(1);
 
 		if (addr != 0x01) {
-			// ƒf[ƒ^ƒ|[ƒg‚ÍBUSY‚Æƒ^ƒCƒ}‚Ìó‘Ô
+			// ãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆã¯BUSYã¨ã‚¿ã‚¤ãƒã®çŠ¶æ…‹
 			data = 0;
 
-			// BUSY(1‰ñ‚¾‚¯)
+			// BUSY(1å›ã ã‘)
 			if (opm.busy) {
 				data |= 0x80;
 				opm.busy = FALSE;
 			}
 
-			// ƒ^ƒCƒ}
+			// ã‚¿ã‚¤ãƒ
 			if (opm.interrupt[0]) {
 				data |= 0x01;
 			}
@@ -447,7 +447,7 @@ DWORD FASTCALL OPMIF::ReadByte(DWORD addr)
 			return data;
 		}
 
-		// ƒAƒhƒŒƒXƒ|[ƒg‚ÍFF
+		// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ¼ãƒˆã¯FF
 		return 0xff;
 	}
 
@@ -456,7 +456,7 @@ DWORD FASTCALL OPMIF::ReadByte(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL OPMIF::ReadWord(DWORD addr)
@@ -471,7 +471,7 @@ DWORD FASTCALL OPMIF::ReadWord(DWORD addr)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒCƒg‘‚«‚İ
+//	ãƒã‚¤ãƒˆæ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::WriteByte(DWORD addr, DWORD data)
@@ -481,28 +481,28 @@ void FASTCALL OPMIF::WriteByte(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 4ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 4ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 3;
 
-		// ƒEƒFƒCƒg
+		// ã‚¦ã‚§ã‚¤ãƒˆ
 		scheduler->Wait(1);
 
 		if (addr == 0x01) {
-			// ƒAƒhƒŒƒXw’è(BUSY‚ÉŠÖ‚í‚ç‚¸w’è‚Å‚«‚é‚±‚Æ‚É‚·‚é)
+			// ã‚¢ãƒ‰ãƒ¬ã‚¹æŒ‡å®š(BUSYã«é–¢ã‚ã‚‰ãšæŒ‡å®šã§ãã‚‹ã“ã¨ã«ã™ã‚‹)
 			opm.addr = data;
 
-			// BUSY‚ğ~‚ë‚·BƒAƒhƒŒƒXw’èŒã‚Ì‘Ò‚¿‚Í”­¶‚µ‚È‚¢‚±‚Æ‚É‚·‚é
+			// BUSYã‚’é™ã‚ã™ã€‚ã‚¢ãƒ‰ãƒ¬ã‚¹æŒ‡å®šå¾Œã®å¾…ã¡ã¯ç™ºç”Ÿã—ãªã„ã“ã¨ã«ã™ã‚‹
 			opm.busy = FALSE;
 
 			return;
 		}
 		else {
-			// ƒf[ƒ^‘‚«‚İ(BUSY‚ÉŠÖ‚í‚ç‚¸‘‚«‚ß‚é‚±‚Æ‚É‚·‚é)
+			// ãƒ‡ãƒ¼ã‚¿æ›¸ãè¾¼ã¿(BUSYã«é–¢ã‚ã‚‰ãšæ›¸ãè¾¼ã‚ã‚‹ã“ã¨ã«ã™ã‚‹)
 			Output(opm.addr, data);
 
-			// BUSY‚ğã‚°‚é
+			// BUSYã‚’ä¸Šã’ã‚‹
 			opm.busy = TRUE;
 			return;
 		}
@@ -511,7 +511,7 @@ void FASTCALL OPMIF::WriteByte(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ[ƒh‘‚«‚İ
+//	ãƒ¯ãƒ¼ãƒ‰æ›¸ãè¾¼ã¿
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::WriteWord(DWORD addr, DWORD data)
@@ -527,7 +527,7 @@ void FASTCALL OPMIF::WriteWord(DWORD addr, DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	“Ç‚İ‚İ‚Ì‚İ
+//	èª­ã¿è¾¼ã¿ã®ã¿
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL OPMIF::ReadOnly(DWORD addr) const
@@ -538,13 +538,13 @@ DWORD FASTCALL OPMIF::ReadOnly(DWORD addr) const
 	ASSERT((addr >= memdev.first) && (addr <= memdev.last));
 	ASSERT_DIAG();
 
-	// Šï”ƒAƒhƒŒƒX‚Ì‚İƒfƒR[ƒh‚³‚ê‚Ä‚¢‚é
+	// å¥‡æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹ã®ã¿ãƒ‡ã‚³ãƒ¼ãƒ‰ã•ã‚Œã¦ã„ã‚‹
 	if ((addr & 1) != 0) {
-		// 4ƒoƒCƒg’PˆÊ‚Åƒ‹[ƒv
+		// 4ãƒã‚¤ãƒˆå˜ä½ã§ãƒ«ãƒ¼ãƒ—
 		addr &= 3;
 
 		if (addr != 0x01) {
-			// ƒf[ƒ^ƒ|[ƒg‚ÍBUSY‚Æƒ^ƒCƒ}‚Ìó‘Ô
+			// ãƒ‡ãƒ¼ã‚¿ãƒãƒ¼ãƒˆã¯BUSYã¨ã‚¿ã‚¤ãƒã®çŠ¶æ…‹
 			data = 0;
 
 			// BUSY
@@ -552,7 +552,7 @@ DWORD FASTCALL OPMIF::ReadOnly(DWORD addr) const
 				data |= 0x80;
 			}
 
-			// ƒ^ƒCƒ}
+			// ã‚¿ã‚¤ãƒ
 			if (opm.interrupt[0]) {
 				data |= 0x01;
 			}
@@ -563,7 +563,7 @@ DWORD FASTCALL OPMIF::ReadOnly(DWORD addr) const
 			return data;
 		}
 
-		// ƒAƒhƒŒƒXƒ|[ƒg‚ÍFF
+		// ã‚¢ãƒ‰ãƒ¬ã‚¹ãƒãƒ¼ãƒˆã¯FF
 		return 0xff;
 	}
 
@@ -572,7 +572,7 @@ DWORD FASTCALL OPMIF::ReadOnly(DWORD addr) const
 
 //---------------------------------------------------------------------------
 //
-//	“à•”ƒf[ƒ^æ“¾
+//	å†…éƒ¨ãƒ‡ãƒ¼ã‚¿å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::GetOPM(opm_t *buffer)
@@ -581,13 +581,13 @@ void FASTCALL OPMIF::GetOPM(opm_t *buffer)
 	ASSERT(buffer);
 	ASSERT_DIAG();
 
-	// “à•”ƒf[ƒ^‚ğƒRƒs[
+	// å†…éƒ¨ãƒ‡ãƒ¼ã‚¿ã‚’ã‚³ãƒ”ãƒ¼
 	*buffer = opm;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒCƒxƒ“ƒgƒR[ƒ‹ƒoƒbƒN
+//	ã‚¤ãƒ™ãƒ³ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL OPMIF::Callback(Event *ev)
@@ -598,33 +598,33 @@ BOOL FASTCALL OPMIF::Callback(Event *ev)
 	ASSERT(ev);
 	ASSERT_DIAG();
 
-	// ƒ†[ƒUƒf[ƒ^óM
+	// ãƒ¦ãƒ¼ã‚¶ãƒ‡ãƒ¼ã‚¿å—ä¿¡
 	index = ev->GetUser();
 	ASSERT((index >= 0) && (index <= 1));
 
 #if defined(OPM_LOG)
-	LOG2(Log::Normal, "ƒ^ƒCƒ}%c ƒR[ƒ‹ƒoƒbƒN Time %d", index + 'A', ev->GetTime());
+	LOG2(Log::Normal, "ã‚¿ã‚¤ãƒ%c ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯ Time %d", index + 'A', ev->GetTime());
 #endif	// OPM_LOG
 
-	// ƒCƒl[ƒuƒ‹‚©‚Â“®ì’†‚È‚çAŠ„‚è‚İ‚ğ‹N‚±‚·
+	// ã‚¤ãƒãƒ¼ãƒ–ãƒ«ã‹ã¤å‹•ä½œä¸­ãªã‚‰ã€å‰²ã‚Šè¾¼ã¿ã‚’èµ·ã“ã™
 	if (opm.enable[index] && opm.action[index]) {
 		opm.action[index] = FALSE;
 		opm.interrupt[index] = TRUE;
 #if defined(OPM_LOG)
-		LOG2(Log::Normal, "ƒ^ƒCƒ}%c ƒI[ƒo[ƒtƒ[Š„‚è‚İ Time %d", index + 'A', ev->GetTime());
+		LOG2(Log::Normal, "ã‚¿ã‚¤ãƒ%c ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼å‰²ã‚Šè¾¼ã¿ Time %d", index + 'A', ev->GetTime());
 #endif	// OPM_LOG
 		mfp->SetGPIP(3, 0);
 	}
 
-	// ŠÔ‚ªˆá‚Á‚Ä‚¢‚ê‚ÎAÄİ’è
+	// æ™‚é–“ãŒé•ã£ã¦ã„ã‚Œã°ã€å†è¨­å®š
 	if (ev->GetTime() != opm.time[index]) {
 		ev->SetTime(opm.time[index]);
 #if defined(OPM_LOG)
-		LOG2(Log::Normal, "ƒ^ƒCƒ}%c ƒCƒxƒ“ƒgƒŠƒXƒ^[ƒg Time %d", index + 'A', ev->GetTime());
+		LOG2(Log::Normal, "ã‚¿ã‚¤ãƒ%c ã‚¤ãƒ™ãƒ³ãƒˆãƒªã‚¹ã‚¿ãƒ¼ãƒˆ Time %d", index + 'A', ev->GetTime());
 #endif	// OPM_LOG
 	}
 
-	// ƒ^ƒCƒ}A‚ÍCSM‚Ìê‡‚ª‚ ‚é
+	// ã‚¿ã‚¤ãƒAã¯CSMã®å ´åˆãŒã‚ã‚‹
 	if ((index == 0) && engine) {
 		if (opm.reg[0x14] & 0x80) {
 			ProcessBuf();
@@ -632,13 +632,13 @@ BOOL FASTCALL OPMIF::Callback(Event *ev)
 		}
 	}
 
-	// ƒ^ƒCƒ}‚Í‰ñ‚µ‘±‚¯‚é
+	// ã‚¿ã‚¤ãƒã¯å›ã—ç¶šã‘ã‚‹
 	return TRUE;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒGƒ“ƒWƒ“w’è
+//	ã‚¨ãƒ³ã‚¸ãƒ³æŒ‡å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::SetEngine(FM::OPM *p)
@@ -649,10 +649,10 @@ void FASTCALL OPMIF::SetEngine(FM::OPM *p)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// NULL‚ğw’è‚³‚ê‚éê‡‚à‚ ‚é
+	// NULLã‚’æŒ‡å®šã•ã‚Œã‚‹å ´åˆã‚‚ã‚ã‚‹
 	engine = p;
 
-	// ADPCM‚Ö’Ê’m
+	// ADPCMã¸é€šçŸ¥
 	if (engine) {
 		adpcm->Enable(TRUE);
 	}
@@ -660,50 +660,50 @@ void FASTCALL OPMIF::SetEngine(FM::OPM *p)
 		adpcm->Enable(FALSE);
 	}
 
-	// enginew’è‚ ‚è‚È‚çAOPMƒŒƒWƒXƒ^‚ğo—Í
+	// engineæŒ‡å®šã‚ã‚Šãªã‚‰ã€OPMãƒ¬ã‚¸ã‚¹ã‚¿ã‚’å‡ºåŠ›
 	if (!engine) {
 		return;
 	}
 	ProcessBuf();
 
-	// ƒŒƒWƒXƒ^•œ‹Œ:ƒmƒCƒYALFOAPMDAAMDACSM
+	// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ãƒã‚¤ã‚ºã€LFOã€PMDã€AMDã€CSM
 	engine->SetReg(0x0f, opm.reg[0x0f]);
 	engine->SetReg(0x14, opm.reg[0x14] & 0x80);
 	engine->SetReg(0x18, opm.reg[0x18]);
 	engine->SetReg(0x19, opm.reg[0x19]);
 
-	// ƒŒƒWƒXƒ^•œ‹Œ:ƒŒƒWƒXƒ^
+	// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ãƒ¬ã‚¸ã‚¹ã‚¿
 	for (i=0x20; i<0x100; i++) {
-		// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ğl—¶
+		// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã‚’è€ƒæ…®
 		if ((i >= 0x60) && (i <= 0x7f)) {
-			// ƒ`ƒƒƒlƒ‹‚ğæ“¾
+			// ãƒãƒ£ãƒãƒ«ã‚’å–å¾—
 			ch = i & 7;
 			ASSERT((ch >= 0) && (ch < 8));
 
-			// ƒ}ƒXƒN‚³‚ê‚Ä‚¢‚ê‚ÎA0x7f‚Ö•ÏX
+			// ãƒã‚¹ã‚¯ã•ã‚Œã¦ã„ã‚Œã°ã€0x7fã¸å¤‰æ›´
 			if (chmask[ch]) {
 				engine->SetReg(i, 0x7f);
 				continue;
 			}
 		}
 
-		// ƒGƒ“ƒWƒ“‚Öo—Í
+		// ã‚¨ãƒ³ã‚¸ãƒ³ã¸å‡ºåŠ›
 		engine->SetReg(i, opm.reg[i]);
 	}
 
-	// ƒŒƒWƒXƒ^•œ‹Œ:ƒL[
+	// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:ã‚­ãƒ¼
 	for (i=0; i<8; i++) {
 		engine->SetReg(8, opm.key[i]);
 	}
 
-	// ƒŒƒWƒXƒ^•œ‹Œ:LFO
+	// ãƒ¬ã‚¸ã‚¹ã‚¿å¾©æ—§:LFO
 	engine->SetReg(1, 2);
 	engine->SetReg(1, 0);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒŒƒWƒXƒ^o—Í
+//	ãƒ¬ã‚¸ã‚¹ã‚¿å‡ºåŠ›
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::Output(DWORD addr, DWORD data)
@@ -715,82 +715,82 @@ void FASTCALL OPMIF::Output(DWORD addr, DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// “ÁêƒŒƒWƒXƒ^‚Ìˆ—
+	// ç‰¹æ®Šãƒ¬ã‚¸ã‚¹ã‚¿ã®å‡¦ç†
 	switch (addr) {
-		// ƒ^ƒCƒ}A
+		// ã‚¿ã‚¤ãƒA
 		case 0x10:
 		case 0x11:
 			opm.reg[addr] = data;
 			CalcTimerA();
 			return;
 
-		// ƒ^ƒCƒ}B
+		// ã‚¿ã‚¤ãƒB
 		case 0x12:
 			opm.reg[addr] = data;
 			CalcTimerB();
 			return;
 
-		// ƒ^ƒCƒ}§Œä
+		// ã‚¿ã‚¤ãƒåˆ¶å¾¡
 		case 0x14:
 			CtrlTimer(data);
 			data &= 0x80;
 			break;
 
-		// ”Ä—pƒ|[ƒg•t‚«
+		// æ±ç”¨ãƒãƒ¼ãƒˆä»˜ã
 		case 0x1b:
 			CtrlCT(data);
 			opm.reg[addr] = data;
 			data &= 0x3f;
 			break;
 
-		// ƒL[
+		// ã‚­ãƒ¼
 		case 0x08:
 			opm.key[data & 0x07] = data;
 			opm.reg[addr] = data;
 			break;
 
-		// ‚»‚Ì‘¼
+		// ãã®ä»–
 		default:
 			opm.reg[addr] = data;
 			break;
 	}
 
-	// ƒ`ƒƒƒlƒ‹ƒ}ƒXƒN‚ğl—¶(opm.reg‚Ö‚Í’Êío—Í‚Æ‚·‚é)
+	// ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯ã‚’è€ƒæ…®(opm.regã¸ã¯é€šå¸¸å‡ºåŠ›ã¨ã™ã‚‹)
 	if ((addr >= 0x60) && (addr <= 0x7f)) {
-		// ƒ`ƒƒƒlƒ‹‚ğæ“¾
+		// ãƒãƒ£ãƒãƒ«ã‚’å–å¾—
 		ch = addr & 7;
 		ASSERT((ch >= 0) && (ch < 8));
 
-		// ƒ}ƒXƒN‚³‚ê‚Ä‚¢‚ê‚ÎA0x7f‚Ö•ÏX
+		// ãƒã‚¹ã‚¯ã•ã‚Œã¦ã„ã‚Œã°ã€0x7fã¸å¤‰æ›´
 		if (chmask[ch]) {
 			data = 0x7f;
 		}
 	}
 
-	// ƒ}ƒXƒNŒã‚ÌŒ‹‰Ê‚ğƒŒƒWƒXƒ^ƒƒOAƒGƒ“ƒWƒ“‚Öo—Í
+	// ãƒã‚¹ã‚¯å¾Œã®çµæœã‚’ãƒ¬ã‚¸ã‚¹ã‚¿ãƒ­ã‚°ã€ã‚¨ãƒ³ã‚¸ãƒ³ã¸å‡ºåŠ›
 
 
-	// ƒGƒ“ƒWƒ“‚ªw’è‚³‚ê‚Ä‚¢‚ê‚ÎAƒoƒbƒtƒ@ƒŠƒ“ƒO‚µ‚Äo—Í
+	// ã‚¨ãƒ³ã‚¸ãƒ³ãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚Œã°ã€ãƒãƒƒãƒ•ã‚¡ãƒªãƒ³ã‚°ã—ã¦å‡ºåŠ›
 	if (engine) {
-		// ƒ^ƒCƒ}ŠÖ˜A‚©A‚»‚¤‚Å‚È‚¢‚©
+		// ã‚¿ã‚¤ãƒé–¢é€£ã‹ã€ãã†ã§ãªã„ã‹
 		if ((addr < 0x10) || (addr > 0x14)) {
-			// ‚»‚¤‚Å‚È‚¢(’Êí)
+			// ãã†ã§ãªã„(é€šå¸¸)
 			ProcessBuf();
 		}
 
-		// ƒL[ƒIƒtˆÈŠO‚ÍƒXƒ^[ƒgƒtƒ‰ƒOUp
+		// ã‚­ãƒ¼ã‚ªãƒ•ä»¥å¤–ã¯ã‚¹ã‚¿ãƒ¼ãƒˆãƒ•ãƒ©ã‚°Up
 		if ((addr != 0x08) || (data >= 0x08)) {
 			opm.started = TRUE;
 		}
 
-		// ƒGƒ“ƒWƒ“‚Öo—Í
+		// ã‚¨ãƒ³ã‚¸ãƒ³ã¸å‡ºåŠ›
 		engine->SetReg(addr, data);
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ^ƒCƒ}AZo
+//	ã‚¿ã‚¤ãƒAç®—å‡º
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::CalcTimerA()
@@ -801,7 +801,7 @@ void FASTCALL OPMIF::CalcTimerA()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// hus’PˆÊ‚ÅŒvZ
+	// huså˜ä½ã§è¨ˆç®—
 	hus = opm.reg[0x10];
 	hus <<= 2;
 	low = opm.reg[0x11] & 3;
@@ -810,21 +810,21 @@ void FASTCALL OPMIF::CalcTimerA()
 	hus <<= 5;
 	opm.time[0] = hus;
 #if defined(OPM_LOG)
-	LOG1(Log::Normal, "ƒ^ƒCƒ}A = %d", hus);
+	LOG1(Log::Normal, "ã‚¿ã‚¤ãƒA = %d", hus);
 #endif	// OPM_LOG
 
-	// ~‚Ü‚Á‚Ä‚¢‚ê‚ÎƒXƒ^[ƒg(YST)
+	// æ­¢ã¾ã£ã¦ã„ã‚Œã°ã‚¹ã‚¿ãƒ¼ãƒˆ(YST)
 	if (event[0].GetTime() == 0) {
 		event[0].SetTime(hus);
 #if defined(OPM_LOG)
-		LOG1(Log::Normal, "ƒ^ƒCƒ}A ƒXƒ^[ƒg Time %d", event[0].GetTime());
+		LOG1(Log::Normal, "ã‚¿ã‚¤ãƒA ã‚¹ã‚¿ãƒ¼ãƒˆ Time %d", event[0].GetTime());
 #endif	// OPM_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ^ƒCƒ}BZo
+//	ã‚¿ã‚¤ãƒBç®—å‡º
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::CalcTimerB()
@@ -834,27 +834,27 @@ void FASTCALL OPMIF::CalcTimerB()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// hus’PˆÊ‚ÅŒvZ
+	// huså˜ä½ã§è¨ˆç®—
 	hus = opm.reg[0x12];
 	hus = (0x100 - hus);
 	hus <<= 9;
 	opm.time[1] = hus;
 #if defined(OPM_LOG)
-	LOG1(Log::Normal, "ƒ^ƒCƒ}B = %d", hus);
+	LOG1(Log::Normal, "ã‚¿ã‚¤ãƒB = %d", hus);
 #endif	// OPM_LOG
 
-	// ~‚Ü‚Á‚Ä‚¢‚ê‚ÎƒXƒ^[ƒg(YST)
+	// æ­¢ã¾ã£ã¦ã„ã‚Œã°ã‚¹ã‚¿ãƒ¼ãƒˆ(YST)
 	if (event[1].GetTime() == 0) {
 		event[1].SetTime(hus);
 #if defined(OPM_LOG)
-		LOG1(Log::Normal, "ƒ^ƒCƒ}B ƒXƒ^[ƒg Time %d", event[1].GetTime());
+		LOG1(Log::Normal, "ã‚¿ã‚¤ãƒB ã‚¹ã‚¿ãƒ¼ãƒˆ Time %d", event[1].GetTime());
 #endif	// OPM_LOG
 	}
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒ^ƒCƒ}§Œä
+//	ã‚¿ã‚¤ãƒåˆ¶å¾¡
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::CtrlTimer(DWORD data)
@@ -863,7 +863,7 @@ void FASTCALL OPMIF::CtrlTimer(DWORD data)
 	ASSERT(data < 0x100);
 	ASSERT_DIAG();
 
-	// ƒI[ƒo[ƒtƒ[ƒtƒ‰ƒO‚ÌƒNƒŠƒA
+	// ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼ãƒ•ãƒ©ã‚°ã®ã‚¯ãƒªã‚¢
 	if (data & 0x10) {
 		opm.interrupt[0] = FALSE;
 	}
@@ -871,12 +871,12 @@ void FASTCALL OPMIF::CtrlTimer(DWORD data)
 		opm.interrupt[1] = FALSE;
 	}
 
-	// —¼•û—‚¿‚½‚çAŠ„‚è‚İ‚ğ—‚Æ‚·
+	// ä¸¡æ–¹è½ã¡ãŸã‚‰ã€å‰²ã‚Šè¾¼ã¿ã‚’è½ã¨ã™
 	if (!opm.interrupt[0] && !opm.interrupt[1]) {
 		mfp->SetGPIP(3, 1);
 	}
 
-	// ƒ^ƒCƒ}AƒAƒNƒVƒ‡ƒ“§Œä
+	// ã‚¿ã‚¤ãƒAã‚¢ã‚¯ã‚·ãƒ§ãƒ³åˆ¶å¾¡
 	if (data & 0x04) {
 		opm.action[0] = TRUE;
 	}
@@ -884,21 +884,21 @@ void FASTCALL OPMIF::CtrlTimer(DWORD data)
 		opm.action[0] = FALSE;
 	}
 
-	// ƒ^ƒCƒ}AƒCƒl[ƒuƒ‹§Œä
+	// ã‚¿ã‚¤ãƒAã‚¤ãƒãƒ¼ãƒ–ãƒ«åˆ¶å¾¡
 	if (data & 0x01) {
-		// 0¨1‚Åƒ^ƒCƒ}’l‚ğƒ[ƒhA‚»‚êˆÈŠO‚Å‚àƒ^ƒCƒ}ON
+		// 0â†’1ã§ã‚¿ã‚¤ãƒå€¤ã‚’ãƒ­ãƒ¼ãƒ‰ã€ãã‚Œä»¥å¤–ã§ã‚‚ã‚¿ã‚¤ãƒON
 		if (!opm.enable[0]) {
 			CalcTimerA();
 		}
 		opm.enable[0] = TRUE;
 	}
 	else {
-		// (ƒ}ƒ“ƒnƒbƒ^ƒ“EƒŒƒNƒCƒGƒ€)
+		// (ãƒãƒ³ãƒãƒƒã‚¿ãƒ³ãƒ»ãƒ¬ã‚¯ã‚¤ã‚¨ãƒ )
 		event[0].SetTime(0);
 		opm.enable[0] = FALSE;
 	}
 
-	// ƒ^ƒCƒ}BƒAƒNƒVƒ‡ƒ“§Œä
+	// ã‚¿ã‚¤ãƒBã‚¢ã‚¯ã‚·ãƒ§ãƒ³åˆ¶å¾¡
 	if (data & 0x08) {
 		opm.action[1] = TRUE;
 	}
@@ -906,31 +906,31 @@ void FASTCALL OPMIF::CtrlTimer(DWORD data)
 		opm.action[1] = FALSE;
 	}
 
-	// ƒ^ƒCƒ}BƒCƒl[ƒuƒ‹§Œä
+	// ã‚¿ã‚¤ãƒBã‚¤ãƒãƒ¼ãƒ–ãƒ«åˆ¶å¾¡
 	if (data & 0x02) {
-		// 0¨1‚Åƒ^ƒCƒ}’l‚ğƒ[ƒhA‚»‚êˆÈŠO‚Å‚àƒ^ƒCƒ}ON
+		// 0â†’1ã§ã‚¿ã‚¤ãƒå€¤ã‚’ãƒ­ãƒ¼ãƒ‰ã€ãã‚Œä»¥å¤–ã§ã‚‚ã‚¿ã‚¤ãƒON
 		if (!opm.enable[1]) {
 			CalcTimerB();
 		}
 		opm.enable[1] = TRUE;
 	}
 	else {
-		// (ƒ}ƒ“ƒnƒbƒ^ƒ“EƒŒƒNƒCƒGƒ€)
+		// (ãƒãƒ³ãƒãƒƒã‚¿ãƒ³ãƒ»ãƒ¬ã‚¯ã‚¤ã‚¨ãƒ )
 		event[1].SetTime(0);
 		opm.enable[1] = FALSE;
 	}
 
-	// ƒf[ƒ^‚ğ‹L‰¯
+	// ãƒ‡ãƒ¼ã‚¿ã‚’è¨˜æ†¶
 	opm.reg[0x14] = data;
 
 #if defined(OPM_LOG)
-	LOG1(Log::Normal, "ƒ^ƒCƒ}§Œä $%02X", data);
+	LOG1(Log::Normal, "ã‚¿ã‚¤ãƒåˆ¶å¾¡ $%02X", data);
 #endif	// OPM_LOG
 }
 
 //---------------------------------------------------------------------------
 //
-//	CT§Œä
+//	CTåˆ¶å¾¡
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::CtrlCT(DWORD data)
@@ -940,19 +940,19 @@ void FASTCALL OPMIF::CtrlCT(DWORD data)
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// CTƒ|[ƒg‚Ì‚İæ‚èo‚·
+	// CTãƒãƒ¼ãƒˆã®ã¿å–ã‚Šå‡ºã™
 	data &= 0xc0;
 
-	// ˆÈ‘O‚Ìƒf[ƒ^‚ğ“¾‚é
+	// ä»¥å‰ã®ãƒ‡ãƒ¼ã‚¿ã‚’å¾—ã‚‹
 	ct = opm.reg[0x1b];
 	ct &= 0xc0;
 
-	// ˆê’v‚µ‚Ä‚¢‚ê‚Î‰½‚à‚µ‚È‚¢
+	// ä¸€è‡´ã—ã¦ã„ã‚Œã°ä½•ã‚‚ã—ãªã„
 	if (data == ct) {
 		return;
 	}
 
-	// ƒ`ƒFƒbƒN(ADPCM)
+	// ãƒã‚§ãƒƒã‚¯(ADPCM)
 	if ((data & 0x80) != (ct & 0x80)) {
 		if (data & 0x80) {
 			adpcm->SetClock(4);
@@ -962,7 +962,7 @@ void FASTCALL OPMIF::CtrlCT(DWORD data)
 		}
 	}
 
-	// ƒ`ƒFƒbƒN(FDD)
+	// ãƒã‚§ãƒƒã‚¯(FDD)
 	if ((data & 0x40) != (ct & 0x40)) {
 		if (data & 0x40) {
 			fdd->ForceReady(TRUE);
@@ -975,7 +975,7 @@ void FASTCALL OPMIF::CtrlCT(DWORD data)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒbƒtƒ@“à—e‚ğ“¾‚é
+//	ãƒãƒƒãƒ•ã‚¡å†…å®¹ã‚’å¾—ã‚‹
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::GetBufInfo(opmbuf_t *buf)
@@ -989,7 +989,7 @@ void FASTCALL OPMIF::GetBufInfo(opmbuf_t *buf)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ`ƒƒƒlƒ‹ƒ}ƒXƒNİ’è
+//	ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯è¨­å®š
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::SetChMask(int ch, BOOL mask)
@@ -1002,19 +1002,19 @@ void FASTCALL OPMIF::SetChMask(int ch, BOOL mask)
 
 	chmask[ch] = mask;
 
-	// ƒGƒ“ƒWƒ“‚ªw’è‚³‚ê‚Ä‚¢‚ê‚ÎA‘¦Ø‚è‘Ö‚¦
+	// ã‚¨ãƒ³ã‚¸ãƒ³ãŒæŒ‡å®šã•ã‚Œã¦ã„ã‚Œã°ã€å³æ™‚åˆ‡ã‚Šæ›¿ãˆ
 	if (engine) {
-		// ƒoƒbƒtƒ@o—Í
+		// ãƒãƒƒãƒ•ã‚¡å‡ºåŠ›
 		ProcessBuf();
 
-		// TL‚Ì‚İ
+		// TLã®ã¿
 		for (addr=0x60; addr<0x80; addr+=8) {
 			if (mask) {
-				// ƒ}ƒXƒN‚³‚ê‚Ä‚¢‚é‚È‚çA0x7f
+				// ãƒã‚¹ã‚¯ã•ã‚Œã¦ã„ã‚‹ãªã‚‰ã€0x7f
 				engine->SetReg(addr + ch, 0x7f);
 			}
 			else {
-				// ‚»‚¤‚Å‚È‚¯‚ê‚ÎA‹L‰¯“à—e
+				// ãã†ã§ãªã‘ã‚Œã°ã€è¨˜æ†¶å†…å®¹
 				engine->SetReg(addr + ch, opm.reg[addr + ch]);
 			}
 		}
@@ -1023,7 +1023,7 @@ void FASTCALL OPMIF::SetChMask(int ch, BOOL mask)
 
 //---------------------------------------------------------------------------
 //
-//	ƒ`ƒƒƒlƒ‹ƒ}ƒXƒNæ“¾
+//	ãƒãƒ£ãƒãƒ«ãƒã‚¹ã‚¯å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL OPMIF::GetChMask(int ch)
@@ -1037,7 +1037,7 @@ BOOL FASTCALL OPMIF::GetChMask(int ch)
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒbƒtƒ@‰Šú‰»
+//	ãƒãƒƒãƒ•ã‚¡åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::InitBuf(DWORD rate)
@@ -1047,27 +1047,27 @@ void FASTCALL OPMIF::InitBuf(DWORD rate)
 	ASSERT((rate % 100) == 0);
 	ASSERT_DIAG();
 
-	// ADPCM‚Éæ‚É’Ê’m
+	// ADPCMã«å…ˆã«é€šçŸ¥
 	adpcm->InitBuf(rate);
 
-	// ƒJƒEƒ“ƒ^Aƒ|ƒCƒ“ƒ^
+	// ã‚«ã‚¦ãƒ³ã‚¿ã€ãƒã‚¤ãƒ³ã‚¿
 	bufinfo.num = 0;
 	bufinfo.read = 0;
 	bufinfo.write = 0;
 	bufinfo.under = 0;
 	bufinfo.over = 0;
 
-	// ƒTƒEƒ“ƒhŠÔ‚ÆA˜AŒg‚·‚éƒTƒ“ƒvƒ‹”
+	// ã‚µã‚¦ãƒ³ãƒ‰æ™‚é–“ã¨ã€é€£æºã™ã‚‹ã‚µãƒ³ãƒ—ãƒ«æ•°
 	scheduler->SetSoundTime(0);
 	bufinfo.samples = 0;
 
-	// ‡¬ƒŒ[ƒg
+	// åˆæˆãƒ¬ãƒ¼ãƒˆ
 	bufinfo.rate = rate / 100;
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒbƒtƒ@ƒŠƒ“ƒO
+//	ãƒãƒƒãƒ•ã‚¡ãƒªãƒ³ã‚°
 //
 //---------------------------------------------------------------------------
 DWORD FASTCALL OPMIF::ProcessBuf()
@@ -1080,29 +1080,29 @@ DWORD FASTCALL OPMIF::ProcessBuf()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒGƒ“ƒWƒ“‚ª‚È‚¯‚ê‚ÎƒŠƒ^[ƒ“
+	// ã‚¨ãƒ³ã‚¸ãƒ³ãŒãªã‘ã‚Œã°ãƒªã‚¿ãƒ¼ãƒ³
 	if (!engine) {
 		return bufinfo.num;
 	}
 
-	// ƒTƒEƒ“ƒhŠÔ‚©‚çA“KØ‚ÈƒTƒ“ƒvƒ‹”‚ğ“¾‚é
+	// ã‚µã‚¦ãƒ³ãƒ‰æ™‚é–“ã‹ã‚‰ã€é©åˆ‡ãªã‚µãƒ³ãƒ—ãƒ«æ•°ã‚’å¾—ã‚‹
 	sample = scheduler->GetSoundTime();
 	stime = sample;
 
 	sample *= bufinfo.rate;
 	sample /= 20000;
 
-	// bufmax‚É§ŒÀ
+	// bufmaxã«åˆ¶é™
 	if (sample > BufMax) {
-		// ƒI[ƒo[‚µ‚·‚¬‚Ä‚¢‚é‚Ì‚ÅAƒŠƒZƒbƒg
+		// ã‚ªãƒ¼ãƒãƒ¼ã—ã™ãã¦ã„ã‚‹ã®ã§ã€ãƒªã‚»ãƒƒãƒˆ
 		scheduler->SetSoundTime(0);
 		bufinfo.samples = 0;
 		return bufinfo.num;
 	}
 
-	// Œ»ó‚Æˆê’v‚µ‚Ä‚¢‚ê‚ÎƒŠƒ^[ƒ“
+	// ç¾çŠ¶ã¨ä¸€è‡´ã—ã¦ã„ã‚Œã°ãƒªã‚¿ãƒ¼ãƒ³
 	if (sample <= bufinfo.samples) {
-		// ƒVƒ“ƒNƒ‚³‚¹‚é
+		// ã‚·ãƒ³ã‚¯ãƒ­ã•ã›ã‚‹
 		while (stime >= 40000) {
 			stime -= 20000;
 			scheduler->SetSoundTime(stime);
@@ -1111,17 +1111,17 @@ DWORD FASTCALL OPMIF::ProcessBuf()
 		return bufinfo.num;
 	}
 
-	// Œ»ó‚Æˆá‚¤•”•ª‚¾‚¯¶¬‚·‚é
+	// ç¾çŠ¶ã¨é•ã†éƒ¨åˆ†ã ã‘ç”Ÿæˆã™ã‚‹
 	sample -= bufinfo.samples;
 
-	// 1‰ñ‚Ü‚½‚Í2‰ñ‚Ì‚Ç‚¿‚ç‚©ƒ`ƒFƒbƒN
+	// 1å›ã¾ãŸã¯2å›ã®ã©ã¡ã‚‰ã‹ãƒã‚§ãƒƒã‚¯
 	first = sample;
 	if ((first + bufinfo.write) > BufMax) {
 		first = BufMax - bufinfo.write;
 	}
 	second = sample - first;
 
-	// 1‰ñ–Ú
+	// 1å›ç›®
 	memset(&opmbuf[bufinfo.write * 2], 0, first * 8);
 	if (bufinfo.sound) {
 		engine->Mix((int32*)&opmbuf[bufinfo.write * 2], first);
@@ -1134,7 +1134,7 @@ DWORD FASTCALL OPMIF::ProcessBuf()
 		bufinfo.read = bufinfo.write;
 	}
 
-	// 2‰ñ–Ú
+	// 2å›ç›®
 	if (second > 0) {
 		memset(opmbuf, 0, second * 8);
 		if (bufinfo.sound) {
@@ -1149,7 +1149,7 @@ DWORD FASTCALL OPMIF::ProcessBuf()
 		}
 	}
 
-	// ‡¬Ï‚İƒTƒ“ƒvƒ‹”‚Ö‰ÁZ‚µA20000hus‚²‚Æ‚ÉƒVƒ“ƒNƒ‚³‚¹‚é
+	// åˆæˆæ¸ˆã¿ã‚µãƒ³ãƒ—ãƒ«æ•°ã¸åŠ ç®—ã—ã€20000husã”ã¨ã«ã‚·ãƒ³ã‚¯ãƒ­ã•ã›ã‚‹
 	bufinfo.samples += sample;
 	while (stime >= 40000) {
 		stime -= 20000;
@@ -1162,7 +1162,7 @@ DWORD FASTCALL OPMIF::ProcessBuf()
 
 //---------------------------------------------------------------------------
 //
-//	ƒoƒbƒtƒ@‚©‚çæ“¾
+//	ãƒãƒƒãƒ•ã‚¡ã‹ã‚‰å–å¾—
 //
 //---------------------------------------------------------------------------
 void FASTCALL OPMIF::GetBuf(DWORD *buf, int samples)
@@ -1178,13 +1178,13 @@ void FASTCALL OPMIF::GetBuf(DWORD *buf, int samples)
 	ASSERT(engine);
 	ASSERT_DIAG();
 
-	// ƒI[ƒo[ƒ‰ƒ“ƒ`ƒFƒbƒN‚ğæ‚É
+	// ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³ãƒã‚§ãƒƒã‚¯ã‚’å…ˆã«
 	over = 0;
 	if (bufinfo.num > (DWORD)samples) {
 		over = bufinfo.num - samples;
 	}
 
-	// ‰‰ñA2‰ñ–ÚAƒAƒ“ƒ_[ƒ‰ƒ“‚Ì—v‹”‚ğŒˆ‚ß‚é
+	// åˆå›ã€2å›ç›®ã€ã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³ã®è¦æ±‚æ•°ã‚’æ±ºã‚ã‚‹
 	first = samples;
 	second = 0;
 	under = 0;
@@ -1198,14 +1198,14 @@ void FASTCALL OPMIF::GetBuf(DWORD *buf, int samples)
 		second = samples - first;
 	}
 
-	// ‰‰ñ“Ç‚İæ‚è
+	// åˆå›èª­ã¿å–ã‚Š
 	memcpy(buf, &opmbuf[bufinfo.read * 2], (first * 8));
 	buf += (first * 2);
 	bufinfo.read += first;
 	bufinfo.read &= (BufMax - 1);
 	bufinfo.num -= first;
 
-	// 2‰ñ–Ú“Ç‚İæ‚è
+	// 2å›ç›®èª­ã¿å–ã‚Š
 	if (second > 0) {
 		memcpy(buf, &opmbuf[bufinfo.read * 2], (second * 8));
 		bufinfo.read += second;
@@ -1213,21 +1213,21 @@ void FASTCALL OPMIF::GetBuf(DWORD *buf, int samples)
 		bufinfo.num -= second;
 	}
 
-	// ƒAƒ“ƒ_[ƒ‰ƒ“
+	// ã‚¢ãƒ³ãƒ€ãƒ¼ãƒ©ãƒ³
 	if (under > 0) {
-		// ‚±‚Ì1/4‚¾‚¯AŸ‰ñ‚É‡¬‚³‚ê‚é‚æ‚¤d‘g‚Ş
+		// ã“ã®1/4ã ã‘ã€æ¬¡å›ã«åˆæˆã•ã‚Œã‚‹ã‚ˆã†ä»•çµ„ã‚€
 		bufinfo.samples = 0;
 		under *= 5000;
 		under /= bufinfo.rate;
 		scheduler->SetSoundTime(under);
 
-		// ‹L˜^
+		// è¨˜éŒ²
 		bufinfo.under++;
 	}
 
-	// ƒI[ƒo[ƒ‰ƒ“
+	// ã‚ªãƒ¼ãƒãƒ¼ãƒ©ãƒ³
 	if (over > 0) {
-		// ‚±‚Ì1/4‚¾‚¯AŸ‰ñ’x‚ç‚¹‚é‚æ‚¤d‘g‚Ş
+		// ã“ã®1/4ã ã‘ã€æ¬¡å›é…ã‚‰ã›ã‚‹ã‚ˆã†ä»•çµ„ã‚€
 		over *= 5000;
 		over /= bufinfo.rate;
 		under = scheduler->GetSoundTime();
@@ -1239,7 +1239,7 @@ void FASTCALL OPMIF::GetBuf(DWORD *buf, int samples)
 			scheduler->SetSoundTime(under);
 		}
 
-		// ‹L˜^
+		// è¨˜éŒ²
 		bufinfo.over++;
 	}
 }

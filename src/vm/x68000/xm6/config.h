@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“ ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ ]
 //
 //---------------------------------------------------------------------------
 
@@ -14,189 +14,189 @@
 
 //===========================================================================
 //
-//	ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“(version2.00`version2.01)
+//	ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³(version2.00ï½version2.01)
 //
 //===========================================================================
 class Config200
 {
 public:
-	// ƒVƒXƒeƒ€
-	int system_clock;					// ƒVƒXƒeƒ€ƒNƒƒbƒN(0`5)
-	int ram_size;						// ƒƒCƒ“RAMƒTƒCƒY(0`5)
-	BOOL ram_sramsync;					// ƒƒ‚ƒŠƒXƒCƒbƒ`©“®XV
+	// ã‚·ã‚¹ãƒ†ãƒ 
+	int system_clock;					// ã‚·ã‚¹ãƒ†ãƒ ã‚¯ãƒ­ãƒƒã‚¯(0ï½5)
+	int ram_size;						// ãƒ¡ã‚¤ãƒ³RAMã‚µã‚¤ã‚º(0ï½5)
+	BOOL ram_sramsync;					// ãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè‡ªå‹•æ›´æ–°
 
-	// ƒXƒPƒWƒ…[ƒ‰
-	BOOL mpu_fullspeed;					// MPUƒtƒ‹ƒXƒs[ƒh
-	BOOL vm_fullspeed;					// VMƒtƒ‹ƒXƒs[ƒh
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
+	BOOL mpu_fullspeed;					// MPUãƒ•ãƒ«ã‚¹ãƒ”ãƒ¼ãƒ‰
+	BOOL vm_fullspeed;					// VMãƒ•ãƒ«ã‚¹ãƒ”ãƒ¼ãƒ‰
 
-	// ƒTƒEƒ“ƒh
-	int sound_device;					// ƒTƒEƒ“ƒhƒfƒoƒCƒX(0`15)
-	int sample_rate;					// ƒTƒ“ƒvƒŠƒ“ƒOƒŒ[ƒg(0`4)
-	int primary_buffer;					// ƒoƒbƒtƒ@ƒTƒCƒY(2`100)
-	int polling_buffer;					// ƒ|[ƒŠƒ“ƒOŠÔŠu(0`99)
-	BOOL adpcm_interp;					// ADPCMüŒ`•âŠÔ‚ ‚è
+	// ã‚µã‚¦ãƒ³ãƒ‰
+	int sound_device;					// ã‚µã‚¦ãƒ³ãƒ‰ãƒ‡ãƒã‚¤ã‚¹(0ï½15)
+	int sample_rate;					// ã‚µãƒ³ãƒ—ãƒªãƒ³ã‚°ãƒ¬ãƒ¼ãƒˆ(0ï½4)
+	int primary_buffer;					// ãƒãƒƒãƒ•ã‚¡ã‚µã‚¤ã‚º(2ï½100)
+	int polling_buffer;					// ãƒãƒ¼ãƒªãƒ³ã‚°é–“éš”(0ï½99)
+	BOOL adpcm_interp;					// ADPCMç·šå½¢è£œé–“ã‚ã‚Š
 
-	// •`‰æ
-	BOOL aspect_stretch;				// ƒAƒXƒyƒNƒg”ä‚É‚ ‚í‚¹Šg‘å
+	// æç”»
+	BOOL aspect_stretch;				// ã‚¢ã‚¹ãƒšã‚¯ãƒˆæ¯”ã«ã‚ã‚ã›æ‹¡å¤§
 
-	// ‰¹—Ê
-	int master_volume;					// ƒ}ƒXƒ^‰¹—Ê(0`100)
-	BOOL fm_enable;						// FM—LŒø
-	int fm_volume;						// FM‰¹—Ê(0`100)
-	BOOL adpcm_enable;					// ADPCM—LŒø
-	int adpcm_volume;					// ADPCM‰¹—Ê(0`100)
+	// éŸ³é‡
+	int master_volume;					// ãƒã‚¹ã‚¿éŸ³é‡(0ï½100)
+	BOOL fm_enable;						// FMæœ‰åŠ¹
+	int fm_volume;						// FMéŸ³é‡(0ï½100)
+	BOOL adpcm_enable;					// ADPCMæœ‰åŠ¹
+	int adpcm_volume;					// ADPCMéŸ³é‡(0ï½100)
 
-	// ƒL[ƒ{[ƒh
-	BOOL kbd_connect;					// Ú‘±
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰
+	BOOL kbd_connect;					// æ¥ç¶š
 
-	// ƒ}ƒEƒX
-	int mouse_speed;					// ƒXƒs[ƒh
-	int mouse_port;						// Ú‘±ƒ|[ƒg
-	BOOL mouse_swap;					// ƒ{ƒ^ƒ“ƒXƒƒbƒv
-	BOOL mouse_mid;						// ’†ƒ{ƒ^ƒ“ƒCƒl[ƒuƒ‹
-	BOOL mouse_trackb;					// ƒgƒ‰ƒbƒNƒ{[ƒ‹ƒ‚[ƒh
+	// ãƒã‚¦ã‚¹
+	int mouse_speed;					// ã‚¹ãƒ”ãƒ¼ãƒ‰
+	int mouse_port;						// æ¥ç¶šãƒãƒ¼ãƒˆ
+	BOOL mouse_swap;					// ãƒœã‚¿ãƒ³ã‚¹ãƒ¯ãƒƒãƒ—
+	BOOL mouse_mid;						// ä¸­ãƒœã‚¿ãƒ³ã‚¤ãƒãƒ¼ãƒ–ãƒ«
+	BOOL mouse_trackb;					// ãƒˆãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ«ãƒ¢ãƒ¼ãƒ‰
 
-	// ƒWƒ‡ƒCƒXƒeƒBƒbƒN
-	int joy_type[2];					// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒ^ƒCƒv
-	int joy_dev[2];						// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒfƒoƒCƒX
-	int joy_button0[12];				// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒ{ƒ^ƒ“(ƒfƒoƒCƒXA)
-	int joy_button1[12];				// ƒWƒ‡ƒCƒXƒeƒBƒbƒNƒ{ƒ^ƒ“(ƒfƒoƒCƒXB)
+	// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯
+	int joy_type[2];					// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚¿ã‚¤ãƒ—
+	int joy_dev[2];						// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒ‡ãƒã‚¤ã‚¹
+	int joy_button0[12];				// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒœã‚¿ãƒ³(ãƒ‡ãƒã‚¤ã‚¹A)
+	int joy_button1[12];				// ã‚¸ãƒ§ã‚¤ã‚¹ãƒ†ã‚£ãƒƒã‚¯ãƒœã‚¿ãƒ³(ãƒ‡ãƒã‚¤ã‚¹B)
 
 	// SASI
-	int sasi_drives;					// SASIƒhƒ‰ƒCƒu”
-	BOOL sasi_sramsync;					// SASIƒƒ‚ƒŠƒXƒCƒbƒ`©“®XV
-	TCHAR sasi_file[16][FILEPATH_MAX];	// SASIƒCƒ[ƒWƒtƒ@ƒCƒ‹
+	int sasi_drives;					// SASIãƒ‰ãƒ©ã‚¤ãƒ–æ•°
+	BOOL sasi_sramsync;					// SASIãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè‡ªå‹•æ›´æ–°
+	TCHAR sasi_file[16][FILEPATH_MAX];	// SASIã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«
 
 	// SxSI
-	int sxsi_drives;					// SxSIƒhƒ‰ƒCƒu”
-	BOOL sxsi_mofirst;					// MOƒhƒ‰ƒCƒu—DæŠ„‚è“–‚Ä
-	TCHAR sxsi_file[6][FILEPATH_MAX];	// SxSIƒCƒ[ƒWƒtƒ@ƒCƒ‹
+	int sxsi_drives;					// SxSIãƒ‰ãƒ©ã‚¤ãƒ–æ•°
+	BOOL sxsi_mofirst;					// MOãƒ‰ãƒ©ã‚¤ãƒ–å„ªå…ˆå‰²ã‚Šå½“ã¦
+	TCHAR sxsi_file[6][FILEPATH_MAX];	// SxSIã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«
 
-	// ƒ|[ƒg
-	int port_com;						// COMxƒ|[ƒg
-	TCHAR port_recvlog[FILEPATH_MAX];	// ƒVƒŠƒAƒ‹óMƒƒO
-	BOOL port_384;						// ƒVƒŠƒAƒ‹38400bpsŒÅ’è
-	int port_lpt;						// LPTxƒ|[ƒg
-	TCHAR port_sendlog[FILEPATH_MAX];	// ƒpƒ‰ƒŒƒ‹‘—MƒƒO
+	// ãƒãƒ¼ãƒˆ
+	int port_com;						// COMxãƒãƒ¼ãƒˆ
+	TCHAR port_recvlog[FILEPATH_MAX];	// ã‚·ãƒªã‚¢ãƒ«å—ä¿¡ãƒ­ã‚°
+	BOOL port_384;						// ã‚·ãƒªã‚¢ãƒ«38400bpså›ºå®š
+	int port_lpt;						// LPTxãƒãƒ¼ãƒˆ
+	TCHAR port_sendlog[FILEPATH_MAX];	// ãƒ‘ãƒ©ãƒ¬ãƒ«é€ä¿¡ãƒ­ã‚°
 
 	// MIDI
-	int midi_bid;						// MIDIƒ{[ƒhID
-	int midi_ilevel;					// MIDIŠ„‚è‚İƒŒƒxƒ‹
-	int midi_reset;						// MIDIƒŠƒZƒbƒgƒRƒ}ƒ“ƒh
-	int midiin_device;					// MIDI INƒfƒoƒCƒX
-	int midiin_delay;					// MIDI INƒfƒBƒŒƒC(ms)
-	int midiout_device;					// MIDI OUTƒfƒoƒCƒX
-	int midiout_delay;					// MIDI OUTƒfƒBƒŒƒC(ms)
+	int midi_bid;						// MIDIãƒœãƒ¼ãƒ‰ID
+	int midi_ilevel;					// MIDIå‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«
+	int midi_reset;						// MIDIãƒªã‚»ãƒƒãƒˆã‚³ãƒãƒ³ãƒ‰
+	int midiin_device;					// MIDI INãƒ‡ãƒã‚¤ã‚¹
+	int midiin_delay;					// MIDI INãƒ‡ã‚£ãƒ¬ã‚¤(ms)
+	int midiout_device;					// MIDI OUTãƒ‡ãƒã‚¤ã‚¹
+	int midiout_delay;					// MIDI OUTãƒ‡ã‚£ãƒ¬ã‚¤(ms)
 
-	// ‰ü‘¢
+	// æ”¹é€ 
 	BOOL sram_64k;						// 64KB SRAM
-	BOOL scc_clkup;						// SCCƒNƒƒbƒNƒAƒbƒv
-	BOOL power_led;						// ÂF“dŒ¹LED
-	BOOL dual_fdd;						// 2DD/2HDŒ“—pFDD
-	BOOL sasi_parity;					// SASIƒoƒXƒpƒŠƒeƒB
+	BOOL scc_clkup;						// SCCã‚¯ãƒ­ãƒƒã‚¯ã‚¢ãƒƒãƒ—
+	BOOL power_led;						// é’è‰²é›»æºLED
+	BOOL dual_fdd;						// 2DD/2HDå…¼ç”¨FDD
+	BOOL sasi_parity;					// SASIãƒã‚¹ãƒ‘ãƒªãƒ†ã‚£
 
 	// TrueKey
-	int tkey_mode;						// TrueKeyƒ‚[ƒh(bit0:VM bit1:WinApp)
-	int tkey_com;						// ƒL[ƒ{[ƒhCOMƒ|[ƒg
-	BOOL tkey_rts;						// RTS”½“]ƒ‚[ƒh
+	int tkey_mode;						// TrueKeyãƒ¢ãƒ¼ãƒ‰(bit0:VM bit1:WinApp)
+	int tkey_com;						// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰COMãƒãƒ¼ãƒˆ
+	BOOL tkey_rts;						// RTSåè»¢ãƒ¢ãƒ¼ãƒ‰
 
-	// ‚»‚Ì‘¼
-	BOOL floppy_speed;					// ƒtƒƒbƒs[ƒfƒBƒXƒN‚‘¬
-	BOOL floppy_led;					// ƒtƒƒbƒs[ƒfƒBƒXƒNLEDƒ‚[ƒh
-	BOOL popup_swnd;					// ƒ|ƒbƒvƒAƒbƒvƒTƒuƒEƒBƒ“ƒhƒE
-	BOOL auto_mouse;					// ©“®ƒ}ƒEƒXƒ‚[ƒh§Œä
-	BOOL power_off;						// “dŒ¹OFF‚ÅŠJn
+	// ãã®ä»–
+	BOOL floppy_speed;					// ãƒ•ãƒ­ãƒƒãƒ”ãƒ¼ãƒ‡ã‚£ã‚¹ã‚¯é«˜é€Ÿ
+	BOOL floppy_led;					// ãƒ•ãƒ­ãƒƒãƒ”ãƒ¼ãƒ‡ã‚£ã‚¹ã‚¯LEDãƒ¢ãƒ¼ãƒ‰
+	BOOL popup_swnd;					// ãƒãƒƒãƒ—ã‚¢ãƒƒãƒ—ã‚µãƒ–ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦
+	BOOL auto_mouse;					// è‡ªå‹•ãƒã‚¦ã‚¹ãƒ¢ãƒ¼ãƒ‰åˆ¶å¾¡
+	BOOL power_off;						// é›»æºOFFã§é–‹å§‹
 };
 
 //===========================================================================
 //
-//	ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“(version2.02`version2.03)
+//	ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³(version2.02ï½version2.03)
 //
 //===========================================================================
 class Config202 : public Config200
 {
 public:
-	// ƒVƒXƒeƒ€
-	int mem_type;						// ƒƒ‚ƒŠƒ}ƒbƒví•Ê
+	// ã‚·ã‚¹ãƒ†ãƒ 
+	int mem_type;						// ãƒ¡ãƒ¢ãƒªãƒãƒƒãƒ—ç¨®åˆ¥
 
 	// SCSI
-	int scsi_ilevel;					// SCSIŠ„‚è‚İƒŒƒxƒ‹
-	int scsi_drives;					// SCSIƒhƒ‰ƒCƒu”
-	BOOL scsi_sramsync;					// SCSIƒƒ‚ƒŠƒXƒCƒbƒ`©“®XV
-	BOOL scsi_mofirst;					// MOƒhƒ‰ƒCƒu—DæŠ„‚è“–‚Ä
-	TCHAR scsi_file[5][FILEPATH_MAX];	// SCSIƒCƒ[ƒWƒtƒ@ƒCƒ‹
+	int scsi_ilevel;					// SCSIå‰²ã‚Šè¾¼ã¿ãƒ¬ãƒ™ãƒ«
+	int scsi_drives;					// SCSIãƒ‰ãƒ©ã‚¤ãƒ–æ•°
+	BOOL scsi_sramsync;					// SCSIãƒ¡ãƒ¢ãƒªã‚¹ã‚¤ãƒƒãƒè‡ªå‹•æ›´æ–°
+	BOOL scsi_mofirst;					// MOãƒ‰ãƒ©ã‚¤ãƒ–å„ªå…ˆå‰²ã‚Šå½“ã¦
+	TCHAR scsi_file[5][FILEPATH_MAX];	// SCSIã‚¤ãƒ¡ãƒ¼ã‚¸ãƒ•ã‚¡ã‚¤ãƒ«
 };
 
 //===========================================================================
 //
-//	ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“(version2.04`version2.05)
+//	ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³(version2.04ï½version2.05)
 //
 //===========================================================================
 class Config204 : public Config202
 {
 public:
-	// ƒŒƒWƒ…[ƒ€
-	BOOL resume_fd;						// FDƒŒƒWƒ…[ƒ€
-	BOOL resume_fdi[2];					// FD‘}“üƒtƒ‰ƒO
-	BOOL resume_fdw[2];					// FD‘‚«‚İ‹Ö~
-	int resume_fdm[2];					// FDƒƒfƒBƒANo.
-	BOOL resume_mo;						// MOƒŒƒWƒ…[ƒ€
-	BOOL resume_mos;					// MO‘}“üƒtƒ‰ƒO
-	BOOL resume_mow;					// MO‘‚«‚İ‹Ö~
-	BOOL resume_cd;						// CDƒŒƒWƒ…[ƒ€
-	BOOL resume_iso;					// CD‘}“üƒtƒ‰ƒO
-	BOOL resume_state;					// ƒXƒe[ƒgƒŒƒWƒ…[ƒ€
-	BOOL resume_xm6;					// ƒXƒe[ƒg—LŒøƒtƒ‰ƒO
-	BOOL resume_screen;					// ‰æ–Êƒ‚[ƒhƒŒƒWƒ…[ƒ€
-	BOOL resume_dir;					// ƒfƒtƒHƒ‹ƒgƒfƒBƒŒƒNƒgƒŠƒŒƒWƒ…[ƒ€
-	TCHAR resume_path[FILEPATH_MAX];	// ƒfƒtƒHƒ‹ƒgƒfƒBƒŒƒNƒgƒŠ
+	// ãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_fd;						// FDãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_fdi[2];					// FDæŒ¿å…¥ãƒ•ãƒ©ã‚°
+	BOOL resume_fdw[2];					// FDæ›¸ãè¾¼ã¿ç¦æ­¢
+	int resume_fdm[2];					// FDãƒ¡ãƒ‡ã‚£ã‚¢No.
+	BOOL resume_mo;						// MOãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_mos;					// MOæŒ¿å…¥ãƒ•ãƒ©ã‚°
+	BOOL resume_mow;					// MOæ›¸ãè¾¼ã¿ç¦æ­¢
+	BOOL resume_cd;						// CDãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_iso;					// CDæŒ¿å…¥ãƒ•ãƒ©ã‚°
+	BOOL resume_state;					// ã‚¹ãƒ†ãƒ¼ãƒˆãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_xm6;					// ã‚¹ãƒ†ãƒ¼ãƒˆæœ‰åŠ¹ãƒ•ãƒ©ã‚°
+	BOOL resume_screen;					// ç”»é¢ãƒ¢ãƒ¼ãƒ‰ãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	BOOL resume_dir;					// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªãƒ¬ã‚¸ãƒ¥ãƒ¼ãƒ 
+	TCHAR resume_path[FILEPATH_MAX];	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒª
 
-	// •`‰æ
-	BOOL caption_info;					// ƒLƒƒƒvƒVƒ‡ƒ“î•ñ•\¦
+	// æç”»
+	BOOL caption_info;					// ã‚­ãƒ£ãƒ—ã‚·ãƒ§ãƒ³æƒ…å ±è¡¨ç¤º
 
-	// ƒfƒBƒXƒvƒŒƒC
-	BOOL caption;						// ƒLƒƒƒvƒVƒ‡ƒ“
-	BOOL menu_bar;						// ƒƒjƒ…[ƒo[
-	BOOL status_bar;					// ƒXƒe[ƒ^ƒXƒo[
-	int window_left;					// ƒEƒBƒ“ƒhƒE‹éŒ`
-	int window_top;						// ƒEƒBƒ“ƒhƒE‹éŒ`
-	BOOL window_full;					// ƒtƒ‹ƒXƒNƒŠ[ƒ“
-	int window_mode;					// ƒƒCƒhƒXƒNƒŠ[ƒ“
+	// ãƒ‡ã‚£ã‚¹ãƒ—ãƒ¬ã‚¤
+	BOOL caption;						// ã‚­ãƒ£ãƒ—ã‚·ãƒ§ãƒ³
+	BOOL menu_bar;						// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ãƒãƒ¼
+	BOOL status_bar;					// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒãƒ¼
+	int window_left;					// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦çŸ©å½¢
+	int window_top;						// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦çŸ©å½¢
+	BOOL window_full;					// ãƒ•ãƒ«ã‚¹ã‚¯ãƒªãƒ¼ãƒ³
+	int window_mode;					// ãƒ¯ã‚¤ãƒ‰ã‚¹ã‚¯ãƒªãƒ¼ãƒ³
 
-	// WINDRVƒ‚ƒWƒ…[ƒ‹
-	DWORD windrv_enable;				// WindrvƒTƒ|[ƒg 0:–³Œø 1:WindrvXM (2:WindrvŒİŠ·)
+	// WINDRVãƒ¢ã‚¸ãƒ¥ãƒ¼ãƒ«
+	DWORD windrv_enable;				// Windrvã‚µãƒãƒ¼ãƒˆ 0:ç„¡åŠ¹ 1:WindrvXM (2:Windrväº’æ›)
 
-	// ƒzƒXƒg‘¤ƒtƒ@ƒCƒ‹ƒVƒXƒeƒ€
-	DWORD host_option;					// “®ìƒtƒ‰ƒO (class CHostFilename QÆ)
-	BOOL host_resume;					// ƒx[ƒXƒpƒXó‘Ô•œŒ³—LŒø FALSE‚¾‚Æ–ˆ‰ñƒXƒLƒƒƒ“‚·‚é
-	DWORD host_drives;					// —LŒø‚Èƒhƒ‰ƒCƒu”
-	DWORD host_flag[10];				// “®ìƒtƒ‰ƒO (class CWinFileDrv QÆ)
-	TCHAR host_path[10][_MAX_PATH];		// ƒx[ƒXƒpƒX
+	// ãƒ›ã‚¹ãƒˆå´ãƒ•ã‚¡ã‚¤ãƒ«ã‚·ã‚¹ãƒ†ãƒ 
+	DWORD host_option;					// å‹•ä½œãƒ•ãƒ©ã‚° (class CHostFilename å‚ç…§)
+	BOOL host_resume;					// ãƒ™ãƒ¼ã‚¹ãƒ‘ã‚¹çŠ¶æ…‹å¾©å…ƒæœ‰åŠ¹ FALSEã ã¨æ¯å›ã‚¹ã‚­ãƒ£ãƒ³ã™ã‚‹
+	DWORD host_drives;					// æœ‰åŠ¹ãªãƒ‰ãƒ©ã‚¤ãƒ–æ•°
+	DWORD host_flag[10];				// å‹•ä½œãƒ•ãƒ©ã‚° (class CWinFileDrv å‚ç…§)
+	TCHAR host_path[10][_MAX_PATH];		// ãƒ™ãƒ¼ã‚¹ãƒ‘ã‚¹
 };
 
 //===========================================================================
 //
-//	ƒRƒ“ƒtƒBƒMƒ…ƒŒ[ƒVƒ‡ƒ“
+//	ã‚³ãƒ³ãƒ•ã‚£ã‚®ãƒ¥ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³
 //
 //===========================================================================
 class Config : public Config204
 {
 public:
-	// •`‰æ
-	int rend_thres;						// ƒŒƒ“ƒ_ƒŠƒ“ƒO‚µ‚«‚¢’l
-	BOOL rend_refresh;					// ƒŒƒ“ƒ_ƒŠƒ“ƒO‹­§•`‰æ
+	// æç”»
+	int rend_thres;						// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã—ãã„å€¤
+	BOOL rend_refresh;					// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°å¼·åˆ¶æç”»
 
-	// ROMŒx
-	BOOL rom_ipl;						// IPL-ROMŒx‚·‚é
-	BOOL rom_cg;						// CG-ROMŒx‚·‚é
-	BOOL rom_scsi;						// SCSI-ROMŒx‚·‚é
+	// ROMè­¦å‘Š
+	BOOL rom_ipl;						// IPL-ROMè­¦å‘Šã™ã‚‹
+	BOOL rom_cg;						// CG-ROMè­¦å‘Šã™ã‚‹
+	BOOL rom_scsi;						// SCSI-ROMè­¦å‘Šã™ã‚‹
 
-	// WriteƒfƒBƒXƒNƒLƒƒƒbƒVƒ…
-	BOOL cache_fd;						// ƒtƒƒbƒs[ƒfƒBƒXƒN WBƒLƒƒƒbƒVƒ…
-	BOOL cache_disk;					// ƒn[ƒhƒfƒBƒXƒNorMO WBƒLƒƒƒbƒVƒ…
+	// Writeãƒ‡ã‚£ã‚¹ã‚¯ã‚­ãƒ£ãƒƒã‚·ãƒ¥
+	BOOL cache_fd;						// ãƒ•ãƒ­ãƒƒãƒ”ãƒ¼ãƒ‡ã‚£ã‚¹ã‚¯ WBã‚­ãƒ£ãƒƒã‚·ãƒ¥
+	BOOL cache_disk;					// ãƒãƒ¼ãƒ‰ãƒ‡ã‚£ã‚¹ã‚¯orMO WBã‚­ãƒ£ãƒƒã‚·ãƒ¥
 
-	// ‚»‚Ì‘¼
-	BOOL update_boot;					// XM6I—¹‚ÉSRAM‹N“®ƒJƒEƒ“ƒ^+1
+	// ãã®ä»–
+	BOOL update_boot;					// XM6çµ‚äº†æ™‚ã«SRAMèµ·å‹•ã‚«ã‚¦ãƒ³ã‚¿+1
 };
 
 #endif	// config_h

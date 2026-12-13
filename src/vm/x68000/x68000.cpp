@@ -125,44 +125,15 @@ void VM::draw_screen()
 	int w = 768, h = 512;
 	xm6_render_screen(xm6, argb_buf.data(), &w, &h);
 
-	// CRTCが768x512のまま512x512や256x256領域のみ描画しているケースを自動検出
-	int act_w = w, act_h = h;
-	if (w > 512) {
-		bool right_empty = true;
-		for (int y = 0; y < h && right_empty; y += 4) {
-			const uint32_t* row = &argb_buf[y * w];
-			for (int x = 512; x < w; x += 4) {
-				if ((row[x] & 0x00ffffff) != 0) { right_empty = false; break; }
-			}
-		}
-		if (right_empty) act_w = 512;
-	}
-	if (act_w == 512 && act_h >= 512) {
-		bool q_empty = true;
-		for (int y = 0; y < 256 && q_empty; y += 4) {
-			const uint32_t* row = &argb_buf[y * w];
-			for (int x = 256; x < 512; x += 4) {
-				if ((row[x] & 0x00ffffff) != 0) { q_empty = false; break; }
-			}
-		}
-		for (int y = 256; y < 512 && q_empty; y += 4) {
-			const uint32_t* row = &argb_buf[y * w];
-			for (int x = 0; x < 512; x += 4) {
-				if ((row[x] & 0x00ffffff) != 0) { q_empty = false; break; }
-			}
-		}
-		if (q_empty) { act_w = 256; act_h = 256; }
-	}
-
-	int h_scale = (act_w <= 384) ? 2 : 1;
-	int v_scale = (act_h <= 280) ? 2 : 1;
-	int out_w = act_w * h_scale;
+	int h_scale = (w <= 384) ? 2 : 1;
+	int v_scale = (h <= 280) ? 2 : 1;
+	int out_w = w * h_scale;
 	if (out_w > SCREEN_WIDTH) out_w = SCREEN_WIDTH;
-	int out_h = act_h * v_scale;
+	int out_h = h * v_scale;
 	if (out_h > SCREEN_HEIGHT) out_h = SCREEN_HEIGHT;
 
 	if (out_w != cur_w || out_h != cur_h) {
-		printf("[X68K SCREEN] raw=%dx%d act=%dx%d -> out=%dx%d\n", w, h, act_w, act_h, out_w, out_h); fflush(stdout);
+		printf("[X68K SCREEN] crtc=%dx%d -> out=%dx%d\n", w, h, out_w, out_h); fflush(stdout);
 		cur_w = out_w;
 		cur_h = out_h;
 		int asp_w = (out_w < 682) ? 682 : out_w;
@@ -187,8 +158,8 @@ void VM::draw_screen()
 
 void VM::initialize_sound(int rate, int samples)
 {
-	sound_rate = (rate > 0) ? rate : 44100;
-	sound_samples = (samples > 0) ? samples : 735;
+	sound_rate = (rate > 0) ? rate : 22050;
+	sound_samples = (samples > 0) ? samples : (sound_rate / 60);
 }
 
 uint16_t* VM::create_sound(int* extra_frames)

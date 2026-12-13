@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒƒO ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ­ã‚° ]
 //
 //---------------------------------------------------------------------------
 
@@ -18,25 +18,25 @@
 
 //===========================================================================
 //
-//	ƒƒO
+//	ãƒ­ã‚°
 //
 //===========================================================================
 //#define LOG_WIN32
 
 //---------------------------------------------------------------------------
 //
-//	ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+//	ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //
 //---------------------------------------------------------------------------
 Log::Log()
 {
-	// ŠÇ—ƒ[ƒN‚ğƒNƒŠƒA
+	// ç®¡ç†ãƒ¯ãƒ¼ã‚¯ã‚’ã‚¯ãƒªã‚¢
 	logtop = 0;
 	lognum = 0;
 	memset(logdata, 0, sizeof(logdata));
 	logcount = 1;
 
-	// ƒfƒoƒCƒX‚È‚µ
+	// ãƒ‡ãƒã‚¤ã‚¹ãªã—
 	cpu = NULL;
 	scheduler = NULL;
 	sync = NULL;
@@ -44,7 +44,7 @@ Log::Log()
 
 //---------------------------------------------------------------------------
 //
-//	‰Šú‰»
+//	åˆæœŸåŒ–
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Log::Init(VM *vm)
@@ -52,17 +52,17 @@ BOOL FASTCALL Log::Init(VM *vm)
 	ASSERT(this);
 	ASSERT(vm);
 
-	// CPU‚ğæ“¾
+	// CPUã‚’å–å¾—
 	ASSERT(!cpu);
 	cpu = (CPU *)vm->SearchDevice(MAKEID('C', 'P', 'U', ' '));
 	ASSERT(cpu);
 
-	// ƒXƒPƒWƒ…[ƒ‰‚ğæ“¾
+	// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©ã‚’å–å¾—
 	ASSERT(!scheduler);
 	scheduler = (Scheduler *)vm->SearchDevice(MAKEID('S', 'C', 'H', 'E'));
 	ASSERT(scheduler);
 
-	// “¯ŠúƒIƒuƒWƒFƒNƒgì¬
+	// åŒæœŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆä½œæˆ
 	ASSERT(!sync);
 	sync = new Sync;
 	ASSERT(sync);
@@ -72,19 +72,19 @@ BOOL FASTCALL Log::Init(VM *vm)
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠ[ƒ“ƒAƒbƒv
+//	ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 //
 //---------------------------------------------------------------------------
 void FASTCALL Log::Cleanup()
 {
 	ASSERT(this);
 
-	// ƒf[ƒ^‚ğ‘S‚ÄƒNƒŠƒA(Init¬Œ÷‚Ì‚İ)
+	// ãƒ‡ãƒ¼ã‚¿ã‚’å…¨ã¦ã‚¯ãƒªã‚¢(InitæˆåŠŸæ™‚ã®ã¿)
 	if (sync) {
 		Clear();
 	}
 
-	// “¯ŠúƒIƒuƒWƒFƒNƒg‚ğíœ
+	// åŒæœŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤
 	if (sync) {
 		delete sync;
 		sync = NULL;
@@ -93,7 +93,7 @@ void FASTCALL Log::Cleanup()
 
 //---------------------------------------------------------------------------
 //
-//	ƒŠƒZƒbƒg
+//	ãƒªã‚»ãƒƒãƒˆ
 //
 //---------------------------------------------------------------------------
 void FASTCALL Log::Reset()
@@ -101,14 +101,14 @@ void FASTCALL Log::Reset()
 	ASSERT(this);
 	ASSERT_DIAG();
 
-	// ƒf[ƒ^‚ğ‘S‚ÄƒNƒŠƒA
+	// ãƒ‡ãƒ¼ã‚¿ã‚’å…¨ã¦ã‚¯ãƒªã‚¢
 	Clear();
 }
 
 #if !defined(NDEBUG)
 //---------------------------------------------------------------------------
 //
-//	f’f
+//	è¨ºæ–­
 //
 //---------------------------------------------------------------------------
 void FASTCALL Log::AssertDiag() const
@@ -127,7 +127,7 @@ void FASTCALL Log::AssertDiag() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒNƒŠƒA
+//	ã‚¯ãƒªã‚¢
 //
 //---------------------------------------------------------------------------
 void FASTCALL Log::Clear()
@@ -137,40 +137,40 @@ void FASTCALL Log::Clear()
 
 	ASSERT(this);
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
 	index = logtop;
 	for (i=0; i<lognum; i++) {
-		// ƒf[ƒ^‚ª‚ ‚ê‚Î
+		// ãƒ‡ãƒ¼ã‚¿ãŒã‚ã‚Œã°
 		if (logdata[index]) {
-			// •¶š—ñƒ|ƒCƒ“ƒ^‚ğ‰ğ•ú
+			// æ–‡å­—åˆ—ãƒã‚¤ãƒ³ã‚¿ã‚’è§£æ”¾
 			delete[] logdata[index]->string;
 
-			// ƒf[ƒ^–{‘Ì‚ğ‰ğ•ú
+			// ãƒ‡ãƒ¼ã‚¿æœ¬ä½“ã‚’è§£æ”¾
 			delete logdata[index];
 
-			// NULL‚É
+			// NULLã«
 			logdata[index] = NULL;
 		}
 
-		// ƒCƒ“ƒfƒbƒNƒXˆÚ“®
+		// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ç§»å‹•
 		index++;
 		index &= (LogMax - 1);
 	}
 
-	// ŠÇ—ƒ[ƒN‚ğƒNƒŠƒA
+	// ç®¡ç†ãƒ¯ãƒ¼ã‚¯ã‚’ã‚¯ãƒªã‚¢
 	logtop = 0;
 	lognum = 0;
 	logcount = 1;
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒH[ƒ}ƒbƒg(...)
+//	ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(...)
 //
 //---------------------------------------------------------------------------
 void Log::Format(loglevel level, const Device *device, char *format, ...)
@@ -183,19 +183,19 @@ void Log::Format(loglevel level, const Device *device, char *format, ...)
 	ASSERT(device);
 	ASSERT_DIAG();
 
-	// ƒtƒH[ƒ}ƒbƒg
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	vsprintf(buffer, format, args);
 
-	// ‰Â•Ï’·ˆø”I—¹
+	// å¯å¤‰é•·å¼•æ•°çµ‚äº†
 	va_end(args);
 
-	// ƒƒbƒZ[ƒW’Ç‰Á
+	// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸è¿½åŠ 
 	AddString(device->GetID(), level, buffer);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒtƒH[ƒ}ƒbƒg(va)
+//	ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ(va)
 //
 //---------------------------------------------------------------------------
 void Log::vFormat(loglevel level, const Device *device, char *format, va_list args)
@@ -206,16 +206,16 @@ void Log::vFormat(loglevel level, const Device *device, char *format, va_list ar
 	ASSERT(device);
 	ASSERT_DIAG();
 
-	// ƒtƒH[ƒ}ƒbƒg
+	// ãƒ•ã‚©ãƒ¼ãƒãƒƒãƒˆ
 	vsprintf(buffer, format, args);
 
-	// ƒƒbƒZ[ƒW’Ç‰Á
+	// ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸è¿½åŠ 
 	AddString(device->GetID(), level, buffer);
 }
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^‚ğ’Ç‰Á
+//	ãƒ‡ãƒ¼ã‚¿ã‚’è¿½åŠ 
 //
 //---------------------------------------------------------------------------
 void FASTCALL Log::AddString(DWORD id, loglevel level, char *string)
@@ -226,10 +226,10 @@ void FASTCALL Log::AddString(DWORD id, loglevel level, char *string)
 	ASSERT(string);
 	ASSERT_DIAG();
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ’Ç‰Á‚·‚éˆÊ’u‚ğŒˆ‚ß‚é
+	// è¿½åŠ ã™ã‚‹ä½ç½®ã‚’æ±ºã‚ã‚‹
 	if (lognum < LogMax) {
 		ASSERT(logtop == 0);
 		index = lognum;
@@ -243,13 +243,13 @@ void FASTCALL Log::AddString(DWORD id, loglevel level, char *string)
 		logtop &= (LogMax - 1);
 	}
 
-	// Šù‚É‘¶İ‚·‚ê‚Î‰ğ•ú
+	// æ—¢ã«å­˜åœ¨ã™ã‚Œã°è§£æ”¾
 	if (logdata[index]) {
 		delete[] logdata[index]->string;
 		delete logdata[index];
 	}
 
-	// \‘¢‘Ì‚ğ”z’u
+	// æ§‹é€ ä½“ã‚’é…ç½®
 	logdata[index] = new logdata_t;
 	logdata[index]->number = logcount++;
 	logdata[index]->time = 0;
@@ -258,20 +258,20 @@ void FASTCALL Log::AddString(DWORD id, loglevel level, char *string)
 	logdata[index]->id = id;
 	logdata[index]->level = level;
 
-	// •¶š—ñˆ—
+	// æ–‡å­—åˆ—å‡¦ç†
 	logdata[index]->string = new char[strlen(string) + 1];
 	strcpy(logdata[index]->string, string);
 
 #if defined(LOG_WIN32)
-	// Win32ƒƒbƒZ[ƒW‚Æ‚µ‚Äo—Í
+	// Win32ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¨ã—ã¦å‡ºåŠ›
 	OutputDebugString(string);
 	OutputDebugString(_T("\n"));
 #endif	// LOG_WIN32
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 
-	// ƒƒO‚ª‘‚¦‚·‚¬‚½‚çA©“®“I‚Éˆê“xƒNƒŠƒA(–ñ16‰­Œ‚ğ–ÚˆÀ‚Æ‚·‚é)
+	// ãƒ­ã‚°ãŒå¢—ãˆã™ããŸã‚‰ã€è‡ªå‹•çš„ã«ä¸€åº¦ã‚¯ãƒªã‚¢(ç´„16å„„ä»¶ã‚’ç›®å®‰ã¨ã™ã‚‹)
 	if (logcount >= 0x60000000) {
 		Clear();
 	}
@@ -279,7 +279,7 @@ void FASTCALL Log::AddString(DWORD id, loglevel level, char *string)
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^”‚ğæ“¾
+//	ãƒ‡ãƒ¼ã‚¿æ•°ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL Log::GetNum() const
@@ -292,7 +292,7 @@ int FASTCALL Log::GetNum() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒOÅ‘å‹L˜^”‚ğæ“¾
+//	ãƒ­ã‚°æœ€å¤§è¨˜éŒ²æ•°ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 int FASTCALL Log::GetMax() const
@@ -305,7 +305,7 @@ int FASTCALL Log::GetMax() const
 
 //---------------------------------------------------------------------------
 //
-//	ƒf[ƒ^‚ğæ“¾
+//	ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—
 //
 //---------------------------------------------------------------------------
 BOOL FASTCALL Log::GetData(int index, logdata_t *ptr)
@@ -317,29 +317,29 @@ BOOL FASTCALL Log::GetData(int index, logdata_t *ptr)
 	ASSERT(ptr);
 	ASSERT_DIAG();
 
-	// ƒƒbƒN
+	// ãƒ­ãƒƒã‚¯
 	sync->Lock();
 
-	// ‘¶İƒ`ƒFƒbƒN
+	// å­˜åœ¨ãƒã‚§ãƒƒã‚¯
 	if (index >= lognum) {
 		sync->Unlock();
 		return FALSE;
 	}
 
-	// ƒCƒ“ƒfƒbƒNƒXZo
+	// ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ç®—å‡º
 	index += logtop;
 	index &= (LogMax - 1);
 
-	// ƒRƒs[(•¶š—ñƒ|ƒCƒ“ƒ^ˆÈŠO)
+	// ã‚³ãƒ”ãƒ¼(æ–‡å­—åˆ—ãƒã‚¤ãƒ³ã‚¿ä»¥å¤–)
 	ASSERT(logdata[index]);
 	*ptr = *logdata[index];
 
-	// ƒRƒs[(•¶š—ñƒ|ƒCƒ“ƒ^)
+	// ã‚³ãƒ”ãƒ¼(æ–‡å­—åˆ—ãƒã‚¤ãƒ³ã‚¿)
 	string = ptr->string;
 	ptr->string = new char[strlen(string) + 1];
 	strcpy(ptr->string, string);
 
-	// ƒAƒ“ƒƒbƒN
+	// ã‚¢ãƒ³ãƒ­ãƒƒã‚¯
 	sync->Unlock();
 	return TRUE;
 }

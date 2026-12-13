@@ -2,8 +2,8 @@
 //
 //	X68000 EMULATOR "XM6"
 //
-//	Copyright (C) 2001-2006 ‚o‚hD(ytanaka@ipc-tokai.or.jp)
-//	[ ƒƒO ]
+//	Copyright (C) 2001-2006 ï¼°ï¼©ï¼(ytanaka@ipc-tokai.or.jp)
+//	[ ãƒ­ã‚° ]
 //
 //---------------------------------------------------------------------------
 
@@ -12,98 +12,98 @@
 
 //===========================================================================
 //
-//	ƒƒO
+//	ãƒ­ã‚°
 //
 //===========================================================================
 class Log
 {
 public:
 	enum loglevel {
-		Detail,							// Ú×ƒŒƒxƒ‹
-		Normal,							// ’ÊíƒŒƒxƒ‹
-		Warning							// ŒxƒŒƒxƒ‹
+		Detail,							// è©³ç´°ãƒ¬ãƒ™ãƒ«
+		Normal,							// é€šå¸¸ãƒ¬ãƒ™ãƒ«
+		Warning							// è­¦å‘Šãƒ¬ãƒ™ãƒ«
 	};
 	typedef struct {
-		DWORD number;					// ’Ê‚µ”Ô†(ƒŠƒZƒbƒg‚ÅƒNƒŠƒA)
-		DWORD total;					// ’Ê‚µ”Ô†(—İÏ)
-		DWORD time;						// ‰¼‘zŠÔ
-		DWORD id;						// ƒfƒoƒCƒXID
-		DWORD pc;						// ƒvƒƒOƒ‰ƒ€ƒJƒEƒ“ƒ^
-		loglevel level;					// ƒŒƒxƒ‹
-		char *string;					// •¶š—ñÀ‘Ì
+		DWORD number;					// é€šã—ç•ªå·(ãƒªã‚»ãƒƒãƒˆã§ã‚¯ãƒªã‚¢)
+		DWORD total;					// é€šã—ç•ªå·(ç´¯ç©)
+		DWORD time;						// ä»®æƒ³æ™‚é–“
+		DWORD id;						// ãƒ‡ãƒã‚¤ã‚¹ID
+		DWORD pc;						// ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚«ã‚¦ãƒ³ã‚¿
+		loglevel level;					// ãƒ¬ãƒ™ãƒ«
+		char *string;					// æ–‡å­—åˆ—å®Ÿä½“
 	} logdata_t;
 
 public:
-	// Šî–{ƒtƒ@ƒ“ƒNƒVƒ‡ƒ“
+	// åŸºæœ¬ãƒ•ã‚¡ãƒ³ã‚¯ã‚·ãƒ§ãƒ³
 	Log();
-										// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+										// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BOOL FASTCALL Init(VM *vm);
-										// ‰Šú‰»
+										// åˆæœŸåŒ–
 	void FASTCALL Cleanup();
-										// ƒNƒŠ[ƒ“ƒAƒbƒv
+										// ã‚¯ãƒªãƒ¼ãƒ³ã‚¢ãƒƒãƒ—
 	void FASTCALL Reset();
-										// ƒŠƒZƒbƒg
+										// ãƒªã‚»ãƒƒãƒˆ
 #if !defined(NDEBUG)
 	void FASTCALL AssertDiag() const;
-										// f’f
+										// è¨ºæ–­
 #endif	// NDEBUG
 
-	// o—Í
+	// å‡ºåŠ›
 	void Format(loglevel level, const Device *dev, char *format, ...);
-										// ƒƒOo—Í(...)
+										// ãƒ­ã‚°å‡ºåŠ›(...)
 	void vFormat(loglevel level, const Device *dev, char *format, va_list args);
-										// ƒƒOo—Í(va)
+										// ãƒ­ã‚°å‡ºåŠ›(va)
 	void FASTCALL AddString(DWORD id, loglevel level, char *string);
-										// ƒƒOƒf[ƒ^’Ç‰Á
+										// ãƒ­ã‚°ãƒ‡ãƒ¼ã‚¿è¿½åŠ 
 
-	// æ“¾
+	// å–å¾—
 	int FASTCALL GetNum() const;
-										// ƒƒO€–Ú”‚ğæ“¾
+										// ãƒ­ã‚°é …ç›®æ•°ã‚’å–å¾—
 	int FASTCALL GetMax() const;
-										// ƒƒOÅ‘å‹L˜^”‚ğæ“¾
+										// ãƒ­ã‚°æœ€å¤§è¨˜éŒ²æ•°ã‚’å–å¾—
 	BOOL FASTCALL GetData(int index, logdata_t *ptr);
-										// ƒƒOƒf[ƒ^æ“¾
+										// ãƒ­ã‚°ãƒ‡ãƒ¼ã‚¿å–å¾—
 
 private:
 	enum {
-		LogMax = 0x4000					// ƒƒOÅ‘å‹L˜^”(2‚Ì”{”‚Å‚ ‚é‚±‚Æ)
+		LogMax = 0x4000					// ãƒ­ã‚°æœ€å¤§è¨˜éŒ²æ•°(2ã®å€æ•°ã§ã‚ã‚‹ã“ã¨)
 	};
 
 private:
 	void FASTCALL Clear();
-										// ƒf[ƒ^‚ğƒNƒŠƒA
+										// ãƒ‡ãƒ¼ã‚¿ã‚’ã‚¯ãƒªã‚¢
 	int logtop;
-										// æ“ªƒ|ƒCƒ“ƒ^(Å‚àŒÃ‚¢)
+										// å…ˆé ­ãƒã‚¤ãƒ³ã‚¿(æœ€ã‚‚å¤ã„)
 	int lognum;
-										// ƒƒO‹L˜^”
+										// ãƒ­ã‚°è¨˜éŒ²æ•°
 	int logcount;
-										// ƒƒOƒJƒEƒ“ƒg
+										// ãƒ­ã‚°ã‚«ã‚¦ãƒ³ãƒˆ
 	logdata_t *logdata[LogMax];
-										// ƒƒOƒ|ƒCƒ“ƒ^
+										// ãƒ­ã‚°ãƒã‚¤ãƒ³ã‚¿
 	Sync *sync;
-										// “¯ŠúƒIƒuƒWƒFƒNƒg
+										// åŒæœŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 	CPU *cpu;
 										// CPU
 	Scheduler *scheduler;
-										// ƒXƒPƒWƒ…[ƒ‰
+										// ã‚¹ã‚±ã‚¸ãƒ¥ãƒ¼ãƒ©
 };
 
 //---------------------------------------------------------------------------
 //
-//	ƒƒOo—Íƒ}ƒNƒ
+//	ãƒ­ã‚°å‡ºåŠ›ãƒã‚¯ãƒ­
 //
 //---------------------------------------------------------------------------
 #if !defined(NO_LOG)
 class LogProxy {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	LogProxy(const Device* device, Log* log)
 	{
 		m_device = device;
 		m_log = log;
 	}
 
-	// ƒƒOo—Í
+	// ãƒ­ã‚°å‡ºåŠ›
 	void operator()(enum Log::loglevel level, char* format, ...) const
 	{
 		va_list args;
