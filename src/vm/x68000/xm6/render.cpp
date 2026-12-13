@@ -1494,10 +1494,10 @@ void FASTCALL Render::Text(int raster)
 		// 水平垂直変換
 		RendTextMem(render.texttv + (y << 7),
 					render.textflag + (y << 5),
-					render.textbuf + (y << 9));
+					render.textbuf + (y << 10));
 
 		// 垂直パレット変換
-		RendTextPal(render.textbuf + (y << 9),
+		RendTextPal(render.textbuf + (y << 10),
 					render.textout + (y << 10),
 					render.textflag + (y << 5),
 					render.paldata + 0x100);
@@ -1509,7 +1509,7 @@ void FASTCALL Render::Text(int raster)
 		render.textpal[y] = FALSE;
 
 		// 垂直パレット変換
-		RendTextAll(render.textbuf + (y << 9),
+		RendTextAll(render.textbuf + (y << 10),
 					render.textout + (y << 10),
 					render.paldata + 0x100);
 		render.mix[raster] = TRUE;
@@ -2566,135 +2566,53 @@ void FASTCALL Render::BGSprite(int raster)
 //---------------------------------------------------------------------------
 void FASTCALL Render::BG(int page, int raster, DWORD *buf)
 {
-	int x;
-	int y;
-	DWORD **ptr;
-	int len;
-	int rest;
-
-	ASSERT((page == 0) || (page == 1));
-	ASSERT((raster >= 0) && (raster < 512));
-	ASSERT(buf);
-
-	// yブロックを割り出す
-	y = render.bgy[page] + raster;
-	if (render.bgsize) {
-		// 16x16モード
-		y &= (1024 - 1);
-		y >>= 4;
-	}
-	else {
-		// 8x8モード
-		y &= (512 - 1);
-		y >>= 3;
-	}
-	ASSERT((y >= 0) && (y < 64));
-
-	// bgallがTRUEなら、そのyブロックで変更データあり
-	if (render.bgall[page][y]) {
-		render.bgall[page][y] = FALSE;
-		BGBlock(page, y);
-	}
-
-	// 表示
-	ptr = render.bgptr[page];
+	int y = render.bgy[page] + raster;
+	y = render.bgsize ? ((y & 1023) >> 4) : ((y & 511) >> 3);
+	if (render.bgall[page][y]) { render.bgall[page][y] = FALSE; BGBlock(page, y); }
+	DWORD **ptr = render.bgptr[page];
 	if (!render.bgsize) {
-		// 8x8の表示
-		x = render.bgx[page] & (512 - 1);
-		ptr += (((render.bgy[page] + raster) & (512 - 1)) << 7);
-
-		// 割り切れるかチェック
-		if ((x & 7) == 0) {
-			// 8x8、割り切れる
-			x >>= 3;
-			if (cmov) {
-				RendBG8C(ptr, buf, x, render.mixlen, render.pcgready,
-					render.sprmem, render.pcgbuf, render.paldata);
+		ptr += (((render.bgy[page] + raster) & 511) << 7);
+		auto span8 = [&](int sx, DWORD *dst, int slen) {
+			if (slen <= 0) return;
+			sx &= 511;
+			if (sx & 7) {
+				int r = 8 - (sx & 7); if (r > slen) r = slen;
+				RendBG8P(&ptr[(sx & 0xfff8) >> 2], dst, sx & 7, r, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+				sx = (sx + r) & 511; dst += r; slen -= r;
 			}
-			else {
-				RendBG8(ptr, buf, x, render.mixlen, render.pcgready,
-					render.sprmem, render.pcgbuf, render.paldata);
+			int al = slen & ~7;
+			if (al > 0) {
+				if (cmov) RendBG8C(ptr, dst, sx >> 3, al, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+				else RendBG8(ptr, dst, sx >> 3, al, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+				sx = (sx + al) & 511; dst += al; slen -= al;
 			}
-			return;
-		}
-
-		// 最初の半端ブロックを実行
-		rest = 8 - (x & 7);
-		ASSERT((rest > 0) && (rest < 8));
-		RendBG8P(&ptr[(x & 0xfff8) >> 2], buf, (x & 7), rest, render.pcgready,
-				render.sprmem, render.pcgbuf, render.paldata);
-
-		// 余りを調べて8dot単位分を処理
-		len = render.mixlen - rest;
-		x += rest;
-		x &= (512 - 1);
-		ASSERT((x & 7) == 0);
-		if (cmov) {
-			RendBG8C(ptr, &buf[rest], (x >> 3), (len & 0xfff8), render.pcgready,
-				render.sprmem, render.pcgbuf, render.paldata);
-		}
-		else {
-			RendBG8(ptr, &buf[rest], (x >> 3), (len & 0xfff8), render.pcgready,
-				render.sprmem, render.pcgbuf, render.paldata);
-		}
-
-		// 最後
-		if (len & 7) {
-			x += (len & 0xfff8);
-			x &= (512 - 1);
-			RendBG8P(&ptr[x >> 2], &buf[rest + (len & 0xfff8)], 0, (len & 7),
-				render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
-		}
+			if (slen > 0) RendBG8P(&ptr[sx >> 2], dst, 0, slen, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+		};
+		int x = render.bgx[page] & 511;
+		if (x + render.mixlen <= 512) span8(x, buf, render.mixlen);
+		else { int f = 512 - x; span8(x, buf, f); span8(0, buf + f, render.mixlen - f); }
 		return;
 	}
-
-	// 16x16の表示
-	x = render.bgx[page] & (1024 - 1);
-	ptr += (((render.bgy[page] + raster) & (1024 - 1)) << 7);
-
-	// 割り切れるかチェック
-	if ((x & 15) == 0) {
-		// 16x16、割り切れる
-		x >>= 4;
-		if (cmov) {
-			RendBG16C(ptr, buf, x, render.mixlen, render.pcgready,
-				render.sprmem, render.pcgbuf, render.paldata);
+	ptr += (((render.bgy[page] + raster) & 1023) << 7);
+	auto span16 = [&](int sx, DWORD *dst, int slen) {
+		if (slen <= 0) return;
+		sx &= 1023;
+		if (sx & 15) {
+			int r = 16 - (sx & 15); if (r > slen) r = slen;
+			RendBG16P(&ptr[(sx & 0xfff0) >> 3], dst, sx & 15, r, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+			sx = (sx + r) & 1023; dst += r; slen -= r;
 		}
-		else {
-			RendBG16(ptr, buf, x, render.mixlen, render.pcgready,
-				render.sprmem, render.pcgbuf, render.paldata);
+		int al = slen & ~15;
+		if (al > 0) {
+			if (cmov) RendBG16C(ptr, dst, sx >> 4, al, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+			else RendBG16(ptr, dst, sx >> 4, al, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+			sx = (sx + al) & 1023; dst += al; slen -= al;
 		}
-		return;
-	}
-
-	// 最初の半端ブロックを実行
-	rest = 16 - (x & 15);
-	ASSERT((rest > 0) && (rest < 16));
-	RendBG16P(&ptr[(x & 0xfff0) >> 3], buf, (x & 15), rest, render.pcgready,
-			render.sprmem, render.pcgbuf, render.paldata);
-
-	// 余りを調べて16dot単位分を処理
-	len = render.mixlen - rest;
-	x += rest;
-	x &= (1024 - 1);
-	ASSERT((x & 15) == 0);
-	if (cmov) {
-		RendBG16C(ptr, &buf[rest], (x >> 4), (len & 0xfff0), render.pcgready,
-			render.sprmem, render.pcgbuf, render.paldata);
-	}
-	else {
-		RendBG16(ptr, &buf[rest], (x >> 4), (len & 0xfff0), render.pcgready,
-			render.sprmem, render.pcgbuf, render.paldata);
-	}
-
-	// 最後
-	if (len & 15) {
-		x += (len & 0xfff0);
-		x &= (1024 - 1);
-		x >>= 4;
-		RendBG16P(&ptr[x << 1], &buf[rest + (len & 0xfff0)], 0, (len & 15),
-			render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
-	}
+		if (slen > 0) RendBG16P(&ptr[(sx >> 4) << 1], dst, 0, slen, render.pcgready, render.sprmem, render.pcgbuf, render.paldata);
+	};
+	int x = render.bgx[page] & 1023;
+	if (x + render.mixlen <= 1024) span16(x, buf, render.mixlen);
+	else { int f = 1024 - x; span16(x, buf, f); span16(0, buf + f, render.mixlen - f); }
 }
 
 //---------------------------------------------------------------------------

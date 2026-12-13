@@ -6,6 +6,8 @@
 void* xm6_create(const char* rom_dir, int sound_rate);
 void  xm6_destroy(void* handle);
 void  xm6_reset(void* handle);
+double xm6_get_fps(void* handle);
+void  xm6_set_sound_rate(void* handle, int sound_rate);
 void  xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_samples, int* out_samples);
 void  xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h);
 

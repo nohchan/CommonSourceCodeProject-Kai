@@ -4,6 +4,7 @@
 #include "config.h"
 #include "filepath.h"
 #include "render.h"
+#include "crtc.h"
 #include "opmif.h"
 #include "opm.h"
 #include "adpcm.h"
@@ -54,6 +55,7 @@ struct XM6Instance {
 	Memory* mem;
 	std::vector<DWORD> mix_buf;
 	std::vector<DWORD> snd_mix_buf;
+	int sound_rate;
 	int cur_w;
 	int cur_h;
 	bool valid;
@@ -132,6 +134,7 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->ppi = nullptr;
 	inst->sram = nullptr;
 	inst->mem = nullptr;
+	inst->sound_rate = (sound_rate > 0) ? sound_rate : 44100;
 	inst->cur_w = 768;
 	inst->cur_h = 512;
 	inst->mix_buf.assign(1024 * 1024, 0);
@@ -214,6 +217,26 @@ void xm6_destroy(void* handle)
 	delete inst;
 }
 
+void xm6_set_sound_rate(void* handle, int sound_rate)
+{
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst || sound_rate <= 0) return;
+	inst->sound_rate = sound_rate;
+}
+
+double xm6_get_fps(void* handle)
+{
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst || !inst->valid || !inst->vm) return 55.46;
+	CRTC* crtc = (CRTC*)inst->vm->SearchDevice(MAKEID('C', 'R', 'T', 'C'));
+	if (crtc) {
+		DWORD h_hz = 0, v_hz = 0;
+		crtc->GetHVHz(&h_hz, &v_hz);
+		if (v_hz >= 2000 && v_hz <= 12000) return (double)v_hz / 100.0;
+	}
+	return 55.46;
+}
+
 void xm6_reset(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
@@ -225,11 +248,10 @@ void xm6_reset(void* handle)
 
 void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_samples, int* out_samples)
 {
-	if (out_samples) *out_samples = 0;
+		if (out_samples) *out_samples = 0;
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->vm) return;
 
-	// 60Hz (16,667us = 33,334 half-us) 基準で正確に1フレーム実行し、レンダラ同期を保つ
 	inst->vm->Exec(33334);
 
 	if (sound_buf && inst->opmif && inst->adpcm) {
@@ -238,21 +260,35 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 		inst->opmif->GetBufInfo(&info);
 		int src_n = (int)info.num;
 		if (src_n > 0) {
-			inst->snd_mix_buf.assign(src_n * 2, 0);
+			if (src_n > max_samples) src_n = max_samples;
+			if ((int)inst->snd_mix_buf.size() < src_n * 2) {
+				inst->snd_mix_buf.resize(src_n * 2);
+			}
+			memset(inst->snd_mix_buf.data(), 0, src_n * 2 * sizeof(DWORD));
 			inst->opmif->GetBuf(inst->snd_mix_buf.data(), src_n);
 			inst->adpcm->GetBuf(inst->snd_mix_buf.data(), src_n);
-			int out_rate = (sound_rate > 0) ? sound_rate : 22050;
-			int dst_n = (int)((int64_t)src_n * out_rate / 44100);
-			if (dst_n > max_samples) dst_n = max_samples;
-			for (int i = 0; i < dst_n; i++) {
-				int si = (int)((int64_t)i * src_n / dst_n);
+			int out_rate = (sound_rate > 0) ? sound_rate : inst->sound_rate;
+			if (out_rate <= 0) out_rate = 22050;
+			static double s_phase = 0.0;
+			double step = 44100.0 / (double)out_rate;
+			int dst_n = 0;
+			while (s_phase < (double)(src_n - 1) && dst_n < max_samples) {
+				int i0 = (int)s_phase;
+				int i1 = i0 + 1;
+				double frac = s_phase - (double)i0;
 				for (int ch = 0; ch < 2; ch++) {
-					int32_t s = (int32_t)inst->snd_mix_buf[si * 2 + ch] * 5;
-					if (s > 32767) s = 32767;
-					else if (s < -32768) s = -32768;
-					sound_buf[i * 2 + ch] = (int16_t)s;
+					double v = (double)(int32_t)inst->snd_mix_buf[i0 * 2 + ch] * (1.0 - frac)
+					         + (double)(int32_t)inst->snd_mix_buf[i1 * 2 + ch] * frac;
+					int32_t sv = (int32_t)(v * 5.0);
+					if (sv > 32767) sv = 32767;
+					else if (sv < -32768) sv = -32768;
+					sound_buf[dst_n * 2 + ch] = (int16_t)sv;
 				}
+				dst_n++;
+				s_phase += step;
 			}
+			s_phase -= (double)src_n;
+			if (s_phase < 0.0) s_phase = 0.0;
 			if (out_samples) *out_samples = dst_n;
 		}
 	}
@@ -270,24 +306,6 @@ void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
 	Render::render_t* wk = inst->render->GetWorkAddr();
 	int w = wk->width;
 	int h = wk->height;
-	{ static int lw=0, lh=0, lhm=0; if (w!=lw || h!=lh || wk->h_mul!=lhm) { lw=w; lh=h; lhm=wk->h_mul; printf("[XM6 CRTC] w=%d h=%d h_mul=%d v_mul=%d lowres=%d mixtype=%d\n", w, h, wk->h_mul, wk->v_mul, wk->lowres, wk->mixtype);
-		{
-			static int fc = 0;
-			if (w == 640 && wk->texttv && (++fc % 120 == 0)) {
-				for (int row = 350; row < 380; row++) {
-					int off = row * 128;
-					bool nonzero = false;
-					for (int b = 0; b < 128; b++) if (wk->texttv[off + b]) { nonzero = true; break; }
-					if (nonzero) {
-						printf("[TVRAM row=%d] ", row);
-						for (int col = 0; col < 128; col += 8) printf("%02X%02X ", wk->texttv[off + col + 1], wk->texttv[off + col]);
-						printf("\n");
-						fflush(stdout);
-						break;
-					}
-				}
-			}
-		} fflush(stdout); } }
 	if (w < 128 || w > 1024) w = 768;
 	if (h < 128 || h > 1024) h = 512;
 	inst->cur_w = w;
@@ -297,135 +315,27 @@ void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
 
 	if (out_argb) {
 		const DWORD* src = inst->mix_buf.data();
-		for (int y = 0; y < h; y++) {
-			memcpy(out_argb + y * w, src + y * 1024, w * sizeof(DWORD));
-		}
-	}
-		inst->render->Complete();
-	}
-
-	inst->vm->ApplyCfg(&inst->cfg);
-	inst->vm->Reset();
-	inst->valid = true;
-	boot_log("[10] xm6_create complete");
-	return inst;
-}
-
-void xm6_destroy(void* handle)
-{
-	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst) return;
-	if (inst->vm) {
-		inst->vm->Cleanup();
-		delete inst->vm;
-	}
-	if (inst->opm_engine) {
-		delete inst->opm_engine;
-	}
-	delete inst;
-}
-
-void xm6_reset(void* handle)
-{
-	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst || !inst->valid) return;
-	inst->vm->ApplyCfg(&inst->cfg);
-	inst->vm->Reset();
-	if (inst->render) inst->render->Complete();
-}
-
-void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_samples, int* out_samples)
-{
-	if (out_samples) *out_samples = 0;
-	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst || !inst->valid || !inst->vm) return;
-
-	// 60Hz (16,667us = 33,334 half-us) 基準で正確に1フレーム実行し、レンダラ同期を保つ
-	inst->vm->Exec(33334);
-
-	if (sound_buf && inst->opmif && inst->adpcm) {
-		inst->opmif->ProcessBuf();
-		OPMIF::opmbuf_t info;
-		inst->opmif->GetBufInfo(&info);
-		int src_n = (int)info.num;
-		if (src_n > 0) {
-			inst->snd_mix_buf.assign(src_n * 2, 0);
-			inst->opmif->GetBuf(inst->snd_mix_buf.data(), src_n);
-			inst->adpcm->GetBuf(inst->snd_mix_buf.data(), src_n);
-			int out_rate = (sound_rate > 0) ? sound_rate : 22050;
-			int dst_n = (int)((int64_t)src_n * out_rate / 44100);
-			if (dst_n > max_samples) dst_n = max_samples;
-			for (int i = 0; i < dst_n; i++) {
-				int si = (int)((int64_t)i * src_n / dst_n);
-				for (int ch = 0; ch < 2; ch++) {
-					int32_t s = (int32_t)inst->snd_mix_buf[si * 2 + ch] * 5;
-					if (s > 32767) s = 32767;
-					else if (s < -32768) s = -32768;
-					sound_buf[i * 2 + ch] = (int16_t)s;
-				}
-			}
-			if (out_samples) *out_samples = dst_n;
-		}
-	}
-}
-
-void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
-{
-	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst || !inst->valid || !inst->render) {
-		if (out_w) *out_w = 768;
-		if (out_h) *out_h = 512;
-		return;
-	}
-
-	Render::render_t* wk = inst->render->GetWorkAddr();
-	int w = wk->width;
-	int h = wk->height;
-	{ static int lw=0, lh=0, lhm=0; if (w!=lw || h!=lh || wk->h_mul!=lhm) { lw=w; lh=h; lhm=wk->h_mul; printf("[XM6 CRTC] w=%d h=%d h_mul=%d v_mul=%d lowres=%d mixtype=%d grptype=%d texten=%d grpen=%d%d%d%d\n", w, h, wk->h_mul, wk->v_mul, wk->lowres, wk->mixtype, wk->grptype, wk->texten, wk->grpen[0], wk->grpen[1], wk->grpen[2], wk->grpen[3]);
-		{
-			static int fc = 0;
-			if (w == 640 && wk->texttv && (++fc % 120 == 0)) {
-				for (int row = 350; row < 380; row++) {
-					int off = row * 128;
-					bool nonzero = false;
-					for (int b = 0; b < 128; b++) if (wk->texttv[off + b]) { nonzero = true; break; }
-					if (nonzero) {
-						printf("[TVRAM row=%d] ", row);
-						for (int col = 0; col < 128; col += 8) printf("%02X%02X ", wk->texttv[off + col + 1], wk->texttv[off + col]);
-						printf("\n");
-						fflush(stdout);
-						break;
+		int x_off = 0;
+		if (w == 640 && h == 400 && wk->h_mul == 1 && wk->v_mul == 1) {
+			int min_x = 1024, max_x = -1;
+			for (int y = 0; y < h; y += 2) {
+				const DWORD* row = src + y * 1024;
+				for (int x = 0; x < 768; x++) {
+					if ((row[x] & 0x00ffffff) != 0) {
+						if (x < min_x) min_x = x;
+						if (x > max_x) max_x = x;
 					}
 				}
 			}
-		} fflush(stdout); } }
-	if (w < 128 || w > 1024) w = 768;
-	if (h < 128 || h > 1024) h = 512;
-	inst->cur_w = w;
-	inst->cur_h = h;
-	if (out_w) *out_w = w;
-	if (out_h) *out_h = h;
-
-	if (out_argb) {
-		const DWORD* src = inst->mix_buf.data();
-		// HD=1(512モード)でCRTC表示幅が640に広がっている場合、512超の右端折り返し領域を黒マスク
-		bool mask_over512 = (w == 640 && h == 400 && wk->h_mul == 1 && wk->v_mul == 1);
-		for (int y = 0; y < h; y++) {
-			uint32_t* dst = out_argb + y * w;
-			if (mask_over512) {
-				memcpy(dst, src + y * 1024, 512 * sizeof(DWORD));
-				memset(dst + 512, 0, (w - 512) * sizeof(DWORD));
-			} else {
-				memcpy(dst, src + y * 1024, w * sizeof(DWORD));
+			if (max_x >= min_x) {
+				int cx = (min_x + max_x + 1) / 2;
+				x_off = cx - (w / 2);
+				if (x_off < 0) x_off = 0;
+				if (x_off > 128) x_off = 128;
 			}
 		}
-	}
-	{
-		static DWORD ltx = 0xffffffff, lty = 0xffffffff;
-		if (wk->textx != ltx || wk->texty != lty) {
-			ltx = wk->textx; lty = wk->texty;
-			printf("[TEXT SCRL CHANGED] w=%d h=%d textx=%u texty=%u\n", w, h, ltx, lty);
-			fflush(stdout);
+		for (int y = 0; y < h; y++) {
+			memcpy(out_argb + y * w, src + y * 1024 + x_off, w * sizeof(DWORD));
 		}
 	}
 	inst->render->Complete();

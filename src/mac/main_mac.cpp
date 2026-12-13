@@ -1,5 +1,6 @@
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+#include <dlfcn.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -721,7 +722,14 @@ int main(int argc, char* argv[]) {
                 }
             } else if (ev.type == SDL_DROPFILE) {
                 char* d = ev.drop.file; std::string ext = get_ext_lower(d);
-                const Uint8* dks = SDL_GetKeyboardState(NULL); int drv = (dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT]) ? 1 : 0; bool ok = false;
+                const Uint8* dks = SDL_GetKeyboardState(NULL);
+                bool cg_shift = false;
+                {
+                    typedef uint64_t (*CGFlagsFn)(int32_t);
+                    static CGFlagsFn fn = (CGFlagsFn)dlsym(RTLD_DEFAULT, "CGEventSourceFlagsState");
+                    if (fn) cg_shift = (fn(1) & 0x00020000ULL) != 0;
+                }
+                int drv = (cg_shift || dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT] || ((SDL_GetModState() & KMOD_SHIFT) != 0)) ? 1 : 0; bool ok = false;
 #ifdef USE_HARD_DISK
                 if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { emu->open_hard_disk(0, d); hdd_name = base_name(d); ok = true; }
 #endif

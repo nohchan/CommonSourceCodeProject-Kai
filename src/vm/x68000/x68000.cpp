@@ -38,12 +38,16 @@ void VM::run()
 	if (!xm6) return;
 	int16_t tmp[2048 * 2];
 	int got = 0;
-	if (emu && emu->get_osd()) { const uint32_t* jb = emu->get_osd()->get_joy_buffer(); if (jb) { xm6_set_joy(xm6, 0, jb[0]); xm6_set_joy(xm6, 1, jb[1]); } }
+	if (emu && emu->get_osd()) {
+		const uint32_t* jb = emu->get_osd()->get_joy_buffer();
+		if (jb) { xm6_set_joy(xm6, 0, jb[0]); xm6_set_joy(xm6, 1, jb[1]); }
+	}
 	xm6_run_frame(xm6, sound_rate, tmp, 2048, &got);
 	if (got > 0) {
-		// キュー溜まりすぎ防止 (最大0.2秒分)
-		if (s_snd_fifo.size() > (size_t)(sound_rate * 2 / 5)) {
-			s_snd_fifo.erase(s_snd_fifo.begin(), s_snd_fifo.begin() + (s_snd_fifo.size() - sound_rate * 2 / 10));
+		size_t max_q = (size_t)(sound_rate * 2);
+		if (s_snd_fifo.size() > max_q) {
+			size_t drop = (s_snd_fifo.size() - max_q / 2) & ~1u;
+			s_snd_fifo.erase(s_snd_fifo.begin(), s_snd_fifo.begin() + drop);
 		}
 		s_snd_fifo.insert(s_snd_fifo.end(), tmp, tmp + got * 2);
 	}
@@ -51,7 +55,7 @@ void VM::run()
 
 double VM::get_frame_rate()
 {
-	return FRAMES_PER_SEC;
+	return xm6 ? xm6_get_fps(xm6) : FRAMES_PER_SEC;
 }
 
 static uint8_t vk_to_x68k(int vk)
@@ -160,28 +164,35 @@ void VM::initialize_sound(int rate, int samples)
 {
 	sound_rate = (rate > 0) ? rate : 22050;
 	sound_samples = (samples > 0) ? samples : (sound_rate / 60);
+	if (xm6) xm6_set_sound_rate(xm6, sound_rate);
 }
 
 uint16_t* VM::create_sound(int* extra_frames)
 {
-	static std::vector<uint16_t> out_ring;
+	static std::vector<uint16_t> out_buf;
+	static uint16_t last_l = 0, last_r = 0;
 	if (extra_frames) *extra_frames = 0;
 	int n = sound_samples;
 	if (n <= 0) return nullptr;
-	out_ring.assign(n * 2, 0);
+	out_buf.resize(n * 2);
 	int avail = (int)(s_snd_fifo.size() / 2);
 	int copy_n = (avail < n) ? avail : n;
-	for (int i = 0; i < copy_n * 2; i++) {
-		out_ring[i] = (uint16_t)s_snd_fifo.front();
-		s_snd_fifo.pop_front();
+	for (int i = 0; i < copy_n; i++) {
+		last_l = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
+		last_r = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
+		out_buf[i * 2 + 0] = last_l;
+		out_buf[i * 2 + 1] = last_r;
 	}
-	s_sound_ptr = (s_sound_ptr + n) % (n * 2);
-	return out_ring.data();
+	for (int i = copy_n; i < n; i++) {
+		out_buf[i * 2 + 0] = last_l;
+		out_buf[i * 2 + 1] = last_r;
+	}
+	return out_buf.data();
 }
 
 int VM::get_sound_buffer_ptr()
 {
-	return s_sound_ptr;
+	return (int)(s_snd_fifo.size() / 2);
 }
 
 void VM::set_sound_device_volume(int ch, int decibel_l, int decibel_r) {}

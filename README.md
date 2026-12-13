@@ -79,9 +79,9 @@
 
 ## Credits
 
-* The original Android port was started by [Nochi](https://github.com)
-  (Twitter [@shikarunochi](https://x.com)).
-* medamap, [Common Source Code Project](https://github.com), for creating the excellent base this fork builds on
+* The original Android port was started by [Nochi](https://github.com/shikarunochi)
+  (Twitter [@shikarunochi](https://x.com/shikarunochi)).
+* medamap, [Common Source Code Project](https://github.com/medamap/CommonSourceCodeProject), for creating the excellent base this fork builds on
 * [PC6001VX](https://github.com/eighttails/PC6001VX) (Copyright 1999 Yumitaro / Eighttails), licensed under **LGPL-2.1**, for the PC-6001 / mkII / mkIISR / 6601 / 6601SR emulation core (`src/vm/pc6001/`)
 * [fmgen](http://retropc.net) (Copyright cisc), for the FM sound generator emulation (`src/vm/pc6001/device/fmgen/`)
 
@@ -91,6 +91,6 @@
 - Project documentation: [docs/README.md](docs/README.md)
 - Overview: [docs/overview.md](docs/overview.md)
 - Build process: [docs/build-process.md](docs/build-process.md)
-- Project wiki: <https://github.com>
+- Project wiki: <https://github.com/medamap/CommonSourceCodeProject/wiki>
 - GPLv2 text: [`license/COPYING.txt`](license/COPYING.txt)
 - LGPL-2.1 text (for `src/vm/pc6001/`): [`src/vm/pc6001/license.txt`](src/vm/pc6001/license.txt) *(or see GNU LGPL v2.1)*
