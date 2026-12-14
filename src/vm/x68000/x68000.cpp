@@ -101,11 +101,7 @@ static uint8_t vk_to_x68k(int vk)
 void VM::key_down(int code, bool repeat)
 {
 	uint8_t sc = vk_to_x68k(code);
-	if (!repeat) {
-		printf("[X68K KEY] vk=0x%02X -> scan=0x%02X\n", code, sc); fflush(stdout);
-	}
 	if (!repeat && xm6 && sc >= 0x01 && sc <= 0x73) {
-		// F1-F10 / XF1-XF5 送信時は併用された修飾キー(SHIFT/CTRL/OPT1/OPT2)をX68k側で強制解除
 		if ((sc >= 0x63 && sc <= 0x6C) || (sc >= 0x55 && sc <= 0x59)) {
 			xm6_key_up(xm6, 0x70);
 			xm6_key_up(xm6, 0x71);
@@ -137,7 +133,6 @@ void VM::draw_screen()
 	if (out_h > SCREEN_HEIGHT) out_h = SCREEN_HEIGHT;
 
 	if (out_w != cur_w || out_h != cur_h) {
-		printf("[X68K SCREEN] crtc=%dx%d -> out=%dx%d\n", w, h, out_w, out_h); fflush(stdout);
 		cur_w = out_w;
 		cur_h = out_h;
 		int asp_w = (out_w < 682) ? 682 : out_w;

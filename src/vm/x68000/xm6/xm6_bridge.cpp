@@ -501,3 +501,4 @@ void xm6_clear_sram(void* handle)
     	inst->sram->Init();
 	}
 }
+

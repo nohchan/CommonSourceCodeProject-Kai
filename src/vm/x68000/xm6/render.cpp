@@ -30,7 +30,9 @@
 //	定数定義
 //
 //---------------------------------------------------------------------------
+int g_dbg_layer_mask = 0x07; // bit0:Text, bit1:BG/SP, bit2:Grp
 #define REND_COLOR0		0x80000000		// カラー0フラグ(rend_asm.asmで使用)
+#define REND_EX_PRIO	0x40000000		// 特殊プライオリティフラグ
 
 //---------------------------------------------------------------------------
 //
@@ -176,6 +178,9 @@ BOOL FASTCALL Render::Init()
 	if (!render.grpbuf[0]) {
 		return FALSE;
 	}
+	for (i = 0; i < 512 * 1024 * 4; i++) {
+		render.grpbuf[0][i] = REND_COLOR0;
+	}
 	render.grpbuf[1] = render.grpbuf[0] + 512 * 1024;
 	render.grpbuf[2] = render.grpbuf[1] + 512 * 1024;
 	render.grpbuf[3] = render.grpbuf[2] + 512 * 1024;
@@ -235,6 +240,9 @@ BOOL FASTCALL Render::Init()
 	}
 	if (!render.bgspbuf) {
 		return FALSE;
+	}
+	for (i = 0; i < 512 * 512 + 16; i++) {
+		render.bgspbuf[i] = REND_COLOR0;
 	}
 
 	// 描画フラグバッファ確保(256KB)
@@ -810,6 +818,7 @@ void FASTCALL Render::Video()
 	tx = p->tx;
 	sp = p->sp;
 	gr = p->gr;
+	render.ex_prio = (p->exon && !p->hp && p->bp) ? TRUE : FALSE;
 
 	// タイプ初期化
 	render.mixtype = 0;
@@ -2446,8 +2455,11 @@ void FASTCALL Render::BGSprite(int raster)
 
 	// バッファクリア
 	// ここでパレット$100で埋める(出たツイLoading)
-	if (!sprite->IsDisplay()) { return; }
 	buf = &render.bgspbuf[raster << 9];
+	if (!sprite->IsDisplay()) {
+		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
+		return;
+	}
 	RendClrSprite(buf, render.paldata[0x100], render.mixlen);
 	if (FALSE) {
 		// 非表示なら$80000000のビットは落とす(出たツイF3)
@@ -2923,7 +2935,12 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 		case 2: {
 			const DWORD *p = get_grp(4, tmp4);
 			const DWORD *q = get_grp(5, tmp5);
-			if (cmov) {
+			if (render.ex_prio) {
+				for (int x = 0; x < render.mixlen; x++) {
+					buf[x] = (p[x] & (REND_COLOR0 | REND_EX_PRIO)) ? q[x] : p[x];
+				}
+			}
+			else if (cmov) {
 				RendGrp02C(buf, p, q, render.mixlen);
 			}
 			else {
@@ -3091,4 +3108,5 @@ void FASTCALL Render::Process()
 	// 更新
 	render.first = render.last;
 }
+
 

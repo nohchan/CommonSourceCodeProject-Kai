@@ -3,6 +3,7 @@
 #include "rend_asm.h"
 
 #define REND_COLOR0 0x80000000
+#define REND_EX_PRIO 0x40000000
 
 extern "C" {
 
@@ -115,7 +116,8 @@ static inline int rend16_all(const BYTE *gvrm, DWORD *buf, const DWORD *pal, int
 	int shift = page * 4;
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
-		DWORD col = pal[(w[x] >> shift) & 0x0f];
+		BYTE c = (w[x] >> shift) & 0x0f;
+		DWORD col = pal[c];
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;
@@ -130,7 +132,8 @@ static inline int rend16_part(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DW
 		flag[blk] = FALSE;
 		int base = blk * 16;
 		for (int i = 0; i < 16; i++) {
-			buf[base + i] = pal[(w[base + i] >> shift) & 0x0f];
+			BYTE c = (w[base + i] >> shift) & 0x0f;
+			buf[base + i] = pal[c];
 		}
 	}
 	return 1;
@@ -151,7 +154,7 @@ void Rend256A(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) buf[blk * 16 + i] = pal[w[blk * 16 + i] & 0xff];
+		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = pal[w[blk * 16 + i] & 0xff]; }
 	}
 }
 
@@ -161,7 +164,7 @@ void Rend256B(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) buf[blk * 16 + i] = pal[(w[blk * 16 + i] >> 8) & 0xff];
+		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = pal[(w[blk * 16 + i] >> 8) & 0xff]; }
 	}
 }
 
@@ -170,7 +173,8 @@ int Rend256C(const BYTE *gvrm, DWORD *buf, const DWORD *pal)
 	int diff = 0;
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
-		DWORD col = pal[w[x] & 0xff];
+		BYTE c = w[x] & 0xff;
+		DWORD col = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;
@@ -181,7 +185,8 @@ int Rend256D(const BYTE *gvrm, DWORD *buf, const DWORD *pal)
 	int diff = 0;
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
-		DWORD col = pal[(w[x] >> 8) & 0xff];
+		BYTE c = (w[x] >> 8) & 0xff;
+		DWORD col = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;

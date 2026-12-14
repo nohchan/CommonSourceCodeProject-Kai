@@ -53,6 +53,7 @@ public:
 		int mixmap[3];					// 合成マップ
 		int mixtype;					// 合成タイプ
 		int mixpage;					// 合成グラフィックページ数
+		BOOL ex_prio;					// 特殊プライオリティ(EXON&BP)
 		int mixwidth;					// 合成バッファ幅
 		int mixheight;					// 合成バッファ高さ
 		int mixlen;						// 合成時処理長さ(x方向)
