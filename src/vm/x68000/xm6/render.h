@@ -163,6 +163,9 @@ public:
 	void FASTCALL SetMixBuf(DWORD *buf, int width, int height);
 										// 合成バッファ指定
 	render_t* FASTCALL GetWorkAddr() 	{ return &render; }
+	const VC::vc_t* FASTCALL GetVCAddr() const { return vc ? vc->GetWorkAddr() : NULL; } // VCレジスタ参照用
+	void FASTCALL BGSprite(int raster);
+	void FASTCALL Mix(int offset);
 										// ワークアドレス取得
 
 	// 外部API(画面)
@@ -233,14 +236,10 @@ private:
 										// グラフィック
 	void FASTCALL SpriteReset();
 										// スプライトリセット
-	void FASTCALL BGSprite(int raster);
-										// BG/スプライト
 	void FASTCALL BG(int page, int raster, DWORD *buf);
 										// BG
 	void FASTCALL BGBlock(int page, int y);
 										// BG(横ブロック)
-	void FASTCALL Mix(int offset);
-										// 合成
 	void FASTCALL MixGrp(int y, DWORD *buf);
 										// 合成(グラフィック)
 	CRTC *crtc;

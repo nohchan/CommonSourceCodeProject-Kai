@@ -1247,9 +1247,10 @@ void FASTCALL DMAC::AbortDMA(int ch)
 	LOG1(Log::Normal, "チャネル%d ソフトウェアアボート", ch);
 #endif	// DMAC_LOG
 
-	// 転送完了、非アクティブ
+	// 転送完了、非アクティブ、コンティニュー予約もクリア
 	dma[ch].coc = TRUE;
 	dma[ch].act = FALSE;
+	dma[ch].cnt = FALSE;
 
 	// ソフトウェアアボートでエラー発生
 	ErrorDMA(ch, 0x11);
@@ -1958,10 +1959,15 @@ BOOL FASTCALL DMAC::TransDMA(int ch)
 	}
 
 	// コンティニューの処理
+	// HD63450仕様: コンティニュー転送(BAR/BTC→MAR/MTCロード)を実行したらCNTビットは自動的に0へクリアされる。
+	// クリアしないと1度CNTを使ったチャネル(コットンのADPCMベル音等)が永久に同一ブロックを無限ループ転送する。
 	if (dma[ch].cnt) {
 #if defined(DMAC_LOG)
 		LOG1(Log::Normal, "チャネル%d コンティニュー次ブロック", ch);
 #endif	// DMAC_LOG
+
+		// CNTビットを自動クリア
+		dma[ch].cnt = FALSE;
 
 		// BAR,BFC,BTCをMAR,MFC,MTCに転送
 		dma[ch].mar = dma[ch].bar;

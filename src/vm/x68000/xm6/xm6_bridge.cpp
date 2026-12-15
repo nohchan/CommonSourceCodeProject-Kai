@@ -65,7 +65,7 @@ static void init_default_config(Config& cfg, int sound_rate)
 {
 	memset(&cfg, 0, sizeof(cfg));
 	cfg.system_clock = 0;      // 10MHz
-	cfg.ram_size = 2;          // 2MB
+	cfg.ram_size = 1;          // 1: 2MB (0:1MB, 1:2MB, 2:4MB, 6:12MB)
 	cfg.ram_sramsync = TRUE;
 	cfg.mpu_fullspeed = FALSE;
 	cfg.vm_fullspeed = FALSE;
@@ -196,6 +196,23 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 		inst->render->Complete();
 	}
 
+	// 既存の sram.dat が存在する場合、$ED0008-$ED000B に記録されている前回のRAM容量を読み取り
+	// cfg.ram_size (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB) へ自動復元する
+	if (inst->sram) {
+		DWORD ram_bytes = (inst->sram->GetMemSw(0x08) << 24)
+		                | (inst->sram->GetMemSw(0x09) << 16)
+		                | (inst->sram->GetMemSw(0x0a) << 8)
+		                | (inst->sram->GetMemSw(0x0b));
+		int saved_mb = (int)(ram_bytes >> 20);
+		if (saved_mb == 1) inst->cfg.ram_size = 0;
+		else if (saved_mb == 2) inst->cfg.ram_size = 1;
+		else if (saved_mb == 4) inst->cfg.ram_size = 2;
+		else if (saved_mb == 6) inst->cfg.ram_size = 3;
+		else if (saved_mb == 8) inst->cfg.ram_size = 4;
+		else if (saved_mb == 10) inst->cfg.ram_size = 5;
+		else if (saved_mb == 12) inst->cfg.ram_size = 6;
+	}
+
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
 	inst->valid = true;
@@ -207,6 +224,11 @@ void xm6_destroy(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst) return;
+	// 終了時にFD1/FD2の書き込みキャッシュをディスクイメージ(.xdf/.dim等)へ確実に書き戻す
+	if (inst->valid && inst->fdd) {
+		inst->fdd->Eject(0, TRUE);
+		inst->fdd->Eject(1, TRUE);
+	}
 	if (inst->vm) {
 		inst->vm->Cleanup();
 		delete inst->vm;
@@ -248,11 +270,16 @@ void xm6_reset(void* handle)
 
 void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_samples, int* out_samples)
 {
-		if (out_samples) *out_samples = 0;
+	if (out_samples) *out_samples = 0;
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->vm) return;
 
-	inst->vm->Exec(33334);
+	// 現在のCRTC垂直同期周波数(55.46Hz等)に厳密に一致する半マイクロ秒(hus)だけVMを実行する
+	// (固定値33334=60Hzのままだと55.46Hz時に毎フレーム約8%音声が不足してプチノイズ・引っかかりの原因になる)
+	double fps = xm6_get_fps(handle);
+	if (fps < 20.0 || fps > 120.0) fps = 55.46;
+	DWORD hus = (DWORD)(2000000.0 / fps + 0.5);
+	inst->vm->Exec(hus);
 
 	if (sound_buf && inst->opmif && inst->adpcm) {
 		inst->opmif->ProcessBuf();
@@ -261,18 +288,26 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 		int src_n = (int)info.num;
 		if (src_n > 0) {
 			if (src_n > max_samples) src_n = max_samples;
-			if ((int)inst->snd_mix_buf.size() < src_n * 2) {
-				inst->snd_mix_buf.resize(src_n * 2);
+			// 前フレーム末尾の1サンプルを先頭([0])に保持し、今回分を[1..src_n]へ格納することで
+			// フレーム境界をまたぐ線形補間でも1サンプルも欠落させず位相を完全連続にする
+			if ((int)inst->snd_mix_buf.size() < (src_n + 1) * 2) {
+				inst->snd_mix_buf.resize((src_n + 1) * 2);
 			}
-			memset(inst->snd_mix_buf.data(), 0, src_n * 2 * sizeof(DWORD));
-			inst->opmif->GetBuf(inst->snd_mix_buf.data(), src_n);
-			inst->adpcm->GetBuf(inst->snd_mix_buf.data(), src_n);
+			static int32_t s_prev_sample[2] = { 0, 0 };
+			inst->snd_mix_buf[0] = (DWORD)s_prev_sample[0];
+			inst->snd_mix_buf[1] = (DWORD)s_prev_sample[1];
+			memset(inst->snd_mix_buf.data() + 2, 0, src_n * 2 * sizeof(DWORD));
+			inst->opmif->GetBuf(inst->snd_mix_buf.data() + 2, src_n);
+			inst->adpcm->GetBuf(inst->snd_mix_buf.data() + 2, src_n);
+			// OPMとADPCMのバッファ進行量を同期させ、ADPCMのオーバーラン・遅延を防止する
+			inst->adpcm->Wait(src_n);
+
 			int out_rate = (sound_rate > 0) ? sound_rate : inst->sound_rate;
 			if (out_rate <= 0) out_rate = 22050;
 			static double s_phase = 0.0;
 			double step = 44100.0 / (double)out_rate;
 			int dst_n = 0;
-			while (s_phase < (double)(src_n - 1) && dst_n < max_samples) {
+			while (s_phase < (double)src_n && dst_n < max_samples) {
 				int i0 = (int)s_phase;
 				int i1 = i0 + 1;
 				double frac = s_phase - (double)i0;
@@ -289,10 +324,15 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 			}
 			s_phase -= (double)src_n;
 			if (s_phase < 0.0) s_phase = 0.0;
+			s_prev_sample[0] = (int32_t)inst->snd_mix_buf[src_n * 2 + 0];
+			s_prev_sample[1] = (int32_t)inst->snd_mix_buf[src_n * 2 + 1];
 			if (out_samples) *out_samples = dst_n;
 		}
 	}
 }
+
+// ポーズ中のデバッグレイヤ即時再合成関数(render.cpp定義)
+extern "C" void x68k_render_force_dbg(Render* r);
 
 void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
 {
@@ -302,7 +342,8 @@ void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
 		if (out_h) *out_h = 512;
 		return;
 	}
-
+	// ポーズ中に Delete/Home/End/PageUp でデバッグマスクが変更された場合は即座に再合成する
+	x68k_render_force_dbg(inst->render);
 	Render::render_t* wk = inst->render->GetWorkAddr();
 	int w = wk->width;
 	int h = wk->height;
@@ -486,19 +527,73 @@ void xm6_mouse_move(void* handle, int dx, int dy, bool left_btn, bool right_btn)
 	inst->mouse->SetMouse(dx, dy, left_btn ? TRUE : FALSE, right_btn ? TRUE : FALSE);
 }
 
+static void sync_sram_ram_size(XM6Instance* inst)
+{
+	if (!inst || !inst->sram) return;
+	int idx = (inst->cfg.ram_size < 0) ? 0 : ((inst->cfg.ram_size > 6) ? 6 : inst->cfg.ram_size);
+	int mb = (idx == 0) ? 1 : (idx * 2);
+	inst->sram->SetMemSw(0x08, 0x00);
+	inst->sram->SetMemSw(0x09, (DWORD)(mb << 4));
+	inst->sram->SetMemSw(0x0a, 0x00);
+	inst->sram->SetMemSw(0x0b, 0x00);
+}
+
 void xm6_clear_sram(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->sram) return;
-	// SRAMファイルを削除して Init() を呼ぶことで標準値に再初期化
-	if (inst->sram) {
-    	// 既存の sram.dat がある場合は消去してから再初期化
-    	inst->sram->WriteEnable(TRUE);
-    	for (DWORD addr = 0xed0000; addr < 0xed0000 + (DWORD)(inst->sram->GetSize() * 1024); addr += 2) {
-        	inst->sram->WriteWord(addr, 0x0000);
-    	}
-    	inst->sram->WriteEnable(FALSE);
-    	inst->sram->Init();
+	Filepath fp; fp.SysFile(Filepath::SRAM); unlink(fp.GetPath());
+	inst->sram->WriteEnable(TRUE);
+	for (DWORD addr = 0xed0000; addr < 0xed0000 + (DWORD)(inst->sram->GetSize() * 1024); addr += 2) {
+		inst->sram->WriteWord(addr, 0xffff);
 	}
+	inst->sram->WriteEnable(FALSE);
+	sync_sram_ram_size(inst);
 }
 
+int xm6_get_ram_size(void* handle) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	return inst ? inst->cfg.ram_size : 1;
+}
+
+void xm6_set_ram_size(void* handle, int ram_idx) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst) return;
+	inst->cfg.ram_size = (ram_idx < 0) ? 0 : ((ram_idx > 6) ? 6 : ram_idx);
+	if (inst->valid && inst->vm) { inst->vm->ApplyCfg(&inst->cfg); sync_sram_ram_size(inst); }
+}
+
+bool xm6_get_floppy_speed(void* handle) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	return inst ? (inst->cfg.floppy_speed != FALSE) : false;
+}
+
+void xm6_set_floppy_speed(void* handle, bool fast) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst) return;
+	inst->cfg.floppy_speed = fast ? TRUE : FALSE;
+	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
+}
+
+int xm6_get_joy_type(void* handle, int port) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	return (inst && port >= 0 && port < 2) ? inst->cfg.joy_type[port] : 1;
+}
+
+void xm6_set_joy_type(void* handle, int port, int joy_type) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst || port < 0 || port >= 2) return;
+	inst->cfg.joy_type[port] = joy_type;
+	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
+}
+
+bool xm6_create_blank_xdf(const char* path) {
+	if (!path || !path[0]) return false;
+	FILE* fp = fopen(path, "wb");
+	if (!fp) return false;
+	const size_t total_size = 77 * 2 * 8 * 1024;
+	std::vector<uint8_t> buf(total_size, 0xe5);
+	size_t written = fwrite(buf.data(), 1, total_size, fp);
+	fclose(fp);
+	return written == total_size;
+}

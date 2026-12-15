@@ -3,6 +3,15 @@
 
 #include <cstdint>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// ============================================================================
+// XM6 コア C 言語ブリッジインターフェース
+// 【意図】main_mac.cpp 等から dlsym(RTLD_DEFAULT, ...) で動的解決する際、
+// C++ の名前修飾(マングリング)によるシンボル未検出を防ぐため extern "C" で公開する。
+// ============================================================================
 void* xm6_create(const char* rom_dir, int sound_rate);
 void  xm6_destroy(void* handle);
 void  xm6_reset(void* handle);
@@ -31,5 +40,18 @@ void  xm6_key_down(void* handle, int scancode);
 void  xm6_key_up(void* handle, int scancode);
 void  xm6_mouse_move(void* handle, int dx, int dy, bool left_btn, bool right_btn);
 void  xm6_clear_sram(void* handle);
+
+// 右クリック設定メニュー連携用 API
+int   xm6_get_ram_size(void* handle);
+void  xm6_set_ram_size(void* handle, int ram_idx);
+bool  xm6_get_floppy_speed(void* handle);
+void  xm6_set_floppy_speed(void* handle, bool fast);
+int   xm6_get_joy_type(void* handle, int port);
+void  xm6_set_joy_type(void* handle, int port, int joy_type);
+bool  xm6_create_blank_xdf(const char* path);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

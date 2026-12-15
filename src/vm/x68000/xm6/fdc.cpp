@@ -1854,6 +1854,7 @@ BOOL FASTCALL FDC::ReadData()
 	fdc.err = fdd->ReadSector(fdc.buffer, &fdc.len,
 									fdc.mfm, fdc.chrn, fdc.hd);
 
+
 	// DDAM(Deleted Sector)の有無で、CM(Control Mark)を決める
 	if (fdc.cmd == read_data) {
 		// Read Data (DDAMはエラー)

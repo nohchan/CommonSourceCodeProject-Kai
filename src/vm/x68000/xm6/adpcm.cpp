@@ -491,16 +491,28 @@ BOOL FASTCALL ADPCM::Callback(Event *ev)
 	// ウェイトがあれば合成せず、次の時間まで引き延ばす
 	if (adpcm.wait <= 0) {
 		while (adpcm.wait <= 0) {
-			// インアクティブまたはReqDMA失敗の場合、80とする
-			adpcm.data = 0x80;
-			valid = FALSE;
-
 			// 1回のイベントで1バイト(2サンプル)の処理を行う
+			// 【修正理由】
+			// 1. 実機MSM6258VはStopコマンド($01)が書き込まれるまで再生状態を維持するため、
+			//    ストリーミング再生(コットンOP等)の一時的なDMA待ちや無音区間ではactive/playを降ろさない。
+			// 2. PCM8等のソフトウェアADPCMドライバはDMACを使わずCPUがタイマー割り込みで
+			//    $E92003(adpcm.data)へ直接1バイトずつ書き込む。そのためCallback冒頭でadpcm.dataを
+			//    0x80で上書き消去するとCPU直接書き込み方式の音声(コットンOPのセリフ等)が一切鳴らなくなる。
+			//    DMA転送が成功した場合も、CPUが$E92003へ直接書き込んだ場合も有効データとしてデコードする。
+			valid = FALSE;
 			if (adpcm.active) {
 				if (dmac->ReqDMA(3)) {
-					// DMA転送成功
+					// DMAC ch3 からのDMA転送成功
 					valid = TRUE;
 				}
+				else if (adpcm.play) {
+					// DMA未転送でも再生モード中であれば、CPUが$E92003へ直接書き込んだデータを維持して再生する
+					valid = TRUE;
+				}
+			}
+			else {
+				// インアクティブ時のみ無音データ(0x80)にリセットする
+				adpcm.data = 0x80;
 			}
 
 			// 再生か

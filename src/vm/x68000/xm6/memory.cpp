@@ -464,11 +464,14 @@ void FASTCALL Memory::Reset()
 		MakeContext(FALSE);
 	}
 
+	// 設定インデックスから実メモリ容量(MB)を算出 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB)
+	int target_mb = (mem.config <= 0) ? 1 : (mem.config * 2);
+
 	// メモリサイズが一致しているか
-	if (mem.size == ((mem.config + 1) * 2)) {
+	if (mem.size == target_mb) {
 		// 一致しているので、メモリスイッチ自動更新チェック
 		if (mem.memsw) {
-			// $ED0008 : メインRAMサイズ
+			// $ED0008 : メインRAMサイズ (1MBなら$00100000, 2MBなら$00200000...)
 			size = mem.size << 4;
 			sram->SetMemSw(0x08, 0x00);
 			sram->SetMemSw(0x09, size);
@@ -479,7 +482,7 @@ void FASTCALL Memory::Reset()
 	}
 
 	// 変更
-	mem.size = (mem.config + 1) * 2;
+	mem.size = target_mb;
 
 	// 再確保
 	ASSERT(mem.ram);
@@ -662,9 +665,9 @@ void FASTCALL Memory::ApplyCfg(const Config *config)
 	// メモリ種別(ROMロードは次回リセット時)
 	mem.type = (memtype)config->mem_type;
 
-	// RAMサイズ(メモリ確保は次回リセット時)
+	// RAMサイズ(0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB)
 	mem.config = config->ram_size;
-	ASSERT((mem.config >= 0) && (mem.config <= 5));
+	ASSERT((mem.config >= 0) && (mem.config <= 6));
 
 	// メモリスイッチ自動更新
 	mem.memsw = config->ram_sramsync;

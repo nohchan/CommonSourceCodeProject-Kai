@@ -30,7 +30,62 @@
 //	定数定義
 //
 //---------------------------------------------------------------------------
-int g_dbg_layer_mask = 0x07; // bit0:Text, bit1:BG/SP, bit2:Grp
+// デバッグ用レイヤ表示マスク (ポーズ中でも Delete / Home / End / PageUp で即座に切替可能)
+// bit0:Text, bit1:BG/SP, bit2:Graphic, bit3:BG0単独OFF(0=有効, 1=BG0のみ非表示)
+int g_dbg_layer_mask = 0x07;
+static bool g_dbg_layer_dirty = false;
+
+// ラスタ割り込みで画面途中にVCレジスタが変わるゲーム(パロディウスだ！等)でも、
+// ポーズ中にレイヤON/OFFを完璧に再現できるよう、各ラスタの合成パラメータを記録する
+struct DbgRasterState {
+	int mixtype;
+	int mixpage;
+	int mixmap[4];
+	BOOL ex_prio;
+	DWORD *mixptr[8];
+	DWORD mixshift[8];
+	DWORD mixand[8];
+	DWORD mixx_val[8];
+	DWORD mixy_val[8];
+	DWORD bgx_val[2];
+	DWORD bgy_val[2];
+	BOOL bgdisp_val[2];
+};
+static DbgRasterState s_dbg_raster[1024];
+static bool s_dbg_replaying = false;
+
+extern "C" void x68k_toggle_dbg_layer(int m) {
+	if (m == 0) g_dbg_layer_mask ^= 0x02;      // Delete(⌦) : BG/SP ON/OFF
+	else if (m == 1) g_dbg_layer_mask ^= 0x04; // Home      : Graphic ON/OFF
+	else if (m == 2) g_dbg_layer_mask ^= 0x08; // End       : BG0 ON/OFF
+	else if (m == 3) g_dbg_layer_mask ^= 0x01; // PageUp    : Text ON/OFF
+	g_dbg_layer_dirty = true;
+}
+
+// ポーズ中にレイヤ切替キーが押されたとき、Text/Grpには触れず保存済みラスタ状態でMix(必要時のみBGSprite)だけを再実行する
+extern "C" void x68k_render_force_dbg(Render* r) {
+	if (!r || !g_dbg_layer_dirty) return;
+	g_dbg_layer_dirty = false;
+	Render::render_t* wk = r->GetWorkAddr();
+	if (!wk || !wk->mixbuf) return;
+
+	// 実際の有効ラスタ数(mixheight上限)のみでループする
+	int lines = wk->height;
+	if (lines > wk->mixheight) lines = wk->mixheight;
+	if (lines > 1024) lines = 1024;
+
+
+	s_dbg_replaying = true;
+	for (int y = 0; y < lines; y++) {
+		if (y < 512) {
+			wk->bgspmod[y] = TRUE;
+			r->BGSprite(y);
+		}
+		wk->mix[y] = TRUE;
+		r->Mix(y);
+	}
+	s_dbg_replaying = false;
+}
 #define REND_COLOR0		0x80000000		// カラー0フラグ(rend_asm.asmで使用)
 #define REND_EX_PRIO	0x40000000		// 特殊プライオリティフラグ
 
@@ -532,8 +587,9 @@ void FASTCALL Render::StartFrame()
 
 	ASSERT(this);
 
-	// このフレームはスキップするか
-	if ((render.count != 0) || !render.enable) {
+	// render.enableが有効ならスキップせず毎フレーム描画する
+	// (count != 0 でスキップすると1フレームおきの無敵点滅スプライトが消灯側と同期して消えるため)
+	if (!render.enable) {
 		render.act = FALSE;
 		return;
 	}
@@ -1055,55 +1111,18 @@ void FASTCALL Render::Video()
 	}
 
 	// 優先順位決定
-	if (tx == 3) tx--;
-	if (sp == 3) sp--;
-	if (gr == 3) gr--;
-	if (tx == sp) {
-		// 適当に決めている
-		if (tx < gr) {
-			tx = 0;
-			sp = 1;
-			gr = 2;
-		}
-		else {
-			gr = 0;
-			tx = 1;
-			sp = 2;
-		}
-	}
-	if (tx == gr) {
-		// 適当に決めている
-		if (tx < sp) {
-			tx = 0;
-			gr = 1;
-			sp = 2;
-		}
-		else {
-			sp = 0;
-			tx = 1;
-			gr = 2;
-		}
-	}
-	if (sp == gr) {
-		// 適当に決めている
-		if (sp < tx) {
-			sp = 0;
-			gr = 1;
-			tx = 2;
-		}
-		else {
-			tx = 0;
-			sp = 1;
-			gr = 2;
-		}
-	}
-	ASSERT((tx != gr) && (gr != sp) && (tx != sp));
-	ASSERT((tx >= 0) && (tx < 3));
-	ASSERT((sp >= 0) && (sp < 3));
-	ASSERT((gr >= 0) && (gr < 3));
-	render.mixmap[tx] = 0;
-	render.mixmap[sp] = 1;
-	render.mixmap[gr] = 2;
+	// 【修正理由】X68000 VIPS仕様では優先度値が同一の場合、ハードウェア固定優先順位として
+	// Text(最前面) > Sprite/BG > Graphic(最背面) の順で合成される。
+	// 元の連続if文では3面同値等の組み合わせでTextが最背面に回ることがあったため重み付けで確定させる。
+	int w_tx = tx * 4 + 0;
+	int w_sp = sp * 4 + 1;
+	int w_gr = gr * 4 + 2;
+	int r_tx = (w_tx > w_sp) + (w_tx > w_gr);
+	int r_sp = (w_sp > w_tx) + (w_sp > w_gr);
+	int r_gr = (w_gr > w_tx) + (w_gr > w_sp);
+	render.mixmap[r_tx] = 0;
+	render.mixmap[r_sp] = 1;
+	render.mixmap[r_gr] = 2;
 
 	if (render.mixpage == 1) {
 		// テキスト＋スプライト＋グラフィック1面(type=7)
@@ -2108,7 +2127,7 @@ void FASTCALL Render::BGScrl(int page, DWORD x, DWORD y)
 
 	// 表示中なら、BGSPMODを上げる
 	flag = FALSE;
-	if (render.bgdisp[0]) {
+	if (render.bgdisp[0] && !(g_dbg_layer_mask & 0x08)) { // bit3でBG0のみ非表示
 		flag = TRUE;
 	}
 	if (render.bgdisp[1] && !render.bgsize) {
@@ -2337,7 +2356,8 @@ void FASTCALL Render::BGMem(DWORD addr, WORD data)
 		index >>= 6;
 		if (render.bgsize) {
 			// 16x16
-			raster = render.bgy[i] + (index << 4);
+			// タイルY座標からスクロール量bgyを引いて影響画面ラスタを逆算
+			raster = (index << 4) - (int)render.bgy[i];
 			for (j=0; j<16; j++) {
 				raster &= (1024 - 1);
 				if ((raster >= 0) && (raster < 512)) {
@@ -2348,7 +2368,8 @@ void FASTCALL Render::BGMem(DWORD addr, WORD data)
 		}
 		else {
 			// 8x8
-			raster = render.bgy[i] + (index << 3);
+			// 8x8モード: タイルY座標からbgyを引いて影響画面ラスタを逆算
+			raster = (index << 3) - (int)render.bgy[i];
 			for (j=0; j<16; j++) {
 				raster &= (512 - 1);
 				render.bgspmod[raster] = TRUE;
@@ -2450,6 +2471,23 @@ void FASTCALL Render::BGSprite(int raster)
 	if (!render.bgspmod[raster]) {
 		return;
 	}
+	// ラスタごとのBGスクロール・表示ON/OFFを保存/復元(ラスタ途中でBG切替するゲーム対策)
+	DWORD saved_bgx[2] = { render.bgx[0], render.bgx[1] };
+	DWORD saved_bgy[2] = { render.bgy[0], render.bgy[1] };
+	BOOL saved_bgdisp[2] = { render.bgdisp[0], render.bgdisp[1] };
+	if (!s_dbg_replaying) {
+		for (int p = 0; p < 2; p++) {
+			s_dbg_raster[raster].bgx_val[p] = render.bgx[p];
+			s_dbg_raster[raster].bgy_val[p] = render.bgy[p];
+			s_dbg_raster[raster].bgdisp_val[p] = render.bgdisp[p];
+		}
+	} else {
+		for (int p = 0; p < 2; p++) {
+			render.bgx[p] = s_dbg_raster[raster].bgx_val[p];
+			render.bgy[p] = s_dbg_raster[raster].bgy_val[p];
+			render.bgdisp[p] = s_dbg_raster[raster].bgdisp_val[p];
+		}
+	}
 	render.bgspmod[raster] = FALSE;
 	render.mix[raster] = TRUE;
 
@@ -2534,11 +2572,20 @@ void FASTCALL Render::BGSprite(int raster)
 		ptr -= 512;
 	}
 
-	// BG0を表示
-	if (render.bgdisp[0]) {
+	// BG0を表示 (デバッグキー End で bit3 が立っている場合はBG0のみ非表示)
+	// ※BG/スプライト内部の合成ではパレット0のみが透明であり、I=0黒も不透明として描画する
+	if (render.bgdisp[0] && !(g_dbg_layer_mask & 0x08)) {
 		BG(0, raster, buf);
 	}
 
+	// 復元したスクロール値を戻す
+	if (s_dbg_replaying) {
+		for (int p = 0; p < 2; p++) {
+			render.bgx[p] = saved_bgx[p];
+			render.bgy[p] = saved_bgy[p];
+			render.bgdisp[p] = saved_bgdisp[p];
+		}
+	}
 	// 手前にくる(PRW=3)スプライト
 	reg = &render.spreg[127 << 2];
 	ptr = &render.spptr[127 << 9];
@@ -2781,8 +2828,31 @@ void FASTCALL Render::Mix(int y)
 	static DWORD tmp1[1024];
 	static DWORD tmp2[1024];
 
+	static int s_dm = 0x07; if (s_dm != g_dbg_layer_mask) { s_dm = g_dbg_layer_mask; for (int r=0;r<1024;r++) render.mix[r]=TRUE; for (int r=0;r<512;r++) render.bgspmod[r]=TRUE; }
 	if ((!render.mix[y]) || (!render.mixbuf)) {
 		return;
+	}
+	// 通常実行時はこのラスタのVC合成状態を保存し、ポーズ中デバッグ再合成時は保存済み状態を復元する
+	if (y >= 0 && y < 1024) {
+		if (!s_dbg_replaying) {
+			s_dbg_raster[y].mixtype = render.mixtype;
+			s_dbg_raster[y].mixpage = render.mixpage;
+			for (int k = 0; k < 4; k++) s_dbg_raster[y].mixmap[k] = render.mixmap[k];
+			s_dbg_raster[y].ex_prio = render.ex_prio;
+			for (int k = 0; k < 8; k++) {
+				s_dbg_raster[y].mixptr[k] = render.mixptr[k];
+				s_dbg_raster[y].mixshift[k] = render.mixshift[k];
+				s_dbg_raster[y].mixand[k] = render.mixand[k];
+				s_dbg_raster[y].mixx_val[k] = render.mixx[k] ? *render.mixx[k] : 0;
+				s_dbg_raster[y].mixy_val[k] = render.mixy[k] ? *render.mixy[k] : 0;
+			}
+		} else {
+			render.mixtype = s_dbg_raster[y].mixtype;
+			render.mixpage = s_dbg_raster[y].mixpage;
+			for (int k = 0; k < 4; k++) render.mixmap[k] = s_dbg_raster[y].mixmap[k];
+			render.ex_prio = s_dbg_raster[y].ex_prio;
+			for (int k = 0; k < 8; k++) render.mixptr[k] = s_dbg_raster[y].mixptr[k];
+		}
 	}
 	if (render.mixheight <= y) {
 		return;
@@ -2793,11 +2863,39 @@ void FASTCALL Render::Mix(int y)
 	DWORD *q = &render.mixbuf[render.mixwidth * y];
 
 	auto get_line = [&](int idx, DWORD *scratch) -> const DWORD* {
-		int off = (*render.mixy[idx] + y) & render.mixand[idx];
-		const DWORD *base = render.mixptr[idx] + (off << render.mixshift[idx]);
+		const DWORD *pt = render.mixptr[idx];
+		bool hd = (pt == render.textout && !(g_dbg_layer_mask & 1))
+		       || (pt == render.bgspbuf && !(g_dbg_layer_mask & 2))
+		       || ((pt == render.grpbuf[0] || pt == render.grpbuf[1] || pt == render.grpbuf[2] || pt == render.grpbuf[3]) && !(g_dbg_layer_mask & 4));
+		if (hd) {
+			for (int x = 0; x < render.mixlen; x++) scratch[x] = REND_COLOR0;
+			return scratch;
+		}
+		// ポーズ中の再合成時はラスタごとの保存済みスクロール座標を使用し、ステータスバーとの境界崩れを防ぐ
+		DWORD cur_x = s_dbg_replaying ? s_dbg_raster[y].mixx_val[idx] : *render.mixx[idx];
+		DWORD cur_y = s_dbg_replaying ? s_dbg_raster[y].mixy_val[idx] : *render.mixy[idx];
+		int off = (cur_y + y) & render.mixand[idx];
+		const DWORD *base = pt + (off << render.mixshift[idx]);
 		DWORD mask = render.mixand[idx];
-		DWORD x0 = *render.mixx[idx] & mask;
-		return fetch_ring_line(base, x0, mask, render.mixlen, scratch);
+		DWORD x0 = cur_x & mask;
+		const DWORD *line = fetch_ring_line(base, x0, mask, render.mixlen, scratch);
+		// X68000 VIPS 合成仕様:
+		// パレットの I ビット=1 の黒(0x0001)は ConvPalette() で 0x070707(不透明黒)になるのに対し、
+		// BG/スプライト合成後の最終ピクセルが I=0 の純黒(0x000000)のピクセルは
+		// VIPS 最終合成段階で透明(REND_COLOR0)扱いとなり、背面のグラフィック/テキストを通す。
+		// (BGSprite内で先にPRW=2スプライトとBG0の前後関係を確定させた後に判定するのがポイント)
+		if (pt == render.bgspbuf) {
+			for (int x = 0; x < render.mixlen; x++) {
+				DWORD c = line[x];
+				if (!(c & REND_COLOR0) && ((c & 0x00ffffff) == 0)) {
+					scratch[x] = REND_COLOR0;
+				} else {
+					scratch[x] = c;
+				}
+			}
+			return scratch;
+		}
+		return line;
 	};
 
 	switch (render.mixtype) {
@@ -2869,6 +2967,24 @@ void FASTCALL Render::Mix(int y)
 			sptr[0] = get_line(0, tmp0);
 			sptr[1] = get_line(1, tmp1);
 			sptr[2] = get_line(2, tmp2);
+			if (render.ex_prio) {
+				// 特殊プライオリティ有効(EXON=1, H/P=0, B/P=1): GraphicのREND_EX_PRIO画素を最前面に合成
+				const DWORD *f = sptr[render.mixmap[0]];
+				const DWORD *s = sptr[render.mixmap[1]];
+				const DWORD *t = sptr[render.mixmap[2]];
+				const DWORD *g = sptr[2];
+				BOOL *df = render.drawflag + (y << 6);
+				for (int x = 0; x < render.mixlen; x++) {
+					DWORD c;
+					if (!(g[x] & REND_COLOR0) && (g[x] & REND_EX_PRIO)) c = g[x];
+					else if (!(f[x] & REND_COLOR0)) c = f[x];
+					else if (!(s[x] & REND_COLOR0)) c = s[x];
+					else c = t[x];
+					c &= 0x00ffffff;
+					if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+				}
+				return;
+			}
 			if (cmov) {
 				RendMix04C(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
 					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
@@ -2886,6 +3002,23 @@ void FASTCALL Render::Mix(int y)
 			sptr[0] = get_line(0, tmp0);
 			sptr[1] = get_line(1, tmp1);
 			sptr[2] = buf;
+			if (render.ex_prio) {
+				// 特殊プライオリティ有効(EXON=1, H/P=0, B/P=1): GraphicのREND_EX_PRIO画素を最前面に合成
+				const DWORD *f = sptr[render.mixmap[0]];
+				const DWORD *s = sptr[render.mixmap[1]];
+				const DWORD *t = sptr[render.mixmap[2]];
+				BOOL *df = render.drawflag + (y << 6);
+				for (int x = 0; x < render.mixlen; x++) {
+					DWORD c;
+					if (!(buf[x] & REND_COLOR0) && (buf[x] & REND_EX_PRIO)) c = buf[x];
+					else if (!(f[x] & REND_COLOR0)) c = f[x];
+					else if (!(s[x] & REND_COLOR0)) c = s[x];
+					else c = t[x];
+					c &= 0x00ffffff;
+					if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+				}
+				return;
+			}
 			if (cmov) {
 				RendMix04C(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
 					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
@@ -2919,10 +3052,14 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 	ASSERT((y >= 0) && (y < render.mixheight));
 
 	auto get_grp = [&](int idx, DWORD *scratch) -> const DWORD* {
-		int off = (*render.mixy[idx] + y) & render.mixand[idx];
+		if (!(g_dbg_layer_mask & 4)) { for (int x=0;x<render.mixlen;x++) scratch[x]=REND_COLOR0; return scratch; }
+		// ポーズ中の再合成時はラスタごとの保存済みグラフィック座標を使用する
+		DWORD cur_x = s_dbg_replaying ? s_dbg_raster[y].mixx_val[idx] : *render.mixx[idx];
+		DWORD cur_y = s_dbg_replaying ? s_dbg_raster[y].mixy_val[idx] : *render.mixy[idx];
+		int off = (cur_y + y) & render.mixand[idx];
 		const DWORD *base = render.mixptr[idx] + (off << render.mixshift[idx]);
 		DWORD mask = render.mixand[idx];
-		DWORD x0 = *render.mixx[idx] & mask;
+		DWORD x0 = cur_x & mask;
 		return fetch_ring_line(base, x0, mask, render.mixlen, scratch);
 	};
 
@@ -2933,14 +3070,11 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 			return;
 
 		case 2: {
+			// 256色x2面の合成: 前面ページpが透明(REND_COLOR0)のときのみ背面ページqを表示する。
+			// 【重要】REND_EX_PRIO(bit0=1)は背面ページへの透過ではなく、Mix()でスプライト/BGより手前に出る特殊プライオリティ用フラグ。
 			const DWORD *p = get_grp(4, tmp4);
 			const DWORD *q = get_grp(5, tmp5);
-			if (render.ex_prio) {
-				for (int x = 0; x < render.mixlen; x++) {
-					buf[x] = (p[x] & (REND_COLOR0 | REND_EX_PRIO)) ? q[x] : p[x];
-				}
-			}
-			else if (cmov) {
+			if (cmov) {
 				RendGrp02C(buf, p, q, render.mixlen);
 			}
 			else {

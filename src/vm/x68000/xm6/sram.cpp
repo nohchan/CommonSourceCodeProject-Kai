@@ -376,15 +376,10 @@ void FASTCALL SRAM::WriteByte(DWORD addr, DWORD data)
 	// ウェイト
 	scheduler->Wait(1);
 
-	// アドレス$09に$00 or $10が書き込まれる場合、メモリスイッチ自動更新であればスキップさせる
-	// (リセット時にMemory::Resetから書き込まれているため、上書きによる破壊を防ぐ)
-	if ((addr == 0x09) && (data == 0x10)) {
-		if (cpu->GetPC() == 0xff03a8) {
-			if (mem_sync) {
-				LOG2(Log::Warning, "スイッチ変更抑制 $%06X <- $%02X", memdev.first + addr, data);
-				return;
-			}
-		}
+	// メモリスイッチ自動更新が有効な場合、IPL ROM($FE0000以降)によるSRAM初期化時に
+	// メインRAMサイズ($ED0008-$ED000B)が設定値から1MB($00100000)へ上書きされるのを防ぐ
+	if (mem_sync && (addr >= 0x08) && (addr <= 0x0b) && (cpu->GetPC() >= 0xfe0000)) {
+		return;
 	}
 
 	// 書き込み(エンディアンを反転させる)
@@ -431,6 +426,11 @@ void FASTCALL SRAM::WriteWord(DWORD addr, DWORD data)
 
 	// ウェイト
 	scheduler->Wait(1);
+
+	// IPL ROM($FE0000以降)のワード書き込みによるRAMサイズ($ED0008-$ED000B)上書きも抑制
+	if (mem_sync && (addr >= 0x08) && (addr <= 0x0a) && (cpu->GetPC() >= 0xfe0000)) {
+		return;
+	}
 
 	// 書き込み(エンディアンに注意)
 	if (addr < 0x100) {

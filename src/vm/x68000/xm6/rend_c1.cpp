@@ -117,7 +117,8 @@ static inline int rend16_all(const BYTE *gvrm, DWORD *buf, const DWORD *pal, int
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
 		BYTE c = (w[x] >> shift) & 0x0f;
-		DWORD col = pal[c];
+		// X68000 VIPS仕様: 16色モードでもパレット下位ビット(bit0=1)は特殊プライオリティ対象(REND_EX_PRIO)
+		DWORD col = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;
@@ -133,7 +134,8 @@ static inline int rend16_part(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DW
 		int base = blk * 16;
 		for (int i = 0; i < 16; i++) {
 			BYTE c = (w[base + i] >> shift) & 0x0f;
-			buf[base + i] = pal[c];
+			// X68000 VIPS仕様: 16色モードでもパレット下位ビット(bit0=1)は特殊プライオリティ対象(REND_EX_PRIO)
+			buf[base + i] = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
 		}
 	}
 	return 1;
@@ -154,7 +156,7 @@ void Rend256A(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = pal[w[blk * 16 + i] & 0xff]; }
+		for (int i = 0; i < 16; i++) { BYTE c = w[blk * 16 + i] & 0xff; buf[blk * 16 + i] = pal[c] | ((c & 1) ? REND_EX_PRIO : 0); }
 	}
 }
 
@@ -164,7 +166,7 @@ void Rend256B(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = pal[(w[blk * 16 + i] >> 8) & 0xff]; }
+		for (int i = 0; i < 16; i++) { BYTE c = (w[blk * 16 + i] >> 8) & 0xff; buf[blk * 16 + i] = pal[c] | ((c & 1) ? REND_EX_PRIO : 0); }
 	}
 }
 

@@ -8,6 +8,8 @@ void xm6_set_joy(void* handle, int port, uint32_t joy_bits);
 #include <cstdio>
 
 static std::deque<int16_t> s_snd_fifo;
+static void* s_active_xm6 = nullptr;
+extern "C" void* x68k_get_active_xm6() { return s_active_xm6; }
 
 VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 {
@@ -18,11 +20,13 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	cur_h = SCREEN_HEIGHT;
 	const _TCHAR* app_path = get_application_path();
 	xm6 = xm6_create(app_path, sound_rate);
+	s_active_xm6 = xm6;
 }
 
 VM::~VM()
 {
 	if (xm6) {
+		if (s_active_xm6 == xm6) s_active_xm6 = nullptr;
 		xm6_destroy(xm6);
 		xm6 = nullptr;
 	}
@@ -30,6 +34,7 @@ VM::~VM()
 
 void VM::reset()
 {
+	s_snd_fifo.clear();
 	if (xm6) xm6_reset(xm6);
 }
 

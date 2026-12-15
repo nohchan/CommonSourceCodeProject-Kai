@@ -515,8 +515,132 @@ static void focus_sdl_window(SDL_Window* window) {
     system(cmd);
 }
 
-static void open_context_menu(SDL_Window* w) { (void)w; printf("[MENU] Right-click menu\n"); fflush(stdout); }
-static void create_and_insert_blank_disk(int s, SDL_Window* w) { (void)w; printf("[BLANK] Slot %d\n", s+1); fflush(stdout); }
+// X68000固有ブリッジAPIへの動的バインディング (他機種ビルド互換維持のためdlsym使用)
+static void* get_x68k_handle() {
+    if (strcmp(CONFIG_NAME, "x68000") != 0 || !emu) return nullptr;
+    typedef void* (*Fn)();
+    static Fn fn = (Fn)dlsym(RTLD_DEFAULT, "x68k_get_active_xm6");
+    return fn ? fn() : nullptr;
+}
+
+static std::string save_mac_file_dialog(const char* title, const char* def_name) {
+    std::string dir = !g_last_media_dir.empty() ? g_last_media_dir : get_application_path();
+    while (dir.size() > 1 && dir.back() == '/') dir.pop_back();
+    char cmd[2048], buf[1024] = {0};
+    snprintf(cmd, sizeof(cmd),
+        "osascript -e 'tell application \"System Events\" to activate' "
+        "-e 'try' "
+        "-e 'POSIX path of (choose file name with prompt \"%s\" default name \"%s\" default location POSIX file \"%s\")' "
+        "-e 'on error' -e '\"\"' -e 'end try'",
+        title, def_name, dir.c_str());
+    FILE* fp = popen(cmd, "r");
+    if (!fp) return "";
+    if (fgets(buf, sizeof(buf), fp)) {
+        size_t l = strlen(buf);
+        while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
+    }
+    pclose(fp);
+    if (buf[0]) {
+        std::string chosen(buf);
+        size_t pos = chosen.find_last_of("/\\");
+        if (pos != std::string::npos && pos > 0) g_last_media_dir = chosen.substr(0, pos);
+    }
+    return buf;
+}
+
+static void create_and_insert_blank_disk(int s, SDL_Window* w) {
+    if (s < 0 || s >= 2 || !get_x68k_handle()) return;
+    typedef bool (*CreateFn)(const char*);
+    static CreateFn create_fn = (CreateFn)dlsym(RTLD_DEFAULT, "xm6_create_blank_xdf");
+    if (!create_fn) return;
+    char def_name[64];
+    snprintf(def_name, sizeof(def_name), "blank_fd%d.xdf", s + 1);
+    std::string p = save_mac_file_dialog(s == 0 ? "Create Blank 2HD for FD1" : "Create Blank 2HD for FD2", def_name);
+    focus_sdl_window(w);
+    if (p.empty()) return;
+    if (get_ext_lower(p.c_str()) != ".xdf") p += ".xdf";
+    if (create_fn(p.c_str())) {
+        emu->open_floppy_disk(s, p.c_str(), 0);
+        fd_name[s] = base_name(p);
+        printf("[BLANK] Created & inserted FD%d: %s\n", s + 1, p.c_str());
+    }
+    fflush(stdout);
+}
+
+// macOS ネイティブ階層コンテキストメニュー (NSMenu) ヘルパーを読み込み
+#include "mac_nsmenu.inc"
+
+// 右クリック設定メニュー表示＆選択結果の反映処理
+// 【意図】他機種(PC-88/X1/FM-7等)ビルドのリンク互換性を保つため、
+// X68000専用ブリッジAPIは dlsym(RTLD_DEFAULT, ...) 経由で動的解決して呼び出す。
+static void open_context_menu(SDL_Window* w) {
+    void* xh = get_x68k_handle();
+    if (!xh) return;
+
+    // X68000ブリッジ関数ポインタの動的取得 (初回のみ解決)
+    static auto set_wp   = (void(*)(void*, int, bool))dlsym(RTLD_DEFAULT, "xm6_set_fdd_protect");
+    static auto is_wp    = (bool(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect");
+    static auto get_ram  = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_ram_size");
+    static auto set_ram  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_ram_size");
+    static auto get_spd  = (bool(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_floppy_speed");
+    static auto set_spd  = (void(*)(void*, bool))dlsym(RTLD_DEFAULT, "xm6_set_floppy_speed");
+    static auto get_joy  = (int(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_get_joy_type");
+    static auto set_joy  = (void(*)(void*, int, int))dlsym(RTLD_DEFAULT, "xm6_set_joy_type");
+    static auto clr_sram = (void(*)(void*))dlsym(RTLD_DEFAULT, "xm6_clear_sram");
+
+    // 現在のVM設定状態を取得してメニューのチェックマーク状態に反映
+    int cur_ram = get_ram ? get_ram(xh) : 1;
+    bool wp0 = is_wp ? is_wp(xh, 0) : false;
+    bool wp1 = is_wp ? is_wp(xh, 1) : false;
+    bool fast_fdd = get_spd ? get_spd(xh) : false;
+    int joy0 = get_joy ? get_joy(xh, 0) : 2;
+
+#ifdef __APPLE__
+    // マウスカーソル位置に macOS ネイティブ NSMenu をポップアップ表示
+    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, fast_fdd, joy0);
+
+    // 選択されたメニュータグに応じて各機能を即座に実行
+    if (tag == 101 && set_wp) {
+        // FD1 プロテクトノッチ切替
+        set_wp(xh, 0, !wp0);
+    } else if (tag == 102 && set_wp) {
+        // FD2 プロテクトノッチ切替
+        set_wp(xh, 1, !wp1);
+    } else if (tag == 111) {
+        // ブランク 2HD (.xdf) 新規作成＆FD1挿入
+        create_and_insert_blank_disk(0, w);
+    } else if (tag == 112) {
+        // ブランク 2HD (.xdf) 新規作成＆FD2挿入
+        create_and_insert_blank_disk(1, w);
+    } else if (tag >= 200 && tag <= 206 && set_ram) {
+        // RAM容量切替 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB) ＋コールドリセット
+        set_ram(xh, tag - 200);
+        emu->reset();
+    } else if (tag >= 300 && tag <= 303 && set_joy) {
+        // ジョイスティック1種別切替 (0:なし, 1:2ボタン, 2:サイバースティック, 3:6ボタン)
+        set_joy(xh, 0, tag - 300);
+    } else if (tag == 401 && set_spd) {
+        // FDD高速読み込みモード切替
+        set_spd(xh, !fast_fdd);
+    } else if (tag == 501) {
+        // コールドリセット (再起動)
+        emu->reset();
+    } else if (tag == 502) {
+        // スペシャルリセット (NMI割り込み)
+#ifdef USE_SPECIAL_RESET
+        emu->special_reset();
+#else
+        emu->reset();
+#endif
+    } else if (tag == 503) {
+        // SRAM初期化 (現在のRAM容量設定は維持) ＋コールドリセット
+        if (clr_sram) clr_sram(xh);
+        emu->reset();
+    }
+#else
+    (void)w;
+#endif
+}
 
 int main(int argc, char* argv[]) {
     const char* home = getenv("HOME");
@@ -571,6 +695,8 @@ int main(int argc, char* argv[]) {
     SDL_Texture* texture = NULL;
     std::vector<uint32_t> argb_buf;
     bool running = true;
+    // エミュレータ本体の一時停止フラグ (PageDown一発またはCmd+Pでトグル)
+    bool emu_paused = false;
 
     while (running) {
         SDL_Event ev;
@@ -593,6 +719,36 @@ int main(int argc, char* argv[]) {
 
                 bool is_opt = ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_RALT] || ((ev.key.keysym.mod & KMOD_ALT) != 0);
                 bool is_ctrl = ks[SDL_SCANCODE_LCTRL] || ks[SDL_SCANCODE_RCTRL] || ((ev.key.keysym.mod & KMOD_CTRL) != 0);
+                // PageDown一発でエミュレータ本体を一時停止/再開 (Cmd+Pも対応)
+                if (((sc == SDL_SCANCODE_PAGEDOWN && !is_cmd && !is_ctrl && !is_opt && !is_shift) ||
+                     (is_cmd && !is_ctrl && !is_opt && !is_shift && sc == SDL_SCANCODE_P)) && ev.key.repeat == 0) {
+                    emu_paused = !emu_paused;
+                    printf("[PAUSE] %s\n", emu_paused ? "PAUSED" : "RESUMED");
+                    fflush(stdout);
+                    continue;
+                }
+                // Apple JIS(MB110J/A) 6キーブロック対応デバッグレイヤ切替 (ポーズ中でも即座に画面反映)
+                // Delete(⌦): BG/SP ON/OFF, Home: Graphic ON/OFF, End: BG0 ON/OFF, PageUp: Text ON/OFF
+                if (!is_cmd && !is_ctrl && !is_opt) {
+                    int dbg_mode = -1;
+                    if (sc == SDL_SCANCODE_DELETE || sym == SDLK_DELETE) dbg_mode = 0;
+                    else if (sc == SDL_SCANCODE_HOME || sym == SDLK_HOME) dbg_mode = 1;
+                    else if (sc == SDL_SCANCODE_END || sym == SDLK_END) dbg_mode = 2;
+                    else if (sc == SDL_SCANCODE_PAGEUP || sym == SDLK_PAGEUP) dbg_mode = 3;
+                    if (dbg_mode >= 0) {
+                        if (ev.key.repeat == 0) {
+                            typedef void (*Fn)(int);
+                            static Fn fn = (Fn)dlsym(RTLD_DEFAULT, "x68k_toggle_dbg_layer");
+                            if (fn) {
+                                fn(dbg_mode);
+                                const char* names[4] = { "BG/SP (Delete)", "Graphic (Home)", "BG0 (End)", "Text (PageUp)" };
+                                printf("[DBG] Toggle %s\n", names[dbg_mode]);
+                                fflush(stdout);
+                            }
+                        }
+                        continue;
+                    }
+                }
                 if (is_cmd && !is_ctrl) {
                     if (is_opt && sc == SDL_SCANCODE_R) {
 #ifdef USE_SPECIAL_RESET
@@ -760,8 +916,15 @@ int main(int argc, char* argv[]) {
                 bool busy = (acc & (1 << i)) != 0;
                 const char* led = busy ? "🔴" : (ins ? "🟢" : "⚪");
                 std::string nm = ins ? (fd_name[i].empty() ? "Disk" : fd_name[i]) : "---";
+                bool wp = false;
+                void* xh = get_x68k_handle();
+                if (xh) {
+                    typedef bool (*IsWpFn)(void*, int);
+                    static auto is_wp = (IsWpFn)dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect");
+                    if (is_wp) wp = is_wp(xh, i);
+                }
                 char buf[128];
-                snprintf(buf, sizeof(buf), " | FD%d:[%s]%s", i + 1, led, nm.c_str());
+                snprintf(buf, sizeof(buf), " | FD%d:[%s%s]%s", i + 1, led, wp ? "🔒" : "", nm.c_str());
                 st += buf;
             }
 #endif
@@ -787,6 +950,7 @@ int main(int argc, char* argv[]) {
                 st += " | [ABC]";
             }
             // st += " | " + help;
+            if (emu_paused) st += " | [PAUSE]";
             SDL_SetWindowTitle(window, st.c_str());
         }
         uint64_t frame_start = SDL_GetPerformanceCounter();
@@ -827,7 +991,9 @@ int main(int argc, char* argv[]) {
                 jb[0] = j0;
             }
         }
-        int run_frames = emu->run(); if (run_frames <= 0) run_frames = 1;
+        // 一時停止中はVM進行を止め画面再合成のみ行う
+        int run_frames = 1;
+        if (!emu_paused) { run_frames = emu->run(); if (run_frames <= 0) run_frames = 1; }
         emu->draw_screen();
         OSD* osd = emu->get_osd();
         bitmap_t* bmp = osd ? osd->get_mac_screen_buffer() : NULL;
