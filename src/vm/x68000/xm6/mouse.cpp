@@ -103,6 +103,8 @@ void FASTCALL Mouse::Reset()
 
 	// リセットフラグを上げる
 	mouse.reset = TRUE;
+	mouse.latch_left = FALSE;
+	mouse.latch_right = FALSE;
 }
 
 //---------------------------------------------------------------------------
@@ -226,11 +228,11 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 	// ステータス作成
 	status = 0;
 
-	// ボタン作成
-	if (mouse.left) {
+	// ボタン作成（物理押下中または未送信ラッチがあれば必ず送信する）
+	if (mouse.left || mouse.latch_left) {
 		status |= 0x01;
 	}
-	if (mouse.right) {
+	if (mouse.right || mouse.latch_right) {
 		status |= 0x02;
 	}
 
@@ -317,6 +319,10 @@ BOOL FASTCALL Mouse::Callback(Event* /*ev*/)
 	scc->Send(1, dx);
 	scc->Send(1, dy);
 
+	// 送信完了したのでラッチを現在の物理ボタン状態に同期
+	mouse.latch_left = mouse.left;
+	mouse.latch_right = mouse.right;
+
 	// 前回データを更新
 	mouse.px = mouse.x;
 	mouse.py = mouse.y;
@@ -386,6 +392,9 @@ void FASTCALL Mouse::SetMouse(int x, int y, BOOL left, BOOL right)
 		mouse.left = left;
 		mouse.right = right;
 	}
+	// 押下された瞬間をラッチし、次のCallback()でX68000側へ必ず1回以上送信させる
+	if (mouse.left) mouse.latch_left = TRUE;
+	if (mouse.right) mouse.latch_right = TRUE;
 
 	// リセットフラグがあれば座標をリセット
 	if (mouse.reset) {

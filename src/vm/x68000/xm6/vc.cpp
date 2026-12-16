@@ -98,6 +98,9 @@ void FASTCALL VC::Reset()
 	vc.vr1l = 0xff;
 	vc.vr2h = 0xff;
 	vc.vr2l = 0xff;
+
+	// リセット時にパレットRAM(1KB)をゼロクリアし、前ゲームのパレット残骸を消去する
+	memset(palette, 0, sizeof(palette));
 }
 
 //---------------------------------------------------------------------------

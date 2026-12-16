@@ -469,6 +469,10 @@ void FASTCALL Memory::Reset()
 
 	// メモリサイズが一致しているか
 	if (mem.size == target_mb) {
+		// コールドリセット時はメインRAM全体をゼロクリアし、前の実行状態やIOCSワーク残存を防止する
+		if (mem.ram && mem.length > 0) {
+			memset(mem.ram, 0x00, mem.length);
+		}
 		// 一致しているので、メモリスイッチ自動更新チェック
 		if (mem.memsw) {
 			// $ED0008 : メインRAMサイズ (1MBなら$00100000, 2MBなら$00200000...)

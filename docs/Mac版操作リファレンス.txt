@@ -5,7 +5,7 @@
 0. 初回セットアップ
 ----------------------------------------------------------------------
 1) brew install cmake sdl2 で必要なツールを入れる
-2) git clone https://github.com でリポジトリを落とす
+2) git clone https://github.com/nohchan/CommonSourceCodeProject-Kai でリポジトリを落とす
 3) cp ~/CommonSourceCodeProject-Kai/mac/*.sh ~/ でスクリプトをホームに置く
 4) あとは ~/build_mac.sh <機種名> を打つだけで、全機種すぐにビルド＆プレイできます。
 
@@ -14,12 +14,12 @@
 ----------------------------------------------------------------------
 機種ごとに以下のフォルダへ実機ROMファイルを配置します
 （初回ビルド・起動時にフォルダが自動生成されます）。
-設定ファイル（<機種名>.ini）もこのフォルダ内に自動保存されます。
 
-・配置パス：~/Downloads/emulator/<機種名>ROM/
+・ROM配置パス ：~/Downloads/emulator/<機種名>ROM/
   - 例（X68000）   ：~/Downloads/emulator/x68000ROM/
   - 例（X1 turboZ）：~/Downloads/emulator/x1turbozROM/
   - 例（PC-6001）  ：~/Downloads/emulator/pc6001ROM/
+・設定ファイル：~/Downloads/emulator/<機種名>ROM/<機種名>.ini（自動生成・即時保存）
 
 　
 2. ビルド＆起動方法
@@ -40,9 +40,6 @@
   ~/build_mac.sh x1turboz
   ~/build_mac.sh pc6001 rebuild
 
-・デバッグ（クラッシュ時）：
-  lldb -o run -o bt -o quit ~/CommonSourceCodeProject-Kai/mac/build/<機種名>_mac
-
 　
 3. ショートカットキー＆マウス操作一覧
 ----------------------------------------------------------------------
@@ -52,19 +49,22 @@
                                （または該当メディアへ即挿入）
   - Shift を押しながらドロップ → FD2 を指定して直接挿入
 
-・ダイアログから選択して挿入（前回選択したフォルダを自動記憶）：
+・ダイアログから選択して挿入：
   - Cmd + 1 ：FD1（フロッピー1）
   - Cmd + 2 ：FD2（フロッピー2）
   - Cmd + 3 ：HDD（ハードディスク）
   - Cmd + 4 ：CD（CD-ROM）
   - Cmd + 5 ：TAPE（カセットテープ）
   - Cmd + 6 ：CART（カートリッジ）
+  ※初期フォルダ戦略（Android APK準拠）：
+    - FD / QD / TAPE ：タイトル別サブフォルダ運用に合わせ、直前に開いたフォルダを自動記憶
+    - HDD / CD / CART：フラット運用のため、常に <機種名>ROM/HDD・CD・CART を初期表示
 
 ・イジェクト（排出）：
   - Cmd + Option + 1〜6 ：各スロットのメディアを排出
 
 ・ブランクディスク作成・挿入（対応機種）：
-  - Cmd + Option + Shift + 1〜2 ：新規ブランクディスク作成・挿入
+  - Cmd + Option + Shift + 1〜2 ：新規ブランクFD作成・挿入
 
 【本体リセット・一時停止・システム操作】
 ・エミュレータ一時停止 / 再開  ：PageDown キー（または Cmd + P）
@@ -91,7 +91,7 @@
   MacのJISキーボード刻印通り（3＝ア、E＝イ、A＝チ 等）に直接カナ入力可能
 
 ・Shift + かな キー         ：[ローマ字カナ] ON/OFF
-  ローマ字入力で自動カナ変換（清音・濁音・濁音・半濁音・拗音・促音KK・撥音NN・長音-対応）
+  ローマ字入力で自動カナ変換（清音・濁音・半濁音・拗音・促音KK・撥音NN・長音-対応）
 
 　
 5. 画面表示の自動調整仕様

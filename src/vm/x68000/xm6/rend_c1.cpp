@@ -150,13 +150,27 @@ int Rend16F(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { return
 int Rend16G(const BYTE *gvrm, DWORD *buf, const DWORD *pal) { return rend16_all(gvrm, buf, pal, 3); }
 int Rend16H(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal) { return rend16_part(gvrm, buf, flag, pal, 3); }
 
+// X68000 VIPS仕様: 256色モードで EXON=1 かつ B/P=1 のとき、パレットインデックスのbit0は
+// 特殊フラグ(REND_EX_PRIO)として消費され、パレットRAMは (c & 0xfe) の偶数エントリから読み出される。
+extern int g_vips_bp256_mask;
+
+static inline DWORD eval256(BYTE c, const DWORD *pal)
+{
+	// X68000 VIPS仕様: パレット0番(pal[0]にREND_COLOR0付与済み)のみ透明扱い。
+	// パレット1番以降の$0000(黒)は不透明の黒として描画し、背面ページのゴミが透けるのを防ぐ。
+	BYTE idx = g_vips_bp256_mask ? (c & 0xfe) : c;
+	DWORD col = pal[idx];
+	if (c & 1) col |= REND_EX_PRIO;
+	return col;
+}
+
 void Rend256A(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 {
 	const WORD *w = (const WORD*)gvrm;
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) { BYTE c = w[blk * 16 + i] & 0xff; buf[blk * 16 + i] = pal[c] | ((c & 1) ? REND_EX_PRIO : 0); }
+		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = eval256(w[blk * 16 + i] & 0xff, pal); }
 	}
 }
 
@@ -166,7 +180,7 @@ void Rend256B(const BYTE *gvrm, DWORD *buf, BOOL *flag, const DWORD *pal)
 	for (int blk = 0; blk < 32; blk++) {
 		if (!flag[blk]) continue;
 		flag[blk] = FALSE;
-		for (int i = 0; i < 16; i++) { BYTE c = (w[blk * 16 + i] >> 8) & 0xff; buf[blk * 16 + i] = pal[c] | ((c & 1) ? REND_EX_PRIO : 0); }
+		for (int i = 0; i < 16; i++) { buf[blk * 16 + i] = eval256((w[blk * 16 + i] >> 8) & 0xff, pal); }
 	}
 }
 
@@ -175,8 +189,7 @@ int Rend256C(const BYTE *gvrm, DWORD *buf, const DWORD *pal)
 	int diff = 0;
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
-		BYTE c = w[x] & 0xff;
-		DWORD col = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
+		DWORD col = eval256(w[x] & 0xff, pal);
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;
@@ -187,8 +200,7 @@ int Rend256D(const BYTE *gvrm, DWORD *buf, const DWORD *pal)
 	int diff = 0;
 	const WORD *w = (const WORD*)gvrm;
 	for (int x = 0; x < 512; x++) {
-		BYTE c = (w[x] >> 8) & 0xff;
-		DWORD col = pal[c] | ((c & 1) ? REND_EX_PRIO : 0);
+		DWORD col = eval256((w[x] >> 8) & 0xff, pal);
 		if (buf[x] != col) { buf[x] = col; diff = 1; }
 	}
 	return diff;
@@ -196,8 +208,11 @@ int Rend256D(const BYTE *gvrm, DWORD *buf, const DWORD *pal)
 
 static inline DWORD lookup64k(WORD v, const BYTE *plt, const DWORD *pal)
 {
-	BYTE lo = plt[(v & 0xff) * 2 + 1];
-	BYTE hi = plt[((v >> 8) & 0xff) * 2 + 0];
+	// X68000 VIPS 65536色モード: 下位バイト=偶数パレット(0..127), 上位バイト=奇数パレット(128..255)
+	int even_idx = ((v & 0xff) >> 1);
+	int odd_idx  = 128 + (((v >> 8) & 0xff) >> 1);
+	BYTE lo = plt[even_idx * 2 + 1];
+	BYTE hi = plt[odd_idx * 2 + 0];
 	WORD idx = ((WORD)hi << 8) | lo;
 	DWORD col = pal[idx];
 	if (v == 0) col |= REND_COLOR0;

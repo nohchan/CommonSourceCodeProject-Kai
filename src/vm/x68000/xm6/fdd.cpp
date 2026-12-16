@@ -1219,6 +1219,15 @@ void FASTCALL FDD::SetMotor(int drive, BOOL flag)
 		return;
 	}
 
+	// ディスク挿入済みドライブは即座に回転確立状態にし、リセット直後のNOT READY誤判定を防止
+	if (drv[drive].insert && !drv[drive].invalid) {
+		fdd.settle = FALSE;
+		fdd.motor = TRUE;
+		fdd.first = TRUE;
+		Rotation();
+		return;
+	}
+
 	// モータOFF、セトリング中
 	fdd.motor = FALSE;
 	fdd.settle = TRUE;

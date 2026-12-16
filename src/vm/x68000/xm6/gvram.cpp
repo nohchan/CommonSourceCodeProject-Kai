@@ -1051,7 +1051,14 @@ void FASTCALL GVRAM64K::WriteByte(DWORD addr, DWORD data)
 	if (addr < 0x80000) {
 		if (gvram[addr ^ 1] != data) {
 			gvram[addr ^ 1] = (BYTE)data;
-			render->GrpMem(addr ^ 1, 0);
+			// 65536色モードのメモリ空間($C00000〜$C7FFFF)経由でGVRAMへ一括転送した後に
+			// 256色x2面(ブロック0,2)や16色x4面(ブロック0..3)へ切り替えるゲーム(イメージファイト等)
+			// のため、全ブロックのダーティフラグを同時に立てる
+			DWORD a = addr ^ 1;
+			render->GrpMem(a, 0);
+			render->GrpMem(a, 1);
+			render->GrpMem(a, 2);
+			render->GrpMem(a, 3);
 		}
 		return;
 	}
@@ -1075,7 +1082,11 @@ void FASTCALL GVRAM64K::WriteWord(DWORD addr, DWORD data)
 	if (addr < 0x80000) {
 		if (*(WORD*)(&gvram[addr]) != data) {
 			*(WORD*)(&gvram[addr]) = (WORD)data;
+			// ワード一括転送後に256色x2面(ブロック2=上位バイト)等へ切り替えた際も確実に描画更新する
 			render->GrpMem(addr, 0);
+			render->GrpMem(addr, 1);
+			render->GrpMem(addr, 2);
+			render->GrpMem(addr, 3);
 		}
 		return;
 	}
@@ -1261,6 +1272,16 @@ void FASTCALL GVRAM::Reset()
 
 	// アクセスカウント0
 	gvcount = 0;
+
+	// =========================================================================
+	// リセット時にグラフィックVRAM(512KB)実体を完全ゼロクリア
+	// 【修正理由】
+	// Init()時しかmemsetされていなかったため、リセットして別ゲームを起動した際に
+	// 前のゲームが書き込んだGVRAMデータが残り、モード切替直後の1ラインゴミの原因になっていた。
+	// =========================================================================
+	if (gvram) {
+		memset(gvram, 0, 0x80000);
+	}
 }
 
 //---------------------------------------------------------------------------
@@ -1624,7 +1645,15 @@ void FASTCALL GVRAM::SetType(DWORD type)
 		gvdata.type = next;
 	}
 
-	// メモリタイプ又は実画面サイズが異なっていれば、レンダラへ通知
+	// メモリタイプ又は実画面サイズ又は色モードが変わった場合、全ブロックの再描画を保証する
+	if (prev != next) {
+		for (int line = 0; line < 0x200; line++) {
+			render->GrpAll(line, 0);
+			render->GrpAll(line, 1);
+			render->GrpAll(line, 2);
+			render->GrpAll(line, 3);
+		}
+	}
 	if ((gvdata.mem != mem) || (gvdata.siz != siz)) {
 		render->SetVC();
 	}

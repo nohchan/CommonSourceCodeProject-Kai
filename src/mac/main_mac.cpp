@@ -32,6 +32,22 @@ static std::string get_ext_lower(const char* p) {
 }
 
 static std::string g_last_media_dir;
+static std::string g_last_fd_dir;
+static std::string g_last_tape_dir;
+
+static std::string get_parent_dir(const std::string& p) {
+    size_t pos = p.find_last_of("/\\");
+    return (pos != std::string::npos && pos > 0) ? p.substr(0, pos) : "";
+}
+
+static std::string get_media_fixed_dir(const char* sub_dir) {
+    std::string base = get_application_path();
+    while (!base.empty() && base.back() == '/') base.pop_back();
+    std::string target = base + "/" + sub_dir;
+    mkdir(target.c_str(), 0755);
+    return (access(target.c_str(), F_OK) == 0) ? target : base;
+}
+
 static std::string open_mac_file_dialog(const char* title, const char* def_dir = nullptr) {
     std::string dir = def_dir ? def_dir : (!g_last_media_dir.empty() ? g_last_media_dir : get_application_path());
     while (dir.size() > 1 && dir.back() == '/') dir.pop_back();
@@ -65,6 +81,16 @@ static int sdl_to_vk(SDL_Keycode sym, SDL_Scancode sc = SDL_SCANCODE_UNKNOWN, bo
     if (sc == SDL_SCANCODE_LANG2) return 0x19;               // JIS 英数 (全角)
     if (sym >= SDLK_a && sym <= SDLK_z) return 'A' + (sym - SDLK_a);
     if (sym >= SDLK_0 && sym <= SDLK_9) return '0' + (sym - SDLK_0);
+    // Apple JIS テンキー付きキーボード(MB110J/A)対応: SDL_Scancode でテンキー入力を確実に捕捉する
+    if (sc >= SDL_SCANCODE_KP_1 && sc <= SDL_SCANCODE_KP_9) return VK_NUMPAD1 + (sc - SDL_SCANCODE_KP_1);
+    if (sc == SDL_SCANCODE_KP_0) return VK_NUMPAD0;
+    if (sc == SDL_SCANCODE_KP_ENTER) { if (ext) *ext = true; return VK_RETURN; }
+    if (sc == SDL_SCANCODE_KP_EQUALS) return 0x92;
+    if (sc == SDL_SCANCODE_KP_PERIOD) return VK_DECIMAL;
+    if (sc == SDL_SCANCODE_KP_PLUS) return VK_ADD;
+    if (sc == SDL_SCANCODE_KP_MINUS) return VK_SUBTRACT;
+    if (sc == SDL_SCANCODE_KP_MULTIPLY) return VK_MULTIPLY;
+    if (sc == SDL_SCANCODE_KP_DIVIDE) { if (ext) *ext = true; return VK_DIVIDE; }
     if (sym >= SDLK_KP_0 && sym <= SDLK_KP_9) return VK_NUMPAD0 + (sym - SDLK_KP_0);
     if (sym >= SDLK_F1 && sym <= SDLK_F10) return VK_F1 + (sym - SDLK_F1);
     switch (sym) {
@@ -523,8 +549,120 @@ static void* get_x68k_handle() {
     return fn ? fn() : nullptr;
 }
 
-static std::string save_mac_file_dialog(const char* title, const char* def_name) {
-    std::string dir = !g_last_media_dir.empty() ? g_last_media_dir : get_application_path();
+static std::string g_fd_fullpath[2];
+static std::string g_hdd_fullpath;
+
+// .ini ファイルへ全設定（共通config ＋ X68000固有設定）を即時保存する
+// 【意図】右クリックメニューやメディア挿入/イジェクト時に即座にディスクへ書き出し、
+// 次回起動時にも同じ環境（ジョイスティック種別・高速FDD・ライトプロテクト・挿入ディスク）を復元する。
+static void save_mac_ini() {
+    const _TCHAR* ini_path = create_local_path(_T("%s.ini"), _T(CONFIG_NAME));
+    std::string fd_dir = !g_last_fd_dir.empty() ? g_last_fd_dir : g_last_media_dir;
+    if (!fd_dir.empty()) {
+#ifdef USE_FLOPPY_DISK
+        snprintf(config.initial_floppy_disk_dir, _MAX_PATH, "%s", fd_dir.c_str());
+#endif
+#ifdef USE_QUICK_DISK
+        snprintf(config.initial_quick_disk_dir, _MAX_PATH, "%s", fd_dir.c_str());
+#endif
+    }
+#ifdef USE_TAPE
+    if (!g_last_tape_dir.empty()) {
+        snprintf(config.initial_tape_dir, _MAX_PATH, "%s", g_last_tape_dir.c_str());
+    }
+#endif
+    for (int i = 0; i < 2; i++) {
+        if (!g_fd_fullpath[i].empty()) {
+            snprintf(config.recent_floppy_disk_path[i][0], _MAX_PATH, "%s", g_fd_fullpath[i].c_str());
+        }
+    }
+    if (!g_hdd_fullpath.empty()) {
+        snprintf(config.recent_hard_disk_path[0][0], _MAX_PATH, "%s", g_hdd_fullpath.c_str());
+        std::string hdir = get_parent_dir(g_hdd_fullpath);
+        if (!hdir.empty()) snprintf(config.initial_hard_disk_dir, _MAX_PATH, "%s", hdir.c_str());
+    }
+    void* xh = get_x68k_handle();
+    if (xh) {
+        static auto is_wp   = (bool(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect");
+        static auto get_spd = (bool(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_floppy_speed");
+        static auto get_joy = (int(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_get_joy_type");
+        static auto get_mspd = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_mouse_speed");
+        if (get_mspd) MyWritePrivateProfileString(_T("X68000"), _T("MouseSpeed"), create_string(_T("%d"), get_mspd(xh)), ini_path);
+        if (get_joy) {
+            MyWritePrivateProfileString(_T("X68000"), _T("JoyType1"), create_string(_T("%d"), get_joy(xh, 0)), ini_path);
+        }
+        if (get_spd) {
+            MyWritePrivateProfileString(_T("X68000"), _T("FastFDD"), get_spd(xh) ? _T("1") : _T("0"), ini_path);
+        }
+        if (is_wp) {
+            MyWritePrivateProfileString(_T("X68000"), _T("FD1Protect"), is_wp(xh, 0) ? _T("1") : _T("0"), ini_path);
+            MyWritePrivateProfileString(_T("X68000"), _T("FD2Protect"), is_wp(xh, 1) ? _T("1") : _T("0"), ini_path);
+        }
+        MyWritePrivateProfileString(_T("X68000"), _T("LastFD1Path"), g_fd_fullpath[0].c_str(), ini_path);
+        MyWritePrivateProfileString(_T("X68000"), _T("LastFD2Path"), g_fd_fullpath[1].c_str(), ini_path);
+        MyWritePrivateProfileString(_T("X68000"), _T("LastHDD1Path"), g_hdd_fullpath.c_str(), ini_path);
+    }
+    save_config(ini_path);
+}
+
+// 起動時に .ini ファイルから X68000 固有設定と前回挿入メディアを復元する
+static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
+    const _TCHAR* ini_path = create_local_path(_T("%s.ini"), _T(CONFIG_NAME));
+    if (config.initial_floppy_disk_dir[0] != '\0') {
+        if (g_last_fd_dir.empty()) g_last_fd_dir = config.initial_floppy_disk_dir;
+        if (g_last_media_dir.empty()) g_last_media_dir = config.initial_floppy_disk_dir;
+    }
+#ifdef USE_TAPE
+    if (config.initial_tape_dir[0] != '\0' && g_last_tape_dir.empty()) {
+        g_last_tape_dir = config.initial_tape_dir;
+    }
+#endif
+    void* xh = get_x68k_handle();
+    if (!xh) return;
+    static auto set_wp  = (void(*)(void*, int, bool))dlsym(RTLD_DEFAULT, "xm6_set_fdd_protect");
+    static auto set_spd = (void(*)(void*, bool))dlsym(RTLD_DEFAULT, "xm6_set_floppy_speed");
+    static auto set_joy = (void(*)(void*, int, int))dlsym(RTLD_DEFAULT, "xm6_set_joy_type");
+    static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
+    int mspd = MyGetPrivateProfileInt(_T("X68000"), _T("MouseSpeed"), 128, ini_path);
+    if (set_mspd) set_mspd(xh, mspd);
+    int joy0 = MyGetPrivateProfileInt(_T("X68000"), _T("JoyType1"), 2, ini_path);
+    bool fast_fdd = (MyGetPrivateProfileInt(_T("X68000"), _T("FastFDD"), 0, ini_path) != 0);
+    bool wp0 = (MyGetPrivateProfileInt(_T("X68000"), _T("FD1Protect"), 0, ini_path) != 0);
+    bool wp1 = (MyGetPrivateProfileInt(_T("X68000"), _T("FD2Protect"), 0, ini_path) != 0);
+    if (set_joy) set_joy(xh, 0, joy0);
+    if (set_spd) set_spd(xh, fast_fdd);
+    _TCHAR buf[_MAX_PATH];
+    if (!has_cli_fd1) {
+        MyGetPrivateProfileString(_T("X68000"), _T("LastFD1Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_floppy_disk(0, buf, 0);
+            g_fd_fullpath[0] = buf;
+            fd_name[0] = base_name(buf);
+        }
+    }
+    if (!has_cli_fd2) {
+        MyGetPrivateProfileString(_T("X68000"), _T("LastFD2Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_floppy_disk(1, buf, 0);
+            g_fd_fullpath[1] = buf;
+            fd_name[1] = base_name(buf);
+        }
+    }
+    MyGetPrivateProfileString(_T("X68000"), _T("LastHDD1Path"), _T(""), buf, _MAX_PATH, ini_path);
+    if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+        emu->open_hard_disk(0, buf);
+        g_hdd_fullpath = buf;
+        hdd_name = base_name(buf);
+    }
+    if (set_wp) {
+        set_wp(xh, 0, wp0);
+        set_wp(xh, 1, wp1);
+    }
+}
+
+// 【変更意図】現在挿入中のディスクのフォルダ(def_dir)を優先して保存ダイアログを開く
+static std::string save_mac_file_dialog(const char* title, const char* def_name, const char* def_dir = nullptr) {
+    std::string dir = (def_dir && def_dir[0]) ? def_dir : (!g_last_media_dir.empty() ? g_last_media_dir : get_application_path());
     while (dir.size() > 1 && dir.back() == '/') dir.pop_back();
     char cmd[2048], buf[1024] = {0};
     snprintf(cmd, sizeof(cmd),
@@ -555,20 +693,125 @@ static void create_and_insert_blank_disk(int s, SDL_Window* w) {
     if (!create_fn) return;
     char def_name[64];
     snprintf(def_name, sizeof(def_name), "blank_fd%d.xdf", s + 1);
-    std::string p = save_mac_file_dialog(s == 0 ? "Create Blank 2HD for FD1" : "Create Blank 2HD for FD2", def_name);
+    // 直前にD&Dやショートカットで開いたFDフォルダを優先し、未設定時のみDISKフォルダを開く
+    std::string cur_dir = !g_last_fd_dir.empty() ? g_last_fd_dir : get_parent_dir(g_fd_fullpath[s]);
+    if (cur_dir.empty()) cur_dir = get_parent_dir(g_fd_fullpath[1 - s]);
+    if (cur_dir.empty()) cur_dir = get_media_fixed_dir("DISK");
+    std::string p = save_mac_file_dialog(
+        s == 0 ? "Create Blank 2HD for FD1" : "Create Blank 2HD for FD2",
+        def_name,
+        cur_dir.empty() ? nullptr : cur_dir.c_str());
     focus_sdl_window(w);
     if (p.empty()) return;
     if (get_ext_lower(p.c_str()) != ".xdf") p += ".xdf";
     if (create_fn(p.c_str())) {
         emu->open_floppy_disk(s, p.c_str(), 0);
+        g_fd_fullpath[s] = p;
         fd_name[s] = base_name(p);
+        save_mac_ini();
+        std::string pdir = get_parent_dir(p);
+        if (!pdir.empty()) g_last_fd_dir = pdir;
+        save_mac_ini();
         printf("[BLANK] Created & inserted FD%d: %s\n", s + 1, p.c_str());
+    }
+    fflush(stdout);
+}
+
+// AppleScript ダイアログで SASI(10〜40MB) / SCSI(10〜2048MB) の容量(MB)を入力させる
+static int prompt_hdd_size_mb(bool is_scsi) {
+    int min_mb = 10, max_mb = is_scsi ? 2048 : 40, def_mb = is_scsi ? 100 : 40;
+    char cmd[1024], buf[256] = {0};
+    snprintf(cmd, sizeof(cmd),
+        "osascript -e 'tell application \"System Events\" to activate' "
+        "-e 'try' "
+        "-e 'text returned of (display dialog \"%s HDD 容量 (MB) (%d〜%d):\" default answer \"%d\" with title \"Create Blank %s HDD\")' "
+        "-e 'on error' -e '\"\"' -e 'end try'",
+        is_scsi ? "SCSI" : "SASI", min_mb, max_mb, def_mb, is_scsi ? "SCSI" : "SASI");
+    FILE* fp = popen(cmd, "r");
+    if (!fp) return -1;
+    if (fgets(buf, sizeof(buf), fp)) {
+        size_t l = strlen(buf);
+        while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
+    }
+    pclose(fp);
+    if (!buf[0]) return -1;
+    int val = atoi(buf);
+    if (val < min_mb) val = min_mb;
+    if (val > max_mb) val = max_mb;
+    return val;
+}
+
+// 任意容量のブランク SASI(.hdf) / SCSI(.hds) HDD を /HDD に作成してマウント(強制リセットなし)
+static void create_and_mount_blank_hdd(bool is_scsi, SDL_Window* w) {
+    if (!get_x68k_handle()) return;
+    typedef bool (*CreateHddFn)(const char*, int, bool);
+    static CreateHddFn create_fn = (CreateHddFn)dlsym(RTLD_DEFAULT, "xm6_create_blank_hdd");
+    if (!create_fn) return;
+    int size_mb = prompt_hdd_size_mb(is_scsi);
+    focus_sdl_window(w);
+    if (size_mb < 10) return;
+    char def_name[64];
+    snprintf(def_name, sizeof(def_name), "blank_%s_%dmb%s", is_scsi ? "scsi" : "sasi", size_mb, is_scsi ? ".hds" : ".hdf");
+    std::string cur_dir = get_media_fixed_dir("HDD");
+    std::string p = save_mac_file_dialog(is_scsi ? "Create Blank SCSI HDD" : "Create Blank SASI HDD", def_name, cur_dir.c_str());
+    focus_sdl_window(w);
+    if (p.empty()) return;
+    std::string cur_ext = get_ext_lower(p.c_str());
+    if (is_scsi) { if (cur_ext != ".hds" && cur_ext != ".nhd") p += ".hds"; }
+    else { if (cur_ext != ".hdf") p += ".hdf"; }
+    if (create_fn(p.c_str(), size_mb, is_scsi)) {
+        emu->open_hard_disk(0, p.c_str());
+        g_hdd_fullpath = p;
+        hdd_name = base_name(p);
+        save_mac_ini();
+        printf("[BLANK_HDD] Created & mounted %s (%dMB): %s\n", is_scsi ? "SCSI" : "SASI", size_mb, p.c_str());
     }
     fflush(stdout);
 }
 
 // macOS ネイティブ階層コンテキストメニュー (NSMenu) ヘルパーを読み込み
 #include "mac_nsmenu.inc"
+
+// 相対マウスキャプチャ状態管理 (X68000 / SX-Window / マウス対応ソフト用)
+static bool g_mouse_captured = false;
+static bool g_mouse_btn_l = false;
+static bool g_mouse_btn_r = false;
+static int  g_mouse_hold_l = 0;
+static int  g_mouse_hold_r = 0;
+
+static void send_x68k_mouse(int dx, int dy, bool l, bool r) {
+    void* xh = get_x68k_handle();
+    if (!xh) return;
+    typedef void (*MouseFn)(void*, int, int, bool, bool);
+    static MouseFn fn = (MouseFn)dlsym(RTLD_DEFAULT, "xm6_mouse_move");
+    if (fn) fn(xh, dx, dy, l, r);
+}
+
+static void set_mouse_capture(SDL_Window* window, bool enable) {
+    if (strcmp(CONFIG_NAME, "x68000") != 0) return;
+    if (g_mouse_captured == enable) return;
+    g_mouse_captured = enable;
+    if (!enable) {
+        g_mouse_btn_l = false;
+        g_mouse_btn_r = false;
+        g_mouse_hold_l = 0;
+        g_mouse_hold_r = 0;
+        send_x68k_mouse(0, 0, false, false);
+    }
+    // macOSで相対マウス移動中にカーソルが画面端へ飛び出してウィンドウ移動/クリック誤爆するのを防ぐ
+    SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_MODE_WARP, "0");
+    if (enable) {
+        if (window) SDL_SetWindowGrab(window, SDL_TRUE);
+        SDL_ShowCursor(SDL_DISABLE);
+        SDL_SetRelativeMouseMode(SDL_TRUE);
+    } else {
+        SDL_SetRelativeMouseMode(SDL_FALSE);
+        SDL_ShowCursor(SDL_ENABLE);
+        if (window) SDL_SetWindowGrab(window, SDL_FALSE);
+    }
+    printf("[MOUSE] Capture %s\n", enable ? "ON (Option+M or F12 to release)" : "OFF");
+    fflush(stdout);
+}
 
 // 右クリック設定メニュー表示＆選択結果の反映処理
 // 【意図】他機種(PC-88/X1/FM-7等)ビルドのリンク互換性を保つため、
@@ -587,6 +830,8 @@ static void open_context_menu(SDL_Window* w) {
     static auto get_joy  = (int(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_get_joy_type");
     static auto set_joy  = (void(*)(void*, int, int))dlsym(RTLD_DEFAULT, "xm6_set_joy_type");
     static auto clr_sram = (void(*)(void*))dlsym(RTLD_DEFAULT, "xm6_clear_sram");
+    static auto get_mspd = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_mouse_speed");
+    static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
 
     // 現在のVM設定状態を取得してメニューのチェックマーク状態に反映
     int cur_ram = get_ram ? get_ram(xh) : 1;
@@ -594,10 +839,11 @@ static void open_context_menu(SDL_Window* w) {
     bool wp1 = is_wp ? is_wp(xh, 1) : false;
     bool fast_fdd = get_spd ? get_spd(xh) : false;
     int joy0 = get_joy ? get_joy(xh, 0) : 2;
+    int mspd = get_mspd ? get_mspd(xh) : 128;
 
 #ifdef __APPLE__
     // マウスカーソル位置に macOS ネイティブ NSMenu をポップアップ表示
-    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, fast_fdd, joy0);
+    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, fast_fdd, joy0, mspd);
 
     // 選択されたメニュータグに応じて各機能を即座に実行
     if (tag == 101 && set_wp) {
@@ -612,6 +858,10 @@ static void open_context_menu(SDL_Window* w) {
     } else if (tag == 112) {
         // ブランク 2HD (.xdf) 新規作成＆FD2挿入
         create_and_insert_blank_disk(1, w);
+    } else if (tag == 121) {
+        create_and_mount_blank_hdd(false, w);
+    } else if (tag == 122) {
+        create_and_mount_blank_hdd(true, w);
     } else if (tag >= 200 && tag <= 206 && set_ram) {
         // RAM容量切替 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB) ＋コールドリセット
         set_ram(xh, tag - 200);
@@ -622,6 +872,12 @@ static void open_context_menu(SDL_Window* w) {
     } else if (tag == 401 && set_spd) {
         // FDD高速読み込みモード切替
         set_spd(xh, !fast_fdd);
+    } else if (tag == 402) {
+        // マウスキャプチャ開始
+        set_mouse_capture(w, true);
+    } else if (tag >= 411 && tag <= 414 && set_mspd) {
+        const int spds[4] = { 64, 128, 205, 280 };
+        set_mspd(xh, spds[tag - 411]);
     } else if (tag == 501) {
         // コールドリセット (再起動)
         emu->reset();
@@ -637,6 +893,7 @@ static void open_context_menu(SDL_Window* w) {
         if (clr_sram) clr_sram(xh);
         emu->reset();
     }
+    if (tag > 0) save_mac_ini();
 #else
     (void)w;
 #endif
@@ -676,13 +933,20 @@ int main(int argc, char* argv[]) {
     const _TCHAR* ini_path = create_local_path(_T("%s.ini"), _T(CONFIG_NAME));
     printf("[Config] INI path: %s\n", ini_path);
     load_config(ini_path);
-    save_config(ini_path);
     config.romaji_to_kana = false;
     emu = new EMU(nullptr);
 #ifdef USE_FLOPPY_DISK
-    if (argc >= 2) { emu->open_floppy_disk(0, argv[1], 0); fd_name[0] = base_name(argv[1]); }
-    if (argc >= 3) { emu->open_floppy_disk(1, argv[2], 0); fd_name[1] = base_name(argv[2]); }
+    if (argc >= 2) {
+        emu->open_floppy_disk(0, argv[1], 0);
+        g_fd_fullpath[0] = argv[1]; fd_name[0] = base_name(argv[1]);
+    }
+    if (argc >= 3) {
+        emu->open_floppy_disk(1, argv[2], 0);
+        g_fd_fullpath[1] = argv[2]; fd_name[1] = base_name(argv[2]);
+    }
 #endif
+    restore_x68k_from_ini(argc >= 2, argc >= 3);
+    save_mac_ini();
 
     std::string title = "CSCP Mac [" + help + "]";
     SDL_Window* window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -703,11 +967,48 @@ int main(int argc, char* argv[]) {
         while (SDL_PollEvent(&ev)) {
             if (ev.type == SDL_QUIT) running = false;
             else if (ev.type == SDL_WINDOWEVENT) {
-                if (ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST && emu->get_osd()) emu->get_osd()->key_lost_focus();
-                else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) SDL_StopTextInput();
+                if (ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST) {
+                    set_mouse_capture(window, false);
+                    if (emu->get_osd()) emu->get_osd()->key_lost_focus();
+                } else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
+                    SDL_StopTextInput();
+                }
+            } else if (ev.type == SDL_MOUSEMOTION) {
+                if (g_mouse_captured) {
+                    Uint32 ms = SDL_GetMouseState(NULL, NULL);
+                    bool eff_l = g_mouse_btn_l || ((ms & SDL_BUTTON_LMASK) != 0) || (g_mouse_hold_l > 0);
+                    bool eff_r = g_mouse_btn_r || ((ms & SDL_BUTTON_RMASK) != 0) || (g_mouse_hold_r > 0);
+                    send_x68k_mouse(ev.motion.xrel, ev.motion.yrel, eff_l, eff_r);
+                }
             } else if (ev.type == SDL_MOUSEBUTTONDOWN) {
                 SDL_RaiseWindow(window); SDL_StopTextInput();
-                if (ev.button.button == SDL_BUTTON_RIGHT) open_context_menu(window);
+                if (g_mouse_captured) {
+                    if (ev.button.button == SDL_BUTTON_LEFT) {
+                        g_mouse_btn_l = true;
+                        g_mouse_hold_l = 3;
+                    } else if (ev.button.button == SDL_BUTTON_RIGHT) {
+                        g_mouse_btn_r = true;
+                        g_mouse_hold_r = 3;
+                    }
+                    bool eff_l = g_mouse_btn_l || (g_mouse_hold_l > 0);
+                    bool eff_r = g_mouse_btn_r || (g_mouse_hold_r > 0);
+                    printf("[MOUSE_BTN] DOWN btn=%d -> L=%d R=%d\n", ev.button.button, eff_l ? 1 : 0, eff_r ? 1 : 0);
+                    fflush(stdout);
+                    send_x68k_mouse(0, 0, eff_l, eff_r);
+                } else {
+                    if (ev.button.button == SDL_BUTTON_RIGHT) open_context_menu(window);
+                    else if (ev.button.button == SDL_BUTTON_LEFT && strcmp(CONFIG_NAME, "x68000") == 0) {
+                        set_mouse_capture(window, true);
+                    }
+                }
+            } else if (ev.type == SDL_MOUSEBUTTONUP) {
+                if (g_mouse_captured) {
+                    if (ev.button.button == SDL_BUTTON_LEFT) g_mouse_btn_l = false;
+                    else if (ev.button.button == SDL_BUTTON_RIGHT) g_mouse_btn_r = false;
+                    bool eff_l = g_mouse_btn_l || (g_mouse_hold_l > 0);
+                    bool eff_r = g_mouse_btn_r || (g_mouse_hold_r > 0);
+                    send_x68k_mouse(0, 0, eff_l, eff_r);
+                }
             } else if (ev.type == SDL_KEYDOWN) {
                 SDL_Scancode sc = ev.key.keysym.scancode;
                 SDL_Keycode sym = ev.key.keysym.sym;
@@ -719,17 +1020,37 @@ int main(int argc, char* argv[]) {
 
                 bool is_opt = ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_RALT] || ((ev.key.keysym.mod & KMOD_ALT) != 0);
                 bool is_ctrl = ks[SDL_SCANCODE_LCTRL] || ks[SDL_SCANCODE_RCTRL] || ((ev.key.keysym.mod & KMOD_CTRL) != 0);
+                // マウスキャプチャ切替/解除 (Cmdを使わないためmacOSのウィンドウ最小化と競合しない)
+                // ・Option + M または F12: キャプチャ ON/OFF トグル
+                // ・Ctrl + Option 同時押し: キャプチャ即座に解除
+                if (strcmp(CONFIG_NAME, "x68000") == 0 && ev.key.repeat == 0) {
+                    if ((is_opt && !is_cmd && !is_ctrl && sc == SDL_SCANCODE_M) ||
+                        (!is_cmd && (sc == SDL_SCANCODE_F12 || sym == SDLK_F12))) {
+                        set_mouse_capture(window, !g_mouse_captured);
+                        continue;
+                    }
+                    if (g_mouse_captured && is_ctrl && is_opt && !is_cmd) {
+                        set_mouse_capture(window, false);
+                        continue;
+                    }
+                }
                 // PageDown一発でエミュレータ本体を一時停止/再開 (Cmd+Pも対応)
                 if (((sc == SDL_SCANCODE_PAGEDOWN && !is_cmd && !is_ctrl && !is_opt && !is_shift) ||
                      (is_cmd && !is_ctrl && !is_opt && !is_shift && sc == SDL_SCANCODE_P)) && ev.key.repeat == 0) {
                     emu_paused = !emu_paused;
-                    printf("[PAUSE] %s\n", emu_paused ? "PAUSED" : "RESUMED");
+                    if (!emu_paused) {
+                        // ポーズ解除時はデバッグでOFFにしていたレイヤ表示をすべて初期状態(全ON)に戻す
+                        typedef void (*ResetDbgFn)();
+                        static ResetDbgFn reset_dbg = (ResetDbgFn)dlsym(RTLD_DEFAULT, "x68k_reset_dbg_layer");
+                        if (reset_dbg) reset_dbg();
+                    }
+                    printf("[PAUSE] %s\n", emu_paused ? "PAUSED" : "RESUMED (All Layers ON)");
                     fflush(stdout);
                     continue;
                 }
-                // Apple JIS(MB110J/A) 6キーブロック対応デバッグレイヤ切替 (ポーズ中でも即座に画面反映)
+                // Apple JIS(MB110J/A) 6キーブロック対応デバッグレイヤ切替 (ポーズ中のみ有効・誤操作防止)
                 // Delete(⌦): BG/SP ON/OFF, Home: Graphic ON/OFF, End: BG0 ON/OFF, PageUp: Text ON/OFF
-                if (!is_cmd && !is_ctrl && !is_opt) {
+                if (emu_paused && !is_cmd && !is_ctrl && !is_opt) {
                     int dbg_mode = -1;
                     if (sc == SDL_SCANCODE_DELETE || sym == SDLK_DELETE) dbg_mode = 0;
                     else if (sc == SDL_SCANCODE_HOME || sym == SDLK_HOME) dbg_mode = 1;
@@ -737,12 +1058,12 @@ int main(int argc, char* argv[]) {
                     else if (sc == SDL_SCANCODE_PAGEUP || sym == SDLK_PAGEUP) dbg_mode = 3;
                     if (dbg_mode >= 0) {
                         if (ev.key.repeat == 0) {
-                            typedef void (*Fn)(int);
+                            typedef bool (*Fn)(int);
                             static Fn fn = (Fn)dlsym(RTLD_DEFAULT, "x68k_toggle_dbg_layer");
                             if (fn) {
-                                fn(dbg_mode);
+                                bool is_on = fn(dbg_mode);
                                 const char* names[4] = { "BG/SP (Delete)", "Graphic (Home)", "BG0 (End)", "Text (PageUp)" };
-                                printf("[DBG] Toggle %s\n", names[dbg_mode]);
+                                printf("[DBG] Toggle %s -> %s\n", names[dbg_mode], is_on ? "ON" : "OFF");
                                 fflush(stdout);
                             }
                         }
@@ -757,6 +1078,7 @@ int main(int argc, char* argv[]) {
 #else
                         printf("[CMD] Reset\n"); emu->reset();
 #endif
+
                     } else if (is_opt && is_shift && sc == SDL_SCANCODE_M) {
 #ifdef USE_MONITOR_TYPE
                         config.monitor_type = (config.monitor_type + 1) % USE_MONITOR_TYPE; emu->update_config();
@@ -771,32 +1093,79 @@ int main(int argc, char* argv[]) {
                         if (is_opt && is_shift) create_and_insert_blank_disk(s, window);
 #ifdef USE_FLOPPY_DISK
                         else if (s == 0 || s == 1) {
-                            if (is_opt) { emu->close_floppy_disk(s); fd_name[s].clear(); printf("[CMD] FD%d Ejected\n", s+1); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog(s==0?"FD1":"FD2"); focus_sdl_window(window); if (!p.empty()) { emu->open_floppy_disk(s, p.c_str(), 0); fd_name[s] = base_name(p); } }
+                            if (is_opt) {
+                                emu->close_floppy_disk(s);
+                                g_fd_fullpath[s].clear(); fd_name[s].clear();
+                                save_mac_ini(); printf("[CMD] FD%d Ejected\n", s+1);
+                            } else if (!is_shift) {
+                                std::string def_d = !g_last_fd_dir.empty() ? g_last_fd_dir : get_media_fixed_dir("DISK");
+                                std::string p = open_mac_file_dialog(s==0?"FD1":"FD2", def_d.c_str());
+                                focus_sdl_window(window);
+                                if (!p.empty()) {
+                                    emu->open_floppy_disk(s, p.c_str(), 0);
+                                    g_fd_fullpath[s] = p; fd_name[s] = base_name(p);
+                                    std::string pdir = get_parent_dir(p);
+                                    if (!pdir.empty()) g_last_fd_dir = pdir;
+                                    save_mac_ini();
+                                }
+                            }
                         }
 #endif
 #ifdef USE_HARD_DISK
                         else if (s == 2) {
-                            if (is_opt) { emu->close_hard_disk(0); hdd_name.clear(); printf("[CMD] HDD Ejected\n"); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog("HDD"); focus_sdl_window(window); if (!p.empty()) { emu->open_hard_disk(0, p.c_str()); hdd_name = base_name(p); } }
+                            if (is_opt) {
+                                emu->close_hard_disk(0);
+                                g_hdd_fullpath.clear(); hdd_name.clear();
+                                save_mac_ini(); printf("[CMD] HDD Ejected\n");
+                            } else if (!is_shift) {
+                                std::string def_d = get_media_fixed_dir("HDD");
+                                std::string p = open_mac_file_dialog("HDD (.hdf/.hds/.nhd)", def_d.c_str());
+                                focus_sdl_window(window);
+                                if (!p.empty()) {
+                                    emu->open_hard_disk(0, p.c_str());
+                                    g_hdd_fullpath = p; hdd_name = base_name(p);
+                                    save_mac_ini();
+                                    printf("[CMD] HDD Mounted: %s\n", p.c_str());
+                                }
+                            }
                         }
 #endif
 #ifdef USE_COMPACT_DISC
                         else if (s == 3) {
                             if (is_opt) { emu->close_compact_disc(0); cd_name.clear(); printf("[CMD] CD Ejected\n"); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog("CD"); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); } }
+                            else if (!is_shift) {
+                                std::string def_d = get_media_fixed_dir("CD");
+                                std::string p = open_mac_file_dialog("CD", def_d.c_str());
+                                focus_sdl_window(window);
+                                if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); }
+                            }
                         }
 #endif
 #ifdef USE_TAPE
                         else if (s == 4) {
                             if (is_opt) { emu->close_tape(0); tape_name.clear(); printf("[CMD] TAPE Ejected\n"); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog("TAPE"); focus_sdl_window(window); if (!p.empty()) { emu->play_tape(0, p.c_str()); tape_name = base_name(p); } }
+                            else if (!is_shift) {
+                                std::string def_d = !g_last_tape_dir.empty() ? g_last_tape_dir : get_media_fixed_dir("TAPE");
+                                std::string p = open_mac_file_dialog("TAPE", def_d.c_str());
+                                focus_sdl_window(window);
+                                if (!p.empty()) {
+                                    emu->play_tape(0, p.c_str()); tape_name = base_name(p);
+                                    std::string pdir = get_parent_dir(p);
+                                    if (!pdir.empty()) g_last_tape_dir = pdir;
+                                    save_mac_ini();
+                                }
+                            }
                         }
 #endif
 #ifdef USE_CART
                         else if (s == 5) {
                             if (is_opt) { emu->close_cart(0); cart_name.clear(); printf("[CMD] CART Ejected\n"); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog("CART"); focus_sdl_window(window); if (!p.empty()) { emu->open_cart(0, p.c_str()); cart_name = base_name(p); } }
+                            else if (!is_shift) {
+                                std::string def_d = get_media_fixed_dir("CART");
+                                std::string p = open_mac_file_dialog("CART", def_d.c_str());
+                                focus_sdl_window(window);
+                                if (!p.empty()) { emu->open_cart(0, p.c_str()); cart_name = base_name(p); }
+                            }
                         }
 #endif
                     }
@@ -887,19 +1256,46 @@ int main(int argc, char* argv[]) {
                 }
                 int drv = (cg_shift || dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT] || ((SDL_GetModState() & KMOD_SHIFT) != 0)) ? 1 : 0; bool ok = false;
 #ifdef USE_HARD_DISK
-                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { emu->open_hard_disk(0, d); hdd_name = base_name(d); ok = true; }
+                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) {
+                    emu->open_hard_disk(0, d); g_hdd_fullpath = d; hdd_name = base_name(d); save_mac_ini();
+                    printf("[D&D] HDD Mounted: %s\n", d);
+                    ok = true;
+                }
 #endif
 #ifdef USE_COMPACT_DISC
                 if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds")) { emu->open_compact_disc(0, d); cd_name = base_name(d); ok = true; }
 #endif
+#ifdef USE_QUICK_DISK
+                if (!ok && (ext==".qdf"||ext==".q20")) {
+                    emu->open_quick_disk(0, d);
+                    std::string pdir = get_parent_dir(d);
+                    if (!pdir.empty()) { g_last_fd_dir = pdir; g_last_media_dir = pdir; }
+                    save_mac_ini();
+                    ok = true;
+                }
+#endif
 #ifdef USE_TAPE
-                if (!ok && (ext==".tap"||ext==".t88"||ext==".p6"||ext==".mzt"||ext==".cmt"||ext==".wav"||ext==".cas")) { emu->play_tape(0, d); tape_name = base_name(d); ok = true; }
+                if (!ok && (ext==".tap"||ext==".t88"||ext==".p6"||ext==".mzt"||ext==".cmt"||ext==".wav"||ext==".cas")) {
+                    emu->play_tape(0, d); tape_name = base_name(d);
+                    std::string pdir = get_parent_dir(d);
+                    if (!pdir.empty()) { g_last_tape_dir = pdir; g_last_media_dir = pdir; }
+                    save_mac_ini();
+                    ok = true;
+                }
 #endif
 #ifdef USE_CART
                 if (!ok && (ext==".rom"||ext==".bin"||ext==".col"||ext==".sg"||ext==".sms")) { emu->open_cart(0, d); cart_name = base_name(d); ok = true; }
 #endif
 #ifdef USE_FLOPPY_DISK
-                if (!ok) { emu->open_floppy_disk(drv, d, 0); fd_name[drv] = base_name(d); ok = true; }
+                if (!ok) {
+                    emu->open_floppy_disk(drv, d, 0);
+                    g_fd_fullpath[drv] = d;
+                    fd_name[drv] = base_name(d);
+                    std::string pdir = get_parent_dir(d);
+                    if (!pdir.empty()) { g_last_fd_dir = pdir; g_last_media_dir = pdir; }
+                    save_mac_ini();
+                    ok = true;
+                }
 #endif
                 SDL_free(d);
             }
@@ -931,8 +1327,16 @@ int main(int argc, char* argv[]) {
 #ifdef USE_HARD_DISK
             {
                 bool ins = emu->is_hard_disk_inserted(0);
-                const char* led = ins ? "🟢" : "⚪";
-                st += std::string(" | HDD:[") + led + "]" + (ins ? hdd_name : "---");
+                bool busy = ins && (emu->is_hard_disk_accessed() != 0);
+                const char* led = busy ? "🔴" : (ins ? "🟢" : "⚪");
+                const char* hdd_label = "HDD";
+                void* xh = get_x68k_handle();
+                if (xh) {
+                    typedef int (*GetHddTypeFn)(void*);
+                    static auto get_hdd_type = (GetHddTypeFn)dlsym(RTLD_DEFAULT, "xm6_get_hdd_type");
+                    if (get_hdd_type) hdd_label = (get_hdd_type(xh) == 1) ? "SCSI" : "SASI";
+                }
+                st += std::string(" | ") + hdd_label + ":[" + led + "]" + (ins ? hdd_name : "---");
             }
 #endif
 #ifdef USE_TAPE
@@ -950,6 +1354,7 @@ int main(int argc, char* argv[]) {
                 st += " | [ABC]";
             }
             // st += " | " + help;
+            if (g_mouse_captured) st += " | [MOUSE:Opt+M/F12解除]";
             if (emu_paused) st += " | [PAUSE]";
             SDL_SetWindowTitle(window, st.c_str());
         }
@@ -985,11 +1390,27 @@ int main(int argc, char* argv[]) {
                     if (ks[SDL_SCANCODE_RIGHT] || ks[SDL_SCANCODE_KP_6] || ks[SDL_SCANCODE_KP_9] || ks[SDL_SCANCODE_KP_3]) j0 |= 0x08;
                     if (ks[SDL_SCANCODE_Z] || ks[SDL_SCANCODE_SPACE]) j0 |= 0x10;
                     if (ks[SDL_SCANCODE_X])     j0 |= 0x20;
+                }
+                // マウスキャプチャ中は左/右クリックをジョイスティック1のトリガA/Bにも連動させる
+                // (X68000用マウス対応ゲームの多くがクリック判定にPPIジョイスティックポート1を参照するため)
+                if (g_mouse_captured && strcmp(CONFIG_NAME, "x68000") == 0) {
+                    Uint32 ms = SDL_GetMouseState(NULL, NULL);
+                    if (g_mouse_btn_l || ((ms & SDL_BUTTON_LMASK) != 0) || (g_mouse_hold_l > 0)) j0 |= 0x10;
+                    if (g_mouse_btn_r || ((ms & SDL_BUTTON_RMASK) != 0) || (g_mouse_hold_r > 0)) j0 |= 0x20;
                     if (ks[SDL_SCANCODE_C])     j0 |= 0x40;
                     if (ks[SDL_SCANCODE_V])     j0 |= 0x80;
                 }
                 jb[0] = j0;
             }
+        }
+        // キャプチャ中は毎フレーム物理マウスボタン状態も同期する
+        if (g_mouse_captured) {
+            if (g_mouse_hold_l > 0) g_mouse_hold_l--;
+            if (g_mouse_hold_r > 0) g_mouse_hold_r--;
+            Uint32 ms = SDL_GetMouseState(NULL, NULL);
+            bool eff_l = g_mouse_btn_l || ((ms & SDL_BUTTON_LMASK) != 0) || (g_mouse_hold_l > 0);
+            bool eff_r = g_mouse_btn_r || ((ms & SDL_BUTTON_RMASK) != 0) || (g_mouse_hold_r > 0);
+            send_x68k_mouse(0, 0, eff_l, eff_r);
         }
         // 一時停止中はVM進行を止め画面再合成のみ行う
         int run_frames = 1;
@@ -1062,7 +1483,7 @@ int main(int argc, char* argv[]) {
             if (target_ms - elapsed_ms > 2.0) SDL_Delay(1);
         }
     }
-    save_config(create_local_path(_T("%s.ini"), _T(CONFIG_NAME)));
+    save_mac_ini();
     delete emu; if (texture) SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer); SDL_DestroyWindow(window); SDL_Quit();
     return 0;

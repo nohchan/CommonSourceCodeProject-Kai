@@ -54,6 +54,10 @@ public:
 		int mixtype;					// 合成タイプ
 		int mixpage;					// 合成グラフィックページ数
 		BOOL ex_prio;					// 特殊プライオリティ(EXON&BP)
+		int vips_mode;					// VIPS($E82600 VR2)特殊合成モード
+										// 0:通常合成(EXON=0), 1:特殊プライオリティ(EXON=1,HP=0,BP=1)
+										// 2:特殊半透明ビット指定(EXON=1,HP=1,BP=1)
+										// 3:面単位半透明(EXON=1,HP=1,BP=0 かつ GG=1 または GT=1)
 		int mixwidth;					// 合成バッファ幅
 		int mixheight;					// 合成バッファ高さ
 		int mixlen;						// 合成時処理長さ(x方向)

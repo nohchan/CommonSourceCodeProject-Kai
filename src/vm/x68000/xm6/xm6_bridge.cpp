@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include <unistd.h>
+#include <strings.h>
 
 static char s_log_path[512] = {0};
 
@@ -58,6 +59,8 @@ struct XM6Instance {
 	int sound_rate;
 	int cur_w;
 	int cur_h;
+	int mouse_x;
+	int mouse_y;
 	bool valid;
 };
 
@@ -84,8 +87,8 @@ static void init_default_config(Config& cfg, int sound_rate)
 	cfg.adpcm_volume = 80;
 
 	cfg.kbd_connect = TRUE;
-	cfg.mouse_speed = 5;
-	cfg.mouse_port = 0;
+	cfg.mouse_speed = 128;
+	cfg.mouse_port = 1;
 	cfg.joy_type[0] = 2;
 	cfg.joy_type[1] = 1;
 
@@ -137,6 +140,8 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->sound_rate = (sound_rate > 0) ? sound_rate : 44100;
 	inst->cur_w = 768;
 	inst->cur_h = 512;
+	inst->mouse_x = 0;
+	inst->mouse_y = 0;
 	inst->mix_buf.assign(1024 * 1024, 0);
 	boot_log("[2] XM6Instance allocated");
 
@@ -215,6 +220,8 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
+	// 【変更意図】起動時・リセット時にSRAMの起動デバイス設定($ED0018-$ED0019)を強制上書きしない。
+	// SWITCH.X で設定した起動デバイス(STD / HD0 / SCSI0等)をsram.datのまま維持し、実機準拠の動作とする。
 	inst->valid = true;
 	boot_log("[10] xm6_create complete");
 	return inst;
@@ -263,6 +270,8 @@ void xm6_reset(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid) return;
+	// 【変更意図】リセット時もSRAM起動デバイス設定($ED0018-$ED0019)を上書きせず保持する。
+	// (SCSI固定設定時にFDから起動したい場合は実機同様にOPT.1を押しながらリセットする)
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
 	if (inst->render) inst->render->Complete();
@@ -334,12 +343,14 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 // ポーズ中のデバッグレイヤ即時再合成関数(render.cpp定義)
 extern "C" void x68k_render_force_dbg(Render* r);
 
-void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
+void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out_h, int* out_hmul, int* out_vmul)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->render) {
 		if (out_w) *out_w = 768;
 		if (out_h) *out_h = 512;
+		if (out_hmul) *out_hmul = 1;
+		if (out_vmul) *out_vmul = 1;
 		return;
 	}
 	// ポーズ中に Delete/Home/End/PageUp でデバッグマスクが変更された場合は即座に再合成する
@@ -349,37 +360,65 @@ void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
 	int h = wk->height;
 	if (w < 128 || w > 1024) w = 768;
 	if (h < 128 || h > 1024) h = 512;
+
+	// CRTCの実際の水平・垂直倍率(h_mul, v_mul)を返す
+	// (あにまーじゃんV3等で512ドットクロックのまま384〜640ドット表示する際、
+	//  w<=384の推測だけで勝手に横2倍化されて右端が切れるのを防ぐ)
+	int hmul = (wk->h_mul == 2) ? 2 : 1;
+	int vmul = ((wk->v_mul == 2) && !wk->lowres) ? 2 : 1;
+
+	// 解像度が切り替わった瞬間、古い解像度領域に残っているピクセルをゼロクリアして残像を防止
+	if (inst->cur_w != w || inst->cur_h != h) {
+		std::fill(inst->mix_buf.begin(), inst->mix_buf.end(), 0);
+		for (int i = 0; i < 1024; i++) wk->mix[i] = TRUE;
+	}
 	inst->cur_w = w;
 	inst->cur_h = h;
 	if (out_w) *out_w = w;
 	if (out_h) *out_h = h;
+	if (out_hmul) *out_hmul = hmul;
+	if (out_vmul) *out_vmul = vmul;
+
+	// CRTC R20(reg[0x28]) の HD ビットを確認し、768x512タイミング(HD=2)内で
+	// 640x400等を表示している場合は、実機モニター同様に768x512枠の中央へセンタリング配置する
+	int frame_w = w;
+	int frame_h = h;
+	int off_x = 0;
+	int off_y = 0;
+	CRTC* crtc = inst->vm ? (CRTC*)inst->vm->SearchDevice(MAKEID('C', 'R', 'T', 'C')) : nullptr;
+	if (crtc && hmul == 1 && vmul == 1) {
+		const CRTC::crtc_t* cw = crtc->GetWorkAddr();
+		int hd = cw ? (cw->reg[0x28] & 0x03) : 2;
+		if (hd == 2 && (w < 768 || h < 512) && w <= 768 && h <= 512) {
+			frame_w = 768;
+			frame_h = 512;
+			off_x = (768 - w) / 2;
+			off_y = (512 - h) / 2;
+		}
+	}
+
+	if (out_w) *out_w = frame_w;
+	if (out_h) *out_h = frame_h;
 
 	if (out_argb) {
 		const DWORD* src = inst->mix_buf.data();
-		int x_off = 0;
-		if (w == 640 && h == 400 && wk->h_mul == 1 && wk->v_mul == 1) {
-			int min_x = 1024, max_x = -1;
-			for (int y = 0; y < h; y += 2) {
-				const DWORD* row = src + y * 1024;
-				for (int x = 0; x < 768; x++) {
-					if ((row[x] & 0x00ffffff) != 0) {
-						if (x < min_x) min_x = x;
-						if (x > max_x) max_x = x;
-					}
-				}
+		if (off_x == 0 && off_y == 0) {
+			for (int y = 0; y < h; y++) {
+				memcpy(out_argb + y * frame_w, src + y * 1024, w * sizeof(DWORD));
 			}
-			if (max_x >= min_x) {
-				int cx = (min_x + max_x + 1) / 2;
-				x_off = cx - (w / 2);
-				if (x_off < 0) x_off = 0;
-				if (x_off > 128) x_off = 128;
+		} else {
+			memset(out_argb, 0, frame_w * frame_h * sizeof(DWORD));
+			for (int y = 0; y < h; y++) {
+				memcpy(out_argb + (y + off_y) * frame_w + off_x, src + y * 1024, w * sizeof(DWORD));
 			}
-		}
-		for (int y = 0; y < h; y++) {
-			memcpy(out_argb + y * w, src + y * 1024 + x_off, w * sizeof(DWORD));
 		}
 	}
 	inst->render->Complete();
+}
+
+void xm6_render_screen(void* handle, uint32_t* out_argb, int* out_w, int* out_h)
+{
+	xm6_render_screen_ex(handle, out_argb, out_w, out_h, nullptr, nullptr);
 }
 
 void xm6_open_fdd(void* handle, int drv, const char* path, int bank)
@@ -432,33 +471,137 @@ uint32_t xm6_get_fdd_access(void* handle)
 	return mask;
 }
 
+static bool is_scsi_hdd_ext(const char* path)
+{
+	if (!path || !path[0]) return false;
+	const char* dot = strrchr(path, '.');
+	return dot && (strcasecmp(dot, ".hds") == 0 || strcasecmp(dot, ".nhd") == 0);
+}
+
+static bool has_sys_file(Filepath::SysFileType type)
+{
+	Filepath fp; fp.SysFile(type);
+	return access(fp.GetPath(), R_OK) == 0;
+}
+
+// 【変更意図】SASI(.hdf)とSCSI(.hds/.nhd)を拡張子で自動判別してマウントする。
+// ・ユーザーが SWITCH.X で設定した SRAM 起動デバイス設定($ED0018-$ED0019)は尊重して上書きしない。
+// ・SASI ⇔ SCSI のようにROM構成(mem_type)が変化したときのみ自動でコールドリセットし、
+//   同一コントローラ内の差し替えやブランクHDD新規マウント時は起動中OSからそのままフォーマットできるようリセットしない。
 void xm6_open_hdd(void* handle, int drv, const char* path)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst || !inst->valid || !inst->sasi || drv < 0 || drv >= 2) return;
-	strncpy(inst->cfg.sasi_file[drv], path ? path : "", FILEPATH_MAX - 1);
-	inst->cfg.sasi_file[drv][FILEPATH_MAX - 1] = '\0';
-	inst->sasi->ApplyCfg(&inst->cfg);
-	inst->sasi->Construct();
+	if (!inst || !inst->valid || drv < 0 || drv >= 2) return;
+	if (!path || !path[0]) {
+		inst->cfg.sasi_file[drv][0] = inst->cfg.scsi_file[drv][0] = inst->cfg.sxsi_file[drv][0] = '\0';
+		if (inst->sasi) { inst->sasi->ApplyCfg(&inst->cfg); inst->sasi->Construct(); }
+		if (inst->scsi) { inst->scsi->ApplyCfg(&inst->cfg); }
+		return;
+	}
+	int prev_mem_type = inst->cfg.mem_type;
+	int prev_sasi_drives = inst->cfg.sasi_drives;
+	int prev_scsi_drives = inst->cfg.scsi_drives;
+	if (is_scsi_hdd_ext(path)) {
+		// SCSI HDD (.hds / .nhd) として認識し、SASI側は0台にしてSCSI専用構成へ切り替える
+		inst->cfg.sasi_file[0][0] = inst->cfg.sasi_file[1][0] = '\0';
+		inst->cfg.sasi_drives = 0;
+		strncpy(inst->cfg.scsi_file[drv], path, FILEPATH_MAX - 1);
+		inst->cfg.scsi_file[drv][FILEPATH_MAX - 1] = '\0';
+		bool has_drv2 = (drv == 1) || (inst->cfg.scsi_file[1][0] != '\0');
+		// scsi.cpp仕様: 3 = HD1台+MO+CD, 4 = HD2台+MO+CD
+		inst->cfg.scsi_drives = has_drv2 ? 4 : 3;
+		inst->cfg.scsi_sramsync = TRUE;
+		if (has_sys_file(Filepath::IPLXVI) && has_sys_file(Filepath::SCSIInt)) inst->cfg.mem_type = Memory::XVI;
+		else if (has_sys_file(Filepath::IPLCompact) && has_sys_file(Filepath::SCSIInt)) inst->cfg.mem_type = Memory::Compact;
+		else if (has_sys_file(Filepath::SCSIInt)) inst->cfg.mem_type = Memory::SCSIInt;
+		else if (has_sys_file(Filepath::SCSIExt)) inst->cfg.mem_type = Memory::SCSIExt;
+		else {
+			// 専用SCSI ROMが無い場合はSxSI(SASI経由SCSIエミュレーション)へフォールバック
+			inst->cfg.mem_type = Memory::SASI;
+			inst->cfg.sxsi_drives = has_drv2 ? 2 : 1;
+			strncpy(inst->cfg.sxsi_file[drv], path, FILEPATH_MAX - 1);
+			inst->cfg.sxsi_file[drv][FILEPATH_MAX - 1] = '\0';
+		}
+	} else {
+		// SASI HDD (.hdf 等) としてマウント(マウント台数に応じて1台⇔2台を自動切替)
+		inst->cfg.scsi_file[0][0] = inst->cfg.scsi_file[1][0] = inst->cfg.sxsi_file[drv][0] = '\0';
+		inst->cfg.scsi_drives = 0;
+		inst->cfg.sxsi_drives = 0;
+		strncpy(inst->cfg.sasi_file[drv], path, FILEPATH_MAX - 1);
+		inst->cfg.sasi_file[drv][FILEPATH_MAX - 1] = '\0';
+		bool has_drv2 = (drv == 1) || (inst->cfg.sasi_file[1][0] != '\0');
+		inst->cfg.sasi_drives = has_drv2 ? 2 : 1;
+		inst->cfg.sasi_sramsync = TRUE;
+		inst->cfg.mem_type = Memory::SASI;
+	}
+	if (inst->vm) inst->vm->ApplyCfg(&inst->cfg);
+	// SASI ⇔ SCSI 切替時、または接続ドライブ台数(1台⇔2台)が変化した場合のみ自動リセット
+	if (prev_mem_type != inst->cfg.mem_type ||
+	    prev_sasi_drives != inst->cfg.sasi_drives ||
+	    prev_scsi_drives != inst->cfg.scsi_drives) {
+		xm6_reset(handle);
+	}
 }
 
-void xm6_close_hdd(void* handle, int drv)
-{
-	xm6_open_hdd(handle, drv, "");
-}
+void xm6_close_hdd(void* handle, int drv) { xm6_open_hdd(handle, drv, ""); }
 
 bool xm6_is_hdd_inserted(void* handle, int drv)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || drv < 0 || drv >= 2) return false;
-	return inst->cfg.sasi_file[drv][0] != '\0';
+	return (inst->cfg.sasi_file[drv][0] != '\0') || (inst->cfg.scsi_file[drv][0] != '\0');
 }
 
 uint32_t xm6_get_hdd_access(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
-	if (!inst || !inst->valid || !inst->sasi) return 0;
-	return inst->sasi->IsBusy() ? 1 : 0;
+	if (!inst || !inst->valid) return 0;
+	return ((inst->sasi && inst->sasi->IsBusy()) || (inst->scsi && inst->scsi->IsBusy())) ? 1 : 0;
+}
+
+// 現在のHDDコントローラ種別を返す (0: SASI, 1: SCSI)
+int xm6_get_hdd_type(void* handle)
+{
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst || !inst->valid) return 0;
+	return (inst->cfg.mem_type == Memory::SASI) ? 0 : 1;
+}
+
+// ブランクHDDイメージファイル(.hdf / .hds)を新規作成する
+// 【変更意図】SASI(10〜40MB)およびSCSI(10〜2048MB)の未フォーマットHDDイメージを生成し、
+// Human68kのformat.x等で初期化して使えるようにする。
+bool xm6_create_blank_hdd(const char* path, int size_mb, bool is_scsi)
+{
+	if (!path || !path[0]) return false;
+	uint64_t total_bytes = 0;
+	if (!is_scsi) {
+		if (size_mb < 10 || size_mb > 40) return false;
+		// SASI標準の10MB/20MB/40MBはXM6実機準拠サイズに合わせ、それ以外はMB単位(256バイト倍数)で生成
+		if (size_mb == 10) total_bytes = 0x9f5400ULL;
+		else if (size_mb == 20) total_bytes = 0x13c9800ULL;
+		else if (size_mb == 40) total_bytes = 0x2793000ULL;
+		else total_bytes = (uint64_t)size_mb * 1024ULL * 1024ULL;
+	} else {
+		if (size_mb < 10 || size_mb > 2048) return false;
+		total_bytes = (uint64_t)size_mb * 1024ULL * 1024ULL;
+	}
+	FILE* fp = fopen(path, "wb");
+	if (!fp) return false;
+	// 大容量SCSIイメージも高速かつ省メモリに生成できるよう1MBチャンクで書き出す
+	std::vector<uint8_t> chunk(1024 * 1024, 0x00);
+	uint64_t rem = total_bytes;
+	bool ok = true;
+	while (rem > 0) {
+		size_t w = (rem > chunk.size()) ? chunk.size() : (size_t)rem;
+		if (fwrite(chunk.data(), 1, w, fp) != w) {
+			ok = false;
+			break;
+		}
+		rem -= w;
+	}
+	fclose(fp);
+	if (!ok) unlink(path);
+	return ok;
 }
 
 void xm6_open_cd(void* handle, const char* path)
@@ -520,11 +663,16 @@ void xm6_set_joy(void* handle, int port, uint32_t joy_bits)
 	inst->ppi->SetJoyInfo(port, &info);
 }
 
+// 相対移動量(dx, dy)と左右ボタン状態を累積座標へ反映してXM6 Mouseデバイスへ渡す
+// 【意図】Mouse::Callback()は前回の(px, py)と現在(x, y)の差分から移動パケットを生成するため、
+// bridges側で相対移動量を累積保持してSetMouse()へ渡す必要がある。
 void xm6_mouse_move(void* handle, int dx, int dy, bool left_btn, bool right_btn)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid || !inst->mouse) return;
-	inst->mouse->SetMouse(dx, dy, left_btn ? TRUE : FALSE, right_btn ? TRUE : FALSE);
+	inst->mouse_x += dx;
+	inst->mouse_y += dy;
+	inst->mouse->SetMouse(inst->mouse_x, inst->mouse_y, left_btn ? TRUE : FALSE, right_btn ? TRUE : FALSE);
 }
 
 static void sync_sram_ram_size(XM6Instance* inst)
@@ -596,4 +744,18 @@ bool xm6_create_blank_xdf(const char* path) {
 	size_t written = fwrite(buf.data(), 1, total_size, fp);
 	fclose(fp);
 	return written == total_size;
+}
+
+int xm6_get_mouse_speed(void* handle) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	return inst ? inst->cfg.mouse_speed : 128;
+}
+
+void xm6_set_mouse_speed(void* handle, int speed) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst) return;
+	if (speed < 32) speed = 32;
+	if (speed > 512) speed = 512;
+	inst->cfg.mouse_speed = speed;
+	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
 }

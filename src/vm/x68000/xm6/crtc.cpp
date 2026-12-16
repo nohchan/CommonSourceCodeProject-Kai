@@ -423,7 +423,7 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 				}
 			}
 
-			// 次の周期で再計算
+			// 垂直同期カウンタ(v_synccnt)との整合性を保つため、必ず次のVSync周期で再計算する
 			crtc.changed = TRUE;
 			return;
 		}

@@ -127,11 +127,12 @@ void VM::draw_screen()
 {
 	if (!emu || !xm6) return;
 	static std::vector<uint32_t> argb_buf(1024 * 1024, 0);
-	int w = 768, h = 512;
-	xm6_render_screen(xm6, argb_buf.data(), &w, &h);
+	int w = 768, h = 512, h_scale = 1, v_scale = 1;
+	// CRTCの実際の水平・垂直倍率(h_mul, v_mul)を取得してスケーリングする
+	// (以前は w<=384 で無条件2倍化していたため、HD=1(512クロック)で横384ドット表示する
+	//  ソフトのタイトル画面等で横だけ2倍に引き伸ばされ右側キャラが画面外へ切れていた)
+	xm6_render_screen_ex(xm6, argb_buf.data(), &w, &h, &h_scale, &v_scale);
 
-	int h_scale = (w <= 384) ? 2 : 1;
-	int v_scale = (h <= 280) ? 2 : 1;
 	int out_w = w * h_scale;
 	if (out_w > SCREEN_WIDTH) out_w = SCREEN_WIDTH;
 	int out_h = h * v_scale;
@@ -140,8 +141,14 @@ void VM::draw_screen()
 	if (out_w != cur_w || out_h != cur_h) {
 		cur_w = out_w;
 		cur_h = out_h;
-		int asp_w = (out_w < 682) ? 682 : out_w;
+		// 解像度切替時に古い画面サイズの残像が残らないようバッファ全体を黒クリア
+		for (int cy = 0; cy < SCREEN_HEIGHT; cy++) {
+			scrntype_t* cdst = emu->get_screen_buffer(cy);
+			if (cdst) memset(cdst, 0, sizeof(scrntype_t) * SCREEN_WIDTH);
+		}
+		// X68000実機モニターの4:3アスペクト比を維持しつつ、横長モード(768x512等)でも全領域を表示
 		int asp_h = (out_h < 512) ? 512 : out_h;
+		int asp_w = (out_w > (asp_h * 4 / 3)) ? out_w : (asp_h * 4 / 3);
 		emu->set_vm_screen_size(out_w, out_h, out_w, out_h, asp_w, asp_h);
 	}
 

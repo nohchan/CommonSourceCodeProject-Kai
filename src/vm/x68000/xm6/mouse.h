@@ -27,6 +27,8 @@ public:
 		BOOL reset;						// リセットフラグ
 		BOOL left;						// 左ボタン
 		BOOL right;						// 右ボタン
+		BOOL latch_left;				// 左ボタン送信保証ラッチ
+		BOOL latch_right;				// 右ボタン送信保証ラッチ
 		int x;							// x座標
 		int y;							// y座標
 		int px;							// 前回のx座標

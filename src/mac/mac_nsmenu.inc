@@ -87,7 +87,7 @@ static void add_nsmenu_sep(objc_id menu) {
 }
 
 // X68000 設定用ネイティブ NSMenu を構築・表示し、選択されたタグ番号を返す
-static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd, int joy0) {
+static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd, int joy0, int mouse_spd) {
     if (!g_objc.init()) return 0;
 
     auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
@@ -137,6 +137,14 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd,
     add_fn(blank_p, g_objc.registerName("setSubmenu:"), blank_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), blank_p);
 
+    // 2b. ブランク HDD (.hdf / .hds) 新規作成＆マウントサブメニュー
+    objc_id hdd_p = make_nsmenu_item("ブランク HDD (.hdf / .hds) 作成・マウント", 0, handler_obj);
+    objc_id hdd_s = new_menu("BlankHDD");
+    add_fn(hdd_s, g_objc.registerName("addItem:"), make_nsmenu_item("SASI 任意容量 (10〜40MB) 作成・マウント...", 121, handler_obj));
+    add_fn(hdd_s, g_objc.registerName("addItem:"), make_nsmenu_item("SCSI 任意容量 (10〜2048MB) 作成・マウント...", 122, handler_obj));
+    add_fn(hdd_p, g_objc.registerName("setSubmenu:"), hdd_s);
+    add_fn(main_menu, g_objc.registerName("addItem:"), hdd_p);
+
     add_nsmenu_sep(main_menu);
 
     // 3. RAM容量サブメニュー (1MB〜12MB)
@@ -159,9 +167,19 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd,
     add_fn(joy_p, g_objc.registerName("setSubmenu:"), joy_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), joy_p);
 
-    // 5. FDD高速読み込みトグル
+    // 5. FDD高速読み込みトグル & マウスキャプチャ開始
     add_fn(main_menu, g_objc.registerName("addItem:"),
         make_nsmenu_item("FDD 高速読み込みモード", 401, handler_obj, fast_fdd ? 1 : 0));
+    add_fn(main_menu, g_objc.registerName("addItem:"),
+        make_nsmenu_item("マウスキャプチャ開始 (Option+M / F12)", 402, handler_obj, 0));
+    objc_id mspd_p = make_nsmenu_item("マウス感度", 0, handler_obj);
+    objc_id mspd_s = new_menu("MouseSpeed");
+    add_fn(mspd_s, g_objc.registerName("addItem:"), make_nsmenu_item("低速 (50%)", 411, handler_obj, (mouse_spd <= 80) ? 1 : 0));
+    add_fn(mspd_s, g_objc.registerName("addItem:"), make_nsmenu_item("標準 (100%)", 412, handler_obj, (mouse_spd > 80 && mouse_spd <= 160) ? 1 : 0));
+    add_fn(mspd_s, g_objc.registerName("addItem:"), make_nsmenu_item("高速 (160%)", 413, handler_obj, (mouse_spd > 160 && mouse_spd <= 230) ? 1 : 0));
+    add_fn(mspd_s, g_objc.registerName("addItem:"), make_nsmenu_item("超高速 (220%)", 414, handler_obj, (mouse_spd > 230) ? 1 : 0));
+    add_fn(mspd_p, g_objc.registerName("setSubmenu:"), mspd_s);
+    add_fn(main_menu, g_objc.registerName("addItem:"), mspd_p);
 
     add_nsmenu_sep(main_menu);
 

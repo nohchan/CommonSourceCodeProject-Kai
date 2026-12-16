@@ -1892,23 +1892,10 @@ BOOL FASTCALL SASIHD::Open(const Filepath& path)
 	size = fio.GetFileSize();
 	fio.Close();
 
-	// 10MB, 20MB, 40MBのみ
-	switch (size) {
-		// 10MB
-		case 0x9f5400:
-			break;
-
-		// 20MB
-		case 0x13c9800:
-			break;
-
-		// 40MB
-		case 0x2793000:
-			break;
-
-		// その他(サポートしない)
-		default:
-			return FALSE;
+	// 【変更意図】従来の固定3サイズ(10MB:0x9f5400 / 20MB:0x13c9800 / 40MB:0x2793000)に加え、
+	// ブランクHDD作成機能で生成した任意MBサイズ(10MB〜40MB、256バイト単位)もマウント可能にする
+	if ((size & 0xff) != 0 || size < 0x9f5400 || size > 0x2800000) {
+		return FALSE;
 	}
 
 	// セクタサイズとブロック数
