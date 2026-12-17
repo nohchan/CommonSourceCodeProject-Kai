@@ -13,6 +13,8 @@
 #include "fileio.h"
 #include "fdd.h"
 #include "fdi.h"
+extern bool cscp_is_disk_writable_allowed(const char* file_path);
+extern void cscp_set_disk_writable_allowed(const char* file_path, bool allowed);
 
 //===========================================================================
 //
@@ -3951,9 +3953,13 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	ASSERT(!GetFirst());
 	ASSERT(fdi.disks == 0);
 
+	// 全機種・Android APK共通ホワイトリスト未登録ならデフォルトで書き込み保護する
+	BOOL default_wp = cscp_is_disk_writable_allowed(path.GetPath()) ? FALSE : TRUE;
+
 	// DIMファイルとしてトライ
 	diskdim = new FDIDiskDIM(0, this);
 	if (diskdim->Open(path, 0)) {
+		if (default_wp) diskdim->WriteP(TRUE);
 		AddDisk(diskdim);
 		fdi.disk = diskdim;
 		return TRUE;
@@ -3973,6 +3979,7 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 				ClrDisk();
 				return FALSE;
 			}
+			if (default_wp) diskd68->WriteP(TRUE);
 			AddDisk(diskd68);
 		}
 		// メディアセレクト
@@ -3987,6 +3994,7 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	// 2HDファイルとしてトライ
 	disk2hd = new FDIDisk2HD(0, this);
 	if (disk2hd->Open(path, 0)) {
+		if (default_wp) disk2hd->WriteP(TRUE);
 		AddDisk(disk2hd);
 		fdi.disk = disk2hd;
 		return TRUE;
@@ -3997,6 +4005,7 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	// 2DDファイルとしてトライ
 	disk2dd = new FDIDisk2DD(0, this);
 	if (disk2dd->Open(path, 0)) {
+		if (default_wp) disk2dd->WriteP(TRUE);
 		AddDisk(disk2dd);
 		fdi.disk = disk2dd;
 		return TRUE;
@@ -4007,6 +4016,7 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	// 2HQファイルとしてトライ
 	disk2hq = new FDIDisk2HQ(0, this);
 	if (disk2hq->Open(path, 0)) {
+		if (default_wp) disk2hq->WriteP(TRUE);
 		AddDisk(disk2hq);
 		fdi.disk = disk2hq;
 		return TRUE;
@@ -4017,6 +4027,7 @@ BOOL FASTCALL FDI::Open(const Filepath& path, int media = 0)
 	// BADファイルとしてトライ
 	diskbad = new FDIDiskBAD(0, this);
 	if (diskbad->Open(path, 0)) {
+		if (default_wp) diskbad->WriteP(TRUE);
 		AddDisk(diskbad);
 		fdi.disk = diskbad;
 		return TRUE;
@@ -4192,9 +4203,14 @@ void FASTCALL FDI::WriteP(BOOL flag)
 {
 	ASSERT(this);
 
-	// レディなら、指示
+	// レディなら、指示および共通ホワイトリストへ書き込み許可状態を永続登録する
 	if (IsReady()) {
 		GetDisk()->WriteP(flag);
+		Filepath fp;
+		GetPath(fp);
+		if (fp.GetPath()[0] != '\0' && !GetDisk()->IsReadOnly()) {
+			cscp_set_disk_writable_allowed(fp.GetPath(), !GetDisk()->IsWriteP());
+		}
 	}
 }
 

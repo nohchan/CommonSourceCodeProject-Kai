@@ -50,6 +50,8 @@
 #include <math.h>
 #include "common.h"
 #include "fileio.h"
+#include <vector>
+#include <string>
 #if defined(__ANDROID__)
 #include "config.h"
 
@@ -2088,3 +2090,91 @@ typedef struct font_s {
 	//HFONT hFont;
 } font_t;
 #endif
+
+// 全機種・Android APK共通のディスク書き込み許可ホワイトリスト管理（親フォルダ名/ファイル名キー）
+static void make_disk_whitelist_key(const _TCHAR* file_path, char* out_key, size_t out_size)
+{
+	if (!out_key || out_size == 0) return;
+	out_key[0] = '\0';
+	if (!file_path || !file_path[0]) return;
+#if defined(_UNICODE)
+	char utf8_path[_MAX_PATH * 3] = {0};
+	wcstombs(utf8_path, file_path, sizeof(utf8_path) - 1);
+	const char* p = utf8_path;
+#else
+	const char* p = file_path;
+#endif
+	size_t len = strlen(p);
+	while (len > 0 && (p[len - 1] == '/' || p[len - 1] == '\\')) len--;
+	if (len == 0) return;
+	size_t slash1 = len;
+	while (slash1 > 0 && p[slash1 - 1] != '/' && p[slash1 - 1] != '\\') slash1--;
+	if (slash1 > 0) {
+		size_t dir_end = slash1 - 1;
+		while (dir_end > 0 && (p[dir_end - 1] == '/' || p[dir_end - 1] == '\\')) dir_end--;
+		size_t slash2 = dir_end;
+		while (slash2 > 0 && p[slash2 - 1] != '/' && p[slash2 - 1] != '\\') slash2--;
+		size_t dir_len = dir_end - slash2;
+		size_t base_len = len - slash1;
+		if (dir_len > 0) {
+			snprintf(out_key, out_size, "%.*s/%.*s", (int)dir_len, p + slash2, (int)base_len, p + slash1);
+			return;
+		}
+	}
+	snprintf(out_key, out_size, "%.*s", (int)(len - slash1), p + slash1);
+}
+
+bool DLL_PREFIX cscp_is_disk_writable_allowed(const _TCHAR* file_path)
+{
+	char key[512];
+	make_disk_whitelist_key(file_path, key, sizeof(key));
+	if (!key[0]) return false;
+	const _TCHAR* list_path = create_local_path(_T("writable_disks.txt"));
+	FILEIO* fio = new FILEIO();
+	bool found = false;
+	if (fio->Fopen(list_path, FILEIO_READ_ASCII)) {
+		char line[512];
+		while (fio->Fgets(line, sizeof(line)) != NULL) {
+			size_t l = strlen(line);
+			while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = '\0';
+			if (line[0] && strcmp(line, key) == 0) {
+				found = true;
+				break;
+			}
+		}
+		fio->Fclose();
+	}
+	delete fio;
+	return found;
+}
+
+void DLL_PREFIX cscp_set_disk_writable_allowed(const _TCHAR* file_path, bool allowed)
+{
+	char key[512];
+	make_disk_whitelist_key(file_path, key, sizeof(key));
+	if (!key[0]) return;
+	const _TCHAR* list_path = create_local_path(_T("writable_disks.txt"));
+	std::vector<std::string> lines;
+	FILEIO* fio = new FILEIO();
+	if (fio->Fopen(list_path, FILEIO_READ_ASCII)) {
+		char line[512];
+		while (fio->Fgets(line, sizeof(line)) != NULL) {
+			size_t l = strlen(line);
+			while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = '\0';
+			if (line[0] && strcmp(line, key) != 0) {
+				lines.push_back(line);
+			}
+		}
+		fio->Fclose();
+	}
+	if (allowed) {
+		lines.push_back(key);
+	}
+	if (fio->Fopen(list_path, FILEIO_WRITE_ASCII)) {
+		for (size_t i = 0; i < lines.size(); i++) {
+			fio->Fprintf("%s\n", lines[i].c_str());
+		}
+		fio->Fclose();
+	}
+	delete fio;
+}

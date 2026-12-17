@@ -134,6 +134,7 @@ public:
 	}
 	
 	void open(const _TCHAR* file_path, int bank);
+
 	void close();
 #ifdef _ANY2D88
 	bool is_d8e()

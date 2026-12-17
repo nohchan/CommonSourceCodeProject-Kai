@@ -627,8 +627,8 @@ static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
     if (set_mspd) set_mspd(xh, mspd);
     int joy0 = MyGetPrivateProfileInt(_T("X68000"), _T("JoyType1"), 2, ini_path);
     bool fast_fdd = (MyGetPrivateProfileInt(_T("X68000"), _T("FastFDD"), 0, ini_path) != 0);
-    bool wp0 = (MyGetPrivateProfileInt(_T("X68000"), _T("FD1Protect"), 0, ini_path) != 0);
-    bool wp1 = (MyGetPrivateProfileInt(_T("X68000"), _T("FD2Protect"), 0, ini_path) != 0);
+    // ライトプロテクト状態は全機種共通の writable_disks.txt ホワイトリストで管理するため、.ini からの強制上書きを無効化
+    (void)set_wp;
     if (set_joy) set_joy(xh, 0, joy0);
     if (set_spd) set_spd(xh, fast_fdd);
     _TCHAR buf[_MAX_PATH];
@@ -654,10 +654,7 @@ static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
         g_hdd_fullpath = buf;
         hdd_name = base_name(buf);
     }
-    if (set_wp) {
-        set_wp(xh, 0, wp0);
-        set_wp(xh, 1, wp1);
-    }
+
 }
 
 // 【変更意図】現在挿入中のディスクのフォルダ(def_dir)を優先して保存ダイアログを開く
@@ -1044,6 +1041,11 @@ int main(int argc, char* argv[]) {
                         static ResetDbgFn reset_dbg = (ResetDbgFn)dlsym(RTLD_DEFAULT, "x68k_reset_dbg_layer");
                         if (reset_dbg) reset_dbg();
                     }
+                    if (emu_paused) {
+                        typedef void (*PipeFn)();
+                        static PipeFn pipe_fn = (PipeFn)dlsym(RTLD_DEFAULT, "x68k_trigger_pipe_chk");
+                        if (pipe_fn) pipe_fn();
+                    }
                     printf("[PAUSE] %s\n", emu_paused ? "PAUSED" : "RESUMED (All Layers ON)");
                     fflush(stdout);
                     continue;
@@ -1073,8 +1075,10 @@ int main(int argc, char* argv[]) {
                 if (is_cmd && !is_ctrl) {
                     if (is_opt && sc == SDL_SCANCODE_R) {
 #ifdef USE_SPECIAL_RESET
+                        // 【修正意図】Cmd+Option+Shift+R はスペシャルリセット(NMI)、Cmd+Option+R はコールドリセット(リセットのみ)を実行する
+                        // (以前は reset() 直後に special_reset() まで呼んでいたため、起動直後にNMI割り込みが発生していた)
                         if (is_shift) { printf("[CMD] Special Reset\n"); emu->special_reset(); }
-                        else { printf("[CMD] Cold Reset\n"); emu->reset(); emu->special_reset(); }
+                        else { printf("[CMD] Cold Reset\n"); emu->reset(); }
 #else
                         printf("[CMD] Reset\n"); emu->reset();
 #endif

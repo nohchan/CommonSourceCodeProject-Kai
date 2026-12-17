@@ -220,6 +220,8 @@ public:
 										// 合成バッファ取得
 
 private:
+	void FASTCALL SyncRaster();
+										// レジスタ変更前のラスタ同期
 	void FASTCALL Process();
 										// レンダリング
 	void FASTCALL Video();

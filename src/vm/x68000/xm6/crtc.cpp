@@ -466,6 +466,17 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 				crtc.grp_scrlx[addr] &= 0x1ff;
 				crtc.grp_scrly[addr] &= 0x1ff;
 			}
+			if (addr == 0 && crtc.grp_scrly[0] >= 950 && crtc.grp_scrly[0] <= 965) {
+				static int scrl_cnt = 0;
+				if (scrl_cnt < 3) {
+					scrl_cnt++;
+					CPU* cpu = (CPU*)vm->SearchDevice(MAKEID('C', 'P', 'U', ' '));
+					DWORD pc = cpu ? cpu->GetPC() : 0;
+					printf("[SCRL_PC] grpx0=%u grpy0=%u PC=%06X vscan=%d rcnt=%d\n",
+						crtc.grp_scrlx[0], crtc.grp_scrly[0], pc, crtc.v_scan, crtc.raster_count);
+					fflush(stdout);
+				}
+			}
 			render->GrpScrl(addr, crtc.grp_scrlx[addr], crtc.grp_scrly[addr]);
 			return;
 		}
@@ -640,12 +651,8 @@ void FASTCALL CRTC::HSync()
 	// GPIP設定
 	mfp->SetGPIP(7, 1);
 
-	// 描画
+	// 走査ラスタを進める(実描画はHDispでのラスタ割り込み確定後に実行する)
 	crtc.v_scan++;
-	if (!crtc.v_blank) {
-		// レンダリング
-		render->HSync(crtc.v_scan);
-	}
 
 	// ラスタ割り込み
 #if 0
@@ -678,10 +685,14 @@ void FASTCALL CRTC::HDisp()
 	ASSERT(this);
 
 #if 1
-	// ラスタ割り込み
+	// ラスタ割り込みを先に発生させ、割り込み内でのレジスタ変更を該当ラスタ描画へ即座に反映させる
 	CheckRaster();
 	crtc.raster_count++;
 #endif
+
+	if (!crtc.v_blank) {
+		render->HSync(crtc.v_scan);
+	}
 
 	// 次のタイミング(H-SYNC開始)までの時間を設定
 	ns = crtc.h_sync - crtc.h_pulse;

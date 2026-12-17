@@ -1127,4 +1127,8 @@ void convertUTF8fromSJIS(char *src,char *desc,int length);
 extern char documentDir[_MAX_PATH];
 #endif
 
+// 全機種・Android APK共通のディスク書き込み許可ホワイトリスト管理
+bool DLL_PREFIX cscp_is_disk_writable_allowed(const _TCHAR* file_path);
+void DLL_PREFIX cscp_set_disk_writable_allowed(const _TCHAR* file_path, bool allowed);
+
 #endif

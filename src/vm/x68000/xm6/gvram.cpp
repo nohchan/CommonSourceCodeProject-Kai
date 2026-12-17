@@ -16,6 +16,7 @@
 #include "render.h"
 #include "renderin.h"
 #include "gvram.h"
+#include "cpu.h"
 
 //===========================================================================
 //
@@ -504,6 +505,10 @@ void FASTCALL GVRAM16::WriteByte(DWORD addr, DWORD data)
 			// ページ0:ワードの下位バイトb0-b3
 			mem = (gvram[addr ^ 1] & 0xf0);
 			mem |= (data & 0x0f);
+			if (mem == 0x8d) {
+				static int c16b = 0;
+				if (c16b < 5) { c16b++; printf("[WATCH_8D] GVRAM16_WB addr=%06X old=%02X data=%02X->8D PC=%06X\n", addr, gvram[addr^1], data, cpu->GetPC()); fflush(stdout); }
+			}
 
 			// 書き込み
 			if (gvram[addr ^ 1] != mem) {
@@ -575,6 +580,10 @@ void FASTCALL GVRAM16::WriteWord(DWORD addr, DWORD data)
 		// ページ0:ワードの下位バイトb0-b3
 		mem = (gvram[addr] & 0xf0);
 		mem |= (data & 0x0f);
+		if (mem == 0x8d) {
+			static int c16w = 0;
+			if (c16w < 5) { c16w++; printf("[WATCH_8D] GVRAM16_WW addr=%06X old=%02X data=%04X->8D PC=%06X\n", addr, gvram[addr], data, cpu->GetPC()); fflush(stdout); }
+		}
 
 		// 書き込み
 		if (gvram[addr] != mem) {

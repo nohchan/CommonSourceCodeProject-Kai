@@ -1,3 +1,4 @@
+#include <cstdio>
 //---------------------------------------------------------------------------
 //
 //	X68000 EMULATOR "XM6"
@@ -39,6 +40,8 @@ static bool g_dbg_layer_dirty = false;
 // ラスタ割り込みで画面途中にVCレジスタが変わるゲーム(パロディウスだ！等)でも、
 // ポーズ中にレイヤON/OFFを完璧に再現できるよう、各ラスタの合成パラメータを記録する
 struct DbgRasterState {
+	int vips_mode;
+	DWORD grpen_mask;
 	int mixtype;
 	int mixpage;
 	int mixmap[4];
@@ -772,10 +775,25 @@ void FASTCALL Render::SetCRTC()
 //	VCセット
 //
 //---------------------------------------------------------------------------
+void FASTCALL Render::SyncRaster()
+{
+	// ラスタ途中でレジスタ(VC/パレット/スクロール/BG/SP)が書き換えられる直前に、
+	// 現在のCRTC走査ラスタ(v_scan)までのレンダリングを確定させる。
+	// これにより FZ戦記アクシス等のラスタワイプ位置ズレ・段違いを解消する。
+	if (render.act && crtc && !crtc->GetWorkAddr()->v_blank) {
+		int scan = (int)crtc->GetWorkAddr()->v_scan;
+		if (scan > render.last) {
+			render.last = scan;
+			Process();
+		}
+	}
+}
+
 void FASTCALL Render::SetVC()
 {
 	ASSERT(this);
 
+	SyncRaster();
 	// フラグONのみ
 	render.vc = TRUE;
 }
@@ -859,17 +877,28 @@ void FASTCALL Render::Video()
 			// 雲の本体や文字が描かれた前面指定ページが背景ページの後ろに隠れて消えていた。
 			// 優先順位(prio=0..3)の昇順で有効ページ(gs[page]==TRUE)を map[0..mixpage-1] へ並べる。
 			// =========================================================================
-			// 512x512x4: VC::VR1Lのgp[0..3]は優先順位順(0:最前面〜3:最背面)のページ番号を保持する
-			case 1:
-				for (i=0; i<4; i++) {
-					if (p->gs[i]) {
-						ASSERT((p->gp[i] >= 0) && (p->gp[i] < 4));
-						render.grpen[ p->gp[i] ] = TRUE;
-						map[i] = p->gp[i];
-						render.mixpage++;
+			// 512x512x4: VC::VR1Lのgp[page]は「page番(0..3)の優先順位(0:最前面〜3:最背面)」、gs[page]は表示ON/OFFを表す
+			// (イースII等の16色多面スクロールで前面ページが背面ページに隠れて黒い帯になる先祖返りを修正)
+			case 1: {
+				BOOL used[4] = { FALSE, FALSE, FALSE, FALSE };
+				for (int prio = 0; prio < 4; prio++) {
+					for (int page = 0; page < 4; page++) {
+						if (!used[page] && p->gs[page] && p->gp[page] == (DWORD)prio) {
+							used[page] = TRUE;
+							render.grpen[page] = TRUE;
+							map[render.mixpage++] = page;
+						}
+					}
+				}
+				for (int page = 0; page < 4; page++) {
+					if (!used[page] && p->gs[page]) {
+						used[page] = TRUE;
+						render.grpen[page] = TRUE;
+						map[render.mixpage++] = page;
 					}
 				}
 				break;
+			}
 			// 512x512x2
 			case 2:
 				for (i=0; i<2; i++) {
@@ -1516,6 +1545,7 @@ void FASTCALL Render::Palette()
 //---------------------------------------------------------------------------
 void FASTCALL Render::TextScrl(DWORD x, DWORD y)
 {
+	SyncRaster();
 	int i;
 
 	ASSERT(this);
@@ -1657,6 +1687,7 @@ const DWORD* FASTCALL Render::GetGrpBuf(int index) const
 //---------------------------------------------------------------------------
 void FASTCALL Render::GrpScrl(int block, DWORD x, DWORD y)
 {
+	SyncRaster();
 	BOOL flag;
 	int i;
 
@@ -2052,6 +2083,7 @@ void FASTCALL Render::SpriteReset()
 //---------------------------------------------------------------------------
 void FASTCALL Render::SpriteReg(DWORD addr, DWORD data)
 {
+	SyncRaster();
 	BOOL use;
 	DWORD reg[4];
 	DWORD *next;
@@ -2191,6 +2223,7 @@ void FASTCALL Render::SpriteReg(DWORD addr, DWORD data)
 //---------------------------------------------------------------------------
 void FASTCALL Render::BGScrl(int page, DWORD x, DWORD y)
 {
+	SyncRaster();
 	BOOL flag;
 	int i;
 
@@ -2234,6 +2267,7 @@ void FASTCALL Render::BGScrl(int page, DWORD x, DWORD y)
 //---------------------------------------------------------------------------
 void FASTCALL Render::BGCtrl(int index, BOOL flag)
 {
+	SyncRaster();
 	int i;
 	int j;
 	BOOL areaflag[2];
@@ -2581,6 +2615,20 @@ void FASTCALL Render::BGSprite(int raster)
 	// バッファクリア
 	// ここでパレット$100で埋める(出たツイLoading)
 	buf = &render.bgspbuf[raster << 9];
+	// CRTCが31kHz 256ライン倍密(v_mul==2 && !lowres)で、CYNTHIA(スプライト/BG)がv_res==1・v_disp==0x28を指定している場合、
+	// 実機と同様にCYNTHIA側の垂直表示開始オフセット(-72ライン, 256ラインリング循環)を自動適用する(FZ戦記アクシスOP等のワイプ・シネスコ枠ずれ修正)
+	int eff_raster = raster;
+	if ((render.v_mul == 2) && !render.lowres && sprite) {
+		Sprite::sprite_t sw;
+		sprite->GetSprite(&sw);
+		if (sw.v_res == 1 && sw.v_disp == 0x28) {
+			eff_raster = (raster + 72) & 255;
+		}
+	}
+	if (eff_raster < 0 || eff_raster >= 512) {
+		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
+		return;
+	}
 	if (!sprite->IsDisplay()) {
 		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
 		return;
@@ -2595,7 +2643,7 @@ void FASTCALL Render::BGSprite(int raster)
 	// 一番後ろにくる(PRW=1)スプライト
 	reg = &render.spreg[127 << 2];
 	ptr = &render.spptr[127 << 9];
-	ptr += raster;
+	ptr += eff_raster;
 	for (i=127; i>=0; i--) {
 		if (render.spuse[i]) {
 			// 使用中
@@ -2625,13 +2673,13 @@ void FASTCALL Render::BGSprite(int raster)
 
 	// BG1を表示
 	if (render.bgdisp[1] && !render.bgsize) {
-		BG(1, raster, buf);
+		BG(1, eff_raster, buf);
 	}
 
 	// 中間にくる(PRW=2)スプライト
 	reg = &render.spreg[127 << 2];
 	ptr = &render.spptr[127 << 9];
-	ptr += raster;
+	ptr += eff_raster;
 	for (i=127; i>=0; i--) {
 		if (render.spuse[i]) {
 			// 使用中
@@ -2662,7 +2710,7 @@ void FASTCALL Render::BGSprite(int raster)
 	// BG0を表示 (デバッグキー End で bit3 が立っている場合はBG0のみ非表示)
 	// ※BG/スプライト内部の合成ではパレット0のみが透明であり、I=0黒も不透明として描画する
 	if (render.bgdisp[0] && !(g_dbg_layer_mask & 0x08)) {
-		BG(0, raster, buf);
+		BG(0, eff_raster, buf);
 	}
 
 	// 復元したスクロール値を戻す
@@ -2676,7 +2724,7 @@ void FASTCALL Render::BGSprite(int raster)
 	// 手前にくる(PRW=3)スプライト
 	reg = &render.spreg[127 << 2];
 	ptr = &render.spptr[127 << 9];
-	ptr += raster;
+	ptr += eff_raster;
 	for (i=127; i>=0; i--) {
 		if (render.spuse[i]) {
 			// 使用中
@@ -2931,6 +2979,8 @@ void FASTCALL Render::Mix(int y)
 			s_dbg_raster[y].mixpage = render.mixpage;
 			for (int k = 0; k < 4; k++) s_dbg_raster[y].mixmap[k] = render.mixmap[k];
 			s_dbg_raster[y].ex_prio = render.ex_prio;
+			s_dbg_raster[y].vips_mode = render.vips_mode;
+			s_dbg_raster[y].grpen_mask = (render.grpen[0]?1:0)|(render.grpen[1]?2:0)|(render.grpen[2]?4:0)|(render.grpen[3]?8:0);
 			for (int k = 0; k < 8; k++) {
 				s_dbg_raster[y].mixptr[k] = render.mixptr[k];
 				s_dbg_raster[y].mixshift[k] = render.mixshift[k];
@@ -2985,13 +3035,22 @@ void FASTCALL Render::Mix(int y)
 		DWORD mask = render.mixand[idx];
 		DWORD x0 = cur_x & mask;
 		const DWORD *line = fetch_ring_line(base, x0, mask, render.mixlen, scratch);
-		// X68000 VIPS 合成仕様:
-		// パレットの I ビット=1 の黒(0x0001)は ConvPalette() で 0x070707(不透明黒)になるのに対し、
-		// BG/スプライト合成後の最終ピクセルが I=0 の純黒(0x000000)のピクセルは
-		// VIPS 最終合成段階で透明(REND_COLOR0)扱いとなり、背面のグラフィック/テキストを通す。
-		// (BGSprite内で先にPRW=2スプライトとBG0の前後関係を確定させた後に判定するのがポイント)
-
 		return line;
+	};
+
+	// =========================================================================
+	// X68000 VIPS 最終レイヤ合成における透明判定ヘルパー
+	// 【修正理由】
+	// X68000 実機 VIPS では、パレット0番(REND_COLOR0)に加えて「パレット出力が $0000
+	// (G=0,R=0,B=0,I=0 の完全黒)」のドットを最終レイヤ合成で透明(下位レイヤ透過)として扱う。
+	// (不透明の黒を表示したい場合は I=1 の $0001 を設定し、ConvPalette() で 0x070707 となる)
+	// BG/スプライト同士の内部重ね合わせ(RendBG/RendSprite)は不透明のまま維持することで
+	// キャラクタ黒輪郭線を保ちつつ、イースII城門前等のBG黒マスク透過を実機通りに再現する。
+	// =========================================================================
+	// X68000実機VIPS仕様通り、パレット0番(REND_COLOR0)のみを透明とする。
+	// パレット1番以降の黒(0x000000)は不透明の黒マスクとして扱い、FZ戦記アクシスOP/本編等の黒枠透過バグを防ぐ。
+	auto is_vips_trans = [](DWORD px) -> bool {
+		return ((px & REND_COLOR0) != 0);
 	};
 
 	switch (render.mixtype) {
@@ -3010,70 +3069,44 @@ void FASTCALL Render::Mix(int y)
 		case 2: {
 			const DWORD *sp0 = get_line(0, tmp0);
 			const DWORD *sp1 = get_line(1, tmp1);
-			if (cmov) {
-				RendMix02C(q, sp0, sp1, render.drawflag + (y << 6), render.mixlen);
-			}
-			else {
-				RendMix02(q, sp0, sp1, render.drawflag + (y << 6), render.mixlen);
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				bool tr = ((sp0[x] & REND_COLOR0) != 0) || ((sp0[x] & 0x00ffffff) == 0);
+				DWORD c = (!tr ? sp0[x] : sp1[x]) & 0x00ffffff;
+				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
 			}
 			apply_15khz_scanline();
 			return;
 		}
 
-		// =====================================================================
-		// 2レイヤ合成経路 (case 3:単面同士, case 5:前面+複数Grp, case 6:複数Grp+背面)
-		// 【修正理由】
-		// 以前は VIPS 特殊合成(vips_mode: 半透明/特殊プライオリティ)が 3レイヤ合成(case 7,8)
-		// にしか実装されておらず、TON=0 や SON=0 で 2レイヤ合成を通るゲーム(イメージファイト等)で
-		// 半透明合成が行われず雲や文字が黒く表示されていたため、全2レイヤ経路に統一実装する。
-		// =====================================================================
 		case 3:
 		case 5:
 		case 6: {
-			const DWORD *f = NULL;
-			const DWORD *s = NULL;
-			const DWORD *g = NULL;
+			const DWORD *f = NULL, *s = NULL, *g = NULL;
 			if (render.mixtype == 3) {
-				f = get_line(0, tmp0);
-				s = get_line(1, tmp1);
+				f = get_line(0, tmp0); s = get_line(1, tmp1);
 				g = (render.mixptr[0] != render.textout && render.mixptr[0] != render.bgspbuf) ? f : s;
 			} else if (render.mixtype == 5) {
-				MixGrp(y, buf);
-				f = get_line(0, tmp0);
-				s = buf;
-				g = buf;
+				MixGrp(y, buf); f = get_line(0, tmp0); s = buf; g = buf;
 			} else {
-				MixGrp(y, buf);
-				f = buf;
-				s = get_line(0, tmp0);
-				g = buf;
+				MixGrp(y, buf); f = buf; s = get_line(0, tmp0); g = buf;
 			}
-			if (render.vips_mode != 0) {
-				BOOL *df = render.drawflag + (y << 6);
-				for (int x = 0; x < render.mixlen; x++) {
-					DWORD c;
-					if (render.vips_mode == 1 && !(g[x] & REND_COLOR0) && (g[x] & REND_EX_PRIO)) {
-						c = g[x];
-					} else if (!(f[x] & REND_COLOR0)) {
-						c = f[x];
-						if ((render.vips_mode == 2 && (f[x] & REND_EX_PRIO)) || render.vips_mode == 3) {
-							DWORD bg = !(s[x] & REND_COLOR0) ? s[x] : 0;
-							if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
-						}
-					} else {
-						c = s[x];
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				DWORD c;
+				if (render.vips_mode == 1 && !is_vips_trans(g[x]) && (g[x] & REND_EX_PRIO)) {
+					c = g[x];
+				} else if (!is_vips_trans(f[x])) {
+					c = f[x];
+					if ((render.vips_mode == 2 && (f[x] & REND_EX_PRIO)) || render.vips_mode == 3) {
+						DWORD bg = !is_vips_trans(s[x]) ? s[x] : 0;
+						if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
 					}
-					c &= 0x00ffffff;
-					if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+				} else {
+					c = s[x];
 				}
-				apply_15khz_scanline();
-			return;
-			}
-			if (cmov) {
-				RendMix03C(q, f, s, render.drawflag + (y << 6), render.mixlen);
-			}
-			else {
-				RendMix03(q, f, s, render.drawflag + (y << 6), render.mixlen);
+				c &= 0x00ffffff;
+				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
 			}
 			apply_15khz_scanline();
 			return;
@@ -3085,89 +3118,35 @@ void FASTCALL Render::Mix(int y)
 			apply_15khz_scanline();
 			break;
 
-		case 7: {
-			const DWORD *sptr[3];
-			sptr[0] = get_line(0, tmp0);
-			sptr[1] = get_line(1, tmp1);
-			sptr[2] = get_line(2, tmp2);
-			if (render.vips_mode != 0) {
-				// 特殊プライオリティ有効(EXON=1, H/P=0, B/P=1): GraphicのREND_EX_PRIO画素を最前面に合成
-				const DWORD *f = sptr[render.mixmap[0]];
-				const DWORD *s = sptr[render.mixmap[1]];
-				const DWORD *t = sptr[render.mixmap[2]];
-				const DWORD *g = sptr[2];
-				BOOL *df = render.drawflag + (y << 6);
-				for (int x = 0; x < render.mixlen; x++) {
-					DWORD c;
-					// モード1(特殊プライオリティ): グラフィックのbit0=1画素を優先順位無視で最前面に表示
-					if (render.vips_mode == 1 && !(g[x] & REND_COLOR0) && (g[x] & REND_EX_PRIO)) c = g[x];
-					else if (!(f[x] & REND_COLOR0)) {
-						c = f[x];
-						// モード2(特殊半透明:bit0=1画素のみ) または モード3(面半透明:GG/GT) の場合、直下の非透明画素と50%合成
-						if ((render.vips_mode == 2 && (f[x] & REND_EX_PRIO)) || render.vips_mode == 3) {
-							DWORD bg = !(s[x] & REND_COLOR0) ? s[x] : (!(t[x] & REND_COLOR0) ? t[x] : 0);
-							if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
-						}
-					} else if (!(s[x] & REND_COLOR0)) c = s[x];
-					else c = t[x];
-					c &= 0x00ffffff;
-					if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
-				}
-				apply_15khz_scanline();
-			return;
-			}
-			if (cmov) {
-				RendMix04C(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
-					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
-			}
-			else {
-				RendMix04(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
-					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
-			}
-			apply_15khz_scanline();
-			return;
-		}
-
+		case 7:
 		case 8: {
-			MixGrp(y, buf);
 			const DWORD *sptr[3];
 			sptr[0] = get_line(0, tmp0);
 			sptr[1] = get_line(1, tmp1);
-			sptr[2] = buf;
-			if (render.vips_mode != 0) {
-				// 特殊プライオリティ有効(EXON=1, H/P=0, B/P=1): GraphicのREND_EX_PRIO画素を最前面に合成
-				const DWORD *f = sptr[render.mixmap[0]];
-				const DWORD *s = sptr[render.mixmap[1]];
-				const DWORD *t = sptr[render.mixmap[2]];
-				BOOL *df = render.drawflag + (y << 6);
-				for (int x = 0; x < render.mixlen; x++) {
-					DWORD c;
-					if (render.vips_mode == 1 && !(sptr[2][x] & REND_COLOR0) && (sptr[2][x] & REND_EX_PRIO)) {
-						c = sptr[2][x];
-					} else if (!(f[x] & REND_COLOR0)) {
-						c = f[x];
-						if ((render.vips_mode == 2 && (f[x] & REND_EX_PRIO)) || render.vips_mode == 3) {
-							DWORD bg = !(s[x] & REND_COLOR0) ? s[x] : (!(t[x] & REND_COLOR0) ? t[x] : 0);
-							if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
-						}
-					} else if (!(s[x] & REND_COLOR0)) {
-						c = s[x];
-					} else {
-						c = t[x];
+			if (render.mixtype == 7) sptr[2] = get_line(2, tmp2);
+			else { MixGrp(y, buf); sptr[2] = buf; }
+			const DWORD *f = sptr[render.mixmap[0]];
+			const DWORD *s = sptr[render.mixmap[1]];
+			const DWORD *t = sptr[render.mixmap[2]];
+			const DWORD *g = sptr[2];
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				DWORD c;
+				if (render.vips_mode == 1 && !is_vips_trans(g[x]) && (g[x] & REND_EX_PRIO)) {
+					c = g[x];
+				} else if (!is_vips_trans(f[x])) {
+					c = f[x];
+					if ((render.vips_mode == 2 && (f[x] & REND_EX_PRIO)) || render.vips_mode == 3) {
+						DWORD bg = !is_vips_trans(s[x]) ? s[x] : (!is_vips_trans(t[x]) ? t[x] : 0);
+						if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
 					}
-					c &= 0x00ffffff;
-					if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+				} else if (!is_vips_trans(s[x])) {
+					c = s[x];
+				} else {
+					c = t[x];
 				}
-				apply_15khz_scanline();
-			return;
-			}
-			if (cmov) {
-				RendMix04C(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
-					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
-			}
-			else {
-				RendMix04(q, sptr[render.mixmap[0]], sptr[render.mixmap[1]],
-					const_cast<DWORD*>(sptr[render.mixmap[2]]), render.drawflag + (y << 6), render.mixlen);
+				c &= 0x00ffffff;
+				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
 			}
 			apply_15khz_scanline();
 			return;
@@ -3213,35 +3192,40 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 			return;
 
 		case 2: {
-			// グラフィック2面合成: パレット0番(REND_COLOR0)のみ透明とし、パレット1番以降の黒($0000)は不透明黒として扱う
+			// グラフィック2面合成(256色x2面): パレット0番(REND_COLOR0)またはI=0完全黒(0x000000)を透明扱い
 			const DWORD *p = get_grp(4, tmp4);
 			const DWORD *q = get_grp(5, tmp5);
 			for (int x = 0; x < render.mixlen; x++) {
-				buf[x] = (p[x] & REND_COLOR0) ? q[x] : p[x];
+				bool tr = ((p[x] & REND_COLOR0) != 0) || ((p[x] & 0x00ffffff) == 0);
+				buf[x] = tr ? q[x] : p[x];
 			}
 			break;
 		}
 
 		case 3: {
-			// グラフィック3面合成: パレット0番(REND_COLOR0)のみ透明扱い
+			// グラフィック3面合成: パレット0番(REND_COLOR0)またはI=0完全黒(0x000000)を透明扱い
 			const DWORD *p = get_grp(4, tmp4);
 			const DWORD *q = get_grp(5, tmp5);
 			const DWORD *r = get_grp(6, tmp6);
 			for (int x = 0; x < render.mixlen; x++) {
-				buf[x] = !(p[x] & REND_COLOR0) ? p[x] : (!(q[x] & REND_COLOR0) ? q[x] : r[x]);
+				bool tp = ((p[x] & REND_COLOR0) != 0) || ((p[x] & 0x00ffffff) == 0);
+				bool tq = ((q[x] & REND_COLOR0) != 0) || ((q[x] & 0x00ffffff) == 0);
+				buf[x] = !tp ? p[x] : (!tq ? q[x] : r[x]);
 			}
 			break;
 		}
 
 		case 4: {
-			// グラフィック4面合成 (16色x4面モード): パレット0番(REND_COLOR0)のみ透明扱い
-			// (パレット1〜15番の黒$0000を透明にすると、黒枠で隠した背面ページのゴミが透けてしまうため)
+			// グラフィック4面合成 (16色x4面モード): パレット0番(REND_COLOR0)またはI=0完全黒(0x000000)を透明扱い
 			const DWORD *p = get_grp(4, tmp4);
 			const DWORD *q = get_grp(5, tmp5);
 			const DWORD *r = get_grp(6, tmp6);
 			const DWORD *s = get_grp(7, tmp7);
 			for (int x = 0; x < render.mixlen; x++) {
-				buf[x] = !(p[x] & REND_COLOR0) ? p[x] : (!(q[x] & REND_COLOR0) ? q[x] : (!(r[x] & REND_COLOR0) ? r[x] : s[x]));
+				bool tp = ((p[x] & REND_COLOR0) != 0) || ((p[x] & 0x00ffffff) == 0);
+				bool tq = ((q[x] & REND_COLOR0) != 0) || ((q[x] & 0x00ffffff) == 0);
+				bool tr = ((r[x] & REND_COLOR0) != 0) || ((r[x] & 0x00ffffff) == 0);
+				buf[x] = !tp ? p[x] : (!tq ? q[x] : (!tr ? r[x] : s[x]));
 			}
 			return;
 		}
@@ -3382,5 +3366,6 @@ void FASTCALL Render::Process()
 	// 更新
 	render.first = render.last;
 }
+
 
 

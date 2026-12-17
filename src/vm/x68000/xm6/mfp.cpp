@@ -1289,8 +1289,8 @@ void FASTCALL MFP::EventCount(int channel, int value)
 		// フラグオフ
 		flag = FALSE;
 
-		// エッジ判定
-		if (edge == 1) {
+		// エッジ判定(aerのbit4/bit3マスク結果の非ゼロで判定)
+		if (edge != 0) {
 			// エッジが1のとき、0→1でタイマを進める
 			if ((mfp.tbr[channel] == 0) && (value == 1)) {
 				flag = TRUE;

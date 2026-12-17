@@ -51,13 +51,20 @@ inline void FASTCALL Render::GrpMem(DWORD addr, DWORD block)
 	ASSERT(block <= 3);
 
 	// 16dotフラグ(16dot単位、(512/16)ｘ512ｘ4 = 0x10000)
-	addr >>= 5;
-	block <<= 14;
-	render.grpflag[addr | block] = TRUE;
-	// ラインフラグ(ライン単位、512x4 = 2048)
-	addr >>= 5;
-	block >>= 5;
-	render.grpmod[addr | block] = TRUE;
+	DWORD faddr = addr >> 5;
+	DWORD laddr = faddr >> 5;
+	render.grpflag[faddr | (block << 14)] = TRUE;
+	render.grpmod[laddr | (block << 9)] = TRUE;
+
+	// 16色アクセスモード(R20=0x10等)のPage1/Page3書き込みを256色表示モード(block0/block2)へも同期する
+	// (FZ戦記アクシス発進デモ等で16色モードアクセス＋256色表示を併用する際のキャッシュ更新漏れを防止)
+	if (block == 1) {
+		render.grpflag[faddr] = TRUE;
+		render.grpmod[laddr] = TRUE;
+	} else if (block == 3) {
+		render.grpflag[faddr | (2 << 14)] = TRUE;
+		render.grpmod[laddr | (2 << 9)] = TRUE;
+	}
 }
 
 //---------------------------------------------------------------------------
@@ -71,6 +78,11 @@ inline void FASTCALL Render::GrpAll(DWORD line, DWORD block)
 	ASSERT(block <= 3);
 
 	render.grppal[(block << 9) | line] = TRUE;
+	if (block == 1) {
+		render.grppal[line] = TRUE;
+	} else if (block == 3) {
+		render.grppal[(2 << 9) | line] = TRUE;
+	}
 }
 
 #endif	// renderin_h

@@ -17,6 +17,7 @@
 #include "sram.h"
 #include "memory.h"
 #include "xm6_bridge.h"
+extern void cscp_set_disk_writable_allowed(const char* file_path, bool allowed);
 #include <vector>
 #include <cstdio>
 #include <cstdarg>
@@ -92,7 +93,9 @@ static void init_default_config(Config& cfg, int sound_rate)
 	cfg.joy_type[0] = 2;
 	cfg.joy_type[1] = 1;
 
-	cfg.sasi_drives = 2;
+	// 【修正意図】HDD未マウント時はSASI接続台数を0にし、SRAM($ED005A)に存在しないHDDが記録されて
+	// IPL起動時に「エラーが発生しました」になるのを防ぐ(マウント時に実台数へ自動更新する)
+	cfg.sasi_drives = 0;
 	cfg.sasi_sramsync = TRUE;
 	cfg.sasi_parity = TRUE;
 	cfg.sxsi_drives = 0;
@@ -494,6 +497,11 @@ void xm6_open_hdd(void* handle, int drv, const char* path)
 	if (!inst || !inst->valid || drv < 0 || drv >= 2) return;
 	if (!path || !path[0]) {
 		inst->cfg.sasi_file[drv][0] = inst->cfg.scsi_file[drv][0] = inst->cfg.sxsi_file[drv][0] = '\0';
+		// イジェクト時は残存ドライブ数に合わせてSASI/SCSI接続台数も更新し、次回リセット時に実機準拠で起動できるようにする
+		int rem_sasi = (inst->cfg.sasi_file[0][0] != '\0' ? 1 : 0) + (inst->cfg.sasi_file[1][0] != '\0' ? 1 : 0);
+		inst->cfg.sasi_drives = rem_sasi;
+		int rem_scsi = (inst->cfg.scsi_file[0][0] != '\0' ? 1 : 0) + (inst->cfg.scsi_file[1][0] != '\0' ? 1 : 0);
+		inst->cfg.scsi_drives = (rem_scsi > 0) ? (rem_scsi + 2) : 0;
 		if (inst->sasi) { inst->sasi->ApplyCfg(&inst->cfg); inst->sasi->Construct(); }
 		if (inst->scsi) { inst->scsi->ApplyCfg(&inst->cfg); }
 		return;
@@ -743,7 +751,12 @@ bool xm6_create_blank_xdf(const char* path) {
 	std::vector<uint8_t> buf(total_size, 0xe5);
 	size_t written = fwrite(buf.data(), 1, total_size, fp);
 	fclose(fp);
-	return written == total_size;
+	if (written == total_size) {
+		// ブランクディスクは作成直後から書き込み可能として全機種共通ホワイトリストへ登録
+		cscp_set_disk_writable_allowed(path, true);
+		return true;
+	}
+	return false;
 }
 
 int xm6_get_mouse_speed(void* handle) {
