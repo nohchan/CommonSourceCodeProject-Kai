@@ -3067,8 +3067,60 @@ void FASTCALL Render::Mix(int y)
 		}
 
 		case 2: {
-			const DWORD *sp0 = get_line(0, tmp0);
-			const DWORD *sp1 = get_line(1, tmp1);
+			// =========================================================================
+			// X68000 実機 CATHY/VIPS 256色x2面モードにおける4プレーン独立スクロール合成
+			// 【修正理由】
+			// X68000 実機では GVRAM の4つの4bitプレーン(Plane0:bit0..3, Plane1:bit4..7,
+			// Plane2:bit8..11, Plane3:bit12..15)がそれぞれ CRTC R12..R19 (grpx[0..3], grpy[0..3])
+			// の独立したスクロール加算器に接続されている。
+			// 256色x2面モード(grptype==2)で Plane0 と Plane1 (または Plane2 と Plane3) に
+			// 異なるスクロール値が設定された場合(FZ戦記アクシス発進デモの基地ゲートシーン等:
+			// Plane1に固定の128x128黒マスク窓、Plane0にスクロールする十字クロスヘア照準を配置)、
+			// 各プレーンを個別のスクロール座標で読み出して8bitパレット番号へ合成する必要がある。
+			// ※grpx0==grpx1 && grpy0==grpy1 かつ grpx2==grpx3 && grpy2==grpy3 の通常時は
+			//   従来の高速キャッシュ(grpbuf[0]/grpbuf[2])をそのまま使用し、OP等への影響をゼロに保つ。
+			// =========================================================================
+			const DWORD *sp0 = NULL;
+			const DWORD *sp1 = NULL;
+			bool use_256_split = (render.grptype == 2) && render.grpgv &&
+				((render.grpx[0] != render.grpx[1]) || (render.grpy[0] != render.grpy[1]) ||
+				 (render.grpx[2] != render.grpx[3]) || (render.grpy[2] != render.grpy[3]));
+			if (use_256_split) {
+				auto build_256_split_line = [&](int page_base, DWORD *dst) {
+					if (!(g_dbg_layer_mask & 4)) {
+						for (int x = 0; x < render.mixlen; x++) dst[x] = REND_COLOR0;
+						return;
+					}
+					DWORD x_lo = render.grpx[page_base] & 0x1ff;
+					DWORD y_lo = (render.grpy[page_base] + y) & 0x1ff;
+					DWORD x_hi = render.grpx[page_base + 1] & 0x1ff;
+					DWORD y_hi = (render.grpy[page_base + 1] + y) & 0x1ff;
+					int sh_lo = page_base * 4;
+					int sh_hi = (page_base + 1) * 4;
+					const WORD *row_lo = ((const WORD*)render.grpgv) + (y_lo << 9);
+					const WORD *row_hi = ((const WORD*)render.grpgv) + (y_hi << 9);
+					int lim = (render.mixlen <= 512) ? render.mixlen : 512;
+					for (int x = 0; x < lim; x++) {
+						BYTE lo4 = (row_lo[(x_lo + x) & 0x1ff] >> sh_lo) & 0x0f;
+						BYTE hi4 = (row_hi[(x_hi + x) & 0x1ff] >> sh_hi) & 0x0f;
+						BYTE c = (hi4 << 4) | lo4;
+						BYTE idx = g_vips_bp256_mask ? (c & 0xfe) : c;
+						DWORD col = render.paldata[idx];
+						if (c & 1) col |= REND_EX_PRIO;
+						dst[x] = col;
+					}
+					for (int x = lim; x < render.mixlen; x++) dst[x] = REND_COLOR0;
+				};
+				int b0 = (render.mixptr[0] == render.grpbuf[2]) ? 2 : 0;
+				int b1 = (render.mixptr[1] == render.grpbuf[2]) ? 2 : 0;
+				build_256_split_line(b0, tmp0);
+				build_256_split_line(b1, tmp1);
+				sp0 = tmp0;
+				sp1 = tmp1;
+			} else {
+				sp0 = get_line(0, tmp0);
+				sp1 = get_line(1, tmp1);
+			}
 			BOOL *df = render.drawflag + (y << 6);
 			for (int x = 0; x < render.mixlen; x++) {
 				bool tr = ((sp0[x] & REND_COLOR0) != 0) || ((sp0[x] & 0x00ffffff) == 0);
@@ -3193,8 +3245,37 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 
 		case 2: {
 			// グラフィック2面合成(256色x2面): パレット0番(REND_COLOR0)またはI=0完全黒(0x000000)を透明扱い
-			const DWORD *p = get_grp(4, tmp4);
-			const DWORD *q = get_grp(5, tmp5);
+			// ※256色モードで4プレーン独立スクロールが使われている場合は Plane0+1 / Plane2+3 を個別座標で合成する
+			const DWORD *p = NULL;
+			const DWORD *q = NULL;
+			bool split2 = (render.grptype == 2) && render.grpgv &&
+				((render.grpx[0] != render.grpx[1]) || (render.grpy[0] != render.grpy[1]) ||
+				 (render.grpx[2] != render.grpx[3]) || (render.grpy[2] != render.grpy[3]));
+			if (split2) {
+				auto build_split = [&](int page_base, DWORD *dst) {
+					if (!(g_dbg_layer_mask & 4)) { for (int x=0;x<render.mixlen;x++) dst[x]=REND_COLOR0; return; }
+					DWORD x_lo = render.grpx[page_base] & 0x1ff, y_lo = (render.grpy[page_base] + y) & 0x1ff;
+					DWORD x_hi = render.grpx[page_base+1] & 0x1ff, y_hi = (render.grpy[page_base+1] + y) & 0x1ff;
+					int sh_lo = page_base * 4, sh_hi = (page_base + 1) * 4;
+					const WORD *row_lo = ((const WORD*)render.grpgv) + (y_lo << 9);
+					const WORD *row_hi = ((const WORD*)render.grpgv) + (y_hi << 9);
+					int lim = (render.mixlen <= 512) ? render.mixlen : 512;
+					for (int x = 0; x < lim; x++) {
+						BYTE c = (((row_hi[(x_hi + x) & 0x1ff] >> sh_hi) & 0x0f) << 4) | ((row_lo[(x_lo + x) & 0x1ff] >> sh_lo) & 0x0f);
+						BYTE idx = g_vips_bp256_mask ? (c & 0xfe) : c;
+						DWORD col = render.paldata[idx];
+						if (c & 1) col |= REND_EX_PRIO;
+						dst[x] = col;
+					}
+					for (int x = lim; x < render.mixlen; x++) dst[x] = REND_COLOR0;
+				};
+				build_split((render.mixptr[4] == render.grpbuf[2]) ? 2 : 0, tmp4);
+				build_split((render.mixptr[5] == render.grpbuf[2]) ? 2 : 0, tmp5);
+				p = tmp4; q = tmp5;
+			} else {
+				p = get_grp(4, tmp4);
+				q = get_grp(5, tmp5);
+			}
 			for (int x = 0; x < render.mixlen; x++) {
 				bool tr = ((p[x] & REND_COLOR0) != 0) || ((p[x] & 0x00ffffff) == 0);
 				buf[x] = tr ? q[x] : p[x];

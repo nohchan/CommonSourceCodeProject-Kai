@@ -466,17 +466,6 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 				crtc.grp_scrlx[addr] &= 0x1ff;
 				crtc.grp_scrly[addr] &= 0x1ff;
 			}
-			if (addr == 0 && crtc.grp_scrly[0] >= 950 && crtc.grp_scrly[0] <= 965) {
-				static int scrl_cnt = 0;
-				if (scrl_cnt < 3) {
-					scrl_cnt++;
-					CPU* cpu = (CPU*)vm->SearchDevice(MAKEID('C', 'P', 'U', ' '));
-					DWORD pc = cpu ? cpu->GetPC() : 0;
-					printf("[SCRL_PC] grpx0=%u grpy0=%u PC=%06X vscan=%d rcnt=%d\n",
-						crtc.grp_scrlx[0], crtc.grp_scrly[0], pc, crtc.v_scan, crtc.raster_count);
-					fflush(stdout);
-				}
-			}
 			render->GrpScrl(addr, crtc.grp_scrlx[addr], crtc.grp_scrly[addr]);
 			return;
 		}

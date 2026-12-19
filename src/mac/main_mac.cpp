@@ -1429,6 +1429,9 @@ int main(int argc, char* argv[]) {
             if (draw_w != tex_w || draw_h != tex_h) {
                 if (texture) SDL_DestroyTexture(texture);
                 tex_w = draw_w; tex_h = draw_h;
+                // テクスチャ拡大縮小時に線形補間(Linear)を有効化し、X68000の768ドット1ドット縦縞カーソル(3太くん等)で
+                // 最近傍サンプリングによる非整数倍ビート干渉縞(白いメッシュ塊)が発生するのを防ぐ
+                SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
                 texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, tex_w, tex_h);
                 argb_buf.resize(tex_w * tex_h);
 
