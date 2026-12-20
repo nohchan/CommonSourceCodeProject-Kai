@@ -1,0 +1,11 @@
+
+# Excluded original XM6 files (copy from xm6_206s.zip)
+starcpu.h
+fmtimer.h
+fmtimer.cpp
+fmgen.h
+fmgen.cpp
+fmgeninl.h
+opm.h
+opm.cpp
+cisc.h
