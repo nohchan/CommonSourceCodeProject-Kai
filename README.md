@@ -84,6 +84,8 @@
 * medamap, [Common Source Code Project](https://github.com/medamap/CommonSourceCodeProject), for creating the excellent base this fork builds on
 * [PC6001VX](https://github.com/eighttails/PC6001VX) (Copyright 1999 Yumitaro / Eighttails), licensed under **LGPL-2.1**, for the PC-6001 / mkII / mkIISR / 6601 / 6601SR emulation core (`src/vm/pc6001/`)
 * [fmgen](http://retropc.net) (Copyright cisc), for the FM sound generator emulation (`src/vm/pc6001/device/fmgen/`)
+* [XM6](http://retropc.net/pi/xm6/index.html) (Copyright PI.), licensed under **XM6 original license** (non-GPL), for the SHARP X68000 emulation core (`src/vm/x68000/xm6/`)
+
 
 ## Notes
 
@@ -94,3 +96,15 @@
 - Project wiki: <https://github.com/medamap/CommonSourceCodeProject/wiki>
 - GPLv2 text: [`license/COPYING.txt`](license/COPYING.txt)
 - LGPL-2.1 text (for `src/vm/pc6001/`): [`src/vm/pc6001/license.txt`](src/vm/pc6001/license.txt) *(or see GNU LGPL v2.1)*
+
+
+## Build Requirements for X68000 (`src/vm/x68000/xm6/`)
+
+To avoid license confusion between Common Source Project (GPLv2) and XM6 (proprietary license), several unmodified files from the original XM6 source archive (`xm6_206s.zip`) are excluded from this repository.
+
+Before building the X68000 target, please obtain `xm6_206s.zip` and copy the following 9 files from its `vm/` directory into `src/vm/x68000/xm6/`:
+- `starcpu.h`
+- `cisc.h`
+- `fmgen.h`, `fmgen.cpp`, `fmgeninl.h`
+- `fmtimer.h`, `fmtimer.cpp`
+- `opm.h`, `opm.cpp`
