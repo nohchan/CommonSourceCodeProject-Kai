@@ -22,6 +22,21 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Prepare XM6 original files (if secret is set)
+        env:
+          XM6_SRC_URL: ${{ secrets.XM6_SRC_URL }}
+        run: |
+          if [ -n "$XM6_SRC_URL" ]; then
+            curl -L -o xm6_206s.zip "$XM6_SRC_URL"
+            unzip -o -j xm6_206s.zip \
+              "vm/starcpu.h" "vm/cisc.h" \
+              "vm/fmgen.h" "vm/fmgen.cpp" "vm/fmgeninl.h" \
+              "vm/fmtimer.h" "vm/fmtimer.cpp" \
+              "vm/opm.h" "vm/opm.cpp" \
+              -d src/vm/x68000/xm6/
+            rm xm6_206s.zip
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
