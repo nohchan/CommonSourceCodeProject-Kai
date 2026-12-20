@@ -1,5 +1,5 @@
-void xm6_set_joy(void* handle, int port, uint32_t joy_bits);
 #include <stdint.h>
+void xm6_set_joy(void* handle, int port, uint32_t joy_bits);
 #include "x68000.h"
 #include "xm6/xm6_bridge.h"
 #include "../../emu.h"
