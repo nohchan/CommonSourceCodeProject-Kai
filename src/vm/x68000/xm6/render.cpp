@@ -3047,10 +3047,11 @@ void FASTCALL Render::Mix(int y)
 	// BG/スプライト同士の内部重ね合わせ(RendBG/RendSprite)は不透明のまま維持することで
 	// キャラクタ黒輪郭線を保ちつつ、イースII城門前等のBG黒マスク透過を実機通りに再現する。
 	// =========================================================================
-	// X68000実機VIPS仕様通り、パレット0番(REND_COLOR0)のみを透明とする。
-	// パレット1番以降の黒(0x000000)は不透明の黒マスクとして扱い、FZ戦記アクシスOP/本編等の黒枠透過バグを防ぐ。
+	// 【修正理由】X68000実機VIPS仕様通り、最終レイヤ間合成においてはパレット0番(REND_COLOR0)に加えて
+	// パレット出力が$0000(G=0,R=0,B=0,I=0の完全黒: 0x000000)のドットも透明(下位レイヤ透過)として扱う。
+	// (不透明の黒を表示する場合は輝度ビットI=1の$0001が使用されConvPaletteで0x070707となるため透過しない)
 	auto is_vips_trans = [](DWORD px) -> bool {
-		return ((px & REND_COLOR0) != 0);
+		return ((px & REND_COLOR0) != 0) || ((px & 0x00ffffff) == 0);
 	};
 
 	switch (render.mixtype) {
@@ -3276,8 +3277,10 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 				p = get_grp(4, tmp4);
 				q = get_grp(5, tmp5);
 			}
+			// 【修正理由】X68000実機VIPS仕様通り、256色x2面合成ではパレット0番(REND_COLOR0)のみを透明とし、
+			// パレット1番以降の黒(0x000000)は不透明の黒(輪郭線・影)として描画し背面レイヤの透過を防ぐ
 			for (int x = 0; x < render.mixlen; x++) {
-				bool tr = ((p[x] & REND_COLOR0) != 0) || ((p[x] & 0x00ffffff) == 0);
+				bool tr = ((p[x] & REND_COLOR0) != 0);
 				buf[x] = tr ? q[x] : p[x];
 			}
 			break;

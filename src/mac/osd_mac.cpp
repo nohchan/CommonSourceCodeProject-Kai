@@ -5,6 +5,12 @@
 static SDL_AudioDeviceID g_audio_dev = 0;
 
 void OSD::initialize(int rate, int samples) {
+    // 【修正理由】低サンプリングレート(22.05kHz)や巨大パケット(0.1秒単位)による量子化ノイズ・
+    // バッファ枯渇を防ぐため、X68000エミュレーション時は44.1kHz以上・1024サンプル単位でオーディオを開く。
+    if (strcmp(CONFIG_NAME, "x68000") == 0) {
+        if (rate < 44100) rate = 44100;
+        if (samples <= 0 || samples > 1024) samples = 1024;
+    }
     sound_rate = rate;
     sound_samples = samples;
     set_vm_screen_size(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_WIDTH_ASPECT, WINDOW_HEIGHT_ASPECT);
@@ -18,7 +24,7 @@ void OSD::initialize(int rate, int samples) {
     g_audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
     if (g_audio_dev != 0) {
         sound_available = true;
-        SDL_PauseAudioDevice(g_audio_dev, 0);
+        SDL_PauseAudioDevice(g_audio_dev, 1);
     }
 }
 
@@ -77,11 +83,18 @@ void OSD::update_sound(int* extra_frames) {
     *extra_frames = 0;
     if (!vm || !sound_available || g_audio_dev == 0) return;
     uint32_t packet_bytes = sound_samples * 2 * sizeof(int16_t);
-    // 再生キューが2パケット分未満になった時だけ vm->create_sound() を駆動する
-    if (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 2) {
+    // 【修正理由】VM側FIFOに1パケット分(sound_samples)のサンプルが揃っている分だけ
+    // 順次SDL再生キューへ転送し、未達時は無音穴埋めを行わず次フレームのVM実行を待つ。
+    static bool s_audio_started = false;
+    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 8) {
         int16_t* sound_buffer = (int16_t*)vm->create_sound(extra_frames);
-        if (sound_buffer && !sound_muted) {
+        if (!sound_buffer) break;
+        if (!sound_muted) {
             SDL_QueueAudio(g_audio_dev, sound_buffer, packet_bytes);
         }
+    }
+    if (!s_audio_started && SDL_GetQueuedAudioSize(g_audio_dev) >= packet_bytes * 3) {
+        s_audio_started = true;
+        SDL_PauseAudioDevice(g_audio_dev, 0);
     }
 }

@@ -8,6 +8,7 @@ void xm6_set_joy(void* handle, int port, uint32_t joy_bits);
 #include <cstdio>
 
 static std::deque<int16_t> s_snd_fifo;
+static bool s_snd_primed = false;
 static void* s_active_xm6 = nullptr;
 extern "C" void* x68k_get_active_xm6() { return s_active_xm6; }
 
@@ -35,6 +36,7 @@ VM::~VM()
 void VM::reset()
 {
 	s_snd_fifo.clear();
+	s_snd_primed = false;
 	if (xm6) xm6_reset(xm6);
 }
 
@@ -169,30 +171,30 @@ void VM::draw_screen()
 
 void VM::initialize_sound(int rate, int samples)
 {
-	sound_rate = (rate > 0) ? rate : 22050;
-	sound_samples = (samples > 0) ? samples : (sound_rate / 60);
+	// 【修正理由】FM音源(YM2151)およびADPCMの内部生成レート(44.1kHz)と一致させ、
+	// 不要なダウンサンプリングによる折り返し歪み・位相誤差を排除する。
+	sound_rate = (rate >= 44100) ? rate : 44100;
+	sound_samples = (samples > 0 && samples <= 1024) ? samples : 1024;
 	if (xm6) xm6_set_sound_rate(xm6, sound_rate);
 }
 
 uint16_t* VM::create_sound(int* extra_frames)
 {
 	static std::vector<uint16_t> out_buf;
-	static uint16_t last_l = 0, last_r = 0;
 	if (extra_frames) *extra_frames = 0;
 	int n = sound_samples;
 	if (n <= 0) return nullptr;
-	out_buf.resize(n * 2);
 	int avail = (int)(s_snd_fifo.size() / 2);
-	int copy_n = (avail < n) ? avail : n;
-	for (int i = 0; i < copy_n; i++) {
-		last_l = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
-		last_r = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
-		out_buf[i * 2 + 0] = last_l;
-		out_buf[i * 2 + 1] = last_r;
+	// 【修正理由】FIFOに要求サンプル数(n)がまだ蓄積されていない場合は、不足分を無音や固定値で
+	// 穴埋めせずnullptrを返して次回まで待機する(必要時は呼び出し元がVMを追加駆動して補充する)。
+	// これによりアンダーランによる波形段差・プチノイズを完全に排除する。
+	if (avail < n) {
+		return nullptr;
 	}
-	for (int i = copy_n; i < n; i++) {
-		out_buf[i * 2 + 0] = last_l;
-		out_buf[i * 2 + 1] = last_r;
+	out_buf.resize(n * 2);
+	for (int i = 0; i < n; i++) {
+		out_buf[i * 2 + 0] = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
+		out_buf[i * 2 + 1] = (uint16_t)s_snd_fifo.front(); s_snd_fifo.pop_front();
 	}
 	return out_buf.data();
 }

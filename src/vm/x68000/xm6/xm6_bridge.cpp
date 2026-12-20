@@ -273,8 +273,20 @@ void xm6_reset(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid) return;
-	// 【変更意図】リセット時もSRAM起動デバイス設定($ED0018-$ED0019)を上書きせず保持する。
-	// (SCSI固定設定時にFDから起動したい場合は実機同様にOPT.1を押しながらリセットする)
+	// 【修正理由】コールドリセット(電源再投入相当)時はSRAMの起動デバイス設定($ED0018-$ED0019)を標準(STD:0x0000)へ戻し、
+	// ウォームリセット用ジャンプ先($ED0010-$ED0017)およびメインRAM全体を0クリアすることで、
+	// ソフトが仕掛けたリセットフックによるFDD強制イジェクトを防ぎ、必ずディスクをセットしたままFD1(またはHDD)から起動する
+	if (inst->sram) {
+		for (DWORD off = 0x10; off <= 0x19; off++) {
+			inst->sram->SetMemSw(off, 0x00);
+		}
+	}
+	if (inst->mem) {
+		DWORD ram_bytes = (inst->cfg.ram_size == 0) ? 0x100000 : ((DWORD)inst->cfg.ram_size * 0x200000);
+		for (DWORD a = 0; a < ram_bytes; a += 2) {
+			inst->mem->WriteWord(a, 0);
+		}
+	}
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
 	if (inst->render) inst->render->Complete();
@@ -300,32 +312,60 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 		int src_n = (int)info.num;
 		if (src_n > 0) {
 			if (src_n > max_samples) src_n = max_samples;
-			// 前フレーム末尾の1サンプルを先頭([0])に保持し、今回分を[1..src_n]へ格納することで
-			// フレーム境界をまたぐ線形補間でも1サンプルも欠落させず位相を完全連続にする
-			if ((int)inst->snd_mix_buf.size() < (src_n + 1) * 2) {
-				inst->snd_mix_buf.resize((src_n + 1) * 2);
+			// 【修正理由】奇数サンプル数(src_n=795等)生成時のフレーム境界で位相(s_phase)を直接減算すると
+			// 端数サンプルがスキップされて波形段差(プチノイズ)が生じるため、前フレーム未消費サンプルを
+			// そのまま残余キューへ保持して次フレーム入力と連続連結するストリームリサンプリング方式とする。
+			static std::vector<int32_t> s_rem_pcm;
+			static double s_phase = 0.0;
+			int rem_frames = (int)(s_rem_pcm.size() / 2);
+			int total_frames = rem_frames + src_n;
+			if ((int)inst->snd_mix_buf.size() < total_frames * 2) {
+				inst->snd_mix_buf.resize(total_frames * 2);
 			}
-			static int32_t s_prev_sample[2] = { 0, 0 };
-			inst->snd_mix_buf[0] = (DWORD)s_prev_sample[0];
-			inst->snd_mix_buf[1] = (DWORD)s_prev_sample[1];
-			memset(inst->snd_mix_buf.data() + 2, 0, src_n * 2 * sizeof(DWORD));
-			inst->opmif->GetBuf(inst->snd_mix_buf.data() + 2, src_n);
-			inst->adpcm->GetBuf(inst->snd_mix_buf.data() + 2, src_n);
+			if (rem_frames > 0) {
+				memcpy(inst->snd_mix_buf.data(), s_rem_pcm.data(), rem_frames * 2 * sizeof(int32_t));
+			}
+			DWORD* cur_dst = inst->snd_mix_buf.data() + rem_frames * 2;
+			memset(cur_dst, 0, src_n * 2 * sizeof(DWORD));
+			inst->opmif->GetBuf(cur_dst, src_n);
+			inst->adpcm->GetBuf(cur_dst, src_n);
 			// OPMとADPCMのバッファ進行量を同期させ、ADPCMのオーバーラン・遅延を防止する
 			inst->adpcm->Wait(src_n);
 
 			int out_rate = (sound_rate > 0) ? sound_rate : inst->sound_rate;
-			if (out_rate <= 0) out_rate = 22050;
-			static double s_phase = 0.0;
+			if (out_rate <= 0) out_rate = 44100;
+			// 【修正理由】入力(44.1kHz)と出力(44.1kHz)が一致している場合はリサンプリングや
+			// 端数繰り越しを一切行わず、生成サンプルをそのまま1:1ダイレクト出力して完全連続性を保つ。
+			if (out_rate == 44100 && rem_frames == 0) {
+				int n = (src_n < max_samples) ? src_n : max_samples;
+				for (int i = 0; i < n; i++) {
+					for (int ch = 0; ch < 2; ch++) {
+						int32_t sv = (int32_t)((int32_t)cur_dst[i * 2 + ch] * 5);
+						if (sv > 32767) sv = 32767;
+						else if (sv < -32768) sv = -32768;
+						sound_buf[i * 2 + ch] = (int16_t)sv;
+					}
+				}
+				if (out_samples) *out_samples = n;
+				return;
+			}
 			double step = 44100.0 / (double)out_rate;
 			int dst_n = 0;
-			while (s_phase < (double)src_n && dst_n < max_samples) {
+			while ((s_phase + 1.0) < (double)total_frames && dst_n < max_samples) {
 				int i0 = (int)s_phase;
 				int i1 = i0 + 1;
 				double frac = s_phase - (double)i0;
 				for (int ch = 0; ch < 2; ch++) {
-					double v = (double)(int32_t)inst->snd_mix_buf[i0 * 2 + ch] * (1.0 - frac)
-					         + (double)(int32_t)inst->snd_mix_buf[i1 * 2 + ch] * frac;
+					double v;
+					if (out_rate == 22050 && i0 > 0 && (i0 + 1) < total_frames) {
+						// 44.1kHz->22.05kHz時は3タップ平滑フィルタ(0.25, 0.5, 0.25)で折り返し歪みを低減
+						v = (double)(int32_t)inst->snd_mix_buf[(i0 - 1) * 2 + ch] * 0.25
+						  + (double)(int32_t)inst->snd_mix_buf[i0 * 2 + ch] * 0.50
+						  + (double)(int32_t)inst->snd_mix_buf[(i0 + 1) * 2 + ch] * 0.25;
+					} else {
+						v = (double)(int32_t)inst->snd_mix_buf[i0 * 2 + ch] * (1.0 - frac)
+						  + (double)(int32_t)inst->snd_mix_buf[i1 * 2 + ch] * frac;
+					}
 					int32_t sv = (int32_t)(v * 5.0);
 					if (sv > 32767) sv = 32767;
 					else if (sv < -32768) sv = -32768;
@@ -334,10 +374,14 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 				dst_n++;
 				s_phase += step;
 			}
-			s_phase -= (double)src_n;
-			if (s_phase < 0.0) s_phase = 0.0;
-			s_prev_sample[0] = (int32_t)inst->snd_mix_buf[src_n * 2 + 0];
-			s_prev_sample[1] = (int32_t)inst->snd_mix_buf[src_n * 2 + 1];
+			int consumed = (int)s_phase;
+			if (consumed > total_frames) consumed = total_frames;
+			s_phase -= (double)consumed;
+			int left_frames = total_frames - consumed;
+			s_rem_pcm.resize(left_frames * 2);
+			if (left_frames > 0) {
+				memcpy(s_rem_pcm.data(), inst->snd_mix_buf.data() + consumed * 2, left_frames * 2 * sizeof(int32_t));
+			}
 			if (out_samples) *out_samples = dst_n;
 		}
 	}
@@ -397,6 +441,21 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 			frame_h = 512;
 			off_x = (768 - w) / 2;
 			off_y = (512 - h) / 2;
+		} else if (hd == 1 && cw && cw->text_scrlx == 64 && w == 688 && h == 400) {
+			// 【修正理由】24kHzワイドモード(688x400, HD=1, text_scrlx=64)で572ドット幅の有効映像を
+			// 左マージン32ドット(X=32..603)に配置している場合、右側も同幅の32ドット余白を含めた
+			// X=0..635(636x400)を有効領域として切り出すことで左右対称の中央表示とする
+			frame_w = 636;
+			frame_h = 400;
+			off_x = 0;
+			off_y = 0;
+		} else if (hd == 1 && cw && cw->text_scrlx == 64 && w >= 640 && w <= 704 && h >= 400 && h <= 440) {
+			// 【修正理由】24kHzワイドモード(680x424等, HD=1, text_scrlx=64)で左端640x400に有効映像を
+			// 配置している場合、右側・下側のオーバースキャン余白を除いた640x400を切り出して中央表示とする
+			frame_w = 640;
+			frame_h = 400;
+			off_x = 0;
+			off_y = 0;
 		}
 	}
 
@@ -405,9 +464,10 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 
 	if (out_argb) {
 		const DWORD* src = inst->mix_buf.data();
+		int copy_w = (w < frame_w) ? w : frame_w;
 		if (off_x == 0 && off_y == 0) {
 			for (int y = 0; y < h; y++) {
-				memcpy(out_argb + y * frame_w, src + y * 1024, w * sizeof(DWORD));
+				memcpy(out_argb + y * frame_w, src + y * 1024, copy_w * sizeof(DWORD));
 			}
 		} else {
 			memset(out_argb, 0, frame_w * frame_h * sizeof(DWORD));

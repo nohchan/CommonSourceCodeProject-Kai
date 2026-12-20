@@ -90,14 +90,24 @@ static inline bool check_cc(int cc)
 	return false;
 }
 
-static uint32_t calc_ext_word(uint32_t base)
+// ============================================================================
+// 実効アドレス拡張ワード計算 (インデックス付きアドレッシング用)
+// 【修正理由】
+// MC68000実機内部のアドレス演算器(AGU)およびアドレスレジスタは32ビット幅であり、
+// 外部アドレスバスへ出力するメモリアクセス時のみ下位24ビット(& 0xffffff)となる。
+// LEA/PEA命令のように計算結果そのものを32ビット値としてレジスタやスタックへ格納する
+// 命令では上位8ビットを切り捨ててはならないため、mask24引数で切り分けられるようにする。
+// ============================================================================
+static uint32_t calc_ext_word(uint32_t base, bool mask24 = true)
 {
 	uint16_t ext = m68k_fetch16();
 	int reg = (ext >> 12) & 7;
 	uint32_t idx = (ext & 0x8000) ? AREG(reg) : DREG(reg);
 	if (!(ext & 0x0800)) idx = (uint32_t)(int16_t)(idx & 0xffff);
 	int8_t disp = (int8_t)(ext & 0xff);
-	return (base + idx + disp) & 0xffffff;
+	uint32_t res = base + idx + disp;
+	// メモリアクセス用(mask24=true)なら24bitアドレスバス幅へ制限、LEA/PEA用(mask24=false)なら32bit値を保持
+	return mask24 ? (res & 0xffffff) : res;
 }
 
 struct EA {
@@ -105,23 +115,36 @@ struct EA {
 	uint32_t addr;
 };
 
-static EA decode_ea(int mode, int reg, int sz, bool predec_now = true)
+// ============================================================================
+// 実効アドレス(EA)デコード
+// 【修正理由】
+// X68000のCコンパイラ(Sharp XC / GCC等)は、関数に32ビット負定数(-1 = 0xFFFFFFFF等)を
+// 引数として渡す際の最適化として「pea -1.w」(オペコード 0x4878 0xFFFF: 絶対ショート
+// アドレス指定)を多用する。MC68000実機では16ビット即値 0xFFFF が32ビットへ符号拡張
+// されて 0xFFFFFFFF となり、そのままスタックにプッシュされる。
+// 従来の実装では無条件に & 0xffffff していたため pea -1.w が 0x00FFFFFF となってしまい、
+// 呼び出し先関数で cmp.l #-1, d0 等の負数比較判定が偽になる不具合を生じていた。
+// ============================================================================
+static EA decode_ea(int mode, int reg, int sz, bool predec_now = true, bool mask24 = true)
 {
 	EA ea = { mode, reg, sz, 0 };
 	int step = (sz == 1 && reg == 7) ? 2 : sz;
+	// メモリアクセス命令では24ビットアドレス空間にマスクし、LEA/PEA命令では32ビット演算結果を維持する
+	uint32_t m = mask24 ? 0xffffff : 0xffffffff;
 	switch (mode) {
 		case 0: case 1: break;
-		case 2: ea.addr = AREG(reg) & 0xffffff; break;
-		case 3: ea.addr = AREG(reg) & 0xffffff; AREG(reg) += step; break;
-		case 4: if (predec_now) AREG(reg) -= step; ea.addr = AREG(reg) & 0xffffff; break;
-		case 5: { int16_t d = (int16_t)m68k_fetch16(); ea.addr = (AREG(reg) + d) & 0xffffff; break; }
-		case 6: ea.addr = calc_ext_word(AREG(reg)); break;
+		case 2: ea.addr = AREG(reg) & m; break;
+		case 3: ea.addr = AREG(reg) & m; AREG(reg) += step; break;
+		case 4: if (predec_now) AREG(reg) -= step; ea.addr = AREG(reg) & m; break;
+		case 5: { int16_t d = (int16_t)m68k_fetch16(); ea.addr = (AREG(reg) + d) & m; break; }
+		case 6: ea.addr = calc_ext_word(AREG(reg), mask24); break;
 		case 7:
 			switch (reg) {
-				case 0: ea.addr = (uint32_t)(int16_t)m68k_fetch16() & 0xffffff; break;
-				case 1: ea.addr = m68k_fetch32() & 0xffffff; break;
-				case 2: { uint32_t p = PC; int16_t d = (int16_t)m68k_fetch16(); ea.addr = (p + d) & 0xffffff; break; }
-				case 3: { uint32_t p = PC; ea.addr = calc_ext_word(p); break; }
+				// 絶対ショートアドレス(xxx.W): 16ビット符号拡張後の32ビット値をmask24に応じて保持
+				case 0: ea.addr = (uint32_t)(int16_t)m68k_fetch16() & m; break;
+				case 1: ea.addr = m68k_fetch32() & m; break;
+				case 2: { uint32_t p = PC; int16_t d = (int16_t)m68k_fetch16(); ea.addr = (p + d) & m; break; }
+				case 3: { uint32_t p = PC; ea.addr = calc_ext_word(p, mask24); break; }
 				case 4: break;
 			}
 			break;
@@ -310,8 +333,15 @@ static int exec_one(void)
 			}
 			if ((op & 0xffc0) == 0x4ec0) { EA ea = decode_ea(ea_m, ea_r, 4); PC = ea.addr; return 8; } // JMP
 			if ((op & 0xffc0) == 0x4e80) { EA ea = decode_ea(ea_m, ea_r, 4); AREG(7) -= 4; m68k_write32(AREG(7), PC); PC = ea.addr; return 16; } // JSR
-			if ((op & 0xf1c0) == 0x41c0) { EA ea = decode_ea(ea_m, ea_r, 4); AREG(reg_hi) = ea.addr; return 8; } // LEA
-			if ((op & 0xffc0) == 0x4840 && ea_m != 0) { EA ea = decode_ea(ea_m, ea_r, 4); AREG(7) -= 4; m68k_write32(AREG(7), ea.addr); return 12; } // PEA
+			// ====================================================================
+			// LEA / PEA 命令の実効アドレス計算
+			// 【修正理由】
+			// LEA と PEA はバスアクセスを行わず、内部の32ビットアドレス演算器で算出した
+			// 32ビット値(例: pea -1.w -> 0xFFFFFFFF)をそのままレジスタ／スタックへ書き込む。
+			// そのため mask24=false を指定して上位8ビット(bit31..24)の符号拡張を保持する。
+			// ====================================================================
+			if ((op & 0xf1c0) == 0x41c0) { EA ea = decode_ea(ea_m, ea_r, 4, true, false); AREG(reg_hi) = ea.addr; return 8; } // LEA
+			if ((op & 0xffc0) == 0x4840 && ea_m != 0) { EA ea = decode_ea(ea_m, ea_r, 4, true, false); AREG(7) -= 4; m68k_write32(AREG(7), ea.addr); return 12; } // PEA
 			if ((op & 0xfff8) == 0x4840) { uint32_t d = DREG(ea_r); DREG(ea_r) = (d >> 16) | (d << 16); set_nz_v0_c0(DREG(ea_r), 4); return 4; } // SWAP
 			if ((op & 0xfff8) == 0x4880) { int16_t v = (int8_t)(DREG(ea_r)&0xff); DREG(ea_r) = (DREG(ea_r)&0xffff0000)|(uint16_t)v; set_nz_v0_c0(v, 2); return 4; } // EXT.W
 			if ((op & 0xfff8) == 0x48c0) { int32_t v = (int16_t)(DREG(ea_r)&0xffff); DREG(ea_r) = (uint32_t)v; set_nz_v0_c0(v, 4); return 4; } // EXT.L
