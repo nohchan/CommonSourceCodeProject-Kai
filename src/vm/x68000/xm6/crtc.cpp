@@ -489,6 +489,11 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			crtc.raster_copy = TRUE;
 		}
 		else {
+			// 1H未満でラスタコピー指示ビットがON->OFFされた場合でも取りこぼさず確定実行する
+			if (crtc.raster_copy && crtc.raster_exec) {
+				tvram->RasterCopy();
+				crtc.raster_exec = FALSE;
+			}
 			crtc.raster_copy = FALSE;
 		}
 		if (data & 0x02) {

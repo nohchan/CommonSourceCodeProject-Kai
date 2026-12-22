@@ -71,7 +71,16 @@ BOOL FASTCALL SRAM::Init()
 
 	// パス作成、読み込み
 	sram_path.SysFile(Filepath::SRAM);
-	fio.Load(sram_path, sram, sizeof(sram));
+	if (!fio.Load(sram_path, sram, sizeof(sram))) {
+		// SRAM未作成・クリア時はX68000標準のメモリスイッチ初期値とSRAMディスク設定を用意する
+		memset(sram, 0x00, sizeof(sram));
+		sram[0x04] = 0x48;
+		sram[0x05] = 0x36;
+		sram[0x06] = 0x38;
+		sram[0x07] = 0x30;
+		sram[0x09] = 0x40;
+		sram[0x2c] = 0x01;
+	}
 
 	// エンディアン反転
 	for (i=0; i<sizeof(sram); i+=2) {

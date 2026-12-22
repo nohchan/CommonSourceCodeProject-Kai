@@ -606,9 +606,8 @@ BOOL FASTCALL OPMIF::Callback(Event *ev)
 	LOG2(Log::Normal, "タイマ%c コールバック Time %d", index + 'A', ev->GetTime());
 #endif	// OPM_LOG
 
-	// イネーブルかつ動作中なら、割り込みを起こす
+	// イネーブルかつIRQ有効なら、オーバーフロー割り込みを起こす(IRQ有効フラグ自体は保持する)
 	if (opm.enable[index] && opm.action[index]) {
-		opm.action[index] = FALSE;
 		opm.interrupt[index] = TRUE;
 #if defined(OPM_LOG)
 		LOG2(Log::Normal, "タイマ%c オーバーフロー割り込み Time %d", index + 'A', ev->GetTime());

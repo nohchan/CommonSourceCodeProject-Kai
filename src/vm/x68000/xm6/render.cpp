@@ -899,8 +899,14 @@ void FASTCALL Render::Video()
 				}
 				break;
 			}
-			// 512x512x2
+			// 512x512x2 (256色モード: GON=1かつGS0..3=0000時も実機VIPS仕様通りページ0を有効表示)
 			case 2:
+				if (p->gon && !p->gs[0] && !p->gs[1] && !p->gs[2] && !p->gs[3]) {
+					map[0] = 0;
+					render.grpen[0] = TRUE;
+					render.mixpage = 1;
+					break;
+				}
 				for (i=0; i<2; i++) {
 					// ページ0のチェック
 					if ((p->gp[i * 2 + 0] == 0) && (p->gp[i * 2 + 1] == 1)) {
@@ -920,9 +926,15 @@ void FASTCALL Render::Video()
 					}
 				}
 				break;
-			// 512x512x1
+			// 512x512x1 (65536色モード: GON=1かつGS0..3=0000時もページ0を有効表示)
 			case 3:
 			case 4:
+				if (p->gon && !p->gs[0] && !p->gs[1] && !p->gs[2] && !p->gs[3]) {
+					render.grpen[0] = TRUE;
+					render.mixpage = 1;
+					map[0] = 0;
+					break;
+				}
 				render.grpen[0] = TRUE;
 				render.mixpage = 1;
 				map[0] = 0;
@@ -2931,19 +2943,23 @@ void FASTCALL Render::BGBlock(int page, int y)
 
 static inline const DWORD* fetch_ring_line(const DWORD *base, DWORD x0, DWORD mask, int len, DWORD *scratch)
 {
+	// X68000実機VIPS仕様に基づき、グラフィックVRAM(幅512または1024)をスクロール開始位置x0から
+	// ラスタ長len(768x512時は768ドット)分だけリング循環読み出しする。
+	// ・768x512モードでgrpxによる中央寄せスクロール(x0=352等)を行う場合でも、
+	//   512ドット境界で打ち切られず右側領域(X=512..767)まで連続して正しく表示される。
+	// ・GVRAM未描画領域はパレット0(REND_COLOR0:透明)のため、背面TVRAMを黒く隠す先祖返りも起きない。
 	int width = (int)(mask + 1);
 	if (len > width) {
-		// 768x512モード等でグラフィック面(幅512)より長いラスタを合成する場合、
-		// 512ドットより右側の範囲外領域は「不透明の黒(0)」ではなく「透明(REND_COLOR0)」で埋める。
-		// (0で埋めると右256ドットが真っ黒なカーテンになり、背面のTVRAM絵が途中で切れてしまうため)
-		int copy_len = width - (int)x0;
-		if (copy_len > 0) {
-			memcpy(scratch, base + x0, copy_len * sizeof(DWORD));
-		} else {
-			copy_len = 0;
-		}
-		for (int i = copy_len; i < len; i++) {
-			scratch[i] = REND_COLOR0;
+		int rem = len;
+		DWORD *dst = scratch;
+		int pos = (int)x0;
+		while (rem > 0) {
+			int chunk = width - pos;
+			if (chunk > rem) chunk = rem;
+			memcpy(dst, base + pos, chunk * sizeof(DWORD));
+			dst += chunk;
+			rem -= chunk;
+			pos = 0;
 		}
 		return scratch;
 	}
@@ -3100,8 +3116,8 @@ void FASTCALL Render::Mix(int y)
 					int sh_hi = (page_base + 1) * 4;
 					const WORD *row_lo = ((const WORD*)render.grpgv) + (y_lo << 9);
 					const WORD *row_hi = ((const WORD*)render.grpgv) + (y_hi << 9);
-					int lim = (render.mixlen <= 512) ? render.mixlen : 512;
-					for (int x = 0; x < lim; x++) {
+					// 768x512モード時も実機同様に512ドットリングバッファを全mixlen分循環読み出しする
+					for (int x = 0; x < render.mixlen; x++) {
 						BYTE lo4 = (row_lo[(x_lo + x) & 0x1ff] >> sh_lo) & 0x0f;
 						BYTE hi4 = (row_hi[(x_hi + x) & 0x1ff] >> sh_hi) & 0x0f;
 						BYTE c = (hi4 << 4) | lo4;
@@ -3110,7 +3126,6 @@ void FASTCALL Render::Mix(int y)
 						if (c & 1) col |= REND_EX_PRIO;
 						dst[x] = col;
 					}
-					for (int x = lim; x < render.mixlen; x++) dst[x] = REND_COLOR0;
 				};
 				int b0 = (render.mixptr[0] == render.grpbuf[2]) ? 2 : 0;
 				int b1 = (render.mixptr[1] == render.grpbuf[2]) ? 2 : 0;
@@ -3260,15 +3275,14 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 					int sh_lo = page_base * 4, sh_hi = (page_base + 1) * 4;
 					const WORD *row_lo = ((const WORD*)render.grpgv) + (y_lo << 9);
 					const WORD *row_hi = ((const WORD*)render.grpgv) + (y_hi << 9);
-					int lim = (render.mixlen <= 512) ? render.mixlen : 512;
-					for (int x = 0; x < lim; x++) {
+					// 768x512モード時も実機同様に512ドットリングバッファを全mixlen分循環読み出しする
+					for (int x = 0; x < render.mixlen; x++) {
 						BYTE c = (((row_hi[(x_hi + x) & 0x1ff] >> sh_hi) & 0x0f) << 4) | ((row_lo[(x_lo + x) & 0x1ff] >> sh_lo) & 0x0f);
 						BYTE idx = g_vips_bp256_mask ? (c & 0xfe) : c;
 						DWORD col = render.paldata[idx];
 						if (c & 1) col |= REND_EX_PRIO;
 						dst[x] = col;
 					}
-					for (int x = lim; x < render.mixlen; x++) dst[x] = REND_COLOR0;
 				};
 				build_split((render.mixptr[4] == render.grpbuf[2]) ? 2 : 0, tmp4);
 				build_split((render.mixptr[5] == render.grpbuf[2]) ? 2 : 0, tmp5);

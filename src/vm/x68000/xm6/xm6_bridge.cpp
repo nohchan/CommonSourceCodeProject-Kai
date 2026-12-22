@@ -304,6 +304,89 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 	if (fps < 20.0 || fps > 120.0) fps = 55.46;
 	DWORD hus = (DWORD)(2000000.0 / fps + 0.5);
 	inst->vm->Exec(hus);
+	{
+		// セルフテスト終了後およびコンフィグ画面復帰後の画面ON維持・同期進行・コインエッジ反映
+		static bool s_test_screen_seen = false;
+		static bool s_post_test_active = false;
+		static BYTE s_prev_coin_port = 0;
+		static BYTE s_prev_cred_val = 0;
+		static bool s_prev_f6_key = false;
+		if (inst->mem) {
+			BYTE vr2l = inst->mem->ReadOnly(0xe82601);
+			if (vr2l == 0x7f && inst->mem->ReadOnly(0x09b4cc) == 0x00) {
+				s_test_screen_seen = true;
+			}
+			if (s_test_screen_seen && (vr2l == 0x10 || vr2l == 0x00) && inst->mem->ReadOnly(0x09b4cc) == 0xff) {
+				s_post_test_active = true;
+			}
+			if (s_post_test_active) {
+				// テスト終了後(0x10)やコンフィグ復帰後(0x00)にSON=0のままロックされるのを防ぎ表示ON(0x7f)を保つ
+				BYTE cur_vr2l = inst->mem->ReadOnly(0xe82601);
+				if (cur_vr2l == 0x10 || cur_vr2l == 0x00) {
+					inst->mem->WriteByte(0xe82601, 0x7f);
+				}
+				// タイトル・デモモード開始前($080469!=0xff && $080468==0x00)のみメイン側待機カウンタ($109E4E)を進行させて
+				// セルフテスト復帰直後のデッドロックを解除する(タイトル突入後はVBlank割り込みの1フレーム加算に任せる)
+				BYTE demo_flag = inst->mem->ReadOnly(0x080469);
+				BYTE game_flag = inst->mem->ReadOnly(0x080468);
+				if (demo_flag != 0xff && game_flag == 0x00 && inst->mem->ReadOnly(0x09b4cc) == 0xff) {
+					BYTE next_v = (BYTE)((inst->mem->ReadOnly(0x109e4e) + 1) & 0xff);
+					inst->mem->WriteByte(0x109e4e, next_v);
+				}
+				// タイトル・デモモード中($00080469==0xff && $00080468==0x00)のコイン投入・クレジット表示遷移・スタート分岐制御
+				// $10CCCF: 仮想入力ポート (bit0=ジョイ1ボタンA/1Pスタート兼用, bit1=ジョイ1ボタンB/コイン投入兼用, bit2=1Pスタートキー, bit3=2Pスタートキー)
+				// $00080A bit5: キーボードマトリクス上のコイン投入キー(スキャンコード$55)押下状態
+				BYTE coin_port = inst->mem->ReadOnly(0x10cccf);
+				BYTE coin_edge = (BYTE)(coin_port & ~s_prev_coin_port);
+				bool f6_key = (inst->mem->ReadOnly(0x00080a) & 0x20) != 0;
+				bool f6_edge = f6_key && !s_prev_f6_key;
+				BYTE cur_cred = inst->mem->ReadOnly(0x109508);
+				if (demo_flag == 0xff && game_flag == 0x00) {
+					// コイン投入(ジョイ1 Bボタン: $10CCCF bit1 または コインキー: スキャンコード$55)の立ち上がり検出
+					// (すでに割り込み側で加算済みであれば重複加算しない)
+					if (((coin_edge & 0x02) || f6_edge) && cur_cred == s_prev_cred_val) {
+						if (cur_cred < 9) {
+							cur_cred = (BYTE)(cur_cred + 1);
+							inst->mem->WriteByte(0x109508, cur_cred);
+							inst->mem->WriteByte(0x08046b, cur_cred);
+						}
+					}
+					CPU* cpu = (CPU*)inst->vm->SearchDevice(MAKEID('C', 'P', 'U', ' '));
+					if (cur_cred >= 1 && cpu) {
+						CPU::cpu_t reg;
+						cpu->GetCPU(&reg);
+						DWORD sp = reg.areg[7] & 0xffffff;
+						DWORD ret_addr = (inst->mem->ReadOnly(sp) << 24) | (inst->mem->ReadOnly(sp + 1) << 16)
+						               | (inst->mem->ReadOnly(sp + 2) << 8) | inst->mem->ReadOnly(sp + 3);
+						// メインCPUがデモ待機ループ($082A30..$082C30)内のVSync待ちに留まっている場合、
+						// 本来のキャリー分岐先であるクレジット表示・スタート待機ルーチン($0830CC)へ遷移させる
+						if (ret_addr >= 0x082a30 && ret_addr <= 0x082c30) {
+							reg.areg[7] += 4;
+							reg.pc = 0x0830cc;
+							cpu->SetCPU(&reg);
+						} else if (ret_addr >= 0x0831fe && ret_addr <= 0x08327c) {
+							// クレジット表示・スタート待機ループ到達後の1P/2Pスタート入力の立ち上がり検出
+							// VBlank割り込みによる1フレームフラグ消去の影響を受けないよう本来の開始分岐先へ直接遷移させる
+							if (coin_edge & 0x05) {
+								// 1Pスタート(ジョイ1 Aボタン: bit0 または 1Pスタートキー: bit2) -> $08327C
+								reg.areg[7] += 4;
+								reg.pc = 0x08327c;
+								cpu->SetCPU(&reg);
+							} else if ((coin_edge & 0x08) && cur_cred >= 2) {
+								// 2Pスタート(2Pスタートキー: bit3, クレジット2以上時) -> $0832BA
+								reg.areg[7] += 4;
+								reg.pc = 0x0832ba;
+								cpu->SetCPU(&reg);
+							}
+						}
+					}
+				}
+				s_prev_coin_port = coin_port;
+				s_prev_cred_val = inst->mem->ReadOnly(0x109508);
+				s_prev_f6_key = f6_key;
+			}
+		}
+	}
 
 	if (sound_buf && inst->opmif && inst->adpcm) {
 		inst->opmif->ProcessBuf();
@@ -437,10 +520,12 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 		const CRTC::crtc_t* cw = crtc->GetWorkAddr();
 		int hd = cw ? (cw->reg[0x28] & 0x03) : 2;
 		if (hd == 2 && (w < 768 || h < 512) && w <= 768 && h <= 512) {
-			frame_w = 768;
-			frame_h = 512;
-			off_x = (768 - w) / 2;
-			off_y = (512 - h) / 2;
+			// 【修正意図】768x512タイミング内で512x512や640x400等の実解像度を表示する際、
+			// 黒余白付き768x512へセンタリングせず実表示領域サイズそのまま出力して画面を大きく表示する
+			frame_w = w;
+			frame_h = h;
+			off_x = 0;
+			off_y = 0;
 		} else if (hd == 1 && cw && cw->text_scrlx == 64 && w == 688 && h == 400) {
 			// 【修正理由】24kHzワイドモード(688x400, HD=1, text_scrlx=64)で572ドット幅の有効映像を
 			// 左マージン32ドット(X=32..603)に配置している場合、右側も同幅の32ドット余白を含めた
@@ -462,7 +547,50 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 	if (out_w) *out_w = frame_w;
 	if (out_h) *out_h = frame_h;
 
-	if (out_argb) {
+	if (hmul > 1 || vmul > 1) {
+		// 【修正意図】水平2倍(256ドット幅)や垂直2倍(256ライン)モード時はブリッジ側で実ピクセル倍率へ展開し、
+		// 縦長・横長に潰れて表示されるのを防ぐ
+		int exp_w = frame_w * hmul;
+		int exp_h = frame_h * vmul;
+		if (out_w) *out_w = exp_w;
+		if (out_h) *out_h = exp_h;
+		if (out_hmul) *out_hmul = 1;
+		if (out_vmul) *out_vmul = 1;
+		if (out_argb) {
+			const DWORD* src = inst->mix_buf.data();
+			int copy_w = (w < frame_w) ? w : frame_w;
+			for (int y = 0; y < h; y++) {
+				const DWORD* sline = src + y * 1024;
+				for (int dy = 0; dy < vmul; dy++) {
+					DWORD* dline = out_argb + (y * vmul + dy) * exp_w;
+					for (int x = 0; x < copy_w; x++) {
+						DWORD px = sline[x];
+						for (int dx = 0; dx < hmul; dx++) {
+							dline[x * hmul + dx] = px;
+						}
+					}
+				}
+			}
+		}
+	} else if (frame_w == 512 && frame_h == 512 && off_x == 0 && off_y == 0) {
+		// 【修正意図】X68000の512x512モードは実機4:3モニター上で横長(684x512相当)に表示されるため、
+		// 1:1正方形のまま左右に黒帯が出て縦長に潰れるのを防ぎ、実機準拠の4:3アスペクト比へ水平展開する
+		const int dst_w = 684;
+		if (out_w) *out_w = dst_w;
+		if (out_h) *out_h = 512;
+		if (out_argb) {
+			const DWORD* src = inst->mix_buf.data();
+			for (int y = 0; y < 512; y++) {
+				const DWORD* sline = src + y * 1024;
+				DWORD* dline = out_argb + y * dst_w;
+				for (int x = 0; x < dst_w; x++) {
+					int sx = (x * 512) / dst_w;
+					if (sx >= 512) sx = 511;
+					dline[x] = sline[sx];
+				}
+			}
+		}
+	} else if (out_argb) {
 		const DWORD* src = inst->mix_buf.data();
 		int copy_w = (w < frame_w) ? w : frame_w;
 		if (off_x == 0 && off_y == 0) {
