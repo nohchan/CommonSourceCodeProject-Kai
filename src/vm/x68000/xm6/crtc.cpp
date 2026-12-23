@@ -485,8 +485,12 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 		}
 
 		// 下位バイトはラスタコピー・高速クリア制御
+		// X68000実機VICON仕様: $E80481 bit3(ラスタコピー起動)が1にセットされるたびに
+		// 実行許可フラグ(raster_exec)を有効化し、1H未満で連続投入された複数ラスタ分の
+		// ラスタコピーが2回目以降スキップされるのを防ぐ。
 		if (data & 0x08) {
 			crtc.raster_copy = TRUE;
+			crtc.raster_exec = TRUE;
 		}
 		else {
 			// 1H未満でラスタコピー指示ビットがON->OFFされた場合でも取りこぼさず確定実行する

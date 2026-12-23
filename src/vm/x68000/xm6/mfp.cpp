@@ -169,6 +169,7 @@ void FASTCALL MFP::Reset()
 	mfp.tecnt = 0;
 
 	// GPIP (GPIP5は常にHレベル)
+	vdisp_blank_pending = FALSE;
 	mfp.gpdr = 0;
 	mfp.aer = 0;
 	mfp.ddr = 0;
@@ -304,7 +305,18 @@ DWORD FASTCALL MFP::ReadByte(DWORD addr)
 
 		switch (addr) {
 			// GPIP
+			// =================================================================
+			// X68000実機V-DISP(GPIP4)観測保証:
+			// 垂直帰線期間(V-Blank)開始でGPIP4=0になった後、V-DISP割り込み処理中に
+			// 帰線期間が終了してGPIP4=1へ戻った場合でも、割り込み外のメイン処理による
+			// 最初のGPIP($E88001)読み出しで1回だけbit4=0(帰線経過)を観測させる。
+			// これにより特定ソフトのアドレスに依存せず汎用的なV-DISPポーリング同期を保証する。
+			// =================================================================
 			case 0x00:
+				if (vdisp_blank_pending && !mfp.isr[6]) {
+					vdisp_blank_pending = FALSE;
+					return (mfp.gpdr & ~0x10);
+				}
 				return mfp.gpdr;
 
 			// AER
@@ -1601,6 +1613,11 @@ void FASTCALL MFP::SetGPIP(int num, int value)
 
 	// バックアップを取る
 	data = mfp.gpdr;
+
+	// 垂直帰線開始(GPIP4: 1->0)時に未観測フラグを立てる
+	if (num == 4 && value == 0 && (data & 0x10)) {
+		vdisp_blank_pending = TRUE;
+	}
 
 	// ビット作成
 	mfp.gpdr &= (DWORD)(~(1 << num));

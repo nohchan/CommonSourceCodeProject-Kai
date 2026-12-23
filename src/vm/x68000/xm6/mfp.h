@@ -176,6 +176,8 @@ private:
 										// キーボード
 	mfp_t mfp;
 										// 内部データ
+	BOOL vdisp_blank_pending;
+										// V-Blank(GPIP4=0)発生後のメイン側未観測フラグ
 };
 
 #endif	// mfp_h

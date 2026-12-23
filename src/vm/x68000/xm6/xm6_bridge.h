@@ -54,6 +54,8 @@ void  xm6_set_joy_type(void* handle, int port, int joy_type);
 bool  xm6_create_blank_xdf(const char* path);
 int   xm6_get_mouse_speed(void* handle);
 void  xm6_set_mouse_speed(void* handle, int speed);
+int   xm6_get_cpu_clock(void* handle);
+void  xm6_set_cpu_clock(void* handle, int clock_idx);
 
 #ifdef __cplusplus
 }

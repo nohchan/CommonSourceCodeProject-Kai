@@ -87,7 +87,7 @@ static void add_nsmenu_sep(objc_id menu) {
 }
 
 // X68000 設定用ネイティブ NSMenu を構築・表示し、選択されたタグ番号を返す
-static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd, int joy0, int mouse_spd) {
+static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock, bool fast_fdd, int joy0, int mouse_spd) {
     if (!g_objc.init()) return 0;
 
     auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
@@ -156,6 +156,28 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, bool fast_fdd,
     }
     add_fn(ram_p, g_objc.registerName("setSubmenu:"), ram_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), ram_p);
+
+    // 3b. CPUクロックサブメニュー (10MHz〜50MHz)
+    const char* clk_labels[10] = {
+        "10 MHz (標準 / 初代・ACE・PRO)",
+        "12 MHz",
+        "15 MHz",
+        "16 MHz (XVI)",
+        "17.4 MHz",
+        "20 MHz",
+        "24 MHz (クロックアップ)",
+        "25 MHz (X68030相当)",
+        "33 MHz (クロックアップ)",
+        "50 MHz (アクセラレータ)"
+    };
+    objc_id clk_p = make_nsmenu_item("CPU クロック", 0, handler_obj);
+    objc_id clk_s = new_menu("CPUClock");
+    for (int i = 0; i < 10; i++) {
+        add_fn(clk_s, g_objc.registerName("addItem:"),
+            make_nsmenu_item(clk_labels[i], 250 + i, handler_obj, (i == cur_clock) ? 1 : 0));
+    }
+    add_fn(clk_p, g_objc.registerName("setSubmenu:"), clk_s);
+    add_fn(main_menu, g_objc.registerName("addItem:"), clk_p);
 
     // 4. ジョイスティック1種別サブメニュー
     objc_id joy_p = make_nsmenu_item("ジョイスティック 1 種別", 0, handler_obj);

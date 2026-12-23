@@ -152,7 +152,7 @@ void FASTCALL Scheduler::Reset()
 	dma_active = FALSE;
 
 	// CPU速度設定は毎回行う(INFO.RAM対策ルーチンのため)
-	ASSERT((sch.clock >= 0) && (sch.clock <= 5));
+	ASSERT((sch.clock >= 0) && (sch.clock <= 9));
 	SetCPUSpeed(ClockTable[sch.clock]);
 }
 
@@ -287,7 +287,7 @@ void FASTCALL Scheduler::ApplyCfg(const Config *config)
 	if (sch.clock != config->system_clock) {
 		// 設定が異なっているので、サイクルテーブル再構築
 		sch.clock = config->system_clock;
-		ASSERT((sch.clock >= 0) && (sch.clock <= 5));
+		ASSERT((sch.clock >= 0) && (sch.clock <= 9));
 		SetCPUSpeed(ClockTable[sch.clock]);
 	}
 }
@@ -1158,13 +1158,22 @@ void FASTCALL Scheduler::ExecEvent(DWORD hus)
 //	クロックテーブル
 //
 //---------------------------------------------------------------------------
+// ============================================================================
+// CPUクロック設定テーブル (0:10MHz 〜 9:50MHz)
+// 【拡張理由】X68030(25MHz)およびクロックアップ改造機・アクセラレータ搭載機
+// (24MHz/33MHz/50MHz)相当の実行速度を右クリックメニューから選択可能にするため。
+// ============================================================================
 const DWORD Scheduler::ClockTable[] = {
-	979,			// 10MHz
-	1171,			// 12MHz
-	1460,			// 15MHz
-	1556,			// 16MHz
-	1689,			// 17.4MHz
-	1941			// 20MHz
+	979,			// 0: 10MHz (標準 / 初代・ACE・PRO)
+	1171,			// 1: 12MHz
+	1460,			// 2: 15MHz
+	1556,			// 3: 16MHz (XVI)
+	1689,			// 4: 17.4MHz
+	1941,			// 5: 20MHz
+	2350,			// 6: 24MHz (クロックアップ)
+	2448,			// 7: 25MHz (X68030相当)
+	3231,			// 8: 33MHz (クロックアップ / アクセラレータ)
+	4895			// 9: 50MHz (アクセラレータ / 060turbo相当)
 };
 
 //---------------------------------------------------------------------------

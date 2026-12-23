@@ -587,7 +587,9 @@ static void save_mac_ini() {
         static auto get_spd = (bool(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_floppy_speed");
         static auto get_joy = (int(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_get_joy_type");
         static auto get_mspd = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_mouse_speed");
+        static auto get_clk  = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
         if (get_mspd) MyWritePrivateProfileString(_T("X68000"), _T("MouseSpeed"), create_string(_T("%d"), get_mspd(xh)), ini_path);
+        if (get_clk)  MyWritePrivateProfileString(_T("X68000"), _T("CpuClock"), create_string(_T("%d"), get_clk(xh)), ini_path);
         if (get_joy) {
             MyWritePrivateProfileString(_T("X68000"), _T("JoyType1"), create_string(_T("%d"), get_joy(xh, 0)), ini_path);
         }
@@ -623,8 +625,11 @@ static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
     static auto set_spd = (void(*)(void*, bool))dlsym(RTLD_DEFAULT, "xm6_set_floppy_speed");
     static auto set_joy = (void(*)(void*, int, int))dlsym(RTLD_DEFAULT, "xm6_set_joy_type");
     static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
+    static auto set_clk  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_cpu_clock");
     int mspd = MyGetPrivateProfileInt(_T("X68000"), _T("MouseSpeed"), 128, ini_path);
     if (set_mspd) set_mspd(xh, mspd);
+    int clk = MyGetPrivateProfileInt(_T("X68000"), _T("CpuClock"), 0, ini_path);
+    if (set_clk) set_clk(xh, clk);
     int joy0 = MyGetPrivateProfileInt(_T("X68000"), _T("JoyType1"), 2, ini_path);
     bool fast_fdd = (MyGetPrivateProfileInt(_T("X68000"), _T("FastFDD"), 0, ini_path) != 0);
     // ライトプロテクト状態は全機種共通の writable_disks.txt ホワイトリストで管理するため、.ini からの強制上書きを無効化
@@ -829,9 +834,12 @@ static void open_context_menu(SDL_Window* w) {
     static auto clr_sram = (void(*)(void*))dlsym(RTLD_DEFAULT, "xm6_clear_sram");
     static auto get_mspd = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_mouse_speed");
     static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
+    static auto get_clk  = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
+    static auto set_clk  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_cpu_clock");
 
     // 現在のVM設定状態を取得してメニューのチェックマーク状態に反映
     int cur_ram = get_ram ? get_ram(xh) : 1;
+    int cur_clk = get_clk ? get_clk(xh) : 0;
     bool wp0 = is_wp ? is_wp(xh, 0) : false;
     bool wp1 = is_wp ? is_wp(xh, 1) : false;
     bool fast_fdd = get_spd ? get_spd(xh) : false;
@@ -840,7 +848,7 @@ static void open_context_menu(SDL_Window* w) {
 
 #ifdef __APPLE__
     // マウスカーソル位置に macOS ネイティブ NSMenu をポップアップ表示
-    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, fast_fdd, joy0, mspd);
+    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, cur_clk, fast_fdd, joy0, mspd);
 
     // 選択されたメニュータグに応じて各機能を即座に実行
     if (tag == 101 && set_wp) {
@@ -863,6 +871,9 @@ static void open_context_menu(SDL_Window* w) {
         // RAM容量切替 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB) ＋コールドリセット
         set_ram(xh, tag - 200);
         emu->reset();
+    } else if (tag >= 250 && tag <= 259 && set_clk) {
+        // CPUクロック切替 (0:10MHz 〜 9:50MHz)
+        set_clk(xh, tag - 250);
     } else if (tag >= 300 && tag <= 303 && set_joy) {
         // ジョイスティック1種別切替 (0:なし, 1:2ボタン, 2:サイバースティック, 3:6ボタン)
         set_joy(xh, 0, tag - 300);
@@ -1358,6 +1369,22 @@ int main(int argc, char* argv[]) {
                 st += " | [ABC]";
             }
             // st += " | " + help;
+            {
+                void* xh_clk = get_x68k_handle();
+                if (xh_clk) {
+                    static auto get_clk = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
+                    if (get_clk) {
+                        static const char* clk_tags[10] = {
+                            "10MHz", "12MHz", "15MHz", "16MHz", "17.4MHz",
+                            "20MHz", "24MHz", "25MHz", "33MHz", "50MHz"
+                        };
+                        int ci = get_clk(xh_clk);
+                        if (ci < 0) ci = 0;
+                        if (ci > 9) ci = 9;
+                        st += std::string(" | [") + clk_tags[ci] + "]";
+                    }
+                }
+            }
             if (g_mouse_captured) st += " | [MOUSE:Opt+M/F12解除]";
             if (emu_paused) st += " | [PAUSE]";
             SDL_SetWindowTitle(window, st.c_str());

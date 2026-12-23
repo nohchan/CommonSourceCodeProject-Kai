@@ -481,6 +481,9 @@ void FASTCALL Render::Reset()
 	render.vc = FALSE;
 
 	// ワークエリア初期化(コントラスト)
+	// SysPort::Reset()のsysport.contrast=0と一致させ、リセット直後にcontrast=0書込が
+	// 同値スキップされても確実にコントラスト0(消灯)テーブルを参照するようにする
+	render.contlevel = 0;
 	render.contrast = FALSE;
 
 	// ワークエリア初期化(パレット)
@@ -585,6 +588,41 @@ void FASTCALL Render::Reset()
 	}
 	for (i = 0; i < 1024; i++) {
 		render.textmod[i] = TRUE;
+		render.textpal[i] = TRUE;
+		render.mix[i] = TRUE;
+	}
+	// =========================================================================
+	// リセット時にレンダラ内部の全中間キャッシュ・合成バッファを初期状態へクリア
+	// 【修正理由】
+	// TVRAM/GVRAM/Spriteの各デバイスがリセットで実体メモリをゼロクリアしても、
+	// Render側の展開済みバッファ(textbuf/textout/grpbuf/bgspbuf/mixbuf)に
+	// リセット前の描画データが残留していると、再起動後の画面に前の映像や
+	// 縦線状のキャッシュ残骸が混入するため、Init()時と同様に全キャッシュを初期化する。
+	// =========================================================================
+	if (render.textbuf) {
+		memset(render.textbuf, 0, 1024 * 1024);
+	}
+	if (render.textout) {
+		memset(render.textout, 0, sizeof(DWORD) * 1024 * (1024 + 1));
+	}
+	if (render.grpbuf[0]) {
+		for (i = 0; i < 512 * 1024 * 4; i++) {
+			render.grpbuf[0][i] = REND_COLOR0;
+		}
+	}
+	for (i = 0; i < 512 * 4; i++) {
+		render.grppal[i] = TRUE;
+	}
+	if (render.bgspbuf) {
+		for (i = 0; i < 512 * 512 + 16; i++) {
+			render.bgspbuf[i] = REND_COLOR0;
+		}
+	}
+	if (render.drawflag) {
+		memset(render.drawflag, 0, sizeof(BOOL) * 64 * 1024);
+	}
+	if (render.mixbuf && render.mixwidth > 0 && render.mixheight > 0) {
+		memset(render.mixbuf, 0, sizeof(DWORD) * render.mixwidth * render.mixheight);
 	}
 }
 
@@ -899,33 +937,47 @@ void FASTCALL Render::Video()
 				}
 				break;
 			}
-			// 512x512x2 (256色モード: GON=1かつGS0..3=0000時も実機VIPS仕様通りページ0を有効表示)
-			case 2:
+			// =========================================================================
+			// 512x512x2 (256色x2面モード) のページ優先順位マップ構築
+			// 【修正理由】
+			// X68000実機VIPS($E82501 VR1L)では、ページ0(Plane0+1)の優先順位はgp[0]/gp[1]、
+			// ページ1(Plane2+3)の優先順位はgp[2]/gp[3]で指定される。
+			// 従来のループではgp[0]==0,gp[1]==1固定でしかページ0を手前に配置できず、
+			// ダブルバッファ切替等でページ1(gp[2]<gp[0])を手前に指定した際にページ順序が
+			// 逆転して裏画面(書き換え中バッファ)が手前に表示されていたため、
+			// 実際のgp[0]とgp[2]の優先度比較により前面・背面ページを正しく決定する。
+			// =========================================================================
+			case 2: {
 				if (p->gon && !p->gs[0] && !p->gs[1] && !p->gs[2] && !p->gs[3]) {
 					map[0] = 0;
 					render.grpen[0] = TRUE;
 					render.mixpage = 1;
 					break;
 				}
-				for (i=0; i<2; i++) {
-					// ページ0のチェック
-					if ((p->gp[i * 2 + 0] == 0) && (p->gp[i * 2 + 1] == 1)) {
-						if (p->gs[i * 2 + 0] && p->gs[i * 2 + 1]) {
-							map[i] = 0;
-							render.grpen[0] = TRUE;
-							render.mixpage++;
-						}
+				BOOL en0 = (p->gs[0] && p->gs[1]);
+				BOOL en1 = (p->gs[2] && p->gs[3]);
+				if (en0 && en1) {
+					if (p->gp[0] <= p->gp[2]) {
+						map[0] = 0;
+						map[1] = 2;
+					} else {
+						map[0] = 2;
+						map[1] = 0;
 					}
-					// ページ1のチェック
-					if ((p->gp[i * 2 + 0] == 2) && (p->gp[i * 2 + 1] == 3)) {
-						if (p->gs[i * 2 + 0] && p->gs[i * 2 + 1]) {
-							map[i] = 2;
-							render.grpen[2] = TRUE;
-							render.mixpage++;
-						}
-					}
+					render.grpen[0] = TRUE;
+					render.grpen[2] = TRUE;
+					render.mixpage = 2;
+				} else if (en0) {
+					map[0] = 0;
+					render.grpen[0] = TRUE;
+					render.mixpage = 1;
+				} else if (en1) {
+					map[0] = 2;
+					render.grpen[2] = TRUE;
+					render.mixpage = 1;
 				}
 				break;
+			}
 			// 512x512x1 (65536色モード: GON=1かつGS0..3=0000時もページ0を有効表示)
 			case 3:
 			case 4:
@@ -1362,9 +1414,12 @@ void FASTCALL Render::MakePalette()
 	p = render.palbuf;
 
 	// コントラストループ
+	// X68000実機システムポート($E8E001)仕様: コントラスト値0は完全消灯(ratio=0)となる。
+	// 従来の 256 - ((15 - i) << 4) では i=0 時に ratio=16 が残り、暗転(フェードアウト)中の
+	// VRAM/パレット書き換え途中映像がうっすら見えてしまっていたため i=0 を 0 とする。
 	for (i=0; i<16; i++) {
 		// 比率を算出
-		ratio = 256 - ((15 - i) << 4);
+		ratio = (i == 0) ? 0 : (256 - ((15 - i) << 4));
 
 		// 作成ループ
 		for (j=0; j<0x10000; j++) {
@@ -2641,7 +2696,7 @@ void FASTCALL Render::BGSprite(int raster)
 		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
 		return;
 	}
-	if (!sprite->IsDisplay()) {
+	if (!sprite->IsDisplay() || !render.bgspflag) {
 		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
 		return;
 	}
