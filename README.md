@@ -83,8 +83,9 @@
   (Twitter [@shikarunochi](https://x.com/shikarunochi)).
 * medamap, [Common Source Code Project](https://github.com/medamap/CommonSourceCodeProject), for creating the excellent base this fork builds on
 * [PC6001VX](https://github.com/eighttails/PC6001VX) (Copyright 1999 Yumitaro / Eighttails), licensed under **LGPL-2.1**, for the PC-6001 / mkII / mkIISR / 6601 / 6601SR emulation core (`src/vm/pc6001/`)
-* [fmgen](http://retropc.net) (Copyright cisc), for the FM sound generator emulation (`src/vm/pc6001/device/fmgen/`)
+* [fmgen](http://retropc.net/cisc/sound/) (Copyright cisc), for the FM sound generator emulation (`src/vm/pc6001/device/fmgen/`)
 * [XM6](http://retropc.net/pi/xm6/index.html) (Copyright PI.), licensed under **XM6 original license** (non-GPL), for the SHARP X68000 emulation core (`src/vm/x68000/xm6/`)
+* [Munt (libmt32emu)](https://github.com/munt/munt) (Copyright KingGuppy / Sergm / Munt contributors), licensed under **LGPL-2.1+**, for the Roland MT-32 / LA sound emulation (`src/vm/x68000/xm6/midi/`)
 
 
 ## Notes
@@ -108,3 +109,5 @@ Before building the X68000 target, please obtain `xm6_206s.zip` and copy the fol
 - `fmgen.h`, `fmgen.cpp`, `fmgeninl.h`
 - `fmtimer.h`, `fmtimer.cpp`
 - `opm.h`, `opm.cpp`
+
+Note: Proprietary Roland MT-32 ROMs (MT32_CONTROL.ROM, MT32_PCM.ROM) and SoundFont (.sf2) files are not included in this repository.

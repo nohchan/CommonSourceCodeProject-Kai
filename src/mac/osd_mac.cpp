@@ -83,17 +83,24 @@ void OSD::update_sound(int* extra_frames) {
     *extra_frames = 0;
     if (!vm || !sound_available || g_audio_dev == 0) return;
     uint32_t packet_bytes = sound_samples * 2 * sizeof(int16_t);
-    // 【修正理由】VM側FIFOに1パケット分(sound_samples)のサンプルが揃っている分だけ
-    // 順次SDL再生キューへ転送し、未達時は無音穴埋めを行わず次フレームのVM実行を待つ。
+    // 【修正理由】FDDアクセス(トラックシーク・セクタ読み込み等)時にフレーム処理が遅延しても
+    // SDL再生キューが空(アンダーラン＝プツッという波形段差ノイズ)にならないよう、
+    // プリバッファ上限を14パケット(約320ms)・開始閾値を6パケット(約140ms)に拡大する。
+    // また、万一キューが枯渇しかけた場合は一旦デバイスを一時停止し、4パケット再蓄積後に再開する。
     static bool s_audio_started = false;
-    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 8) {
+    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 14) {
         int16_t* sound_buffer = (int16_t*)vm->create_sound(extra_frames);
         if (!sound_buffer) break;
         if (!sound_muted) {
             SDL_QueueAudio(g_audio_dev, sound_buffer, packet_bytes);
         }
     }
-    if (!s_audio_started && SDL_GetQueuedAudioSize(g_audio_dev) >= packet_bytes * 3) {
+    uint32_t queued = SDL_GetQueuedAudioSize(g_audio_dev);
+    if (s_audio_started && queued < packet_bytes / 2) {
+        s_audio_started = false;
+        SDL_PauseAudioDevice(g_audio_dev, 1);
+    }
+    if (!s_audio_started && queued >= packet_bytes * 6) {
         s_audio_started = true;
         SDL_PauseAudioDevice(g_audio_dev, 0);
     }

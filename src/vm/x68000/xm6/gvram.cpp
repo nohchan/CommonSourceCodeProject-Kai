@@ -1610,7 +1610,7 @@ void FASTCALL GVRAM::SetType(DWORD type)
 		next = 4;
 	}
 	else {
-		if (gvdata.siz) {
+		if (gvdata.siz && (gvdata.col == 0)) {
 			next = 0;
 		}
 		else {
@@ -1866,23 +1866,37 @@ void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
 
 	// プレーンループ
 	for (i=0; i<4; i++) {
+		int scrl;
+
 		if (!gvdata.plane[i]) {
 			continue;
+		}
+
+		// 色モードに応じたスクロールレジスタ・ブロック番号を選択
+		// (16色: 0,1,2,3 / 256色: 0,0,2,2 / 65536色: 0,0,0,0)
+		if (gvdata.type == 4) {
+			scrl = 0;
+		}
+		else if (gvdata.type == 2) {
+			scrl = i & 2;
+		}
+		else {
+			scrl = i;
 		}
 
 		// 幅を算出
 		w[0] = p->h_dots;
 		w[1] = 0;
-		if (((p->grp_scrlx[i] & 0x1ff) + w[0]) > 512) {
-			w[1] = (p->grp_scrlx[i] & 0x1ff) + w[0] - 512;
-			w[0] = 512 - (p->grp_scrlx[i] & 0x1ff);
+		if (((p->grp_scrlx[scrl] & 0x1ff) + w[0]) > 512) {
+			w[1] = (p->grp_scrlx[scrl] & 0x1ff) + w[0] - 512;
+			w[0] = 512 - (p->grp_scrlx[scrl] & 0x1ff);
 		}
 
 		// ラインループ
 		for (j=0; j<n; j++) {
 			// スクロールレジスタからオフセットを得る
-			offset = ((y + p->grp_scrly[i]) & 0x1ff) << 10;
-			q = (WORD*)&gvram[offset + ((p->grp_scrlx[i] & 0x1ff) << 1)];
+			offset = ((y + p->grp_scrly[scrl]) & 0x1ff) << 10;
+			q = (WORD*)&gvram[offset + ((p->grp_scrlx[scrl] & 0x1ff) << 1)];
 
 			// クリア(1)
 			for (k=0; k<w[0]; k++) {
@@ -1897,7 +1911,7 @@ void FASTCALL GVRAM::FastClr512(const CRTC::crtc_t *p)
 			}
 
 			// フラグUp
-			render->GrpAll(offset >> 10, i);
+			render->GrpAll(offset >> 10, scrl);
 
 			// 次のラインへ
 			y++;

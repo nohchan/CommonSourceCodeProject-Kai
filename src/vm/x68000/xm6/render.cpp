@@ -34,6 +34,7 @@
 // デバッグ用レイヤ表示マスク (ポーズ中でも Delete / Home / End / PageUp で即座に切替可能)
 // bit0:Text, bit1:BG/SP, bit2:Graphic, bit3:BG0単独OFF(0=有効, 1=BG0のみ非表示)
 int g_dbg_layer_mask = 0x07;
+int g_dbg_grp_page = -1; // -1:通常, 0..3:ポーズ中に指定Graphicページを強制表示
 int g_vips_bp256_mask = 0;
 static bool g_dbg_layer_dirty = false;
 
@@ -78,10 +79,24 @@ extern "C" bool x68k_toggle_dbg_layer(int m) {
 	return is_on;
 }
 
-// ポーズ解除時に全デバッグレイヤを初期状態(全ON: 0x07)へリセットする
+// ポーズ中にテンキー0〜3で指定されたGraphicページ(0..3)をトグル表示する (同番号再押下で通常復帰)
+extern "C" int x68k_toggle_dbg_grp_page(int page) {
+	if (page < 0 || page > 3) return g_dbg_grp_page;
+	if (g_dbg_grp_page == page) {
+		g_dbg_grp_page = -1;
+	} else {
+		g_dbg_grp_page = page;
+		g_dbg_layer_mask |= 0x04; // Graphicレイヤ自体がOFFなら自動でONにする
+	}
+	g_dbg_layer_dirty = true;
+	return g_dbg_grp_page;
+}
+
+// ポーズ解除時に全デバッグレイヤを初期状態(全ON: 0x07, ページ強制なし: -1)へリセットする
 extern "C" void x68k_reset_dbg_layer() {
-	if (g_dbg_layer_mask != 0x07) {
+	if (g_dbg_layer_mask != 0x07 || g_dbg_grp_page != -1) {
 		g_dbg_layer_mask = 0x07;
+		g_dbg_grp_page = -1;
 		g_dbg_layer_dirty = true;
 	}
 }
@@ -100,8 +115,30 @@ extern "C" void x68k_render_force_dbg(Render* r) {
 	if (lines > 1024) lines = 1024;
 
 
+	// ポーズ中に指定Graphicページ(0..3)が強制選択されている場合、非表示だった裏ページも含め最新GVRAMから展開する
+	BOOL saved_grpen[4] = { wk->grpen[0], wk->grpen[1], wk->grpen[2], wk->grpen[3] };
+	int target_blk = -1;
+	if (g_dbg_grp_page >= 0 && g_dbg_grp_page <= 3) {
+		target_blk = g_dbg_grp_page;
+		if (wk->grptype == 2) {
+			// 256色x2面モードではブロック0(Page0)とブロック2(Page2)が実体
+			target_blk = (g_dbg_grp_page & 2);
+		} else if (wk->grptype == 0 || wk->grptype == 3 || wk->grptype == 4) {
+			target_blk = 0;
+		}
+		for (int b = 0; b < 4; b++) {
+			wk->grpen[b] = (b == target_blk) ? TRUE : FALSE;
+		}
+		for (int l = 0; l < 512; l++) {
+			wk->grppal[target_blk * 512 + l] = TRUE;
+		}
+	}
+
 	s_dbg_replaying = true;
 	for (int y = 0; y < lines; y++) {
+		if (target_blk >= 0 && y < 512) {
+			r->Grp(target_blk, y);
+		}
 		if (y < 512) {
 			wk->bgspmod[y] = TRUE;
 			r->BGSprite(y);
@@ -110,6 +147,12 @@ extern "C" void x68k_render_force_dbg(Render* r) {
 		r->Mix(y);
 	}
 	s_dbg_replaying = false;
+
+	if (target_blk >= 0) {
+		for (int b = 0; b < 4; b++) {
+			wk->grpen[b] = saved_grpen[b];
+		}
+	}
 }
 #define REND_COLOR0		0x80000000		// カラー0フラグ(rend_asm.asmで使用)
 #define REND_EX_PRIO	0x40000000		// 特殊プライオリティフラグ
@@ -689,6 +732,23 @@ void FASTCALL Render::StartFrame()
 	render.first = 0;
 	render.last = -1;
 
+	// =========================================================================
+	// V-BLANK(フレーム開始時)における暗転消灯(contlevel==0)時の合成バッファクリア
+	// 【修正理由・X68000実機ハードウェア仕様】
+	// X68000実機ではシステムポート($E8E001)のコントラストが0(contlevel==0)のとき、
+	// CRT出力が完全消灯(黒)状態となる。暗転中にV-BLANKでmixbuf全体をゼロ(黒)クリアし
+	// 描画更新フラグ(drawflag)を全更新状態にしておくことで、暗転明けに別解像度の
+	// シーンへフェードインする際、前シーン(256x256等)の白残像が画面左半分に残る現象を防ぐ。
+	// =========================================================================
+	if ((render.contlevel == 0) && render.mixbuf && (render.mixwidth > 0) && (render.mixheight > 0)) {
+		memset(render.mixbuf, 0, sizeof(DWORD) * render.mixwidth * render.mixheight);
+		if (render.drawflag) {
+			for (i = 0; i < 64 * 1024; i++) {
+				render.drawflag[i] = TRUE;
+			}
+		}
+	}
+
 	// CRTCフラグを検査
 	if (render.crtc) {
 #if defined(REND_LOG)
@@ -702,6 +762,10 @@ void FASTCALL Render::StartFrame()
 		if ((crtcdata.h_dots == 0) || (crtcdata.v_dots == 0)) {
 			return;
 		}
+
+		// 変更前の解像度を保持(画面拡大時の全クリア判定に使用)
+		int prev_w = render.width;
+		int prev_h = render.height;
 
 		// 情報をコピー
 		render.width = crtcdata.h_dots;
@@ -719,10 +783,25 @@ void FASTCALL Render::StartFrame()
 			render.mixlen = render.mixwidth;
 		}
 
-		// 解像度切替時に古い解像度の映像が周囲(上下左右)に残像として残らないよう、
-		// mixbuf 全体をゼロ(黒)クリアしてから全ラインを再合成する
+		// =========================================================================
+		// 解像度切替時の合成バッファクリアおよび描画更新フラグ同期
+		// 【修正理由】
+		// 1. 狭い解像度から広い解像度へ拡大する際(256x256 -> 512x256等)は、前解像度の
+		//    白画面が左半分(X=0..255)や上半分に残像として1フレーム残るのを防ぐため、
+		//    V-BLANK開始時に mixbuf 全体をゼロ(黒)クリアする。
+		// 2. 逆に広い解像度から狭い解像度へ縮小する際(512x256 -> 256x256等)で明るく発光中の
+		//    場合(contlevel > 0)は、既存領域を黒クリアしないことで白画面中の1フレーム黒
+		//    フラッシュを防止する。
+		// =========================================================================
 		if (render.mixbuf && render.mixwidth > 0 && render.mixheight > 0) {
-			memset(render.mixbuf, 0, sizeof(DWORD) * render.mixwidth * render.mixheight);
+			if ((render.width > prev_w) || (render.height > prev_h) || (render.contlevel == 0)) {
+				memset(render.mixbuf, 0, sizeof(DWORD) * render.mixwidth * render.mixheight);
+			}
+		}
+		if (render.drawflag) {
+			for (i = 0; i < 64 * 1024; i++) {
+				render.drawflag[i] = TRUE;
+			}
 		}
 		// スプライトリセット(mixlenに依存するため)
 		SpriteReset();
@@ -751,9 +830,21 @@ void FASTCALL Render::EndFrame()
 		return;
 	}
 
-	// ここまでのラスタを処理
-	if (render.last > 0) {
-		render.last = render.height;
+	// =========================================================================
+	// フレーム終了時の残ラスタ確定処理
+	// 【修正理由・X68000実機CRTC/レンダラ同期仕様】
+	// 1. 31kHz倍密256ラインモード(v_mul==2 && !lowres)では、StartFrame() で render.height が
+	//    論理ライン数(256)へ半減される一方、Process() 内のループ変数(render.first / render.last)は
+	//    物理走査ラスタ数(512 = render.height << 1)を基準として i >> 1 で出力ラインを決定する。
+	// 2. 従来の render.last = render.height (256) では、解像度切替直後(512x256 -> 256x256)の
+	//    フレームで出力ライン 0..127 (上半分)しか生成されず、下半分(Y=128..255)が StartFrame() で
+	//    ゼロクリアされた真っ黒のまま残ってしまい、ホワイトアウト中に1フレーム黒くパチっと瞬いていた。
+	// 3. 物理走査ラスタ終端(end_scan = (v_mul==2 && !lowres) ? (render.height << 1) : render.height)まで
+	//    確実に Process() を実行し、全ライン(Y=0..255)を漏れなく合成する。
+	// =========================================================================
+	int end_scan = ((render.v_mul == 2) && !render.lowres) ? (render.height << 1) : render.height;
+	if ((render.last > 0) || ((render.first == 0) && (end_scan > 0) && render.mix[0])) {
+		render.last = end_scan;
 		Process();
 	}
 
@@ -909,72 +1000,73 @@ void FASTCALL Render::Video()
 				break;
 			// =========================================================================
 			// 512x512x4 (16色x4面モード) のページ優先順位マップ構築
-			// 【修正理由】
-			// VC::VR1L($E82501)の gp[page] は「page番(0..3)の優先順位(0:最前面〜3:最背面)」を表す。
-			// 元のコードでは map[i] = p->gp[i] と添字と値が逆転していたため、
-			// 雲の本体や文字が描かれた前面指定ページが背景ページの後ろに隠れて消えていた。
-			// 優先順位(prio=0..3)の昇順で有効ページ(gs[page]==TRUE)を map[0..mixpage-1] へ並べる。
+			// 【修正理由・X68000実機VIPSハードウェア仕様】
+			// 1. VC::VR1L($E82501)の gp[page] は「page番(0..3)の優先順位(0:最前面〜3:最背面)」を表す。
+			// 2. VC::VR2L($E82600)の GS0..GS3 (p->gs[0..3]) は「物理ページ番号(0..3)」ではなく、
+			//    「優先度スロット(prio=0..3)ごとの表示ON/OFFスイッチ」として機能する。
+			//    (例: VR1=$121B で Page3=prio0, Page2=prio1, Page1=prio2, Page0=prio3 のとき、
+			//     VR2=$004E (GS=$0E: bit0=0, bit1..3=1) を書き込むと prio=0 の Page3 が非表示となり、
+			//     prio=1..3 に割り当てられた Page2 -> Page1 -> Page0 のみが前面から順に合成される)
+			// 3. 以前は gs[page] と物理ページ番号で判定していたため、VR1=$121B / VR2=$004E 時に
+			//    Page0(prio=3)が誤って非表示になり、本来隠すべきPage3(prio=0)が表示されていた。
+			// 4. 対策として、256色モード(case 2)と同様に優先度スロット(prio=0..3)の昇順で
+			//    p->gs[prio] が有効なスロットを走査し、該当優先度のページを前面から順に登録する。
 			// =========================================================================
-			// 512x512x4: VC::VR1Lのgp[page]は「page番(0..3)の優先順位(0:最前面〜3:最背面)」、gs[page]は表示ON/OFFを表す
-			// (イースII等の16色多面スクロールで前面ページが背面ページに隠れて黒い帯になる先祖返りを修正)
 			case 1: {
 				BOOL used[4] = { FALSE, FALSE, FALSE, FALSE };
 				for (int prio = 0; prio < 4; prio++) {
+					// この優先度スロット(prio)の表示スイッチ(GS)がOFFならスキップ
+					if (!p->gs[prio]) continue;
 					for (int page = 0; page < 4; page++) {
-						if (!used[page] && p->gs[page] && p->gp[page] == (DWORD)prio) {
+						if (!used[page] && p->gp[page] == (DWORD)prio) {
 							used[page] = TRUE;
 							render.grpen[page] = TRUE;
 							map[render.mixpage++] = page;
 						}
 					}
 				}
-				for (int page = 0; page < 4; page++) {
-					if (!used[page] && p->gs[page]) {
-						used[page] = TRUE;
-						render.grpen[page] = TRUE;
-						map[render.mixpage++] = page;
-					}
-				}
 				break;
 			}
 			// =========================================================================
 			// 512x512x2 (256色x2面モード) のページ優先順位マップ構築
-			// 【修正理由】
-			// X68000実機VIPS($E82501 VR1L)では、ページ0(Plane0+1)の優先順位はgp[0]/gp[1]、
-			// ページ1(Plane2+3)の優先順位はgp[2]/gp[3]で指定される。
-			// 従来のループではgp[0]==0,gp[1]==1固定でしかページ0を手前に配置できず、
-			// ダブルバッファ切替等でページ1(gp[2]<gp[0])を手前に指定した際にページ順序が
-			// 逆転して裏画面(書き換え中バッファ)が手前に表示されていたため、
-			// 実際のgp[0]とgp[2]の優先度比較により前面・背面ページを正しく決定する。
+			// 【修正理由・ハードウェア仕様】
+			// 1. X68000実機VIPS($E82501 VR1L)では、各4bitプレーン(0..3)の優先順位(0:最前面〜3:最背面)が
+			//    gp[0]..gp[3] に割り当てられる(256色モードでは Page0=Plane0+1, Page2=Plane2+3)。
+			// 2. X68000実機VIPS($E82600 VR2L)の GS0..GS3 (p->gs[0..3]) は「物理ページ番号」ではなく、
+			//    「優先度スロット(prio=0..3)ごとの表示ON/OFFスイッチ」として機能する。
+			//    (例: VR1=$124E で Page2がprio=0/1、Page0がprio=2/3 のとき、GS=$0C(bit2,3=1)を
+			//     書き込むと prio=2,3 に割り当てられた Page0 が表示ON、Page2 が表示OFFになる)
+			// 3. 以前は gs[0]&&gs[1] を無条件に Page0、gs[2]&&gs[3] を Page2 と固定判定していたため、
+			//    gp の優先度を入れ替えたダブルバッファ切替時に表示面と非表示面が逆転し、
+			//    裏画面(黒画面)が表示されて文字画面やタイトル画面が消える不具合が発生していた。
+			// 4. 対策として、優先度(prio=0..3)の昇順で gs[prio] が有効なスロットを走査し、
+			//    該当優先度に割り当てられたページ(Page0 または Page2)を前面から順に登録する。
 			// =========================================================================
 			case 2: {
+				// 特殊ケース: GON=1 かつ GS0..3 がすべて0の場合は Page0 のみ有効表示
 				if (p->gon && !p->gs[0] && !p->gs[1] && !p->gs[2] && !p->gs[3]) {
 					map[0] = 0;
 					render.grpen[0] = TRUE;
 					render.mixpage = 1;
 					break;
 				}
-				BOOL en0 = (p->gs[0] && p->gs[1]);
-				BOOL en1 = (p->gs[2] && p->gs[3]);
-				if (en0 && en1) {
-					if (p->gp[0] <= p->gp[2]) {
-						map[0] = 0;
-						map[1] = 2;
-					} else {
-						map[0] = 2;
-						map[1] = 0;
+				BOOL added0 = FALSE;	// Page0(ブロック0: Plane0+1) 登録済みフラグ
+				BOOL added2 = FALSE;	// Page2(ブロック2: Plane2+3) 登録済みフラグ
+				for (int prio = 0; prio < 4; prio++) {
+					// この優先度スロット(prio)の表示スイッチ(GS)がOFFならスキップ
+					if (!p->gs[prio]) continue;
+					// Plane0 または Plane1 がこの優先度(prio)なら Page0(ブロック0) を有効化
+					if (!added0 && (p->gp[0] == (DWORD)prio || p->gp[1] == (DWORD)prio)) {
+						added0 = TRUE;
+						map[render.mixpage++] = 0;
+						render.grpen[0] = TRUE;
 					}
-					render.grpen[0] = TRUE;
-					render.grpen[2] = TRUE;
-					render.mixpage = 2;
-				} else if (en0) {
-					map[0] = 0;
-					render.grpen[0] = TRUE;
-					render.mixpage = 1;
-				} else if (en1) {
-					map[0] = 2;
-					render.grpen[2] = TRUE;
-					render.mixpage = 1;
+					// Plane2 または Plane3 がこの優先度(prio)なら Page2(ブロック2) を有効化
+					if (!added2 && (p->gp[2] == (DWORD)prio || p->gp[3] == (DWORD)prio)) {
+						added2 = TRUE;
+						map[render.mixpage++] = 2;
+						render.grpen[2] = TRUE;
+					}
 				}
 				break;
 			}
@@ -2680,27 +2772,40 @@ void FASTCALL Render::BGSprite(int raster)
 	render.mix[raster] = TRUE;
 
 	// バッファクリア
-	// ここでパレット$100で埋める(出たツイLoading)
+	// ここでパレット$100で埋める
 	buf = &render.bgspbuf[raster << 9];
-	// CRTCが31kHz 256ライン倍密(v_mul==2 && !lowres)で、CYNTHIA(スプライト/BG)がv_res==1・v_disp==0x28を指定している場合、
-	// 実機と同様にCYNTHIA側の垂直表示開始オフセット(-72ライン, 256ラインリング循環)を自動適用する(FZ戦記アクシスOP等のワイプ・シネスコ枠ずれ修正)
+	// X68000実機CYNTHIA汎用ハードウェア仕様:
+	// CRTCが31kHz倍密256ラインモード(v_mul==2 && !lowres)で、CYNTHIA($EB0810)が512ラインモード(v_res==1)の場合、
+	// CYNTHIAは各走査線ごとに1ライン進行するため、倍密ラスタ(raster)に対し走査線2*rasterを参照する。
 	int eff_raster = raster;
 	if ((render.v_mul == 2) && !render.lowres && sprite) {
 		Sprite::sprite_t sw;
 		sprite->GetSprite(&sw);
-		if (sw.v_res == 1 && sw.v_disp == 0x28) {
-			eff_raster = (raster + 72) & 255;
+		if (sw.v_res == 1) {
+			eff_raster = raster << 1;
 		}
 	}
-	if (eff_raster < 0 || eff_raster >= 512) {
-		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
-		return;
-	}
+	// =========================================================================
+	// CYNTHIA($EB0000) BG/スプライトバッファ(512ドット幅)の全幅展開処理
+	// 【修正理由・X68000実機ハードウェア仕様】
+	// 1. bgspbuf は1ラスタあたり512ドット(raster << 9)の固定幅バッファであり、
+	//    16x16 BGマップ(tx=0..31)の左右マスク(tx=0..6: X=0..111, tx=25..31: X=400..511)も
+	//    512ドット空間全体にわたって配置されている。
+	// 2. ラスタ途中の解像度切替(wh=256x256 <=> wh=512x256)等で render.mixlen が256に
+	//    なっている状態で BGSprite() が呼ばれると、X=0..255(左半分)のみ描画されて
+	//    X=256..511(右側の黒マスク領域 X=400..511)が未描画のまま透明(REND_COLOR0)になり、
+	//    画面右側のグラフィックが隠れずはみ出す不具合が生じていた。
+	// 3. bgspbuf へのクリア・BG描画は常に512ドット全幅(bgsp_len=512)で行うことで、
+	//    256/512切替のタイミングに左右されず右側のマスク領域まで確実に生成する。
+	// =========================================================================
+	int saved_mixlen = render.mixlen;
+	int bgsp_len = (render.mixlen < 512) ? 512 : render.mixlen;
 	if (!sprite->IsDisplay() || !render.bgspflag) {
-		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, render.mixlen);
+		RendClrSprite(buf, render.paldata[0x100] | REND_COLOR0, bgsp_len);
 		return;
 	}
-	RendClrSprite(buf, render.paldata[0x100], render.mixlen);
+	render.mixlen = bgsp_len;
+	RendClrSprite(buf, render.paldata[0x100], bgsp_len);
 	if (FALSE) {
 		// 非表示なら$80000000のビットは落とす(出たツイF3)
 		RendClrSprite(buf, render.paldata[0x100] & 0x00ffffff, render.mixlen);
@@ -2818,6 +2923,9 @@ void FASTCALL Render::BGSprite(int raster)
 		reg -= 4;
 		ptr -= 512;
 	}
+
+	// 合成処理(Mix)用に元の render.mixlen を復元
+	render.mixlen = saved_mixlen;
 }
 
 //---------------------------------------------------------------------------
@@ -3065,6 +3173,59 @@ void FASTCALL Render::Mix(int y)
 			for (int k = 0; k < 4; k++) render.mixmap[k] = s_dbg_raster[y].mixmap[k];
 			render.ex_prio = s_dbg_raster[y].ex_prio;
 			for (int k = 0; k < 8; k++) render.mixptr[k] = s_dbg_raster[y].mixptr[k];
+			if (g_dbg_grp_page >= 0 && g_dbg_grp_page <= 3) {
+				int tblk = g_dbg_grp_page;
+				if (render.grptype == 2) tblk = (g_dbg_grp_page & 2);
+				else if (render.grptype == 0 || render.grptype == 3 || render.grptype == 4) tblk = 0;
+				DWORD* tptr = render.grpbuf[tblk];
+				DWORD tshift = (render.grptype == 0) ? 11 : 10;
+				DWORD tand = (render.grptype == 0) ? 1023 : 511;
+				DWORD tx0 = render.grpx[tblk];
+				DWORD ty0 = render.grpy[tblk];
+				// 元のグラフィック1面表示構成(mixtype 1/3/7)へ差し替えて選択ページのみを表示
+				if (render.mixtype == 2 || render.mixtype == 4) {
+					render.mixtype = 1;
+					render.mixptr[0] = tptr;
+					render.mixshift[0] = tshift;
+					render.mixand[0] = tand;
+					s_dbg_raster[y].mixx_val[0] = tx0;
+					s_dbg_raster[y].mixy_val[0] = ty0;
+				} else if (render.mixtype == 5 || render.mixtype == 6) {
+					int gslot = (render.mixtype == 5) ? 1 : 0;
+					int oslot = 1 - gslot;
+					if (oslot == 1) {
+						render.mixptr[1] = render.mixptr[0];
+						render.mixshift[1] = render.mixshift[0];
+						render.mixand[1] = render.mixand[0];
+						s_dbg_raster[y].mixx_val[1] = s_dbg_raster[y].mixx_val[0];
+						s_dbg_raster[y].mixy_val[1] = s_dbg_raster[y].mixy_val[0];
+					}
+					render.mixtype = 3;
+					render.mixptr[gslot] = tptr;
+					render.mixshift[gslot] = tshift;
+					render.mixand[gslot] = tand;
+					s_dbg_raster[y].mixx_val[gslot] = tx0;
+					s_dbg_raster[y].mixy_val[gslot] = ty0;
+				} else if (render.mixtype == 8) {
+					render.mixtype = 7;
+					render.mixptr[2] = tptr;
+					render.mixshift[2] = tshift;
+					render.mixand[2] = tand;
+					s_dbg_raster[y].mixx_val[2] = tx0;
+					s_dbg_raster[y].mixy_val[2] = ty0;
+				} else {
+					for (int k = 0; k < 4; k++) {
+						if (render.mixptr[k] == render.grpbuf[0] || render.mixptr[k] == render.grpbuf[1] ||
+						    render.mixptr[k] == render.grpbuf[2] || render.mixptr[k] == render.grpbuf[3]) {
+							render.mixptr[k] = tptr;
+							render.mixshift[k] = tshift;
+							render.mixand[k] = tand;
+							s_dbg_raster[y].mixx_val[k] = tx0;
+							s_dbg_raster[y].mixy_val[k] = ty0;
+						}
+					}
+				}
+			}
 		}
 	}
 	if (render.mixheight <= y) {

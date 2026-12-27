@@ -86,6 +86,7 @@ static int sdl_to_vk(SDL_Keycode sym, SDL_Scancode sc = SDL_SCANCODE_UNKNOWN, bo
     if (sc == SDL_SCANCODE_KP_0) return VK_NUMPAD0;
     if (sc == SDL_SCANCODE_KP_ENTER) { if (ext) *ext = true; return VK_RETURN; }
     if (sc == SDL_SCANCODE_KP_EQUALS) return 0x92;
+    if (sc == SDL_SCANCODE_KP_COMMA) return 0x93;
     if (sc == SDL_SCANCODE_KP_PERIOD) return VK_DECIMAL;
     if (sc == SDL_SCANCODE_KP_PLUS) return VK_ADD;
     if (sc == SDL_SCANCODE_KP_MINUS) return VK_SUBTRACT;
@@ -588,8 +589,10 @@ static void save_mac_ini() {
         static auto get_joy = (int(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_get_joy_type");
         static auto get_mspd = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_mouse_speed");
         static auto get_clk  = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
+        static auto get_midi = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_midi_mode");
         if (get_mspd) MyWritePrivateProfileString(_T("X68000"), _T("MouseSpeed"), create_string(_T("%d"), get_mspd(xh)), ini_path);
         if (get_clk)  MyWritePrivateProfileString(_T("X68000"), _T("CpuClock"), create_string(_T("%d"), get_clk(xh)), ini_path);
+        if (get_midi) MyWritePrivateProfileString(_T("X68000"), _T("MidiMode"), create_string(_T("%d"), get_midi(xh)), ini_path);
         if (get_joy) {
             MyWritePrivateProfileString(_T("X68000"), _T("JoyType1"), create_string(_T("%d"), get_joy(xh, 0)), ini_path);
         }
@@ -626,10 +629,16 @@ static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
     static auto set_joy = (void(*)(void*, int, int))dlsym(RTLD_DEFAULT, "xm6_set_joy_type");
     static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
     static auto set_clk  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_cpu_clock");
+    static auto set_midi = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_midi_mode");
     int mspd = MyGetPrivateProfileInt(_T("X68000"), _T("MouseSpeed"), 128, ini_path);
     if (set_mspd) set_mspd(xh, mspd);
     int clk = MyGetPrivateProfileInt(_T("X68000"), _T("CpuClock"), 0, ini_path);
     if (set_clk) set_clk(xh, clk);
+    int midi_m = MyGetPrivateProfileInt(_T("X68000"), _T("MidiMode"), 0, ini_path);
+    if (set_midi) {
+        set_midi(xh, midi_m);
+        if (midi_m > 0) emu->reset();
+    }
     int joy0 = MyGetPrivateProfileInt(_T("X68000"), _T("JoyType1"), 2, ini_path);
     bool fast_fdd = (MyGetPrivateProfileInt(_T("X68000"), _T("FastFDD"), 0, ini_path) != 0);
     // ライトプロテクト状態は全機種共通の writable_disks.txt ホワイトリストで管理するため、.ini からの強制上書きを無効化
@@ -836,6 +845,8 @@ static void open_context_menu(SDL_Window* w) {
     static auto set_mspd = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_mouse_speed");
     static auto get_clk  = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
     static auto set_clk  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_cpu_clock");
+    static auto get_midi = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_midi_mode");
+    static auto set_midi = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_midi_mode");
 
     // 現在のVM設定状態を取得してメニューのチェックマーク状態に反映
     int cur_ram = get_ram ? get_ram(xh) : 1;
@@ -845,10 +856,11 @@ static void open_context_menu(SDL_Window* w) {
     bool fast_fdd = get_spd ? get_spd(xh) : false;
     int joy0 = get_joy ? get_joy(xh, 0) : 2;
     int mspd = get_mspd ? get_mspd(xh) : 128;
+    int cur_midi = get_midi ? get_midi(xh) : 0;
 
 #ifdef __APPLE__
     // マウスカーソル位置に macOS ネイティブ NSMenu をポップアップ表示
-    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, cur_clk, fast_fdd, joy0, mspd);
+    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, cur_clk, fast_fdd, joy0, mspd, cur_midi);
 
     // 選択されたメニュータグに応じて各機能を即座に実行
     if (tag == 101 && set_wp) {
@@ -877,6 +889,11 @@ static void open_context_menu(SDL_Window* w) {
     } else if (tag >= 300 && tag <= 303 && set_joy) {
         // ジョイスティック1種別切替 (0:なし, 1:2ボタン, 2:サイバースティック, 3:6ボタン)
         set_joy(xh, 0, tag - 300);
+    } else if (tag >= 350 && tag <= 352 && set_midi) {
+        // MIDI音源切替 (0:なし/内蔵FM+ADPCM, 1:MT-32, 2:SC-55) ＋強制コールドリセット
+        // (X68000ソフトは起動時にMIDIボード有無を判別するため、切替時は必ずリセットして再認識させる)
+        set_midi(xh, tag - 350);
+        emu->reset();
     } else if (tag == 401 && set_spd) {
         // FDD高速読み込みモード切替
         set_spd(xh, !fast_fdd);
@@ -1082,6 +1099,28 @@ int main(int argc, char* argv[]) {
                         }
                         continue;
                     }
+                    // テンキー 0〜3 で Graphic Page 0〜3 をダイレクト切替 (同番号再押下で通常表示へ復帰)
+                    int dbg_page = -1;
+                    if (sc == SDL_SCANCODE_KP_0 || sym == SDLK_KP_0) dbg_page = 0;
+                    else if (sc == SDL_SCANCODE_KP_1 || sym == SDLK_KP_1) dbg_page = 1;
+                    else if (sc == SDL_SCANCODE_KP_2 || sym == SDLK_KP_2) dbg_page = 2;
+                    else if (sc == SDL_SCANCODE_KP_3 || sym == SDLK_KP_3) dbg_page = 3;
+                    if (dbg_page >= 0) {
+                        if (ev.key.repeat == 0) {
+                            typedef int (*PageFn)(int);
+                            static PageFn pfn = (PageFn)dlsym(RTLD_DEFAULT, "x68k_toggle_dbg_grp_page");
+                            if (pfn) {
+                                int active_pg = pfn(dbg_page);
+                                if (active_pg >= 0) {
+                                    printf("[DBG] Graphic Page -> Page %d (Tenkey %d)\n", active_pg, dbg_page);
+                                } else {
+                                    printf("[DBG] Graphic Page -> Normal (Auto)\n");
+                                }
+                                fflush(stdout);
+                            }
+                        }
+                        continue;
+                    }
                 }
                 if (is_cmd && !is_ctrl) {
                     if (is_opt && sc == SDL_SCANCODE_R) {
@@ -1198,6 +1237,14 @@ int main(int argc, char* argv[]) {
                     else if (sc == SDL_SCANCODE_C) vk = VK_SNAPSHOT;
                     else if (sc == SDL_SCANCODE_H) vk = VK_F12;
                     else if (sc == SDL_SCANCODE_SPACE) vk = 0x19;
+                    else if (sc == SDL_SCANCODE_S) vk = 0x7C;
+                    else if (sc == SDL_SCANCODE_T) vk = 0x7D;
+                    else if (sc == SDL_SCANCODE_L) vk = 0x86;
+                    else if (sc == SDL_SCANCODE_D) vk = 0x87;
+                    else if (sc == SDL_SCANCODE_J) vk = 0x85;
+                    else if (sc == SDL_SCANCODE_I) { vk = VK_INSERT; ext = true; }
+                    else if (sc == SDL_SCANCODE_BACKSPACE || sc == SDL_SCANCODE_DELETE) vk = 0x14;
+                    else if (sc == SDL_SCANCODE_DOWN) { vk = VK_NEXT; ext = true; }
                 }
                 if (vk != 0) {
                     
@@ -1256,6 +1303,14 @@ int main(int argc, char* argv[]) {
                     else if (usc == SDL_SCANCODE_C) vk = VK_SNAPSHOT;
                     else if (usc == SDL_SCANCODE_H) vk = VK_F12;
                     else if (usc == SDL_SCANCODE_SPACE) vk = 0x19;
+                    else if (usc == SDL_SCANCODE_S) vk = 0x7C;
+                    else if (usc == SDL_SCANCODE_T) vk = 0x7D;
+                    else if (usc == SDL_SCANCODE_L) vk = 0x86;
+                    else if (usc == SDL_SCANCODE_D) vk = 0x87;
+                    else if (usc == SDL_SCANCODE_J) vk = 0x85;
+                    else if (usc == SDL_SCANCODE_I) { vk = VK_INSERT; ext = true; }
+                    else if (usc == SDL_SCANCODE_BACKSPACE || usc == SDL_SCANCODE_DELETE) vk = 0x14;
+                    else if (usc == SDL_SCANCODE_DOWN) { vk = VK_NEXT; ext = true; }
                 }
                 if (vk) {
                     emu->key_up(vk, ext);

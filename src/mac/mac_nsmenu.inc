@@ -87,7 +87,7 @@ static void add_nsmenu_sep(objc_id menu) {
 }
 
 // X68000 設定用ネイティブ NSMenu を構築・表示し、選択されたタグ番号を返す
-static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock, bool fast_fdd, int joy0, int mouse_spd) {
+static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock, bool fast_fdd, int joy0, int mouse_spd, int cur_midi) {
     if (!g_objc.init()) return 0;
 
     auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
@@ -188,6 +188,15 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
     add_fn(joy_s, g_objc.registerName("addItem:"), make_nsmenu_item("接続なし", 300, handler_obj, (joy0 == 0) ? 1 : 0));
     add_fn(joy_p, g_objc.registerName("setSubmenu:"), joy_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), joy_p);
+
+    // 4b. MIDI 音源サブメニュー (なし / MT-32 / SC-55)
+    objc_id midi_p = make_nsmenu_item("MIDI 音源 (変更後リセット推奨)", 0, handler_obj);
+    objc_id midi_s = new_menu("MIDIMode");
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("なし (内蔵 FM + ADPCM)", 350, handler_obj, (cur_midi == 0) ? 1 : 0));
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (MT-32 / LA音源)", 351, handler_obj, (cur_midi == 1) ? 1 : 0));
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (SC-55 / GS音源)", 352, handler_obj, (cur_midi == 2) ? 1 : 0));
+    add_fn(midi_p, g_objc.registerName("setSubmenu:"), midi_s);
+    add_fn(main_menu, g_objc.registerName("addItem:"), midi_p);
 
     // 5. FDD高速読み込みトグル & マウスキャプチャ開始
     add_fn(main_menu, g_objc.registerName("addItem:"),

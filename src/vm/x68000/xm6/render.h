@@ -169,6 +169,7 @@ public:
 	render_t* FASTCALL GetWorkAddr() 	{ return &render; }
 	const VC::vc_t* FASTCALL GetVCAddr() const { return vc ? vc->GetWorkAddr() : NULL; } // VCレジスタ参照用
 	void FASTCALL BGSprite(int raster);
+	void FASTCALL Grp(int block, int raster);
 	void FASTCALL Mix(int offset);
 										// ワークアドレス取得
 
@@ -238,8 +239,6 @@ private:
 										// 色変換
 	void FASTCALL Text(int raster);
 										// テキスト
-	void FASTCALL Grp(int block, int raster);
-										// グラフィック
 	void FASTCALL SpriteReset();
 										// スプライトリセット
 	void FASTCALL BG(int page, int raster, DWORD *buf);

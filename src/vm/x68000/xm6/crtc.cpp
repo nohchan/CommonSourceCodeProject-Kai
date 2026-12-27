@@ -501,7 +501,7 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			crtc.raster_copy = FALSE;
 		}
 		if (data & 0x02) {
-			// ラスタコピーと共用、ラスタコピー優先(大戦略III'90)
+			// ラスタコピーと共用、ハードウェア仕様上ラスタコピー優先
 			if ((crtc.fast_clr == 0) && !crtc.raster_copy) {
 #if defined(CRTC_LOG)
 				LOG0(Log::Normal, "グラフィック高速クリア指示");
@@ -649,14 +649,12 @@ void FASTCALL CRTC::HSync()
 	// GPIP設定
 	mfp->SetGPIP(7, 1);
 
-	// 走査ラスタを進める(実描画はHDispでのラスタ割り込み確定後に実行する)
+	// 走査ラスタを進める
 	crtc.v_scan++;
 
 	// ラスタ割り込み
-#if 0
 	CheckRaster();
 	crtc.raster_count++;
-#endif
 
 	// テキスト画面ラスタコピー
 	if (crtc.raster_copy && crtc.raster_exec) {
@@ -681,12 +679,6 @@ void FASTCALL CRTC::HDisp()
 	int hus;
 
 	ASSERT(this);
-
-#if 1
-	// ラスタ割り込みを先に発生させ、割り込み内でのレジスタ変更を該当ラスタ描画へ即座に反映させる
-	CheckRaster();
-	crtc.raster_count++;
-#endif
 
 	if (!crtc.v_blank) {
 		render->HSync(crtc.v_scan);

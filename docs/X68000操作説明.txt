@@ -16,6 +16,9 @@
   - SCSIINROM.DAT ：内蔵 SCSI ROM（SCSI HDD 単体起動時に使用・任意）
   - SRAM.DAT      ：SRAMデータ（初回起動時または初期化時に自動生成・保存）
 ・設定ファイル    ：~/Downloads/emulator/x68000ROM/x68000.ini（自動生成・即時保存）
+・MIDI音源データ（任意）：~/Downloads/emulator/x68000ROM/MIDI/
+  - MT32_CONTROL.ROM / MT32_PCM.ROM ：実機 MT-32 ROM を配置すると Munt で実機LA音源を完全再現
+  - *.sf2（GeneralUser-GS.sf2 等）  ：GS/GM対応 SoundFont2 を配置すると SC-55 モードでPCM再生
 
 1-1. ビルド前の準備（XM6 オリジナルソースの配置）
 ----------------------------------------------------------------------
@@ -90,6 +93,10 @@
   全10段階からゲーム中でも即時切替できます（x68000.ini に自動保存・復元）。
 ・ジョイスティック 1 種別：
   サイバースティック / 2ボタン スタンダード / 6ボタン (MD / CPSF) / 接続なし を切替できます。
+・MIDI 音源（変更後リセット）：
+  なし（内蔵FM+ADPCM） / あり（MT-32：LA音源） / あり（SC-55：GS音源） を切替できます。
+  ※ソフト側が起動時にMIDIボード有無を判別するため、切替時に自動でコールドリセットを実行します。
+  ※MIDI有効時はBGM（MIDI）が明瞭に聞こえるよう内蔵FM/ADPCM（効果音）との音量バランスを自動調整します。
 ・FDD 高速読み込みモード：
   フロッピーディスクのアクセス速度高速化を ON/OFF します。
 ・マウスキャプチャ開始 / マウス感度切替：
@@ -110,7 +117,12 @@ X68000 固有の特殊キーは以下に割り当てています。
 ・BREAK       ：Option + Esc
 ・COPY        ：Option + C
 ・HELP        ：Option + H
-・CLR         ：clear キー
+・CLR         ：clear キー または Option + Delete（Backspace）
+・INS         ：Insert または Option + I
+・ROLL DOWN   ：Option + ↓（PageDown は一時停止に使用）
+・記号 / 登録 ：Option + S / Option + T
+・かな / ローマ / コード：かなキー / Option + L / Option + D
+・ひらがな / 全角       ：Option + J / 英数キー（Option + Space）
 
 【デバッグ用表示レイヤ切替（Apple JIS 6キーブロック対応）】
 ※一時停止（PageDown / Cmd + P）中のみ有効（誤操作防止）で、リアルタイムに画面再合成されます。
@@ -119,6 +131,7 @@ X68000 固有の特殊キーは以下に割り当てています。
 ・Home       ：グラフィック画面 表示 ON/OFF
 ・End        ：BG0 レイヤ 表示 ON/OFF
 ・PageUp     ：テキスト画面 表示 ON/OFF
+・テンキー 0〜3：グラフィック Page 0〜3 ダイレクト切替（同番号再押下またはポーズ解除で通常表示へ復帰）
 
 　
 6. ジョイスティック＆ゲームパッド操作
@@ -162,8 +175,7 @@ X68000 固有の特殊キーは以下に割り当てています。
 ・[完了] 全機種共通ディスク自動ライトプロテクト保護＆永続化・一時停止中レイヤ表示切替＆自動復帰
 ・[完了] CPUクロック10段階（10MHz〜50MHz）即時切替＆ウィンドウタイトルバー常時表示
 
-【Phase 3（今後の予定）】
-・[未実装] MIDI 出力接続（macOS CoreMIDI / ソフトシンセ連携）
+【Phase 3（開発中）】
+・[完了] MIDI 音源内蔵（LA音源：Munt MT-32 / GS音源：SoundFont2 統合・BGM/SE音量バランス＆リミッター対応）
 ・[未実装] CD-ROM マウント＆CD-DA 再生連携
-・[未実装] ステートセーブ＆ステートロード
 ・[未実装] Android APK 側 UI への移植・接続

@@ -16,6 +16,8 @@
 #include "ppi.h"
 #include "sram.h"
 #include "memory.h"
+#include "midi.h"
+#include "midi_synth.h"
 #include "xm6_bridge.h"
 extern void cscp_set_disk_writable_allowed(const char* file_path, bool allowed);
 #include <vector>
@@ -55,9 +57,12 @@ struct XM6Instance {
 	PPI* ppi;
 	SRAM* sram;
 	Memory* mem;
+	MIDI* midi;
+	XM6MidiSynth* midi_synth;
 	std::vector<DWORD> mix_buf;
 	std::vector<DWORD> snd_mix_buf;
 	int sound_rate;
+	int midi_mode;
 	int cur_w;
 	int cur_h;
 	int mouse_x;
@@ -140,6 +145,9 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->ppi = nullptr;
 	inst->sram = nullptr;
 	inst->mem = nullptr;
+	inst->midi = nullptr;
+	inst->midi_synth = nullptr;
+	inst->midi_mode = 0;
 	inst->sound_rate = (sound_rate > 0) ? sound_rate : 44100;
 	inst->cur_w = 768;
 	inst->cur_h = 512;
@@ -180,6 +188,10 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->ppi    = (PPI*)inst->vm->SearchDevice(MAKEID('P', 'P', 'I', ' '));
 	inst->sram   = (SRAM*)inst->vm->SearchDevice(MAKEID('S', 'R', 'A', 'M'));
 	inst->mem    = (Memory*)inst->vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
+	inst->midi   = (MIDI*)inst->vm->SearchDevice(MAKEID('M', 'I', 'D', 'I'));
+	inst->midi_synth = new XM6MidiSynth();
+	inst->midi_synth->Init(rom_dir, inst->sound_rate);
+	inst->midi_synth->SetMode(inst->midi_mode);
 	boot_log("[7] SearchDevice done: render=%p opmif=%p adpcm=%p mem=%p",
 		inst->render, inst->opmif, inst->adpcm, inst->mem);
 
@@ -195,7 +207,8 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	}
 	if (inst->adpcm) {
 		inst->adpcm->InitBuf(rate);
-		inst->adpcm->SetVolume(52);
+		// 【音量バランス調整】BGM(FM/MIDI)が主役となり効果音(ADPCM)が突出しないようADPCM基準音量を控えめに設定
+		inst->adpcm->SetVolume(28);
 		inst->adpcm->EnableADPCM(TRUE);
 	}
 	if (inst->render) {
@@ -223,6 +236,7 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
+	if (inst->midi_synth) inst->midi_synth->Reset();
 	// 【変更意図】起動時・リセット時にSRAMの起動デバイス設定($ED0018-$ED0019)を強制上書きしない。
 	// SWITCH.X で設定した起動デバイス(STD / HD0 / SCSI0等)をsram.datのまま維持し、実機準拠の動作とする。
 	inst->valid = true;
@@ -242,6 +256,9 @@ void xm6_destroy(void* handle)
 	if (inst->vm) {
 		inst->vm->Cleanup();
 		delete inst->vm;
+	}
+	if (inst->midi_synth) {
+		delete inst->midi_synth;
 	}
 	if (inst->opm_engine) {
 		delete inst->opm_engine;
@@ -289,7 +306,23 @@ void xm6_reset(void* handle)
 	}
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
+	if (inst->midi_synth) inst->midi_synth->Reset();
 	if (inst->render) inst->render->Complete();
+}
+
+// ソフトリミッター: ±26000を超える過大ピークのみを滑らかに圧縮し、音圧を保ったままハードクリップ音割れを防ぐ
+static inline int16_t soft_limit_s16(int32_t sv) {
+	const int32_t th = 26000;
+	if (sv > th) {
+		int32_t ex = sv - th;
+		sv = th + (ex * 6767) / (ex + 6767);
+		if (sv > 32767) sv = 32767;
+	} else if (sv < -th) {
+		int32_t ex = -sv - th;
+		sv = -(th + (ex * 6767) / (ex + 6767));
+		if (sv < -32768) sv = -32768;
+	}
+	return (int16_t)sv;
 }
 
 void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_samples, int* out_samples)
@@ -331,6 +364,18 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 			inst->adpcm->GetBuf(cur_dst, src_n);
 			// OPMとADPCMのバッファ進行量を同期させ、ADPCMのオーバーラン・遅延を防止する
 			inst->adpcm->Wait(src_n);
+			// YM3802(MIDIボード)から送信されたMIDIバイト列を取り出してLA/GS音源へ送り、PCM合成結果を加算する
+			if (inst->midi && inst->midi_synth && inst->midi_mode > 0) {
+				DWORD tnum = inst->midi->GetTransNum();
+				if (tnum > 0) {
+					for (DWORD ti = 0; ti < tnum; ti++) {
+						const MIDI::mididata_t* md = inst->midi->GetTransData(ti);
+						if (md) inst->midi_synth->SendByte((uint8_t)(md->data & 0xff));
+					}
+					inst->midi->DelTransData(tnum);
+				}
+				inst->midi_synth->MixAudio((int32_t*)cur_dst, src_n);
+			}
 
 			int out_rate = (sound_rate > 0) ? sound_rate : inst->sound_rate;
 			if (out_rate <= 0) out_rate = 44100;
@@ -341,9 +386,7 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 				for (int i = 0; i < n; i++) {
 					for (int ch = 0; ch < 2; ch++) {
 						int32_t sv = (int32_t)((int32_t)cur_dst[i * 2 + ch] * 5);
-						if (sv > 32767) sv = 32767;
-						else if (sv < -32768) sv = -32768;
-						sound_buf[i * 2 + ch] = (int16_t)sv;
+						sound_buf[i * 2 + ch] = soft_limit_s16(sv);
 					}
 				}
 				if (out_samples) *out_samples = n;
@@ -367,9 +410,7 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 						  + (double)(int32_t)inst->snd_mix_buf[i1 * 2 + ch] * frac;
 					}
 					int32_t sv = (int32_t)(v * 5.0);
-					if (sv > 32767) sv = 32767;
-					else if (sv < -32768) sv = -32768;
-					sound_buf[dst_n * 2 + ch] = (int16_t)sv;
+					sound_buf[dst_n * 2 + ch] = soft_limit_s16(sv);
 				}
 				dst_n++;
 				s_phase += step;
@@ -414,9 +455,18 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 	int hmul = (wk->h_mul == 2) ? 2 : 1;
 	int vmul = ((wk->v_mul == 2) && !wk->lowres) ? 2 : 1;
 
-	// 解像度が切り替わった瞬間、古い解像度領域に残っているピクセルをゼロクリアして残像を防止
+	// =========================================================================
+	// 解像度切替時の次フレーム再合成要求
+	// 【修正理由】
+	// 1. xm6_render_screen_ex() は vm->Exec() 内の EndFrame() で当フレームの描画が
+	//    完了した直後に呼ばれるため、ここで inst->mix_buf 全体をゼロ(黒)クリアすると
+	//    描画済みの最新映像まで消去され、解像度切替(512x256 -> 256x256等)の瞬間に
+	//    画面全体が1フレーム真っ黒になる(ホワイトアウト中の黒フラッシュ現象)原因となっていた。
+	// 2. 古い解像度の残像クリアはフレーム開始時(Render::StartFrame)で既に行われており、
+	//    ここでは現在の有効領域(w x h)のみが out_argb へ転送されるため、mix_buf の消去は不要。
+	//    次フレーム以降の再合成フラグ(wk->mix)のみを立てておけば1フレーム黒抜けを防げる。
+	// =========================================================================
 	if (inst->cur_w != w || inst->cur_h != h) {
-		std::fill(inst->mix_buf.begin(), inst->mix_buf.end(), 0);
 		for (int i = 0; i < 1024; i++) wk->mix[i] = TRUE;
 	}
 	inst->cur_w = w;
@@ -486,24 +536,6 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 							dline[x * hmul + dx] = px;
 						}
 					}
-				}
-			}
-		}
-	} else if (frame_w == 512 && frame_h == 512 && off_x == 0 && off_y == 0) {
-		// 【修正意図】X68000の512x512モードは実機4:3モニター上で横長(684x512相当)に表示されるため、
-		// 1:1正方形のまま左右に黒帯が出て縦長に潰れるのを防ぎ、実機準拠の4:3アスペクト比へ水平展開する
-		const int dst_w = 684;
-		if (out_w) *out_w = dst_w;
-		if (out_h) *out_h = 512;
-		if (out_argb) {
-			const DWORD* src = inst->mix_buf.data();
-			for (int y = 0; y < 512; y++) {
-				const DWORD* sline = src + y * 1024;
-				DWORD* dline = out_argb + y * dst_w;
-				for (int x = 0; x < dst_w; x++) {
-					int sx = (x * 512) / dst_w;
-					if (sx >= 512) sx = 511;
-					dline[x] = sline[sx];
 				}
 			}
 		}
@@ -891,5 +923,32 @@ void xm6_set_cpu_clock(void* handle, int clock_idx) {
 	if (clock_idx < 0) clock_idx = 0;
 	if (clock_idx > 9) clock_idx = 9;
 	inst->cfg.system_clock = clock_idx;
+	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
+}
+
+// MIDIモード取得 (0:なし/内蔵FM+ADPCM, 1:あり/MT-32, 2:あり/SC-55)
+int xm6_get_midi_mode(void* handle) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	return inst ? inst->midi_mode : 0;
+}
+
+// MIDIモード設定およびVM即時反映 (0:なし, 1:MT-32, 2:SC-55)
+void xm6_set_midi_mode(void* handle, int mode) {
+	XM6Instance* inst = (XM6Instance*)handle;
+	if (!inst) return;
+	if (mode < 0) mode = 0;
+	if (mode > 2) mode = 2;
+	inst->midi_mode = mode;
+	inst->cfg.midi_bid = (mode == 0) ? 0 : 1;
+	inst->cfg.midi_ilevel = 4;
+	inst->cfg.midi_reset = mode;
+	if (inst->midi_synth) {
+		inst->midi_synth->SetMode(mode);
+		if (mode == 0) inst->midi_synth->Reset();
+	}
+	// 【音量バランス調整】MIDI有効時(MT-32/SC-55)は内蔵FM/ADPCMが効果音専用になるため音量を少し控えめにし、
+	// MIDIのBGMが大きく明瞭に聞こえるようミキサーバランスを自動調整する(MIDI無効時は標準値へ復帰)
+	if (inst->opm_engine) inst->opm_engine->SetVolume((mode > 0) ? -16 : 0);
+	if (inst->adpcm) inst->adpcm->SetVolume((mode > 0) ? 18 : 28);
 	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
 }
