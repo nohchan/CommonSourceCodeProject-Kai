@@ -16,7 +16,7 @@
 EMU* emu = NULL;
 char documentDir[_MAX_PATH], emulatorDir[_MAX_PATH], applicationDir[_MAX_PATH], configPath[_MAX_PATH];
 bool resetFlag = false;
-static std::string fd_name[4], hdd_name, cd_name, tape_name, cart_name;
+static std::string fd_name[4], hdd_name[2], cd_name, tape_name, cart_name[2], qd_name;
 static std::string base_name(const std::string& p) {
     size_t pos = p.find_last_of("/\\");
     return (pos == std::string::npos) ? p : p.substr(pos + 1);
@@ -551,7 +551,10 @@ static void* get_x68k_handle() {
 }
 
 static std::string g_fd_fullpath[2];
-static std::string g_hdd_fullpath;
+static std::string g_hdd_fullpath[2];
+static std::string g_tape_fullpath;
+static std::string g_cart_fullpath[2];
+static std::string g_qd_fullpath;
 
 // .ini ファイルへ全設定（共通config ＋ X68000固有設定）を即時保存する
 // 【意図】右クリックメニューやメディア挿入/イジェクト時に即座にディスクへ書き出し、
@@ -577,9 +580,9 @@ static void save_mac_ini() {
             snprintf(config.recent_floppy_disk_path[i][0], _MAX_PATH, "%s", g_fd_fullpath[i].c_str());
         }
     }
-    if (!g_hdd_fullpath.empty()) {
-        snprintf(config.recent_hard_disk_path[0][0], _MAX_PATH, "%s", g_hdd_fullpath.c_str());
-        std::string hdir = get_parent_dir(g_hdd_fullpath);
+    if (!g_hdd_fullpath[0].empty()) {
+        snprintf(config.recent_hard_disk_path[0][0], _MAX_PATH, "%s", g_hdd_fullpath[0].c_str());
+        std::string hdir = get_parent_dir(g_hdd_fullpath[0]);
         if (!hdir.empty()) snprintf(config.initial_hard_disk_dir, _MAX_PATH, "%s", hdir.c_str());
     }
     void* xh = get_x68k_handle();
@@ -605,7 +608,7 @@ static void save_mac_ini() {
         }
         MyWritePrivateProfileString(_T("X68000"), _T("LastFD1Path"), g_fd_fullpath[0].c_str(), ini_path);
         MyWritePrivateProfileString(_T("X68000"), _T("LastFD2Path"), g_fd_fullpath[1].c_str(), ini_path);
-        MyWritePrivateProfileString(_T("X68000"), _T("LastHDD1Path"), g_hdd_fullpath.c_str(), ini_path);
+        MyWritePrivateProfileString(_T("X68000"), _T("LastHDD1Path"), g_hdd_fullpath[0].c_str(), ini_path);
     }
     save_config(ini_path);
 }
@@ -665,8 +668,8 @@ static void restore_x68k_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
     MyGetPrivateProfileString(_T("X68000"), _T("LastHDD1Path"), _T(""), buf, _MAX_PATH, ini_path);
     if (buf[0] != '\0' && access(buf, R_OK) == 0) {
         emu->open_hard_disk(0, buf);
-        g_hdd_fullpath = buf;
-        hdd_name = base_name(buf);
+        g_hdd_fullpath[0] = buf;
+        hdd_name[0] = base_name(buf);
     }
 
 }
@@ -778,8 +781,8 @@ static void create_and_mount_blank_hdd(bool is_scsi, SDL_Window* w) {
     else { if (cur_ext != ".hdf") p += ".hdf"; }
     if (create_fn(p.c_str(), size_mb, is_scsi)) {
         emu->open_hard_disk(0, p.c_str());
-        g_hdd_fullpath = p;
-        hdd_name = base_name(p);
+        g_hdd_fullpath[0] = p;
+        hdd_name[0] = base_name(p);
         save_mac_ini();
         printf("[BLANK_HDD] Created & mounted %s (%dMB): %s\n", is_scsi ? "SCSI" : "SASI", size_mb, p.c_str());
     }
@@ -1150,84 +1153,56 @@ int main(int argc, char* argv[]) {
 #else
                         emu->reset();
 #endif
-                    } else if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_6) {
+                    } else if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_7) {
                         int s = sc - SDL_SCANCODE_1;
-                        if (is_opt && is_shift) create_and_insert_blank_disk(s, window);
 #ifdef USE_FLOPPY_DISK
-                        else if (s == 0 || s == 1) {
-                            if (is_opt) {
-                                emu->close_floppy_disk(s);
-                                g_fd_fullpath[s].clear(); fd_name[s].clear();
-                                save_mac_ini(); printf("[CMD] FD%d Ejected\n", s+1);
-                            } else if (!is_shift) {
+                        if (is_opt && is_shift && (s == 0 || (s == 1 && USE_FLOPPY_DISK >= 2))) create_and_insert_blank_disk(s, window);
+                        else if (s == 0 || (s == 1 && USE_FLOPPY_DISK >= 2)) {
+                            if (is_opt) { emu->close_floppy_disk(s); g_fd_fullpath[s].clear(); fd_name[s].clear(); save_mac_ini(); }
+                            else if (!is_shift) {
                                 std::string def_d = !g_last_fd_dir.empty() ? g_last_fd_dir : get_media_fixed_dir("DISK");
-                                std::string p = open_mac_file_dialog(s==0?"FD1":"FD2", def_d.c_str());
-                                focus_sdl_window(window);
-                                if (!p.empty()) {
-                                    emu->open_floppy_disk(s, p.c_str(), 0);
-                                    g_fd_fullpath[s] = p; fd_name[s] = base_name(p);
-                                    std::string pdir = get_parent_dir(p);
-                                    if (!pdir.empty()) g_last_fd_dir = pdir;
-                                    save_mac_ini();
-                                }
+                                std::string p = open_mac_file_dialog(s==0?"FD1":"FD2", def_d.c_str()); focus_sdl_window(window);
+                                if (!p.empty()) { emu->open_floppy_disk(s, p.c_str(), 0); g_fd_fullpath[s] = p; fd_name[s] = base_name(p); std::string pd = get_parent_dir(p); if (!pd.empty()) g_last_fd_dir = pd; save_mac_ini(); }
                             }
                         }
 #endif
 #ifdef USE_HARD_DISK
-                        else if (s == 2) {
-                            if (is_opt) {
-                                emu->close_hard_disk(0);
-                                g_hdd_fullpath.clear(); hdd_name.clear();
-                                save_mac_ini(); printf("[CMD] HDD Ejected\n");
-                            } else if (!is_shift) {
-                                std::string def_d = get_media_fixed_dir("HDD");
-                                std::string p = open_mac_file_dialog("HDD (.hdf/.hds/.nhd)", def_d.c_str());
-                                focus_sdl_window(window);
-                                if (!p.empty()) {
-                                    emu->open_hard_disk(0, p.c_str());
-                                    g_hdd_fullpath = p; hdd_name = base_name(p);
-                                    save_mac_ini();
-                                    printf("[CMD] HDD Mounted: %s\n", p.c_str());
-                                }
+                        if (s == 2) {
+                            int hd = (is_shift && USE_HARD_DISK >= 2) ? 1 : 0;
+                            if (is_opt) { emu->close_hard_disk(hd); g_hdd_fullpath[hd].clear(); hdd_name[hd].clear(); save_mac_ini(); }
+                            else {
+                                std::string p = open_mac_file_dialog(hd==0?"HD1":"HD2", get_media_fixed_dir("HDD").c_str()); focus_sdl_window(window);
+                                if (!p.empty()) { emu->open_hard_disk(hd, p.c_str()); g_hdd_fullpath[hd] = p; hdd_name[hd] = base_name(p); save_mac_ini(); }
                             }
                         }
 #endif
 #ifdef USE_COMPACT_DISC
-                        else if (s == 3) {
-                            if (is_opt) { emu->close_compact_disc(0); cd_name.clear(); printf("[CMD] CD Ejected\n"); }
-                            else if (!is_shift) {
-                                std::string def_d = get_media_fixed_dir("CD");
-                                std::string p = open_mac_file_dialog("CD", def_d.c_str());
-                                focus_sdl_window(window);
-                                if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); }
-                            }
+                        if (s == 3) {
+                            if (is_opt) { emu->close_compact_disc(0); cd_name.clear(); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("CD", get_media_fixed_dir("CD").c_str()); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); } }
                         }
 #endif
 #ifdef USE_TAPE
-                        else if (s == 4) {
-                            if (is_opt) { emu->close_tape(0); tape_name.clear(); printf("[CMD] TAPE Ejected\n"); }
+                        if (s == 4) {
+                            if (is_opt) { emu->close_tape(0); g_tape_fullpath.clear(); tape_name.clear(); }
                             else if (!is_shift) {
                                 std::string def_d = !g_last_tape_dir.empty() ? g_last_tape_dir : get_media_fixed_dir("TAPE");
-                                std::string p = open_mac_file_dialog("TAPE", def_d.c_str());
-                                focus_sdl_window(window);
-                                if (!p.empty()) {
-                                    emu->play_tape(0, p.c_str()); tape_name = base_name(p);
-                                    std::string pdir = get_parent_dir(p);
-                                    if (!pdir.empty()) g_last_tape_dir = pdir;
-                                    save_mac_ini();
-                                }
+                                std::string p = open_mac_file_dialog("TAPE", def_d.c_str()); focus_sdl_window(window);
+                                if (!p.empty()) { emu->play_tape(0, p.c_str()); g_tape_fullpath = p; tape_name = base_name(p); std::string pd = get_parent_dir(p); if (!pd.empty()) g_last_tape_dir = pd; save_mac_ini(); }
                             }
                         }
 #endif
 #ifdef USE_CART
-                        else if (s == 5) {
-                            if (is_opt) { emu->close_cart(0); cart_name.clear(); printf("[CMD] CART Ejected\n"); }
-                            else if (!is_shift) {
-                                std::string def_d = get_media_fixed_dir("CART");
-                                std::string p = open_mac_file_dialog("CART", def_d.c_str());
-                                focus_sdl_window(window);
-                                if (!p.empty()) { emu->open_cart(0, p.c_str()); cart_name = base_name(p); }
-                            }
+                        if (s == 5) {
+                            int cd = (is_shift && USE_CART >= 2) ? 1 : 0;
+                            if (is_opt) { emu->close_cart(cd); g_cart_fullpath[cd].clear(); cart_name[cd].clear(); }
+                            else { std::string p = open_mac_file_dialog(USE_CART>=2?(cd==0?"CART1":"CART2"):"CART", get_media_fixed_dir("CART").c_str()); focus_sdl_window(window); if (!p.empty()) { emu->open_cart(cd, p.c_str()); g_cart_fullpath[cd] = p; cart_name[cd] = base_name(p); } }
+                        }
+#endif
+#ifdef USE_QUICK_DISK
+                        if (s == 6) {
+                            if (is_opt) { emu->close_quick_disk(0); g_qd_fullpath.clear(); qd_name.clear(); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("QD", get_media_fixed_dir("DISK").c_str()); focus_sdl_window(window); if (!p.empty()) { emu->open_quick_disk(0, p.c_str()); g_qd_fullpath = p; qd_name = base_name(p); save_mac_ini(); } }
                         }
 #endif
                     }
@@ -1332,48 +1307,24 @@ int main(int argc, char* argv[]) {
                     static CGFlagsFn fn = (CGFlagsFn)dlsym(RTLD_DEFAULT, "CGEventSourceFlagsState");
                     if (fn) cg_shift = (fn(1) & 0x00020000ULL) != 0;
                 }
-                int drv = (cg_shift || dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT] || ((SDL_GetModState() & KMOD_SHIFT) != 0)) ? 1 : 0; bool ok = false;
+                bool sft = (cg_shift || dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT] || ((SDL_GetModState() & KMOD_SHIFT) != 0)); bool ok = false;
 #ifdef USE_HARD_DISK
-                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) {
-                    emu->open_hard_disk(0, d); g_hdd_fullpath = d; hdd_name = base_name(d); save_mac_ini();
-                    printf("[D&D] HDD Mounted: %s\n", d);
-                    ok = true;
-                }
+                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { int hd = (sft && USE_HARD_DISK >= 2) ? 1 : 0; emu->open_hard_disk(hd, d); g_hdd_fullpath[hd] = d; hdd_name[hd] = base_name(d); save_mac_ini(); ok = true; }
 #endif
 #ifdef USE_COMPACT_DISC
                 if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds")) { emu->open_compact_disc(0, d); cd_name = base_name(d); ok = true; }
 #endif
 #ifdef USE_QUICK_DISK
-                if (!ok && (ext==".qdf"||ext==".q20")) {
-                    emu->open_quick_disk(0, d);
-                    std::string pdir = get_parent_dir(d);
-                    if (!pdir.empty()) { g_last_fd_dir = pdir; g_last_media_dir = pdir; }
-                    save_mac_ini();
-                    ok = true;
-                }
+                if (!ok && (ext==".qdf"||ext==".q20")) { emu->open_quick_disk(0, d); g_qd_fullpath = d; qd_name = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
 #endif
 #ifdef USE_TAPE
-                if (!ok && (ext==".tap"||ext==".t88"||ext==".p6"||ext==".mzt"||ext==".cmt"||ext==".wav"||ext==".cas")) {
-                    emu->play_tape(0, d); tape_name = base_name(d);
-                    std::string pdir = get_parent_dir(d);
-                    if (!pdir.empty()) { g_last_tape_dir = pdir; g_last_media_dir = pdir; }
-                    save_mac_ini();
-                    ok = true;
-                }
+                if (!ok && (ext==".tap"||ext==".t88"||ext==".p6"||ext==".mzt"||ext==".cmt"||ext==".wav"||ext==".cas")) { emu->play_tape(0, d); g_tape_fullpath = d; tape_name = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_tape_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
 #endif
 #ifdef USE_CART
-                if (!ok && (ext==".rom"||ext==".bin"||ext==".col"||ext==".sg"||ext==".sms")) { emu->open_cart(0, d); cart_name = base_name(d); ok = true; }
+                if (!ok && (ext==".rom"||ext==".bin"||ext==".col"||ext==".sg"||ext==".sms"||ext==".mx1"||ext==".mx2")) { int cd = (sft && USE_CART >= 2) ? 1 : 0; emu->open_cart(cd, d); g_cart_fullpath[cd] = d; cart_name[cd] = base_name(d); ok = true; }
 #endif
 #ifdef USE_FLOPPY_DISK
-                if (!ok) {
-                    emu->open_floppy_disk(drv, d, 0);
-                    g_fd_fullpath[drv] = d;
-                    fd_name[drv] = base_name(d);
-                    std::string pdir = get_parent_dir(d);
-                    if (!pdir.empty()) { g_last_fd_dir = pdir; g_last_media_dir = pdir; }
-                    save_mac_ini();
-                    ok = true;
-                }
+                if (!ok) { int fd = (sft && USE_FLOPPY_DISK >= 2) ? 1 : 0; emu->open_floppy_disk(fd, d, 0); g_fd_fullpath[fd] = d; fd_name[fd] = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
 #endif
                 SDL_free(d);
             }
@@ -1383,45 +1334,72 @@ int main(int argc, char* argv[]) {
             title_tick = 0;
             std::string st = "CSCP Mac";
 #ifdef USE_FLOPPY_DISK
-            uint32_t acc = emu->is_floppy_disk_accessed();
-            for (int i = 0; i < 2; i++) {
-                bool ins = emu->is_floppy_disk_inserted(i);
-                if (!ins && !fd_name[i].empty()) fd_name[i].clear();
-                bool busy = (acc & (1 << i)) != 0;
-                const char* led = busy ? "🔴" : (ins ? "🟢" : "⚪");
-                std::string nm = ins ? (fd_name[i].empty() ? "Disk" : fd_name[i]) : "---";
-                bool wp = false;
-                void* xh = get_x68k_handle();
-                if (xh) {
-                    typedef bool (*IsWpFn)(void*, int);
-                    static auto is_wp = (IsWpFn)dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect");
-                    if (is_wp) wp = is_wp(xh, i);
+            {
+                uint32_t acc = emu->is_floppy_disk_accessed(); int cnt = (USE_FLOPPY_DISK >= 2) ? 2 : 1;
+                for (int i = 0; i < cnt; i++) {
+                    bool ins = emu->is_floppy_disk_inserted(i); if (!ins && !fd_name[i].empty()) fd_name[i].clear();
+                    const char* led = ((acc & (1 << i)) != 0) ? "🔴" : (ins ? "🟢" : "⚪");
+                    bool wp = !ins; void* xh = get_x68k_handle();
+                    if (xh) { static auto is_wp = (bool(*)(void*,int))dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect"); if (is_wp) wp = is_wp(xh, i); }
+                    else if (ins) wp = emu->is_floppy_disk_protected(i);
+                    char buf[128]; snprintf(buf, sizeof(buf), " | FD%d(%d):[%s%s]%s", i+1, i+1, led, wp?"🔒":"", ins?(fd_name[i].empty()?"Disk":fd_name[i].c_str()):"---"); st += buf;
                 }
-                char buf[128];
-                snprintf(buf, sizeof(buf), " | FD%d:[%s%s]%s", i + 1, led, wp ? "🔒" : "", nm.c_str());
-                st += buf;
             }
 #endif
 #ifdef USE_HARD_DISK
             {
-                bool ins = emu->is_hard_disk_inserted(0);
-                bool busy = ins && (emu->is_hard_disk_accessed() != 0);
-                const char* led = busy ? "🔴" : (ins ? "🟢" : "⚪");
-                const char* hdd_label = "HDD";
+                uint32_t hacc = emu->is_hard_disk_accessed(); int cnt = (USE_HARD_DISK >= 2) ? 2 : 1;
+                const char* hb = "HD";
+#if defined(SUPPORT_SCSI_IF)
+                hb = "SCSI";
+#elif defined(SUPPORT_SASI_IF)
+                hb = "SASI";
+#elif defined(SUPPORT_IDE_IF)
+                hb = "IDE";
+#endif
                 void* xh = get_x68k_handle();
-                if (xh) {
-                    typedef int (*GetHddTypeFn)(void*);
-                    static auto get_hdd_type = (GetHddTypeFn)dlsym(RTLD_DEFAULT, "xm6_get_hdd_type");
-                    if (get_hdd_type) hdd_label = (get_hdd_type(xh) == 1) ? "SCSI" : "SASI";
+                if (xh) { static auto gt = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_hdd_type"); if (gt) hb = (gt(xh)==1)?"SCSI":"SASI"; }
+                for (int i = 0; i < cnt; i++) {
+                    bool ins = emu->is_hard_disk_inserted(i); if (!ins && !hdd_name[i].empty()) hdd_name[i].clear();
+                    const char* led = (ins && ((hacc & (1 << i)) != 0)) ? "🔴" : (ins ? "🟢" : "⚪");
+                    char buf[128]; snprintf(buf, sizeof(buf), i==0 ? " | %s%d(3):[%s]%s" : " | %s%d(S+3):[%s]%s", hb, i+1, led, ins?hdd_name[i].c_str():"---"); st += buf;
                 }
-                st += std::string(" | ") + hdd_label + ":[" + led + "]" + (ins ? hdd_name : "---");
+            }
+#endif
+#ifdef USE_COMPACT_DISC
+            {
+                bool ins = emu->is_compact_disc_inserted(0); if (!ins && !cd_name.empty()) cd_name.clear();
+                st += std::string(" | CD(4):[") + ((ins && emu->is_compact_disc_accessed()) ? "🔴" : (ins ? "🟢" : "⚪")) + "🔒]" + (ins ? cd_name : "---");
             }
 #endif
 #ifdef USE_TAPE
             {
-                bool ins = emu->is_tape_inserted(0);
+                bool ins = emu->is_tape_inserted(0); if (!ins && !tape_name.empty()) { tape_name.clear(); g_tape_fullpath.clear(); }
                 const char* led = ins ? (emu->is_tape_playing(0) ? "🔴▶" : "🟢■") : "⚪";
-                st += std::string(" | TAPE:[") + led + "]" + (ins ? tape_name : "---");
+                bool wp = (!ins || g_tape_fullpath.empty() || !cscp_is_disk_writable_allowed(g_tape_fullpath.c_str()));
+                st += std::string(" | TAPE(5):[") + led + (wp?"🔒":"") + "]" + (ins ? tape_name : "---");
+            }
+#endif
+#ifdef USE_CART
+            {
+                int cnt = (USE_CART >= 2) ? 2 : 1;
+                for (int i = 0; i < cnt; i++) {
+                    bool ins = emu->is_cart_inserted(i); if (!ins && !cart_name[i].empty()) { cart_name[i].clear(); g_cart_fullpath[i].clear(); }
+                    const char* led = ins ? "🟢" : "⚪";
+                    bool wp = (!ins || g_cart_fullpath[i].empty() || !cscp_is_disk_writable_allowed(g_cart_fullpath[i].c_str()));
+                    char buf[128];
+                    if (cnt >= 2) snprintf(buf, sizeof(buf), i==0 ? " | CART%d(6):[%s%s]%s" : " | CART%d(S+6):[%s%s]%s", i+1, led, wp?"🔒":"", ins?cart_name[i].c_str():"---");
+                    else snprintf(buf, sizeof(buf), " | CART(6):[%s%s]%s", led, wp?"🔒":"", ins?cart_name[0].c_str():"---");
+                    st += buf;
+                }
+            }
+#endif
+#ifdef USE_QUICK_DISK
+            {
+                bool ins = emu->is_quick_disk_inserted(0); if (!ins && !qd_name.empty()) { qd_name.clear(); g_qd_fullpath.clear(); }
+                const char* led = (ins && emu->is_quick_disk_accessed()) ? "🔴" : (ins ? "🟢" : "⚪");
+                bool wp = (!ins || g_qd_fullpath.empty() || !cscp_is_disk_writable_allowed(g_qd_fullpath.c_str()));
+                st += std::string(" | QD(7):[") + led + (wp?"🔒":"") + "]" + (ins ? qd_name : "---");
             }
 #endif
             if (g_romaji_mode) {
