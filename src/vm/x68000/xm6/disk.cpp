@@ -74,7 +74,8 @@ DiskTrack::~DiskTrack()
 BOOL FASTCALL DiskTrack::Load(const Filepath& path)
 {
 	Fileio fio;
-	DWORD offset;
+	// 4GB超(最大8192MB)のSCSI HDDアクセスで32bitオーバーフローしないよう64bitオフセットを使用
+	uint64_t offset;
 	int i;
 	int length;
 
@@ -91,7 +92,7 @@ BOOL FASTCALL DiskTrack::Load(const Filepath& path)
 	ASSERT(!dt.changemap);
 
 	// オフセットを計算(これ以前のトラックは256セクタ保持とみなす)
-	offset = (dt.track << 8);
+	offset = ((uint64_t)dt.track << 8);
 	if (dt.raw) {
 		ASSERT(dt.size == 11);
 		offset *= 0x930;
@@ -184,7 +185,8 @@ BOOL FASTCALL DiskTrack::Load(const Filepath& path)
 //---------------------------------------------------------------------------
 BOOL FASTCALL DiskTrack::Save(const Filepath& path)
 {
-	DWORD offset;
+	// 4GB超(最大8192MB)のSCSI HDD書き込みで32bitオーバーフローしないよう64bitオフセットを使用
+	uint64_t offset;
 	int i;
 	Fileio fio;
 	int length;
@@ -211,7 +213,7 @@ BOOL FASTCALL DiskTrack::Save(const Filepath& path)
 	ASSERT(!dt.raw);
 
 	// オフセットを計算(これ以前のトラックは256セクタ保持とみなす)
-	offset = (dt.track << 8);
+	offset = ((uint64_t)dt.track << 8);
 	offset <<= dt.size;
 
 	// セクタあたりのレングスを計算
@@ -1893,8 +1895,8 @@ BOOL FASTCALL SASIHD::Open(const Filepath& path)
 	fio.Close();
 
 	// 【変更意図】従来の固定3サイズ(10MB:0x9f5400 / 20MB:0x13c9800 / 40MB:0x2793000)に加え、
-	// ブランクHDD作成機能で生成した任意MBサイズ(10MB〜40MB、256バイト単位)もマウント可能にする
-	if ((size & 0xff) != 0 || size < 0x9f5400 || size > 0x2800000) {
+	// ブランクHDD作成機能で生成した任意MBサイズ(10MB〜1024MB、256バイト単位)をマウント可能にする
+	if ((size & 0xff) != 0 || size < 0x9f5400 || size > 0x40000000) {
 		return FALSE;
 	}
 
@@ -1977,7 +1979,7 @@ SCSIHD::SCSIHD(Device *dev) : Disk(dev)
 BOOL FASTCALL SCSIHD::Open(const Filepath& path)
 {
 	Fileio fio;
-	DWORD size;
+	uint64_t size;
 
 	ASSERT(this);
 	ASSERT(!disk.ready);
@@ -1987,26 +1989,26 @@ BOOL FASTCALL SCSIHD::Open(const Filepath& path)
 		return FALSE;
 	}
 
-	// ファイルサイズの取得
-	size = fio.GetFileSize();
+	// ファイルサイズの取得(最大8192MBまで対応するため64bitサイズを取得)
+	size = fio.GetFileSize64();
 	fio.Close();
 
 	// 512バイト単位であること
-	if (size & 0x1ff) {
+	if (size & 0x1ffULL) {
 		return FALSE;
 	}
 
-	// 10MB以上4GB未満
-	if (size < 0x9f5400) {
+	// 10MB以上8192MB(8GB)以下
+	if (size < 0x9f5400ULL) {
 		return FALSE;
 	}
-	if (size > 0xfff00000) {
+	if (size > 0x200000000ULL) {
 		return FALSE;
 	}
 
-	// セクタサイズとブロック数
+	// セクタサイズとブロック数(8192MB時 = 16,777,216ブロック)
 	disk.size = 9;
-	disk.blocks = size >> 9;
+	disk.blocks = (int)(size >> 9);
 
 	// 基本クラス
 	return Disk::Open(path);

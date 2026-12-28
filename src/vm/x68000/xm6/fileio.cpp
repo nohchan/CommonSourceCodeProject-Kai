@@ -127,6 +127,15 @@ DWORD FASTCALL Fileio::GetFileSize() const
 	return (DWORD)st.st_size;
 }
 
+// 4GB超(8192MB等)のHDDイメージでもオーバーフローせず実バイト数を返す
+uint64_t FASTCALL Fileio::GetFileSize64() const
+{
+	if (handle < 0) return 0;
+	struct stat st;
+	if (fstat(handle, &st) != 0) return 0;
+	return (uint64_t)st.st_size;
+}
+
 DWORD FASTCALL Fileio::GetFilePos() const
 {
 	if (handle < 0) return 0;

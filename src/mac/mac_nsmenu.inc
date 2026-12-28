@@ -87,7 +87,7 @@ static void add_nsmenu_sep(objc_id menu) {
 }
 
 // X68000 設定用ネイティブ NSMenu を構築・表示し、選択されたタグ番号を返す
-static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock, bool fast_fdd, int joy0, int mouse_spd, int cur_midi) {
+static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock, bool fast_fdd, int joy0, int mouse_spd, int cur_midi, bool has_scsi_rom) {
     if (!g_objc.init()) return 0;
 
     auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
@@ -138,10 +138,19 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
     add_fn(main_menu, g_objc.registerName("addItem:"), blank_p);
 
     // 2b. ブランク HDD (.hdf / .hds) 新規作成＆マウントサブメニュー
+    // 【修正理由】SCSIINROM.DAT(またはSCSIEXROM.DAT)が無い環境ではSCSI HDDを利用できないため、
+    // ROM未配置時はSCSI作成項目をグレーアウト(無効化)し容量入力ダイアログを開かせない。
     objc_id hdd_p = make_nsmenu_item("ブランク HDD (.hdf / .hds) 作成・マウント", 0, handler_obj);
     objc_id hdd_s = new_menu("BlankHDD");
-    add_fn(hdd_s, g_objc.registerName("addItem:"), make_nsmenu_item("SASI 任意容量 (10〜40MB) 作成・マウント...", 121, handler_obj));
-    add_fn(hdd_s, g_objc.registerName("addItem:"), make_nsmenu_item("SCSI 任意容量 (10〜2048MB) 作成・マウント...", 122, handler_obj));
+    add_fn(hdd_s, g_objc.registerName("addItem:"), make_nsmenu_item("SASI 任意容量 (10〜1024MB) 作成・マウント...", 121, handler_obj));
+    objc_id scsi_item = make_nsmenu_item(
+        has_scsi_rom ? "SCSI 任意容量 (10〜8192MB) 作成・マウント..." : "SCSI 任意容量 (SCSIINROM.DAT なし)",
+        has_scsi_rom ? 122 : 0,
+        handler_obj);
+    if (!has_scsi_rom) {
+        bool_fn(scsi_item, g_objc.registerName("setEnabled:"), (signed char)0);
+    }
+    add_fn(hdd_s, g_objc.registerName("addItem:"), scsi_item);
     add_fn(hdd_p, g_objc.registerName("setSubmenu:"), hdd_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), hdd_p);
 

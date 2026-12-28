@@ -728,9 +728,9 @@ static void create_and_insert_blank_disk(int s, SDL_Window* w) {
     fflush(stdout);
 }
 
-// AppleScript ダイアログで SASI(10〜40MB) / SCSI(10〜2048MB) の容量(MB)を入力させる
+// AppleScript ダイアログで SASI(10〜1024MB) / SCSI(10〜8192MB) の容量(MB)を入力させる
 static int prompt_hdd_size_mb(bool is_scsi) {
-    int min_mb = 10, max_mb = is_scsi ? 2048 : 40, def_mb = is_scsi ? 100 : 40;
+    int min_mb = 10, max_mb = is_scsi ? 8192 : 1024, def_mb = is_scsi ? 100 : 40;
     char cmd[1024], buf[256] = {0};
     snprintf(cmd, sizeof(cmd),
         "osascript -e 'tell application \"System Events\" to activate' "
@@ -753,8 +753,14 @@ static int prompt_hdd_size_mb(bool is_scsi) {
 }
 
 // 任意容量のブランク SASI(.hdf) / SCSI(.hds) HDD を /HDD に作成してマウント(強制リセットなし)
+// 【修正理由】SCSI作成時はSCSIINROM.DAT等の存在を確認し、ROMが無い場合は容量入力ダイアログを出さない。
 static void create_and_mount_blank_hdd(bool is_scsi, SDL_Window* w) {
     if (!get_x68k_handle()) return;
+    if (is_scsi) {
+        typedef bool (*HasScsiRomFn)();
+        static HasScsiRomFn has_rom_fn = (HasScsiRomFn)dlsym(RTLD_DEFAULT, "xm6_has_scsi_rom");
+        if (!has_rom_fn || !has_rom_fn()) return;
+    }
     typedef bool (*CreateHddFn)(const char*, int, bool);
     static CreateHddFn create_fn = (CreateHddFn)dlsym(RTLD_DEFAULT, "xm6_create_blank_hdd");
     if (!create_fn) return;
@@ -847,6 +853,7 @@ static void open_context_menu(SDL_Window* w) {
     static auto set_clk  = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_cpu_clock");
     static auto get_midi = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_midi_mode");
     static auto set_midi = (void(*)(void*, int))dlsym(RTLD_DEFAULT, "xm6_set_midi_mode");
+    static auto has_scsi = (bool(*)())dlsym(RTLD_DEFAULT, "xm6_has_scsi_rom");
 
     // 現在のVM設定状態を取得してメニューのチェックマーク状態に反映
     int cur_ram = get_ram ? get_ram(xh) : 1;
@@ -857,10 +864,11 @@ static void open_context_menu(SDL_Window* w) {
     int joy0 = get_joy ? get_joy(xh, 0) : 2;
     int mspd = get_mspd ? get_mspd(xh) : 128;
     int cur_midi = get_midi ? get_midi(xh) : 0;
+    bool has_scsi_rom = has_scsi ? has_scsi() : false;
 
 #ifdef __APPLE__
     // マウスカーソル位置に macOS ネイティブ NSMenu をポップアップ表示
-    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, cur_clk, fast_fdd, joy0, mspd, cur_midi);
+    int tag = show_x68k_native_menu(wp0, wp1, cur_ram, cur_clk, fast_fdd, joy0, mspd, cur_midi, has_scsi_rom);
 
     // 選択されたメニュータグに応じて各機能を即座に実行
     if (tag == 101 && set_wp) {

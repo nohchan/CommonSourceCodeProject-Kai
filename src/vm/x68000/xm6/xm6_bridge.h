@@ -33,6 +33,7 @@ void  xm6_close_hdd(void* handle, int drv);
 bool  xm6_is_hdd_inserted(void* handle, int drv);
 uint32_t xm6_get_hdd_access(void* handle);
 int   xm6_get_hdd_type(void* handle);
+bool  xm6_has_scsi_rom();
 bool  xm6_create_blank_hdd(const char* path, int size_mb, bool is_scsi);
 
 void  xm6_open_cd(void* handle, const char* path);

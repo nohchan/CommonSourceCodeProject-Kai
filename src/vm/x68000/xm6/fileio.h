@@ -34,6 +34,8 @@ public:
 	BOOL FASTCALL Read(void *buffer, int size);
 	BOOL FASTCALL Write(const void *buffer, int size);
 	DWORD FASTCALL GetFileSize() const;
+	// 4GB超(最大8192MB等)のSCSI HDDイメージサイズを正確に取得する64bit版
+	uint64_t FASTCALL GetFileSize64() const;
 	DWORD FASTCALL GetFilePos() const;
 	void FASTCALL Close();
 	BOOL FASTCALL IsValid() const		{ return (BOOL)(handle != -1); }

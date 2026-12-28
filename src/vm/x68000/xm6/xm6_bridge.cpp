@@ -700,22 +700,30 @@ int xm6_get_hdd_type(void* handle)
 	return (inst->cfg.mem_type == Memory::SASI) ? 0 : 1;
 }
 
+// SCSI ROM (SCSIINROM.DAT または SCSIEXROM.DAT) が存在するか確認する
+// 【変更意図】SCSI ROM未配置環境ではSCSI HDDを起動・初期化できないため、UIおよび作成API側で事前抑止する。
+bool xm6_has_scsi_rom()
+{
+	return has_sys_file(Filepath::SCSIInt) || has_sys_file(Filepath::SCSIExt);
+}
+
 // ブランクHDDイメージファイル(.hdf / .hds)を新規作成する
-// 【変更意図】SASI(10〜40MB)およびSCSI(10〜2048MB)の未フォーマットHDDイメージを生成し、
-// Human68kのformat.x等で初期化して使えるようにする。
+// 【変更意図】SASI(10〜1024MB)およびSCSI(10〜8192MB)の未フォーマットHDDイメージを生成し、
+// Human68kのformat.x等で初期化して使えるようにする(SCSI作成時はSCSI ROM必須)。
 bool xm6_create_blank_hdd(const char* path, int size_mb, bool is_scsi)
 {
 	if (!path || !path[0]) return false;
+	if (is_scsi && !xm6_has_scsi_rom()) return false;
 	uint64_t total_bytes = 0;
 	if (!is_scsi) {
-		if (size_mb < 10 || size_mb > 40) return false;
+		if (size_mb < 10 || size_mb > 1024) return false;
 		// SASI標準の10MB/20MB/40MBはXM6実機準拠サイズに合わせ、それ以外はMB単位(256バイト倍数)で生成
 		if (size_mb == 10) total_bytes = 0x9f5400ULL;
 		else if (size_mb == 20) total_bytes = 0x13c9800ULL;
 		else if (size_mb == 40) total_bytes = 0x2793000ULL;
 		else total_bytes = (uint64_t)size_mb * 1024ULL * 1024ULL;
 	} else {
-		if (size_mb < 10 || size_mb > 2048) return false;
+		if (size_mb < 10 || size_mb > 8192) return false;
 		total_bytes = (uint64_t)size_mb * 1024ULL * 1024ULL;
 	}
 	FILE* fp = fopen(path, "wb");
