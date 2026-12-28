@@ -225,13 +225,7 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 		                | (inst->sram->GetMemSw(0x0a) << 8)
 		                | (inst->sram->GetMemSw(0x0b));
 		int saved_mb = (int)(ram_bytes >> 20);
-		if (saved_mb == 1) inst->cfg.ram_size = 0;
-		else if (saved_mb == 2) inst->cfg.ram_size = 1;
-		else if (saved_mb == 4) inst->cfg.ram_size = 2;
-		else if (saved_mb == 6) inst->cfg.ram_size = 3;
-		else if (saved_mb == 8) inst->cfg.ram_size = 4;
-		else if (saved_mb == 10) inst->cfg.ram_size = 5;
-		else if (saved_mb == 12) inst->cfg.ram_size = 6;
+		if ((ram_bytes & 0x000fffff) == 0 && saved_mb >= 1 && saved_mb <= 12) inst->cfg.ram_size = saved_mb - 1;
 	}
 
 	inst->vm->ApplyCfg(&inst->cfg);
@@ -290,19 +284,13 @@ void xm6_reset(void* handle)
 {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst || !inst->valid) return;
-	// 【修正理由】コールドリセット(電源再投入相当)時はSRAMの起動デバイス設定($ED0018-$ED0019)を標準(STD:0x0000)へ戻し、
-	// ウォームリセット用ジャンプ先($ED0010-$ED0017)およびメインRAM全体を0クリアすることで、
-	// ソフトが仕掛けたリセットフックによるFDD強制イジェクトを防ぎ、必ずディスクをセットしたままFD1(またはHDD)から起動する
+	// 【修正理由】X68000実機のSRAMは不揮発性のため、リセット時に$ED0010-$ED0017(ウォームリセットベクタ)や
+	// SWITCH.X設定の起動デバイス($ED0018-$ED0019)・SRAMディスク設定($ED002D)を強制クリアせず実機通り維持する
+	// (SRAM全体を初期状態へ戻したい場合は右クリックメニューの「SRAM 初期化＆リセット」を使用する)
 	if (inst->sram) {
-		for (DWORD off = 0x10; off <= 0x19; off++) {
-			inst->sram->SetMemSw(off, 0x00);
-		}
-	}
-	if (inst->mem) {
-		DWORD ram_bytes = (inst->cfg.ram_size == 0) ? 0x100000 : ((DWORD)inst->cfg.ram_size * 0x200000);
-		for (DWORD a = 0; a < ram_bytes; a += 2) {
-			inst->mem->WriteWord(a, 0);
-		}
+		DWORD sb = (inst->sram->GetMemSw(0x08)<<24)|(inst->sram->GetMemSw(0x09)<<16)|(inst->sram->GetMemSw(0x0a)<<8)|inst->sram->GetMemSw(0x0b);
+		int smb = (int)(sb >> 20);
+		if ((sb & 0x000fffff) == 0 && smb >= 1 && smb <= 12) inst->cfg.ram_size = smb - 1;
 	}
 	inst->vm->ApplyCfg(&inst->cfg);
 	inst->vm->Reset();
@@ -823,12 +811,14 @@ void xm6_mouse_move(void* handle, int dx, int dy, bool left_btn, bool right_btn)
 static void sync_sram_ram_size(XM6Instance* inst)
 {
 	if (!inst || !inst->sram) return;
-	int idx = (inst->cfg.ram_size < 0) ? 0 : ((inst->cfg.ram_size > 6) ? 6 : inst->cfg.ram_size);
-	int mb = (idx == 0) ? 1 : (idx * 2);
+	int idx = (inst->cfg.ram_size < 0) ? 0 : ((inst->cfg.ram_size > 11) ? 11 : inst->cfg.ram_size);
+	int mb = idx + 1;
 	inst->sram->SetMemSw(0x08, 0x00);
 	inst->sram->SetMemSw(0x09, (DWORD)(mb << 4));
 	inst->sram->SetMemSw(0x0a, 0x00);
 	inst->sram->SetMemSw(0x0b, 0x00);
+	// メニュー選択直後でもSWITCH.Xや再起動で即反映されるようsram.datへ書き出す
+	inst->sram->SaveFile();
 }
 
 void xm6_clear_sram(void* handle)
@@ -841,18 +831,28 @@ void xm6_clear_sram(void* handle)
 		inst->sram->WriteWord(addr, 0xffff);
 	}
 	inst->sram->WriteEnable(FALSE);
+	// SRAM初期化後も標準でRAMディスク($ED002D=1)を有効化しFAT12フォーマット済み状態にする
+	inst->sram->SetMemSw(0x2d, 0x01);
+	inst->sram->FormatSramDiskIfNeeded();
 	sync_sram_ram_size(inst);
 }
 
+// 現在のRAM容量インデックス取得 (0:1MB .. 11:12MB、SWITCH.XによるSRAM変更も優先同期)
 int xm6_get_ram_size(void* handle) {
 	XM6Instance* inst = (XM6Instance*)handle;
-	return inst ? inst->cfg.ram_size : 1;
+	if (!inst) return 1;
+	if (inst->valid && inst->sram) {
+		DWORD sb = (inst->sram->GetMemSw(0x08)<<24)|(inst->sram->GetMemSw(0x09)<<16)|(inst->sram->GetMemSw(0x0a)<<8)|inst->sram->GetMemSw(0x0b);
+		int mb = (int)(sb >> 20);
+		if ((sb & 0x000fffff) == 0 && mb >= 1 && mb <= 12) { inst->cfg.ram_size = mb - 1; return inst->cfg.ram_size; }
+	}
+	return inst->cfg.ram_size;
 }
 
 void xm6_set_ram_size(void* handle, int ram_idx) {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst) return;
-	inst->cfg.ram_size = (ram_idx < 0) ? 0 : ((ram_idx > 6) ? 6 : ram_idx);
+	inst->cfg.ram_size = (ram_idx < 0) ? 0 : ((ram_idx > 11) ? 11 : ram_idx);
 	if (inst->valid && inst->vm) { inst->vm->ApplyCfg(&inst->cfg); sync_sram_ram_size(inst); }
 }
 

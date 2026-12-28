@@ -71,7 +71,8 @@ BOOL FASTCALL SRAM::Init()
 
 	// パス作成、読み込み
 	sram_path.SysFile(Filepath::SRAM);
-	if (!fio.Load(sram_path, sram, sizeof(sram))) {
+	// 64KB SRAM.DAT または標準16KB SRAM.DAT のいずれかを読み込む (16KB時に64KB要求で失敗扱いになるのを防ぐ)
+	if (!fio.Load(sram_path, sram, sizeof(sram)) && !fio.Load(sram_path, sram, 16 << 10)) {
 		// SRAM未作成・クリア時はX68000標準のメモリスイッチ初期値とSRAMディスク設定を用意する
 		memset(sram, 0x00, sizeof(sram));
 		sram[0x04] = 0x48;
@@ -92,6 +93,9 @@ BOOL FASTCALL SRAM::Init()
 	// 変更なし
 	ASSERT(!changed);
 
+	// RAMディスクモード($ED002D==1)で未フォーマットなら標準FAT12を自動初期化
+	FormatSramDiskIfNeeded();
+
 	return TRUE;
 }
 
@@ -108,17 +112,9 @@ void FASTCALL SRAM::Cleanup()
 
 	ASSERT(this);
 
-	// 変更あれば
+	// 変更あればsram.datへ即時書き出し
 	if (changed) {
-		// エンディアン反転
-		for (i=0; i<sizeof(sram); i+=2) {
-			data = sram[i];
-			sram[i] = sram[i + 1];
-			sram[i + 1] = data;
-		}
-
-		// 書き込み
-		fio.Save(sram_path, sram, sram_size << 10);
+		SaveFile();
 	}
 
 	// 基本クラスへ
@@ -396,6 +392,22 @@ void FASTCALL SRAM::WriteByte(DWORD addr, DWORD data)
 		LOG2(Log::Detail, "メモリスイッチ変更 $%06X <- $%02X", memdev.first + addr, data);
 	}
 	if (sram[addr ^ 1] != (BYTE)data) {
+		if (addr == 0x2d && sram[addr ^ 1] == 0x01 && (BYTE)data == 0x00) {
+			FILE* fp = fopen("/tmp/sram_hook.txt", "a");
+			if (fp) {
+				DWORD pc = cpu->GetPC();
+				fprintf(fp, "HOOK $ED002D 01->00 at PC=$%06X\n", pc);
+				MemDevice* m = (MemDevice*)vm->SearchDevice(MAKEID('M', 'E', 'M', ' '));
+				DWORD st = (pc >= 0x80) ? (pc - 0x80) : 0;
+				for (DWORD a = st; a < pc + 0x40; a += 2) {
+					if ((a & 0xf) == 0) fprintf(fp, "\n%06X:", a);
+					DWORD w = m ? m->ReadOnly(a) : 0;
+					fprintf(fp, " %04X", (unsigned int)(w & 0xffff));
+				}
+				fprintf(fp, "\n\n");
+				fclose(fp);
+			}
+		}
 		sram[addr ^ 1] = (BYTE)data;
 		changed = TRUE;
 	}
@@ -513,6 +525,7 @@ void FASTCALL SRAM::WriteEnable(BOOL enable)
 	ASSERT(this);
 	ASSERT_DIAG();
 
+	BOOL prev_en = write_en;
 	write_en = enable;
 
 	if (write_en) {
@@ -520,7 +533,75 @@ void FASTCALL SRAM::WriteEnable(BOOL enable)
 	}
 	else {
 		LOG0(Log::Detail, "SRAM書き込み禁止");
+		// SWITCH.X等が書き込み禁止へ戻した瞬間に未フォーマットRAMディスク初期化＋sram.dat即時保存
+		if (prev_en && changed) {
+			FormatSramDiskIfNeeded();
+			SaveFile();
+		}
 	}
+}
+
+// SRAMファイル即時保存 (一時バッファでエンディアン反転しsram.datへ書き出す)
+void FASTCALL SRAM::SaveFile()
+{
+	Fileio fio;
+	BYTE buf[sizeof(sram)];
+	if (!sram_path.GetPath()[0]) sram_path.SysFile(Filepath::SRAM);
+	for (size_t i = 0; i < sizeof(sram); i += 2) {
+		buf[i] = sram[i + 1];
+		buf[i + 1] = sram[i];
+	}
+	if (fio.Save(sram_path, buf, sram_size << 10)) changed = FALSE;
+}
+
+//---------------------------------------------------------------------------
+//
+//	SRAMディスク未フォーマット時の自動FAT12初期化
+//	【設計意図】SWITCH.XやメニューでRAMディスク($ED002D=1)を有効にした直後に
+//	format.xを手動実行しなくても、全ソフト(アルゴスの戦士等)が即座にRAMDISKを
+//	認識できるよう、未フォーマット($ED0100が0x00/0xFF)時のみX68000標準FAT12を構築する。
+//	(すでに有効なSRAMディスクデータが存在する場合は一切上書きしない)
+//
+//---------------------------------------------------------------------------
+void FASTCALL SRAM::FormatSramDiskIfNeeded()
+{
+	ASSERT(this);
+	ASSERT_DIAG();
+
+	// $ED002D (オフセット0x2d ^ 1 = 0x2c) が 0x01 (RAMディスク) の場合のみ対象
+	if (sram[0x2d ^ 1] != 0x01) {
+		return;
+	}
+	// $ED0100 (オフセット0x100 ^ 1 = 0x101) が 0x60 (BRA命令) なら既にフォーマット済み
+	BYTE sig = sram[0x100 ^ 1];
+	if (sig != 0x00 && sig != 0xff) {
+		return;
+	}
+
+	// $ED0100〜$ED3FFF (16KB SRAMディスク領域) をゼロ初期化
+	memset(&sram[0x100], 0x00, 0x3f00);
+
+	// X68000標準 16KB SRAMディスク セクタ0 (BPB / 63セクタ x 256バイト)
+	auto set_b = [&](DWORD off, BYTE v) { sram[off ^ 1] = v; };
+	set_b(0x100, 0x60); set_b(0x101, 0x1e); set_b(0x102, 0x00); // BRA.S $ED0120
+	const char* oem = "X68000  ";
+	for (int i = 0; i < 8; i++) set_b(0x103 + i, (BYTE)oem[i]);
+	set_b(0x112, 0x01); set_b(0x113, 0x00); // 1セクタあたり256バイト (BE)
+	set_b(0x114, 0x02);                     // 1クラスタあたり2セクタ
+	set_b(0x115, 0x01);                     // FAT領域個数 = 1
+	set_b(0x116, 0x00); set_b(0x117, 0x01); // 予約セクタ数 = 1 (BE)
+	set_b(0x118, 0x00); set_b(0x119, 0x20); // ルートディレクトリエントリ数 = 32 (BE)
+	set_b(0x11a, 0x00); set_b(0x11b, 0x3f); // 総セクタ数 = 63 (BE)
+	set_b(0x11c, 0xf9);                     // メディアID = 0xF9 (SRAMディスク)
+	set_b(0x11d, 0x01);                     // FATあたりセクタ数 = 1
+	set_b(0x120, 0x4e); set_b(0x121, 0x75); // RTS (非ブート時安全リターン)
+
+	// セクタ1 ($ED0200): FAT12先頭2バイト (メディアID 0xF9 + 終端 0xFF)
+	set_b(0x200, 0xf9);
+	set_b(0x201, 0xff);
+
+	changed = TRUE;
+	SaveFile();
 }
 
 //---------------------------------------------------------------------------

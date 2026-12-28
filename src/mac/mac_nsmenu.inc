@@ -114,10 +114,10 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
         return m;
     };
 
-    const char* ram_labels[7] = {
+    const char* ram_labels[12] = {
         "1MB (X68000 / ACE / PRO)",
         "2MB (EXPERT / SUPER / XVI)",
-        "4MB", "6MB", "8MB", "10MB", "12MB"
+        "3MB", "4MB", "5MB", "6MB", "7MB", "8MB", "9MB", "10MB", "11MB", "12MB"
     };
 
     g_nsmenu_selected_tag = 0;
@@ -150,7 +150,7 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
     // 3. RAM容量サブメニュー (1MB〜12MB)
     objc_id ram_p = make_nsmenu_item("RAM容量 (変更後リセット)", 0, handler_obj);
     objc_id ram_s = new_menu("RAM");
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < 12; i++) {
         add_fn(ram_s, g_objc.registerName("addItem:"),
             make_nsmenu_item(ram_labels[i], 200 + i, handler_obj, (i == cur_ram) ? 1 : 0));
     }

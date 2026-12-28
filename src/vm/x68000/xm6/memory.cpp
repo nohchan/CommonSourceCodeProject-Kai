@@ -464,8 +464,18 @@ void FASTCALL Memory::Reset()
 		MakeContext(FALSE);
 	}
 
-	// 設定インデックスから実メモリ容量(MB)を算出 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB)
-	int target_mb = (mem.config <= 0) ? 1 : (mem.config * 2);
+	// 設定インデックス(0..11)から実メモリ容量(1MB..12MB)を算出
+	int cfg_idx = (mem.config < 0) ? 0 : ((mem.config > 11) ? 11 : mem.config);
+	int target_mb = cfg_idx + 1;
+	// SWITCH.X等でSRAM($ED0008-$ED000B)が変更された場合はSRAM側を優先反映する
+	if (mem.memsw && sram) {
+		DWORD sb = (sram->GetMemSw(0x08)<<24)|(sram->GetMemSw(0x09)<<16)|(sram->GetMemSw(0x0a)<<8)|sram->GetMemSw(0x0b);
+		int smb = (int)(sb >> 20);
+		if ((sb & 0x000fffff) == 0 && smb >= 1 && smb <= 12 && smb != mem.size) {
+			target_mb = smb;
+			mem.config = smb - 1;
+		}
+	}
 
 	// メモリサイズが一致しているか
 	if (mem.size == target_mb) {
@@ -671,7 +681,7 @@ void FASTCALL Memory::ApplyCfg(const Config *config)
 
 	// RAMサイズ(0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB)
 	mem.config = config->ram_size;
-	ASSERT((mem.config >= 0) && (mem.config <= 6));
+	ASSERT((mem.config >= 0) && (mem.config <= 11));
 
 	// メモリスイッチ自動更新
 	mem.memsw = config->ram_sramsync;

@@ -879,7 +879,7 @@ static void open_context_menu(SDL_Window* w) {
         create_and_mount_blank_hdd(false, w);
     } else if (tag == 122) {
         create_and_mount_blank_hdd(true, w);
-    } else if (tag >= 200 && tag <= 206 && set_ram) {
+    } else if (tag >= 200 && tag <= 211 && set_ram) {
         // RAM容量切替 (0:1MB, 1:2MB, 2:4MB, 3:6MB, 4:8MB, 5:10MB, 6:12MB) ＋コールドリセット
         set_ram(xh, tag - 200);
         emu->reset();
@@ -1437,6 +1437,15 @@ int main(int argc, char* argv[]) {
                         if (ci < 0) ci = 0;
                         if (ci > 9) ci = 9;
                         st += std::string(" | [") + clk_tags[ci] + "]";
+                    }
+                    static auto get_ram_tb = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_ram_size");
+                    if (get_ram_tb) {
+                        int ri = get_ram_tb(xh_clk);
+                        if (ri < 0) ri = 0;
+                        if (ri > 11) ri = 11;
+                        char rbuf[16];
+                        snprintf(rbuf, sizeof(rbuf), "[%dMB]", ri + 1);
+                        st += rbuf;
                     }
                 }
             }

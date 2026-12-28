@@ -66,6 +66,10 @@ public:
 										// メモリスイッチ取得
 	void FASTCALL UpdateBoot();
 										// 起動カウンタ更新
+	void FASTCALL SaveFile();
+										// SRAMファイル即時保存
+	void FASTCALL FormatSramDiskIfNeeded();
+										// SRAMディスク未フォーマット時の自動FAT12初期化
 
 private:
 	Filepath sram_path;
