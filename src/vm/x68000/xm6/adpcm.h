@@ -131,6 +131,8 @@ private:
 										// 内部データ
 	DMAC *dmac;
 										// DMAC
+	BOOL cpu_written;
+										// CPUからのデータレジスタ($E92003)新規書き込みフラグ
 	DWORD *adpcmbuf;
 										// 合成バッファ
 	int DiffTable[49 * 16];

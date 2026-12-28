@@ -47,6 +47,7 @@ ADPCM::ADPCM(VM *p) : MemDevice(p)
 	adpcm.enable = FALSE;
 	adpcm.sound = TRUE;
 	dmac = NULL;
+	cpu_written = FALSE;
 	adpcmbuf = NULL;
 }
 
@@ -148,7 +149,8 @@ void FASTCALL ADPCM::Reset()
 	adpcm.panpot = 0;
 	adpcm.ratio = 0;
 	adpcm.speed = 0x400;
-	adpcm.data = 0;
+	adpcm.data = 0x80;
+	cpu_written = FALSE;
 	adpcm.offset = 0;
 	adpcm.out = 0;
 	adpcm.sample = 0;
@@ -371,8 +373,9 @@ void FASTCALL ADPCM::WriteByte(DWORD addr, DWORD data)
 
 		// アドレス振り分け
 		if (addr == 3) {
-			// データレジスタ
+			// データレジスタ: CPU新規書き込み記録
 			adpcm.data = data;
+			cpu_written = TRUE;
 			return;
 		}
 
@@ -502,17 +505,20 @@ BOOL FASTCALL ADPCM::Callback(Event *ev)
 			valid = FALSE;
 			if (adpcm.active) {
 				if (dmac->ReqDMA(3)) {
-					// DMAC ch3 からのDMA転送成功
 					valid = TRUE;
+					cpu_written = FALSE;
 				}
-				else if (adpcm.play) {
-					// DMA未転送でも再生モード中であれば、CPUが$E92003へ直接書き込んだデータを維持して再生する
+				else if (cpu_written) {
 					valid = TRUE;
+					cpu_written = FALSE;
+				}
+				else {
+					adpcm.data = 0x80;
 				}
 			}
 			else {
-				// インアクティブ時のみ無音データ(0x80)にリセットする
 				adpcm.data = 0x80;
+				cpu_written = FALSE;
 			}
 
 			// 再生か
@@ -704,6 +710,7 @@ void FASTCALL ADPCM::Stop()
 	adpcm.active = FALSE;
 	adpcm.play = FALSE;
 	adpcm.rec = FALSE;
+	cpu_written = FALSE;
 }
 
 //---------------------------------------------------------------------------

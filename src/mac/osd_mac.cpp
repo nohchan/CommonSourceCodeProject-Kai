@@ -87,8 +87,11 @@ void OSD::update_sound(int* extra_frames) {
     // SDL再生キューが空(アンダーラン＝プツッという波形段差ノイズ)にならないよう、
     // プリバッファ上限を14パケット(約320ms)・開始閾値を6パケット(約140ms)に拡大する。
     // また、万一キューが枯渇しかけた場合は一旦デバイスを一時停止し、4パケット再蓄積後に再開する。
+    // 【根本修正】再生開始後にキュー残量が減ってもSDL_PauseAudioDevice(1)で強制一時停止しない。
+    // 強制ポーズを入れると再蓄積まで約140msの完全無音(ブツ切り)が発生し、特にMIDI再生時に途切れが目立っていた。
+    // 常時約4〜8パケット(約90〜180ms)の十分な先読みキューを途切れなく供給し続けることで滑らかな連続再生を実現する。
     static bool s_audio_started = false;
-    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 14) {
+    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 8) {
         int16_t* sound_buffer = (int16_t*)vm->create_sound(extra_frames);
         if (!sound_buffer) break;
         if (!sound_muted) {
@@ -96,11 +99,7 @@ void OSD::update_sound(int* extra_frames) {
         }
     }
     uint32_t queued = SDL_GetQueuedAudioSize(g_audio_dev);
-    if (s_audio_started && queued < packet_bytes / 2) {
-        s_audio_started = false;
-        SDL_PauseAudioDevice(g_audio_dev, 1);
-    }
-    if (!s_audio_started && queued >= packet_bytes * 6) {
+    if (!s_audio_started && queued >= packet_bytes * 3) {
         s_audio_started = true;
         SDL_PauseAudioDevice(g_audio_dev, 0);
     }

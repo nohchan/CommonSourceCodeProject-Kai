@@ -166,7 +166,8 @@ public:
 		if (!ok_ || frames <= 0) return;
 		for (int i = 0; i < 64; i++) {
 			Voice& vc = v_[i]; if (!vc.active) continue;
-			float cg = (vol_[vc.ch] / 127.0f) * (expr_[vc.ch] / 127.0f) * 0.20f;
+			// 多重和音時にソフトリミッター(±26000)で歪んでザラつくのを防ぐため適正ヘッドルーム(0.13f)に設定
+			float cg = (vol_[vc.ch] / 127.0f) * (expr_[vc.ch] / 127.0f) * 0.13f;
 			double st = vc.step * pow(2.0, bend_[vc.ch] / 12.0);
 			for (int f = 0; f < frames; f++) {
 				if (vc.rel) vc.stage = 3;
@@ -232,17 +233,33 @@ class NullRep : public MT32Emu::ReportHandler { public: void showLCDMessage(cons
 struct XM6MidiSynth::Impl {
 	int mode, rate, mlen, mexp; bool mt_ok, sf_ok, syx; uint8_t rs, mb[4];
 	MT32Emu::Synth* mt; MT32Emu::DefaultMidiStreamParser* parser; NullRep rep; MT32Emu::FileStream *cs, *ps;
-	const MT32Emu::ROMImage *cr, *pr; SF2Synth sf; double ph; int16_t prv[2];
+	const MT32Emu::ROMImage *cr, *pr; SF2Synth sf; double ph; int16_t prv[2]; float lp[2]; std::vector<MT32Emu::Bit16s> mt_buf;
 	Impl() : mode(0), rate(44100), mlen(0), mexp(0), mt_ok(false), sf_ok(false), syx(false),
 		rs(0), mt(nullptr), parser(nullptr), cs(nullptr), ps(nullptr), cr(nullptr), pr(nullptr), ph(0) {
-		prv[0] = prv[1] = 0; memset(mb, 0, 4);
+		prv[0] = prv[1] = 0; lp[0] = lp[1] = 0.0f; memset(mb, 0, 4);
 	}
 };
 XM6MidiSynth::XM6MidiSynth() : impl_(new Impl()) {}
 XM6MidiSynth::~XM6MidiSynth() { Cleanup(); delete impl_; }
 void XM6MidiSynth::SetOutputRate(int r) { if (r > 0) impl_->rate = r; }
 void XM6MidiSynth::SetMode(int m) { impl_->mode = m; }
-void XM6MidiSynth::Reset() { impl_->rs = 0; impl_->mlen = impl_->mexp = 0; impl_->syx = false; impl_->sf.Reset(); }
+void XM6MidiSynth::Reset() {
+	impl_->rs = 0; impl_->mlen = impl_->mexp = 0; impl_->syx = false;
+	impl_->prv[0] = impl_->prv[1] = 0; impl_->lp[0] = impl_->lp[1] = 0.0f; impl_->ph = 0;
+	impl_->sf.Reset();
+	// 【修正理由】MIDIモード変更＋コールドスタート時にMT-32エンジンの持続発音(ノートオン状態)が残って
+	// 「びー」という連続音が鳴り続けるのを防ぐため、全16chへ All Sound Off / All Notes Off を送出する。
+	if (impl_->mt_ok && impl_->parser) {
+		for (int ch = 0; ch < 16; ch++) {
+			uint8_t msg[9] = {
+				(uint8_t)(0xB0 | ch), 120, 0, // All Sound Off
+				(uint8_t)(0xB0 | ch), 123, 0, // All Notes Off
+				(uint8_t)(0xB0 | ch), 121, 0  // Reset All Controllers
+			};
+			impl_->parser->parseStream(msg, sizeof(msg));
+		}
+	}
+}
 
 void XM6MidiSynth::Init(const char* rom_dir, int out_rate) {
 	Cleanup(); impl_->rate = out_rate > 0 ? out_rate : 44100; impl_->sf.SetRate(44100);
@@ -294,21 +311,49 @@ void XM6MidiSynth::SendByte(uint8_t d) {
 void XM6MidiSynth::MixAudio(int32_t* dst, int frames) {
 	if (!dst || frames <= 0 || impl_->mode == 0) return;
 	if (impl_->mode == 1 && impl_->mt_ok && impl_->mt) {
+		// 【根本修正】need に +4 の余剰サンプルを足すと、次フレームで prv(1サンプル)以外が捨てられ
+		// 毎フレーム(約55Hz周期で)波形がジャンプして「ザラザラ・ブツブツ」というノイズが発生していた。
+		// 消費する整数サンプル数(need = floor(ph + frames * step))のみを厳密に生成し、
+		// 最後の境界サンプル src[need] を prv に保持して次フレーム先頭へ連続連結することで段差をゼロにする。
 		const double step = 32000.0 / 44100.0;
-		int need = (int)(impl_->ph + frames * step) + 4;
-		std::vector<MT32Emu::Bit16s> src((size_t)(need + 1) * 2);
+		double end_p = impl_->ph + (double)frames * step;
+		int need = (int)end_p;
+		size_t req_sz = (size_t)(need + 2) * 2;
+		if (impl_->mt_buf.size() < req_sz) impl_->mt_buf.resize(req_sz);
+		MT32Emu::Bit16s* src = impl_->mt_buf.data();
 		src[0] = impl_->prv[0]; src[1] = impl_->prv[1];
-		impl_->mt->render(src.data() + 2, (unsigned int)need);
+		if (need > 0) {
+			impl_->mt->render(src + 2, (unsigned int)need);
+		}
 		double p = impl_->ph;
 		for (int i = 0; i < frames; i++) {
-			int idx = (int)p; double fr = p - idx;
-			dst[i * 2 + 0] += (int32_t)(src[idx * 2 + 0] * (1.0 - fr) + src[(idx + 1) * 2 + 0] * fr) * 2 / 7;
-			dst[i * 2 + 1] += (int32_t)(src[idx * 2 + 1] * (1.0 - fr) + src[(idx + 1) * 2 + 1] * fr) * 2 / 7;
+			int idx = (int)p;
+			if (idx > need) idx = need;
+			double fr = p - (double)idx;
+			// 32kHz->44.1kHz補間後の折り返し高調波(ザラつき)を抑える1次ローパスフィルタ(α=0.65)
+			float raw_l = (float)(src[idx * 2 + 0] * (1.0 - fr) + src[(idx + 1) * 2 + 0] * fr) * (2.0f / 7.0f);
+			float raw_r = (float)(src[idx * 2 + 1] * (1.0 - fr) + src[(idx + 1) * 2 + 1] * fr) * (2.0f / 7.0f);
+			impl_->lp[0] += 0.65f * (raw_l - impl_->lp[0]);
+			impl_->lp[1] += 0.65f * (raw_r - impl_->lp[1]);
+			dst[i * 2 + 0] += (int32_t)impl_->lp[0];
+			dst[i * 2 + 1] += (int32_t)impl_->lp[1];
 			p += step;
 		}
-		int c = (int)p; if (c > need) c = need;
-		impl_->prv[0] = src[c * 2 + 0]; impl_->prv[1] = src[c * 2 + 1]; impl_->ph = p - c;
+		impl_->prv[0] = src[need * 2 + 0];
+		impl_->prv[1] = src[need * 2 + 1];
+		impl_->ph = end_p - (double)need;
 	} else if (impl_->mode == 2 && impl_->sf_ok) {
-		impl_->sf.Mix(dst, frames);
+		// GS音源(SF2)も同様に補間高調波のザラつきを1次ローパスフィルタ(α=0.72)で滑らかに整える
+		size_t req_sz = (size_t)frames * 2;
+		if (impl_->mt_buf.size() < req_sz * 2) impl_->mt_buf.resize(req_sz * 2);
+		int32_t* tmp = (int32_t*)impl_->mt_buf.data();
+		memset(tmp, 0, req_sz * sizeof(int32_t));
+		impl_->sf.Mix(tmp, frames);
+		for (int i = 0; i < frames; i++) {
+			impl_->lp[0] += 0.72f * ((float)tmp[i * 2 + 0] - impl_->lp[0]);
+			impl_->lp[1] += 0.72f * ((float)tmp[i * 2 + 1] - impl_->lp[1]);
+			dst[i * 2 + 0] += (int32_t)impl_->lp[0];
+			dst[i * 2 + 1] += (int32_t)impl_->lp[1];
+		}
 	}
 }

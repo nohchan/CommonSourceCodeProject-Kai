@@ -186,11 +186,16 @@ uint16_t* VM::create_sound(int* extra_frames)
 	if (extra_frames) *extra_frames = 0;
 	int n = sound_samples;
 	if (n <= 0) return nullptr;
-	int avail = (int)(s_snd_fifo.size() / 2);
-	// 【修正理由】FIFOに要求サンプル数(n)がまだ蓄積されていない場合は、不足分を無音や固定値で
-	// 穴埋めせずnullptrを返して次回まで待機する(必要時は呼び出し元がVMを追加駆動して補充する)。
-	// これによりアンダーランによる波形段差・プチノイズを完全に排除する。
-	if (avail < n) {
+	// 【根本修正】オーディオ出力が要求するサンプル数(n)に対してFIFO残量が不足している場合、
+	// nullptrで諦めずその場でVMを追加駆動(run)してサンプルを補充し、extra_framesを返す。
+	// これによりオーディオDACの実クロック(44.1kHz)にVMが自動追従し、時間経過によるキュー枯渇(音切れ)を根絶する。
+	int guard = 0;
+	while ((int)(s_snd_fifo.size() / 2) < n && guard < 4) {
+		run();
+		if (extra_frames) (*extra_frames)++;
+		guard++;
+	}
+	if ((int)(s_snd_fifo.size() / 2) < n) {
 		return nullptr;
 	}
 	out_buf.resize(n * 2);
