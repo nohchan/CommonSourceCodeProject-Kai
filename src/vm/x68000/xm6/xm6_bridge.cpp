@@ -977,18 +977,24 @@ void xm6_set_cpu_clock(void* handle, int clock_idx) {
 	if (inst->valid && inst->vm) inst->vm->ApplyCfg(&inst->cfg);
 }
 
-// MIDIモード取得 (0:なし/内蔵FM+ADPCM, 1:あり/MT-32, 2:あり/SC-55)
+// MIDIモード取得 (0:なし/内蔵FM+ADPCM, 1:あり/MT-32[LA音源], 2:あり/GM音源, 3:あり/SC-55[GS音源])
 int xm6_get_midi_mode(void* handle) {
 	XM6Instance* inst = (XM6Instance*)handle;
 	return inst ? inst->midi_mode : 0;
 }
 
-// MIDIモード設定およびVM即時反映 (0:なし, 1:MT-32, 2:SC-55)
+// MIDIモード設定およびVM即時反映 (0:なし, 1:MT-32[LA音源], 2:GM音源, 3:SC-55[GS音源])
+// 【X68000実機ハードウェア仕様・修正理由・影響範囲】
+// X68000実機CZ-6BM1(YM3802)はMIDIメッセージ種別をハードウェアで制限せず外部音源へそのまま送出し、
+// 接続された音源モジュール側(MT-32 / GM / SC-55[GS])のバンク・SysEx仕様で発音する。
+// 全機種共通UI/XM6MidiSynth側で 2:GM(GM限定バンク) と 3:GS(SC-55フルバンク) が分離されたのに対し、
+// 本関数の上限クランプが mode > 2 のまま残っていたため GS(3) 選択時も GM(2) に丸められていた不具合を修正。
+// 影響範囲: X68000(Mac SDL2 / Android APK 共通)および全機種共通MIDI音源モード番号(0〜3)との完全一致。
 void xm6_set_midi_mode(void* handle, int mode) {
 	XM6Instance* inst = (XM6Instance*)handle;
 	if (!inst) return;
 	if (mode < 0) mode = 0;
-	if (mode > 2) mode = 2;
+	if (mode > 3) mode = 3;
 	inst->midi_mode = mode;
 	inst->cfg.midi_bid = (mode == 0) ? 0 : 1;
 	inst->cfg.midi_ilevel = 4;
