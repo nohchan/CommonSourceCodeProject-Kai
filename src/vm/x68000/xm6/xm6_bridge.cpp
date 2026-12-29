@@ -60,6 +60,12 @@ struct XM6Instance {
 	MIDI* midi;
 	XM6MidiSynth* midi_synth;
 	std::vector<DWORD> mix_buf;
+	std::vector<DWORD> front_buf;
+	int front_w;
+	int front_h;
+	int front_hmul;
+	int front_vmul;
+	bool has_front;
 	std::vector<DWORD> snd_mix_buf;
 	int sound_rate;
 	int midi_mode;
@@ -154,6 +160,12 @@ void* xm6_create(const char* rom_dir, int sound_rate)
 	inst->mouse_x = 0;
 	inst->mouse_y = 0;
 	inst->mix_buf.assign(1024 * 1024, 0);
+	inst->front_buf.assign(1024 * 1024, 0);
+	inst->front_w = 768;
+	inst->front_h = 512;
+	inst->front_hmul = 1;
+	inst->front_vmul = 1;
+	inst->has_front = false;
 	boot_log("[2] XM6Instance allocated");
 
 	if (rom_dir && rom_dir[0]) {
@@ -418,6 +430,30 @@ void xm6_run_frame(void* handle, int sound_rate, int16_t* sound_buf, int max_sam
 
 // ポーズ中のデバッグレイヤ即時再合成関数(render.cpp定義)
 extern "C" void x68k_render_force_dbg(Render* r);
+extern "C" void* x68k_get_active_xm6() __attribute__((weak));
+
+// Render::EndFrame() 完了直後に呼ばれ、全走査ライン完成済みの mix_buf と解像度情報を
+// フロントバッファ(front_buf)へロック保存する(走査途中の描きかけ映像の画面出力を完全防止)
+extern "C" void x68k_on_render_endframe(Render* r)
+{
+	if (!r || !x68k_get_active_xm6) return;
+	XM6Instance* inst = (XM6Instance*)x68k_get_active_xm6();
+	if (!inst || !inst->valid || inst->render != r) return;
+	Render::render_t* wk = r->GetWorkAddr();
+	if (!wk || !wk->mixbuf) return;
+	int w = wk->width;
+	int h = wk->height;
+	if (w < 128 || w > 1024) w = 768;
+	if (h < 128 || h > 1024) h = 512;
+	inst->front_w = w;
+	inst->front_h = h;
+	inst->front_hmul = (wk->h_mul == 2) ? 2 : 1;
+	inst->front_vmul = ((wk->v_mul == 2) && !wk->lowres) ? 2 : 1;
+	for (int y = 0; y < h; y++) {
+		memcpy(&inst->front_buf[y * 1024], &inst->mix_buf[y * 1024], w * sizeof(DWORD));
+	}
+	inst->has_front = true;
+}
 
 void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out_h, int* out_hmul, int* out_vmul)
 {
@@ -429,19 +465,26 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 		if (out_vmul) *out_vmul = 1;
 		return;
 	}
-	// ポーズ中に Delete/Home/End/PageUp でデバッグマスクが変更された場合は即座に再合成する
+	// ポーズ中に Delete/Home/End/PageUp でデバッグマスクが変更された場合は即座に再合成し、
+	// 最新状態を front_buf にも反映する
+	extern int g_dbg_layer_mask;
+	extern int g_dbg_grp_page;
+	static int s_last_dbg_m = 0x07, s_last_dbg_p = -1;
 	x68k_render_force_dbg(inst->render);
+	if (s_last_dbg_m != g_dbg_layer_mask || s_last_dbg_p != g_dbg_grp_page) {
+		s_last_dbg_m = g_dbg_layer_mask;
+		s_last_dbg_p = g_dbg_grp_page;
+		x68k_on_render_endframe(inst->render);
+	}
 	Render::render_t* wk = inst->render->GetWorkAddr();
-	int w = wk->width;
-	int h = wk->height;
+	int w = inst->has_front ? inst->front_w : wk->width;
+	int h = inst->has_front ? inst->front_h : wk->height;
 	if (w < 128 || w > 1024) w = 768;
 	if (h < 128 || h > 1024) h = 512;
 
 	// CRTCの実際の水平・垂直倍率(h_mul, v_mul)を返す
-	// (あにまーじゃんV3等で512ドットクロックのまま384〜640ドット表示する際、
-	//  w<=384の推測だけで勝手に横2倍化されて右端が切れるのを防ぐ)
-	int hmul = (wk->h_mul == 2) ? 2 : 1;
-	int vmul = ((wk->v_mul == 2) && !wk->lowres) ? 2 : 1;
+	int hmul = inst->has_front ? inst->front_hmul : ((wk->h_mul == 2) ? 2 : 1);
+	int vmul = inst->has_front ? inst->front_vmul : (((wk->v_mul == 2) && !wk->lowres) ? 2 : 1);
 
 	// =========================================================================
 	// 解像度切替時の次フレーム再合成要求
@@ -512,7 +555,7 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 		if (out_hmul) *out_hmul = 1;
 		if (out_vmul) *out_vmul = 1;
 		if (out_argb) {
-			const DWORD* src = inst->mix_buf.data();
+			const DWORD* src = inst->has_front ? inst->front_buf.data() : inst->mix_buf.data();
 			int copy_w = (w < frame_w) ? w : frame_w;
 			for (int y = 0; y < h; y++) {
 				const DWORD* sline = src + y * 1024;
@@ -528,7 +571,7 @@ void xm6_render_screen_ex(void* handle, uint32_t* out_argb, int* out_w, int* out
 			}
 		}
 	} else if (out_argb) {
-		const DWORD* src = inst->mix_buf.data();
+		const DWORD* src = inst->has_front ? inst->front_buf.data() : inst->mix_buf.data();
 		int copy_w = (w < frame_w) ? w : frame_w;
 		if (off_x == 0 && off_y == 0) {
 			for (int y = 0; y < h; y++) {

@@ -347,7 +347,7 @@ DWORD FASTCALL CRTC::ReadByte(DWORD addr)
 		if (crtc.raster_copy) {
 			data |= 0x08;
 		}
-		if (crtc.fast_clr == 2) {
+		if (crtc.fast_clr & 2) {
 			data |= 0x02;
 		}
 		return data;
@@ -501,12 +501,14 @@ void FASTCALL CRTC::WriteByte(DWORD addr, DWORD data)
 			crtc.raster_copy = FALSE;
 		}
 		if (data & 0x02) {
-			// ラスタコピーと共用、ハードウェア仕様上ラスタコピー優先
-			if ((crtc.fast_clr == 0) && !crtc.raster_copy) {
+			// X68000実機VICON仕様: ラスタコピーと共用(ラスタコピー優先)
+			// 高速クリア実行中(bit1=1)に次フレーム用のクリア指示(bit0=1)が書き込まれた場合も
+			// 予約ビット(bit0)を保持し、複数ページ連続高速クリアの取りこぼしを防ぐ
+			if (((crtc.fast_clr & 1) == 0) && !crtc.raster_copy) {
 #if defined(CRTC_LOG)
 				LOG0(Log::Normal, "グラフィック高速クリア指示");
 #endif	// CRTC_LOG
-				crtc.fast_clr = 1;
+				crtc.fast_clr |= 1;
 			}
 #if defined(CRTC_LOG)
 			else {
@@ -560,7 +562,7 @@ DWORD FASTCALL CRTC::ReadOnly(DWORD addr) const
 		if (crtc.raster_copy) {
 			data |= 0x08;
 		}
-		if (crtc.fast_clr == 2) {
+		if (crtc.fast_clr & 2) {
 			data |= 0x02;
 		}
 		return data;
@@ -663,7 +665,7 @@ void FASTCALL CRTC::HSync()
 	}
 
 	// グラフィック画面高速クリア
-	if (crtc.fast_clr == 2) {
+	if (crtc.fast_clr & 2) {
 		gvram->FastClr(&crtc);
 	}
 }
@@ -884,12 +886,12 @@ void FASTCALL CRTC::VBlank()
 		mfp->EventCount(0, 0);
 		mfp->SetGPIP(4, 0);
 
-		// グラフィック高速クリア
-		if (crtc.fast_clr == 2) {
+		// グラフィック高速クリア終了(予約bit0が残っている場合は次フレーム用に維持)
+		if (crtc.fast_clr & 2) {
 #if defined(CRTC_LOG)
 			LOG0(Log::Normal, "グラフィック高速クリア終了");
 #endif	// CRTC_LOG
-			crtc.fast_clr = 0;
+			crtc.fast_clr &= ~2;
 		}
 
 		// レンダラ合成終了
@@ -909,8 +911,14 @@ void FASTCALL CRTC::VBlank()
 	mfp->EventCount(0, 1);
 	mfp->SetGPIP(4, 1);
 
-	// グラフィック高速クリア
-	if (crtc.fast_clr == 1) {
+	// レンダラ合成開始・走査ラスタ初期化
+	// 【修正理由】v_scan=0 へ初期化する前に FastClr() を呼ぶと前フレーム終端ライン(v_dots+1)を
+	// 参照して最上段ライン(y=0)の高速クリアが抜けるため、必ず v_scan=0 確定後に FastClr() を実行する
+	crtc.v_scan = 0;
+	render->StartFrame();
+
+	// グラフィック高速クリア開始(予約bit0をクリアして実行中bit1をセット)
+	if (crtc.fast_clr & 1) {
 #if defined(CRTC_LOG)
 		LOG1(Log::Normal, "グラフィック高速クリア開始 data=%02X", crtc.reg[42]);
 #endif	// CRTC_LOG
@@ -918,10 +926,6 @@ void FASTCALL CRTC::VBlank()
 		gvram->FastSet((DWORD)crtc.reg[42]);
 		gvram->FastClr(&crtc);
 	}
-
-	// レンダラ合成開始、カウンタアップ
-	crtc.v_scan = 0;
-	render->StartFrame();
 	crtc.v_count++;
 }
 

@@ -1262,7 +1262,14 @@ int main(int argc, char* argv[]) {
     std::string title = "CSCP Mac [" + help + "]";
     SDL_Window* window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         768, 512, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_INPUT_FOCUS);
-    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    // =========================================================================
+    // macOS SDL2 レンダラの垂直同期(V-Sync)有効化
+    // 【修正理由・全機種共通】
+    // SDL_RENDERER_PRESENTVSYNC を有効化することで、SDL_RenderPresent による画面転送が
+    // ディスプレイの垂直帰線期間(V-Blank)に同期し、全画面フェードイン・点滅時に画面が
+    // 水平分割されて見えるティアリング(横縞状の段差)を防止する。
+    // =========================================================================
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     SDL_RaiseWindow(window);
     SDL_StopTextInput();
 
@@ -1612,7 +1619,20 @@ int main(int argc, char* argv[]) {
             {
                 uint32_t acc = emu->is_floppy_disk_accessed(); int cnt = (USE_FLOPPY_DISK >= 2) ? 2 : 1;
                 for (int i = 0; i < cnt; i++) {
-                    bool ins = emu->is_floppy_disk_inserted(i); if (!ins && !fd_name[i].empty()) fd_name[i].clear();
+                    bool ins = emu->is_floppy_disk_inserted(i);
+                    if (!ins) {
+                        if (!fd_name[i].empty()) fd_name[i].clear();
+                    } else {
+                        // 【修正理由】ディスク入れ替え遅延挿入完了時や自動マウント時でもタイトルバーに"Disk"ではなく実ファイル名を表示するため、
+                        // EMU側の実マウントパス(get_floppy_disk_path)からファイル名を同期補完する(全機種共通)
+                        const _TCHAR* ep = emu->get_floppy_disk_path(i);
+                        if (ep && ep[0] != '\0' && g_fd_fullpath[i] != ep) {
+                            g_fd_fullpath[i] = ep;
+                            fd_name[i] = base_name(ep);
+                        } else if (fd_name[i].empty() && ep && ep[0] != '\0') {
+                            fd_name[i] = base_name(ep);
+                        }
+                    }
                     const char* led = ((acc & (1 << i)) != 0) ? "🔴" : (ins ? "🟢" : "⚪");
                     bool wp = !ins; void* xh = get_x68k_handle();
                     if (xh) { static auto is_wp = (bool(*)(void*,int))dlsym(RTLD_DEFAULT, "xm6_is_fdd_protect"); if (is_wp) wp = is_wp(xh, i); }
