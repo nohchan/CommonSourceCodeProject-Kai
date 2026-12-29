@@ -1,7 +1,7 @@
 #ifndef	NP2_I386C_CPUMEM_H__
 #define	NP2_I386C_CPUMEM_H__
 
-#ifdef NP2_MEMORY_ASM			// アセンブラ版は 必ずfastcallで
+#ifdef NP2_MEMORY_ASM			// 繧｢繧ｻ繝ｳ繝悶Λ迚医�ｯ 蠢�縺喃astcall縺ｧ
 #undef	MEMCALL
 #define	MEMCALL	FASTCALL
 #endif

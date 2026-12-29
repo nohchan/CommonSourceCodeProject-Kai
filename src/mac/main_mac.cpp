@@ -555,6 +555,7 @@ static std::string g_hdd_fullpath[2];
 static std::string g_tape_fullpath;
 static std::string g_cart_fullpath[2];
 static std::string g_qd_fullpath;
+static std::string g_cd_fullpath;
 
 // .ini ファイルへ全設定（共通config ＋ X68000固有設定）を即時保存する
 // 【意図】右クリックメニューやメディア挿入/イジェクト時に即座にディスクへ書き出し、
@@ -610,7 +611,96 @@ static void save_mac_ini() {
         MyWritePrivateProfileString(_T("X68000"), _T("LastFD2Path"), g_fd_fullpath[1].c_str(), ini_path);
         MyWritePrivateProfileString(_T("X68000"), _T("LastHDD1Path"), g_hdd_fullpath[0].c_str(), ini_path);
     }
+    // 全70機種共通の挿入メディア履歴保存 ([Media] セクション)
+    MyWritePrivateProfileString(_T("Media"), _T("LastFD1Path"), g_fd_fullpath[0].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastFD2Path"), g_fd_fullpath[1].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastHDD1Path"), g_hdd_fullpath[0].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastHDD2Path"), g_hdd_fullpath[1].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastCDPath"), g_cd_fullpath.c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastTapePath"), g_tape_fullpath.c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastCart1Path"), g_cart_fullpath[0].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastCart2Path"), g_cart_fullpath[1].c_str(), ini_path);
+    MyWritePrivateProfileString(_T("Media"), _T("LastQDPath"), g_qd_fullpath.c_str(), ini_path);
+#ifdef USE_MIDI
+    {
+        static auto get_cmidi = (int(*)())dlsym(RTLD_DEFAULT, "cscp_get_common_midi_mode");
+        if (get_cmidi) {
+            MyWritePrivateProfileString(_T("MIDI"), _T("MidiMode"), create_string(_T("%d"), get_cmidi()), ini_path);
+        }
+    }
+#endif
     save_config(ini_path);
+}
+
+// 起動時に .ini から全機種共通の挿入メディア＆MIDI音源設定を復元する
+static void restore_common_from_ini(bool has_cli_fd1, bool has_cli_fd2) {
+    if (get_x68k_handle()) return;
+    const _TCHAR* ini_path = create_local_path(_T("%s.ini"), _T(CONFIG_NAME));
+    _TCHAR buf[_MAX_PATH];
+#ifdef USE_FLOPPY_DISK
+    if (!has_cli_fd1) {
+        MyGetPrivateProfileString(_T("Media"), _T("LastFD1Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_floppy_disk(0, buf, 0); g_fd_fullpath[0] = buf; fd_name[0] = base_name(buf);
+        }
+    }
+    if (!has_cli_fd2 && USE_FLOPPY_DISK >= 2) {
+        MyGetPrivateProfileString(_T("Media"), _T("LastFD2Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_floppy_disk(1, buf, 0); g_fd_fullpath[1] = buf; fd_name[1] = base_name(buf);
+        }
+    }
+#else
+    (void)has_cli_fd1; (void)has_cli_fd2;
+#endif
+#ifdef USE_HARD_DISK
+    for (int hd = 0; hd < ((USE_HARD_DISK >= 2) ? 2 : 1); hd++) {
+        MyGetPrivateProfileString(_T("Media"), hd == 0 ? _T("LastHDD1Path") : _T("LastHDD2Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_hard_disk(hd, buf); g_hdd_fullpath[hd] = buf; hdd_name[hd] = base_name(buf);
+        }
+    }
+#endif
+#ifdef USE_COMPACT_DISC
+    MyGetPrivateProfileString(_T("Media"), _T("LastCDPath"), _T(""), buf, _MAX_PATH, ini_path);
+    if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+        emu->open_compact_disc(0, buf); g_cd_fullpath = buf; cd_name = base_name(buf);
+    }
+#endif
+#ifdef USE_TAPE
+    MyGetPrivateProfileString(_T("Media"), _T("LastTapePath"), _T(""), buf, _MAX_PATH, ini_path);
+    if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+        emu->play_tape(0, buf); g_tape_fullpath = buf; tape_name = base_name(buf);
+    }
+#endif
+#ifdef USE_CART
+    for (int cd = 0; cd < ((USE_CART >= 2) ? 2 : 1); cd++) {
+        MyGetPrivateProfileString(_T("Media"), cd == 0 ? _T("LastCart1Path") : _T("LastCart2Path"), _T(""), buf, _MAX_PATH, ini_path);
+        if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+            emu->open_cart(cd, buf); g_cart_fullpath[cd] = buf; cart_name[cd] = base_name(buf);
+        }
+    }
+#endif
+#ifdef USE_QUICK_DISK
+    MyGetPrivateProfileString(_T("Media"), _T("LastQDPath"), _T(""), buf, _MAX_PATH, ini_path);
+    if (buf[0] != '\0' && access(buf, R_OK) == 0) {
+        emu->open_quick_disk(0, buf); g_qd_fullpath = buf; qd_name = base_name(buf);
+    }
+#endif
+#ifdef USE_MIDI
+    static auto set_cmidi = (void(*)(int))dlsym(RTLD_DEFAULT, "cscp_set_common_midi_mode");
+    int midi_m = MyGetPrivateProfileInt(_T("MIDI"), _T("MidiMode"), 0, ini_path);
+    if (set_cmidi) {
+        set_cmidi(midi_m);
+#if defined(USE_SERIAL_TYPE) && defined(SERIAL_TYPE_DEFAULT)
+        config.serial_type = (midi_m > 0) ? 2 : SERIAL_TYPE_DEFAULT;
+#endif
+        // 【修正理由】serial_type変更時はemu->reset()内部でVM再生成が行われるためupdate_config()は不要(全機種共通)
+        if (midi_m > 0 && emu) {
+            emu->reset();
+        }
+    }
+#endif
 }
 
 // 起動時に .ini ファイルから X68000 固有設定と前回挿入メディアを復元する
@@ -791,6 +881,41 @@ static void create_and_mount_blank_hdd(bool is_scsi, SDL_Window* w) {
 
 // macOS ネイティブ階層コンテキストメニュー (NSMenu) ヘルパーを読み込み
 #include "mac_nsmenu.inc"
+#ifdef __APPLE__
+static objc_id g_bottom_status_label = nullptr;
+static void update_mac_bottom_status(const char* text, int win_w) {
+    if (!g_objc.init()) return;
+    auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
+    auto get_id_fn = (objc_id(*)(objc_id, objc_sel))g_objc.msgSend_ptr;
+    auto set_id_fn = (void(*)(objc_id, objc_sel, objc_id))g_objc.msgSend_ptr;
+    auto bool_fn   = (void(*)(objc_id, objc_sel, signed char))g_objc.msgSend_ptr;
+    objc_id nsapp  = alloc_fn(g_objc.getClass("NSApplication"), g_objc.registerName("sharedApplication"));
+    objc_id ns_win = get_id_fn(nsapp, g_objc.registerName("keyWindow"));
+    if (!ns_win) return;
+    objc_id view = get_id_fn(ns_win, g_objc.registerName("contentView"));
+    if (!view) return;
+    struct CGRect64 { double x, y, w, h; };
+    CGRect64 r = { 0.0, 0.0, (double)(win_w > 0 ? win_w : 768), 22.0 };
+    if (!g_bottom_status_label) {
+        objc_id tf = alloc_fn(g_objc.getClass("NSTextField"), g_objc.registerName("alloc"));
+        tf = ((objc_id(*)(objc_id, objc_sel, CGRect64))g_objc.msgSend_ptr)(tf, g_objc.registerName("initWithFrame:"), r);
+        bool_fn(tf, g_objc.registerName("setEditable:"), 0);
+        bool_fn(tf, g_objc.registerName("setSelectable:"), 0);
+        bool_fn(tf, g_objc.registerName("setBezeled:"), 0);
+        bool_fn(tf, g_objc.registerName("setDrawsBackground:"), 1);
+        ((void(*)(objc_id, objc_sel, unsigned long))g_objc.msgSend_ptr)(tf, g_objc.registerName("setAutoresizingMask:"), 2UL);
+        objc_id bg = ((objc_id(*)(objc_cls, objc_sel, double, double))g_objc.msgSend_ptr)(g_objc.getClass("NSColor"), g_objc.registerName("colorWithCalibratedWhite:alpha:"), 0.12, 0.96);
+        objc_id fg = ((objc_id(*)(objc_cls, objc_sel, double, double))g_objc.msgSend_ptr)(g_objc.getClass("NSColor"), g_objc.registerName("colorWithCalibratedWhite:alpha:"), 0.92, 1.0);
+        set_id_fn(tf, g_objc.registerName("setBackgroundColor:"), bg);
+        set_id_fn(tf, g_objc.registerName("setTextColor:"), fg);
+        ((void(*)(objc_id, objc_sel, objc_id))g_objc.msgSend_ptr)(view, g_objc.registerName("addSubview:"), tf);
+        g_bottom_status_label = tf;
+    } else {
+        ((void(*)(objc_id, objc_sel, CGRect64))g_objc.msgSend_ptr)(g_bottom_status_label, g_objc.registerName("setFrame:"), r);
+    }
+    set_id_fn(g_bottom_status_label, g_objc.registerName("setStringValue:"), nsstr(text));
+}
+#endif
 
 // 相対マウスキャプチャ状態管理 (X68000 / SX-Window / マウス対応ソフト用)
 static bool g_mouse_captured = false;
@@ -838,7 +963,156 @@ static void set_mouse_capture(SDL_Window* window, bool enable) {
 // X68000専用ブリッジAPIは dlsym(RTLD_DEFAULT, ...) 経由で動的解決して呼び出す。
 static void open_context_menu(SDL_Window* w) {
     void* xh = get_x68k_handle();
-    if (!xh) return;
+    if (!xh) {
+#ifdef __APPLE__
+        CommonMenuSpec sp = {};
+#ifdef USE_FLOPPY_DISK
+        sp.has_fd1 = true;
+        sp.has_fd2 = (USE_FLOPPY_DISK >= 2);
+        if (emu && emu->is_floppy_disk_inserted(0)) sp.wp0 = emu->is_floppy_disk_protected(0);
+        if (sp.has_fd2 && emu && emu->is_floppy_disk_inserted(1)) sp.wp1 = emu->is_floppy_disk_protected(1);
+#endif
+#ifdef USE_CPU_TYPE
+        // 【設計意図】CPU種別(80386/V30等)と動作クロック(20MHz/16MHz等)を独立したメニュー項目に分離して表示する
+#if defined(_PC9801RA)
+        static const char* kArchLbl[2] = { "80386 (メインCPU)", "V30 (互換サブCPU)" };
+        static const char* kClk386[2]  = { "20MHz (High)", "16MHz (Low)" };
+        static const char* kClkV30[2]  = { "10MHz (High)", "8MHz (Low)" };
+        int arch = (config.cpu_type >= 2) ? 1 : 0;
+        sp.cpu_arch_cnt = 2; sp.cur_cpu_arch = arch; sp.cpu_arch_labels = kArchLbl;
+        sp.cpu_clk_cnt  = 2; sp.cur_cpu_clk  = (config.cpu_type & 1); sp.cpu_clk_labels = (arch == 0) ? kClk386 : kClkV30;
+#elif defined(_PC9801VX)
+        static const char* kArchLbl[2] = { "80286 (メインCPU)", "V30 (互換サブCPU)" };
+        static const char* kClk286[2]  = { "10MHz (High)", "8MHz (Low)" };
+        static const char* kClkV30[2]  = { "10MHz (High)", "8MHz (Low)" };
+        int arch = (config.cpu_type >= 2) ? 1 : 0;
+        sp.cpu_arch_cnt = 2; sp.cur_cpu_arch = arch; sp.cpu_arch_labels = kArchLbl;
+        sp.cpu_clk_cnt  = 2; sp.cur_cpu_clk  = (config.cpu_type & 1); sp.cpu_clk_labels = (arch == 0) ? kClk286 : kClkV30;
+#elif defined(_PC9801RL)
+        static const char* kClkRL[2]   = { "20MHz (High)", "16MHz (Low)" };
+        sp.cpu_clk_cnt = 2; sp.cur_cpu_clk = (config.cpu_type & 1); sp.cpu_clk_labels = kClkRL;
+#elif defined(_PC9801VM) || defined(_PC98DO) || defined(_PC98XL)
+        static const char* kClkVM[2]   = { "10MHz (High)", "8MHz (Low)" };
+        sp.cpu_clk_cnt = 2; sp.cur_cpu_clk = (config.cpu_type & 1); sp.cpu_clk_labels = kClkVM;
+#elif defined(_PC98DOPLUS)
+        static const char* kClkDO[2]   = { "16MHz (High)", "8MHz (Low)" };
+        sp.cpu_clk_cnt = 2; sp.cur_cpu_clk = (config.cpu_type & 1); sp.cpu_clk_labels = kClkDO;
+#elif defined(_PC9801E)
+        static const char* kClkE[2]    = { "8MHz (High)", "5MHz (Low)" };
+        sp.cpu_clk_cnt = 2; sp.cur_cpu_clk = (config.cpu_type & 1); sp.cpu_clk_labels = kClkE;
+#else
+        static const char* kClkGen[4]  = { "High Clock", "Low Clock", "Sub High", "Sub Low" };
+        sp.cpu_clk_cnt = USE_CPU_TYPE; sp.cur_cpu_clk = config.cpu_type; sp.cpu_clk_labels = kClkGen;
+#endif
+#endif
+#ifdef USE_MONITOR_TYPE
+        // 【設計意図】PC-98では本来のハードウェア仕様通り 0=Standard(24kHz 640x400), 1=Low Res(15kHz 640x200) と表記する
+        sp.mon_cnt = USE_MONITOR_TYPE;
+        sp.cur_mon = config.monitor_type;
+#if defined(_PC9801) || defined(_PC9801E) || defined(_PC9801U) || defined(_PC9801VF) || defined(_PC9801VM) || defined(_PC9801VX) || defined(_PC9801RA) || defined(_PC98DO) || defined(_PC98DOPLUS)
+        static const char* kMonLbl[2] = { "Standard (24kHz / 640x400)", "Low Resolution (15kHz / 640x200)" };
+        sp.mon_labels = kMonLbl;
+#endif
+#endif
+#ifdef USE_SCANLINE
+        sp.has_scanline = true;
+        sp.cur_scanline = config.scan_line;
+#endif
+#ifdef USE_SOUND_TYPE
+        // 【設計意図】サウンドボードは5択ではなく「レ点あり=有効(0) / レ点なし=無効(USE_SOUND_TYPE-1)」の1項目チェックで直感化する
+        sp.has_sound_toggle = true;
+        sp.sound_enabled = (config.sound_type != (USE_SOUND_TYPE - 1));
+#if defined(_PC9801) || defined(_PC9801E) || defined(_PC9801U) || defined(_PC9801VF) || defined(_PC9801VM) || defined(_PC9801VX) || defined(_PC9801RA) || defined(_PC98XA) || defined(_PC98XL) || defined(_PC98RL) || defined(_PC98DO) || defined(_PC98DOPLUS)
+        sp.sound_label = "内蔵サウンドボード (PC-9801-86/26K)";
+#else
+        sp.sound_label = "内蔵拡張サウンドボード";
+#endif
+#endif
+#ifdef USE_MIDI
+        sp.has_midi = true;
+        static auto get_cmidi = (int(*)())dlsym(RTLD_DEFAULT, "cscp_get_common_midi_mode");
+        static auto set_cmidi = (void(*)(int))dlsym(RTLD_DEFAULT, "cscp_set_common_midi_mode");
+        sp.cur_midi = get_cmidi ? get_cmidi() : 0;
+#endif
+#ifdef USE_SPECIAL_RESET
+        sp.has_special_reset = true;
+#endif
+        int tag = show_common_native_menu(sp);
+#ifdef USE_FLOPPY_DISK
+        if (tag == 101 && emu && emu->is_floppy_disk_inserted(0)) {
+            emu->is_floppy_disk_protected(0, !sp.wp0);
+        } else if (tag == 102 && sp.has_fd2 && emu && emu->is_floppy_disk_inserted(1)) {
+            emu->is_floppy_disk_protected(1, !sp.wp1);
+        }
+#endif
+#ifdef USE_CPU_TYPE
+        // CPU種別変更(200〜207)および動作クロック変更(220〜227)を config.cpu_type に反映してリセットする
+        if (tag >= 200 && tag < 208) {
+#if defined(_PC9801RA) || defined(_PC9801VX)
+            config.cpu_type = (tag - 200) * 2 + (config.cpu_type & 1);
+#else
+            config.cpu_type = tag - 200;
+#endif
+            if (emu) { emu->reset(); }
+        } else if (tag >= 220 && tag < 228) {
+#if defined(_PC9801RA) || defined(_PC9801VX)
+            int cur_arch = (config.cpu_type >= 2) ? 1 : 0;
+            config.cpu_type = cur_arch * 2 + (tag - 220);
+#else
+            config.cpu_type = tag - 220;
+#endif
+            if (emu) { emu->reset(); }
+        }
+#endif
+#ifdef USE_MONITOR_TYPE
+        if (tag >= 250 && tag < 250 + USE_MONITOR_TYPE) {
+            config.monitor_type = tag - 250;
+            if (emu) { emu->reset(); }
+        }
+#endif
+#ifdef USE_SCANLINE
+        if (tag == 290) {
+            config.scan_line = !config.scan_line;
+            if (emu) emu->update_config();
+        }
+#endif
+#ifdef USE_SOUND_TYPE
+        if (tag == 300) {
+            // レ点ONで標準FM音源(0)、レ点OFFでサウンドボードなし(USE_SOUND_TYPE - 1)へ切替
+            config.sound_type = sp.sound_enabled ? (USE_SOUND_TYPE - 1) : 0;
+            if (emu) { emu->reset(); }
+        }
+#endif
+#ifdef USE_MIDI
+        if (tag >= 350 && tag <= 353 && set_cmidi) {
+            int m = tag - 350;
+            set_cmidi(m);
+#if defined(USE_SERIAL_TYPE) && defined(SERIAL_TYPE_DEFAULT)
+            // 【修正理由】serial_type変更時はemu->reset()のみを呼んでVM再生成を行い不整合を防ぐ(全機種共通)
+            config.serial_type = (m > 0) ? 2 : SERIAL_TYPE_DEFAULT;
+#endif
+            if (emu) emu->reset();
+        }
+#endif
+        if (tag == 501 && emu) {
+#ifdef USE_MIDI
+            static auto rst_cmidi = (void(*)())dlsym(RTLD_DEFAULT, "cscp_reset_common_midi");
+            if (rst_cmidi) rst_cmidi();
+#endif
+            emu->reset();
+        } else if (tag == 502 && emu) {
+#ifdef USE_SPECIAL_RESET
+            emu->special_reset();
+#else
+            emu->reset();
+#endif
+        }
+        if (tag > 0) save_mac_ini();
+#else
+        (void)w;
+#endif
+        return;
+    }
 
     // X68000ブリッジ関数ポインタの動的取得 (初回のみ解決)
     static auto set_wp   = (void(*)(void*, int, bool))dlsym(RTLD_DEFAULT, "xm6_set_fdd_protect");
@@ -900,7 +1174,7 @@ static void open_context_menu(SDL_Window* w) {
     } else if (tag >= 300 && tag <= 303 && set_joy) {
         // ジョイスティック1種別切替 (0:なし, 1:2ボタン, 2:サイバースティック, 3:6ボタン)
         set_joy(xh, 0, tag - 300);
-    } else if (tag >= 350 && tag <= 352 && set_midi) {
+    } else if (tag >= 350 && tag <= 353 && set_midi) {
         // MIDI音源切替 (0:なし/内蔵FM+ADPCM, 1:MT-32, 2:SC-55) ＋強制コールドリセット
         // (X68000ソフトは起動時にMIDIボード有無を判別するため、切替時は必ずリセットして再認識させる)
         set_midi(xh, tag - 350);
@@ -982,6 +1256,7 @@ int main(int argc, char* argv[]) {
     }
 #endif
     restore_x68k_from_ini(argc >= 2, argc >= 3);
+    restore_common_from_ini(argc >= 2, argc >= 3);
     save_mac_ini();
 
     std::string title = "CSCP Mac [" + help + "]";
@@ -1178,8 +1453,8 @@ int main(int argc, char* argv[]) {
 #endif
 #ifdef USE_COMPACT_DISC
                         if (s == 3) {
-                            if (is_opt) { emu->close_compact_disc(0); cd_name.clear(); }
-                            else if (!is_shift) { std::string p = open_mac_file_dialog("CD", get_media_fixed_dir("CD").c_str()); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); cd_name = base_name(p); } }
+                            if (is_opt) { emu->close_compact_disc(0); g_cd_fullpath.clear(); cd_name.clear(); }
+                            else if (!is_shift) { std::string p = open_mac_file_dialog("CD", get_media_fixed_dir("CD").c_str()); focus_sdl_window(window); if (!p.empty()) { emu->open_compact_disc(0, p.c_str()); g_cd_fullpath = p; cd_name = base_name(p); } }
                         }
 #endif
 #ifdef USE_TAPE
@@ -1312,7 +1587,7 @@ int main(int argc, char* argv[]) {
                 if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { int hd = (sft && USE_HARD_DISK >= 2) ? 1 : 0; emu->open_hard_disk(hd, d); g_hdd_fullpath[hd] = d; hdd_name[hd] = base_name(d); save_mac_ini(); ok = true; }
 #endif
 #ifdef USE_COMPACT_DISC
-                if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds")) { emu->open_compact_disc(0, d); cd_name = base_name(d); ok = true; }
+                if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds")) { emu->open_compact_disc(0, d); g_cd_fullpath = d; cd_name = base_name(d); ok = true; }
 #endif
 #ifdef USE_QUICK_DISK
                 if (!ok && (ext==".qdf"||ext==".q20")) { emu->open_quick_disk(0, d); g_qd_fullpath = d; qd_name = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
@@ -1368,7 +1643,7 @@ int main(int argc, char* argv[]) {
 #endif
 #ifdef USE_COMPACT_DISC
             {
-                bool ins = emu->is_compact_disc_inserted(0); if (!ins && !cd_name.empty()) cd_name.clear();
+                bool ins = emu->is_compact_disc_inserted(0); if (!ins && !cd_name.empty()) { g_cd_fullpath.clear(); cd_name.clear(); }
                 st += std::string(" | CD(4):[") + ((ins && emu->is_compact_disc_accessed()) ? "🔴" : (ins ? "🟢" : "⚪")) + "🔒]" + (ins ? cd_name : "---");
             }
 #endif
@@ -1402,42 +1677,70 @@ int main(int argc, char* argv[]) {
                 st += std::string(" | QD(7):[") + led + (wp?"🔒":"") + "]" + (ins ? qd_name : "---");
             }
 #endif
-            if (g_romaji_mode) {
-                st += g_romaji_buf.empty() ? " | [ローマ字カナ]" : (" | [ローマ字カナ:" + g_romaji_buf + "]");
-            } else if (g_kana_locked) {
-                st += " | [カナ]";
-            } else {
-                st += " | [ABC]";
-            }
-            // st += " | " + help;
+            SDL_SetWindowTitle(window, st.c_str());
+            std::string btm = " ";
+            if (g_romaji_mode) btm += g_romaji_buf.empty() ? "[ローマ字カナ]" : ("[ローマ字カナ:" + g_romaji_buf + "]");
+            else if (g_kana_locked) btm += "[カナ]";
+            else btm += "[ABC]";
             {
+                static const char* midi_tags[4] = { "MIDI:OFF", "MIDI:MT-32", "MIDI:GM", "MIDI:GS" };
                 void* xh_clk = get_x68k_handle();
                 if (xh_clk) {
                     static auto get_clk = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_cpu_clock");
                     if (get_clk) {
-                        static const char* clk_tags[10] = {
-                            "10MHz", "12MHz", "15MHz", "16MHz", "17.4MHz",
-                            "20MHz", "24MHz", "25MHz", "33MHz", "50MHz"
-                        };
-                        int ci = get_clk(xh_clk);
-                        if (ci < 0) ci = 0;
-                        if (ci > 9) ci = 9;
-                        st += std::string(" | [") + clk_tags[ci] + "]";
+                        static const char* clk_tags[10] = { "10MHz", "12MHz", "15MHz", "16MHz", "17.4MHz", "20MHz", "24MHz", "25MHz", "33MHz", "50MHz" };
+                        int ci = get_clk(xh_clk); if (ci < 0) ci = 0; if (ci > 9) ci = 9;
+                        btm += std::string(" | [") + clk_tags[ci] + "]";
                     }
                     static auto get_ram_tb = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_ram_size");
                     if (get_ram_tb) {
-                        int ri = get_ram_tb(xh_clk);
-                        if (ri < 0) ri = 0;
-                        if (ri > 11) ri = 11;
-                        char rbuf[16];
-                        snprintf(rbuf, sizeof(rbuf), "[%dMB]", ri + 1);
-                        st += rbuf;
+                        int ri = get_ram_tb(xh_clk); if (ri < 0) ri = 0; if (ri > 11) ri = 11;
+                        char rbuf[16]; snprintf(rbuf, sizeof(rbuf), "[%dMB]", ri + 1); btm += rbuf;
                     }
+                    static auto get_xm6_midi = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_midi_mode");
+                    if (get_xm6_midi) {
+                        int mi = get_xm6_midi(xh_clk); if (mi >= 0 && mi <= 3) btm += std::string(" | [") + midi_tags[mi] + "]";
+                    }
+                } else {
+#ifdef USE_CPU_TYPE
+                    // 【設計意図】下部ステータスバーにCPU種別と動作クロックをX68000と統一された独立バッジで表示する
+#if defined(_PC9801RA)
+                    static const char* kBtmArch[4] = { "80386", "80386", "V30", "V30" };
+                    static const char* kBtmClk[4]  = { "20MHz", "16MHz", "10MHz", "8MHz" };
+                    if (config.cpu_type >= 0 && config.cpu_type < 4) {
+                        btm += std::string(" | [") + kBtmArch[config.cpu_type] + "][" + kBtmClk[config.cpu_type] + "]";
+                    }
+#elif defined(_PC9801VX)
+                    static const char* kBtmArch[4] = { "80286", "80286", "V30", "V30" };
+                    static const char* kBtmClk[4]  = { "10MHz", "8MHz", "10MHz", "8MHz" };
+                    if (config.cpu_type >= 0 && config.cpu_type < 4) {
+                        btm += std::string(" | [") + kBtmArch[config.cpu_type] + "][" + kBtmClk[config.cpu_type] + "]";
+                    }
+#elif defined(_PC9801RL)
+                    btm += (config.cpu_type == 0) ? " | [80386][20MHz]" : " | [80386][16MHz]";
+#elif defined(_PC9801VM) || defined(_PC9801DO) || defined(_PC98XL)
+                    btm += (config.cpu_type == 0) ? " | [10MHz]" : " | [8MHz]";
+#elif defined(_PC98DOPLUS)
+                    btm += (config.cpu_type == 0) ? " | [V33A][16MHz]" : " | [V33A][8MHz]";
+#elif defined(_PC9801E)
+                    btm += (config.cpu_type == 0) ? " | [8MHz]" : " | [5MHz]";
+#else
+                    char cbuf[24]; snprintf(cbuf, sizeof(cbuf), " | [CPU:%d]", config.cpu_type); btm += cbuf;
+#endif
+#endif
+#ifdef USE_MIDI
+                    static auto get_cmidi = (int(*)())dlsym(RTLD_DEFAULT, "cscp_get_common_midi_mode");
+                    if (get_cmidi) {
+                        int mi = get_cmidi(); if (mi >= 0 && mi <= 3) btm += std::string(" | [") + midi_tags[mi] + "]";
+                    }
+#endif
                 }
             }
-            if (g_mouse_captured) st += " | [MOUSE:Opt+M/F12解除]";
-            if (emu_paused) st += " | [PAUSE]";
-            SDL_SetWindowTitle(window, st.c_str());
+            if (g_mouse_captured) btm += " | [MOUSE:Opt+M/F12解除]";
+            if (emu_paused) btm += " | [PAUSE]";
+#ifdef __APPLE__
+            { int sw = 0, sh = 0; SDL_GetWindowSize(window, &sw, &sh); update_mac_bottom_status(btm.c_str(), sw); }
+#endif
         }
         uint64_t frame_start = SDL_GetPerformanceCounter();
         static int active_vk = 0;
@@ -1554,8 +1857,9 @@ int main(int argc, char* argv[]) {
                 int rw = 0, rh = 0;
                 SDL_GetRendererOutputSize(renderer, &rw, &rh);
                 int pad_x = (int)(rw * 0.04f);
-                int pad_y = (int)(rh * 0.04f);
-                SDL_Rect dst_rect = { pad_x, pad_y, rw - pad_x * 2, rh - pad_y * 2 };
+                int pad_y = (int)(rh * 0.03f);
+                int avail_h = (rh > 86) ? (rh - 22) : rh;
+                SDL_Rect dst_rect = { pad_x, pad_y, rw - pad_x * 2, avail_h - pad_y * 2 };
                 SDL_RenderCopy(renderer, texture, NULL, &dst_rect);
             } SDL_RenderPresent(renderer);
         }

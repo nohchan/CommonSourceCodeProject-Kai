@@ -244,9 +244,9 @@ public:
     void recv_socket_data(int ch) {}
 #endif
 #ifdef USE_MIDI
-    void initialize_midi() {}
-    void release_midi() {}
-    void send_to_midi(uint8_t data) {}
+    void initialize_midi();
+    void release_midi();
+    void send_to_midi(uint8_t data);
     bool recv_from_midi(uint8_t* data) { return false; }
 #endif
     // Mac SDL2 helpers

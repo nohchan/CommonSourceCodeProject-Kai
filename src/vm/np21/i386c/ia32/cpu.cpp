@@ -536,7 +536,7 @@ cpucontinue:;
 	} while (CPU_REMCLOCK > 0);
 
 #if defined(SUPPORT_ASYNC_CPU)
-	// ”ñ“¯ŠúCPUˆ—
+	// éåŒæœŸCPUå‡¦ç†
 	if(np2cfg.asynccpu && !cpu_nowait){
 #define LATECOUNTER_THRESHOLD	6
 #define LATECOUNTER_THRESHOLDM	2

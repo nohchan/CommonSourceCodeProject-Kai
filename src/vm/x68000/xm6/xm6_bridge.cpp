@@ -17,7 +17,7 @@
 #include "sram.h"
 #include "memory.h"
 #include "midi.h"
-#include "midi_synth.h"
+#include "../../midi_synth/midi_synth.h"
 #include "xm6_bridge.h"
 extern void cscp_set_disk_writable_allowed(const char* file_path, bool allowed);
 #include <vector>

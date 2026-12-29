@@ -50,6 +50,7 @@
 #include "../ls244.h"
 #include "../memory.h"
 #include "../midi.h"
+#include "../mpu401.h"
 #include "../noise.h"
 #include "../not.h"
 #if !defined(SUPPORT_OLD_BUZZER)
@@ -172,7 +173,8 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	sio_cmt = new I8251(this, emu);		// for cmt
 	sio_cmt->set_device_name(_T("8251 SIO (CMT)"));
 #endif
-	sio_rs = new I8251(this, emu);		// for rs232c
+	sio_rs = new I8251(this, emu);
+	mpu401 = new MPU401(this, emu);		// for rs232c
 	sio_rs->set_device_name(_T("8251 SIO (RS-232C)"));
 	sio_kbd = new I8251(this, emu);		// for keyboard
 	sio_kbd->set_device_name(_T("8251 SIO (Keyboard)"));
@@ -448,8 +450,11 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	sio_rs->set_context_rxrdy(serial, SIG_SERIAL_RXR, 1);
 	sio_rs->set_context_txempty(serial, SIG_SERIAL_TXE, 1);
 	sio_rs->set_context_txrdy(serial, SIG_SERIAL_TXR, 1);
+	// 【修正理由】PC-98全機種でRS-232C MIDI(serial_type==2)とMPU-401(0xE0D0/0xE0D2)の両方を共通MIDI音源へ接続する
+	MIDI *midi = new MIDI(this, emu);
+	mpu401->set_context_midi(midi, SIG_MIDI_OUT, 0xff);
+	mpu401->set_context_irq(pic, SIG_I8259_CHIP0 | SIG_I8259_IR6, 1);
 	if(config.serial_type == 2) {
-		MIDI *midi = new MIDI(this, emu);
 		sio_rs->set_context_out(midi, SIG_MIDI_OUT);
 		midi->set_context_in(sio_rs, SIG_I8251_RECV, 0xff);
 	}
@@ -710,6 +715,8 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	
 	io->set_iomap_alias_rw(0x0030, sio_rs, 0);
 	io->set_iomap_alias_rw(0x0032, sio_rs, 1);
+	io->set_iomap_single_rw(0xe0d0, mpu401);
+	io->set_iomap_single_rw(0xe0d2, mpu401);
 	
 	io->set_iomap_alias_rw(0x0031, pio_sys, 0);
 	io->set_iomap_alias_rw(0x0033, pio_sys, 1);

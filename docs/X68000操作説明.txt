@@ -16,9 +16,8 @@
   - SCSIINROM.DAT ：内蔵 SCSI ROM（SCSI HDD 単体起動時に使用・任意）
   - SRAM.DAT      ：SRAMデータ（初回起動時または初期化時に自動生成・即時保存）
 ・設定ファイル    ：~/Downloads/emulator/x68000ROM/x68000.ini（自動生成・即時保存）
-・MIDI音源データ（任意）：~/Downloads/emulator/x68000ROM/MIDI/
-  - MT32_CONTROL.ROM / MT32_PCM.ROM ：実機 MT-32 ROM を配置すると Munt で実機LA音源を完全再現
-  - *.sf2（GeneralUser-GS.sf2 等）  ：GS/GM対応 SoundFont2 を配置すると SC-55 モードでPCM再生
+・MIDI音源データ（全機種共通・任意）：~/Downloads/emulator/MIDI/
+  ※詳細は「Mac版操作リファレンス.txt」の「1. ROMファイルと設定ファイルの配置場所」をご参照ください。
 
 1-1. ビルド前の準備（XM6 オリジナルソースの配置）
 ----------------------------------------------------------------------
@@ -44,18 +43,20 @@
 ----------------------------------------------------------------------
 対応フォーマット：
   ・フロッピーディスク：.xdf / .dim / .d88 等
-  ・ハードディスク    ：.hdf（SASI）/ .hds / .nhd（SCSI）
+  ・ハードディスク    ：.hdf（SASI）/ .hds / .nhd（SCSI）※最大2台（HDD1 / HDD2）対応
+  ・CD-ROM            ：.iso / .cue / .ccd / .mds（共通メディア操作枠・Phase 3 開発中）
 
 【ドラッグ＆ドロップ（D&D）】
 ・そのままドロップ：
-  強制的に FD1 を指定して挿入
+  強制的に FD1 / HDD1 を指定して挿入
 ・Shift を押しながらドロップ：
-  強制的に FD2 を指定して挿入
+  強制的に FD2 / HDD2 を指定して挿入
 
 【ショートカット】
 ・Cmd + 1 / Cmd + 2          ：FD1 / FD2 挿入
-・Cmd + 3                    ：HDD 挿入（SASI .hdf / SCSI .hds を自動判別）
-・Cmd + Option + 1〜3        ：指定スロットのイジェクト（ソフト側の自動排出とも連動）
+・Cmd + 3 / Cmd + Shift + 3  ：HDD1 / HDD2 挿入（SASI .hdf / SCSI .hds を自動判別）
+・Cmd + 4                    ：CD-ROM 挿入
+・Cmd + Option + 1〜4        ：指定スロットのイジェクト（HDD2 は Shift 併用・ソフト側の自動排出とも連動）
 ・Cmd + Option + Shift + 1〜2：ブランク2HDディスク（.xdf）新規作成・挿入
 
 【タイトルバー表示】
@@ -89,7 +90,7 @@
   - SCSI 任意容量 (10〜8192MB) 作成・マウント...（.hds を新規作成し FORMAT.X で初期化可能）
 ・RAM容量（変更後リセット）：
   メインRAM容量を 1MB 〜 12MB（1MB刻み全12段階）から切替できます。
-  ※変更したRAM容量は SRAM.DAT に即時保存され、SWITCH.X の表示・タイトルバー・次回起動時へ完全双方向同期されます。
+  ※変更したRAM容量は SRAM.DAT に即時保存され、SWITCH.X の表示・下部ステータスバー・次回起動時へ完全双方向同期されます。
 ・CPU クロック（リセット不要）：
   CPU動作クロックを 10 MHz（標準 / 初代・ACE・PRO）/ 12 MHz / 15 MHz / 16 MHz（XVI）/
   17.4 MHz / 20 MHz / 24 MHz / 25 MHz（X68030相当）/ 33 MHz / 50 MHz（アクセラレータ）の

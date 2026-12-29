@@ -3094,19 +3094,30 @@ void DISPLAY::draw_gfx_screen()
 	// address from gdc
 	uint8_t *sync_gfx = d_gdc_gfx->get_sync();
 	uint8_t *cs_gfx = d_gdc_gfx->get_cs();
+	// 【修正理由】
+	// PC-9801のuPD7220 GDCにおいて、横スクロール用の仮想VRAM幅(pitch)が画面表示幅(cr=80バイト)を超える場合(例: pitch=32→128バイト)や、
+	// GDC 2.5MHz動作時にdgdフラグ等でpitchが半分(20や32)になる場合に対応するため、
+	// 「画面表示幅(xmax=80バイト)」と「1ラインあたりのVRAMアドレス歩進幅(line_pitch)」を分離して計算する。
 	int cr = sync_gfx[1] + 2;
 	int lf = sync_gfx[6] | ((sync_gfx[7] & 0x03) << 8);
-	int pitch = d_gdc_gfx->get_pitch();
+	int raw_pitch = d_gdc_gfx->get_pitch();
 	uint8_t lr = cs_gfx[0] & 0x1f, lr2 = 0;
 	
-	if(pitch >= (cr << 1)) {
+	if(raw_pitch >= (cr << 1)) {
 		lr2 = 1;
 	}
+	bool gdc_25mhz = false;
 	if((cr << 1) <= (SCREEN_WIDTH >> 3)) {
 		cr <<= 1;
+		gdc_25mhz = true;
 	}
-	if((pitch << 1) <= (SCREEN_WIDTH >> 3)) {
-		pitch <<= 1;
+	// 1ラインあたりのVRAMバイトストライド(line_pitch)を算出する(2.5MHz動作でdgd半減時は4倍、それ以外は2倍)
+	int line_pitch = raw_pitch << 1;
+	if(gdc_25mhz && line_pitch < cr) {
+		line_pitch <<= 1;
+	}
+	if(line_pitch <= 0) {
+		line_pitch = cr;
 	}
 #if !defined(SUPPORT_HIRESO)
 	if((lf << 1) <= SCREEN_HEIGHT) {
@@ -3119,7 +3130,8 @@ void DISPLAY::draw_gfx_screen()
 	uint32_t gdc_addr[SCREEN_HEIGHT][SCREEN_WIDTH >> 3] = {0};
 	uint8_t blank[SCREEN_HEIGHT] = {0};
 	int ymax = min(lf, SCREEN_HEIGHT);
-	int xmax = min(pitch, SCREEN_WIDTH >> 3);
+	// 画面に表示する横バイト数はCR(80バイト=640px)を上限とし、VRAM歩進はline_pitch(128バイト等)で行う
+	int xmax = min(min(cr, line_pitch), SCREEN_WIDTH >> 3);
 	
 	memset(screen_gfx, 0, sizeof(screen_gfx));
 	
@@ -3138,20 +3150,24 @@ void DISPLAY::draw_gfx_screen()
 		uint8_t im = (ra >> 30) & 1;
 		
 		for(int y = 0, y2 = ytop; y < len && y2 < ymax; y++, y2++) {
+			uint32_t line_sad = sad;
 			for(int x = 0; x < xmax; x++) {
-				gdc_addr[y2][x] = (sad++) & VRAM_PLANE_ADDR_MASK;
+				gdc_addr[y2][x] = (line_sad++) & VRAM_PLANE_ADDR_MASK;
 			}
+			// 1ライン分のVRAMバイト幅(line_pitch)だけ開始アドレスを進める
+			sad = (sad + line_pitch) & VRAM_PLANE_ADDR_MASK;
 			if((lr && !im) || (hireso && modereg1[MODE1_200LINE])) {
 				if((y2 + 1) >= ymax) {
 					break;
 				}
-				if(modereg1[MODE1_200LINE]) {
+				// スキャンライン設定がOFFのときは奇数ラインを黒塗りせず直前ラインを複製する
+				if(modereg1[MODE1_200LINE] && config.scan_line) {
 					blank[y2 + 1] = 1;
 				} else {
 					memcpy(gdc_addr[y2 + 1], gdc_addr[y2], sizeof(gdc_addr[0]));
 				}
 				if(lr2) {
-					sad += xmax;
+					sad = (sad + line_pitch) & VRAM_PLANE_ADDR_MASK;
 				}
 				y++;
 				y2++;

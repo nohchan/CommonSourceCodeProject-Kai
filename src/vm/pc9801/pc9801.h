@@ -276,7 +276,7 @@
 #endif
 #define USE_KEY_LOCKED
 #if defined(_PC98DO) || defined(_PC98DOPLUS)
-// slow enough for N88-“ú–{ŒêBASIC
+// slow enough for N88-æ—¥æœ¬èªžBASIC
 #define USE_AUTO_KEY		8
 #define USE_AUTO_KEY_RELEASE	10
 #else
@@ -394,6 +394,7 @@ class I86; // V30
 #endif
 class IO;
 class LS244;
+class MPU401;
 //class MEMORY;
 class NOISE;
 class NOT;
@@ -474,6 +475,7 @@ protected:
 	I8251* sio_cmt;
 #endif
 	I8251* sio_rs;
+	MPU401* mpu401;
 	I8251* sio_kbd;
 	I8253* pit;
 #if defined(SUPPORT_320KB_FDD_IF)

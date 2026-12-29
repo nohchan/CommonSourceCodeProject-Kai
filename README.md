@@ -14,7 +14,13 @@
   - メディア選択ダイアログ（通常一覧・Recent履歴）で現在マウント中のファイルにドライブ番号ラベル（[FD1] / [QD] / [CMT] / [CART1] 等）を付与し、背景色を薄い緑色で強調表示
   - 現在選択中ドライブに挿入中のファイルがある場合は、ダイアログ表示時にその項目へ自動スクロール
   - 他ドライブ／スロットに同じ単一イメージファイルが挿入済みの状態で別ドライブへ挿入した際、元のドライブ側を自動イジェクトする排他処理を追加
+  - 全機種共通 MIDI 音源内蔵（LA音源：Munt MT-32 / GM / GS音源：SoundFont2 統合、`~/Downloads/emulator/MIDI/` 共通配置対応）
+  - 全機種共通ディスク自動ライトプロテクト保護＆書き込み許可リスト（`writable_disks.txt`）永続化
+  - Mac版（SDL2）上下2分割ステータス表示（上部タイトルバー：メディア・LED・ファイル名／下部ステータスバー：入力モード・CPU・クロック・MIDI・ポーズ）
 
+* (PC-9801 / VX / RA 等)
+  - 右クリックメニューから CPU アーキテクチャ（80386 / 80286 / V30）と動作クロックの独立切替・V30モード安定起動に対応
+  - RS-232C MIDI および MPU-401（`0xE0D0/0xE0D2`）経由での内蔵共通 MIDI 音源再生・低遅延オーディオミキシングに対応
 * (MSX)
   - MSXの16KB ROM（TEXT ポインタ起動）の対応
 * (PC-6001 / mkII / mkIISR / 6601 / 6601SR)
@@ -85,7 +91,7 @@
 * [PC6001VX](https://github.com/eighttails/PC6001VX) (Copyright 1999 Yumitaro / Eighttails), licensed under **LGPL-2.1**, for the PC-6001 / mkII / mkIISR / 6601 / 6601SR emulation core (`src/vm/pc6001/`)
 * [fmgen](http://retropc.net/cisc/sound/) (Copyright cisc), for the FM sound generator emulation (`src/vm/pc6001/device/fmgen/`)
 * [XM6](http://retropc.net/pi/xm6/index.html) (Copyright PI.), licensed under **XM6 original license** (non-GPL), for the SHARP X68000 emulation core (`src/vm/x68000/xm6/`)
-* [Munt (libmt32emu)](https://github.com/munt/munt) (Copyright KingGuppy / Sergm / Munt contributors), licensed under **LGPL-2.1+**, for the Roland MT-32 / LA sound emulation (`src/vm/x68000/xm6/midi/`)
+* [Munt (libmt32emu)](https://github.com/munt/munt) (Copyright KingGuppy / Sergm / Munt contributors), licensed under **LGPL-2.1+**, for the Roland MT-32 / LA sound emulation (`src/vm/midi_synth/midi/`)
 
 
 ## Notes
@@ -97,7 +103,7 @@
 - Project wiki: <https://github.com/medamap/CommonSourceCodeProject/wiki>
 - GPLv2 text: [`license/COPYING.txt`](license/COPYING.txt)
 - LGPL-2.1 text (for `src/vm/pc6001/`): [`src/vm/pc6001/license.txt`](src/vm/pc6001/license.txt) *(or see GNU LGPL v2.1)*
-
+- Note: Proprietary Roland MT-32 ROMs (MT32_CONTROL.ROM, MT32_PCM.ROM) and SoundFont (.sf2) files are not included in this repository.
 
 ## Build Requirements for X68000 (`src/vm/x68000/xm6/`)
 
@@ -110,4 +116,3 @@ Before building the X68000 target, please obtain `xm6_206s.zip` and copy the fol
 - `fmtimer.h`, `fmtimer.cpp`
 - `opm.h`, `opm.cpp`
 
-Note: Proprietary Roland MT-32 ROMs (MT32_CONTROL.ROM, MT32_PCM.ROM) and SoundFont (.sf2) files are not included in this repository.

@@ -204,6 +204,11 @@ int I86::run(int icount)
 
 void I86::write_signal(int id, uint32_t data, uint32_t mask)
 {
+	// 【修正理由】VM初期化ループ内でI86::initialize()が呼ばれる前に他デバイス(PIC/PIO等)から初期信号が届いた場合、
+	// opaque(cpu_state)が未確保(NULL)のまま参照されてSIGSEGV(0xc0)になるのを防ぐ安全ガード(全機種・APK共通)
+	if(!opaque) {
+		return;
+	}
 	cpu_state *cpustate = (cpu_state *)opaque;
 	
 	if(id == SIG_CPU_NMI) {
@@ -219,6 +224,11 @@ void I86::write_signal(int id, uint32_t data, uint32_t mask)
 
 void I86::set_intr_line(bool line, bool pending, uint32_t bit)
 {
+	// 【修正理由】PC-9801RA/VX等でV30モード起動時にnot_prn->pic->cpureg経由でv30::initialize()前に割り込み線が
+	// 呼ばれても、opaque未確保(NULL)によるクラッシュを防止する(全機種・APK共通)
+	if(!opaque) {
+		return;
+	}
 	cpu_state *cpustate = (cpu_state *)opaque;
 	set_irq_line(cpustate, INPUT_LINE_IRQ, line ? HOLD_LINE : CLEAR_LINE);
 }

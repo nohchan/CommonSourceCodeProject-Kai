@@ -96,13 +96,13 @@ extern "C"
 
 extern "C"
 {
-	// Low-Level Native Plugin Interface で Unity 側から呼ばれる
+	// Low-Level Native Plugin Interface 縺ｧ Unity 蛛ｴ縺九ｉ蜻ｼ縺ｰ繧後ｋ
 	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API UnityPluginLoad(IUnityInterfaces* unityInterfaces);
-	// Low-Level Native Plugin Interface で Unity 側から呼ばれる
+	// Low-Level Native Plugin Interface 縺ｧ Unity 蛛ｴ縺九ｉ蜻ｼ縺ｰ繧後ｋ
 	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API UnityPluginUnload();
-	// Unity 側で GL.IssuePlugin(この関数のポインタ, eventId) を呼ぶとレンダリングスレッドから呼ばれる
+	// Unity 蛛ｴ縺ｧ GL.IssuePlugin(縺薙�ｮ髢｢謨ｰ縺ｮ繝昴う繝ｳ繧ｿ, eventId) 繧貞他縺ｶ縺ｨ繝ｬ繝ｳ繝繝ｪ繝ｳ繧ｰ繧ｹ繝ｬ繝�繝峨°繧牙他縺ｰ繧後ｋ
 	void UNITY_INTERFACE_API OnRenderEvent(int eventId);
-	// GL.IssuePlugin で登録するコールバック関数のポインタを返す
+	// GL.IssuePlugin 縺ｧ逋ｻ骭ｲ縺吶ｋ繧ｳ繝ｼ繝ｫ繝舌ャ繧ｯ髢｢謨ｰ縺ｮ繝昴う繝ｳ繧ｿ繧定ｿ斐☆
 	UNITY_INTERFACE_EXPORT UnityRenderingEvent UNITY_INTERFACE_API GetRenderEventFunc();
 //	UNITY_INTERFACE_EXPORT void* UNITY_INTERFACE_API Init();
 	UNITY_INTERFACE_EXPORT void UNITY_INTERFACE_API Exec();

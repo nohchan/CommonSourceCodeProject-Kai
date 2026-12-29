@@ -186,7 +186,7 @@ ia32_setemm(UINT frame, UINT32 addr) {
 #endif
 
 /*
- * ƒ‚[ƒh‘JˆÚ
+ * ãƒ¢ãƒ¼ãƒ‰é·ç§»
  */
 void CPUCALL
 change_pm(BOOL onoff)

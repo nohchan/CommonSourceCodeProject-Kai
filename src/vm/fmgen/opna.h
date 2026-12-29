@@ -14,73 +14,73 @@
 
 // ---------------------------------------------------------------------------
 //	class OPN/OPNA
-//	OPN/OPNA ‚É—Ç‚­—‚½‰¹‚ğ¶¬‚·‚é‰¹Œ¹ƒ†ƒjƒbƒg
+//	OPN/OPNA ã«è‰¯ãä¼¼ãŸéŸ³ã‚’ç”Ÿæˆã™ã‚‹éŸ³æºãƒ¦ãƒ‹ãƒƒãƒˆ
 //	
 //	interface:
 //	bool Init(uint clock, uint rate, bool, const _TCHAR* path);
-//		‰Šú‰»D‚±‚ÌƒNƒ‰ƒX‚ğg—p‚·‚é‘O‚É‚©‚È‚ç‚¸ŒÄ‚ñ‚Å‚¨‚­‚±‚ÆD
-//		OPNA ‚Ìê‡‚Í‚±‚ÌŠÖ”‚ÅƒŠƒYƒ€ƒTƒ“ƒvƒ‹‚ğ“Ç‚İ‚Ş
+//		åˆæœŸåŒ–ï¼ã“ã®ã‚¯ãƒ©ã‚¹ã‚’ä½¿ç”¨ã™ã‚‹å‰ã«ã‹ãªã‚‰ãšå‘¼ã‚“ã§ãŠãã“ã¨ï¼
+//		OPNA ã®å ´åˆã¯ã“ã®é–¢æ•°ã§ãƒªã‚ºãƒ ã‚µãƒ³ãƒ—ãƒ«ã‚’èª­ã¿è¾¼ã‚€
 //
-//		clock:	OPN/OPNA/OPNB ‚ÌƒNƒƒbƒNü”g”(Hz)
+//		clock:	OPN/OPNA/OPNB ã®ã‚¯ãƒ­ãƒƒã‚¯å‘¨æ³¢æ•°(Hz)
 //
-//		rate:	¶¬‚·‚é PCM ‚Ì•W–{ü”g”(Hz)
+//		rate:	ç”Ÿæˆã™ã‚‹ PCM ã®æ¨™æœ¬å‘¨æ³¢æ•°(Hz)
 //
-//		path:	ƒŠƒYƒ€ƒTƒ“ƒvƒ‹‚ÌƒpƒX(OPNA ‚Ì‚İ—LŒø)
-//				È—ª‚ÍƒJƒŒƒ“ƒgƒfƒBƒŒƒNƒgƒŠ‚©‚ç“Ç‚İ‚Ş
-//				•¶š—ñ‚Ì––”ö‚É‚Í '\' ‚â '/' ‚È‚Ç‚ğ‚Â‚¯‚é‚±‚Æ
+//		path:	ãƒªã‚ºãƒ ã‚µãƒ³ãƒ—ãƒ«ã®ãƒ‘ã‚¹(OPNA ã®ã¿æœ‰åŠ¹)
+//				çœç•¥æ™‚ã¯ã‚«ãƒ¬ãƒ³ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã‹ã‚‰èª­ã¿è¾¼ã‚€
+//				æ–‡å­—åˆ—ã®æœ«å°¾ã«ã¯ '\' ã‚„ '/' ãªã©ã‚’ã¤ã‘ã‚‹ã“ã¨
 //
-//		•Ô‚è’l	‰Šú‰»‚É¬Œ÷‚·‚ê‚Î true
+//		è¿”ã‚Šå€¤	åˆæœŸåŒ–ã«æˆåŠŸã™ã‚Œã° true
 //
 //	bool LoadRhythmSample(const _TCHAR* path)
 //		(OPNA ONLY)
-//		Rhythm ƒTƒ“ƒvƒ‹‚ğ“Ç‚İ’¼‚·D
-//		path ‚Í Init ‚Ì path ‚Æ“¯‚¶D
+//		Rhythm ã‚µãƒ³ãƒ—ãƒ«ã‚’èª­ã¿ç›´ã™ï¼
+//		path ã¯ Init ã® path ã¨åŒã˜ï¼
 //		
 //	bool SetRate(uint clock, uint rate, bool)
-//		ƒNƒƒbƒN‚â PCM ƒŒ[ƒg‚ğ•ÏX‚·‚é
-//		ˆø”“™‚Í Init ‚ğQÆ‚Ì‚±‚ÆD
+//		ã‚¯ãƒ­ãƒƒã‚¯ã‚„ PCM ãƒ¬ãƒ¼ãƒˆã‚’å¤‰æ›´ã™ã‚‹
+//		å¼•æ•°ç­‰ã¯ Init ã‚’å‚ç…§ã®ã“ã¨ï¼
 //	
 //	void Mix(FM_SAMPLETYPE* dest, int nsamples)
-//		Stereo PCM ƒf[ƒ^‚ğ nsamples •ª‡¬‚µC dest ‚Ån‚Ü‚é”z—ñ‚É
-//		‰Á‚¦‚é(‰ÁZ‚·‚é)
-//		Edest ‚É‚Í sample*2 ŒÂ•ª‚Ì—Ìˆæ‚ª•K—v
-//		EŠi”[Œ`®‚Í L, R, L, R... ‚Æ‚È‚éD
-//		E‚ ‚­‚Ü‚Å‰ÁZ‚È‚Ì‚ÅC‚ ‚ç‚©‚¶‚ß”z—ñ‚ğƒ[ƒƒNƒŠƒA‚·‚é•K—v‚ª‚ ‚é
-//		EFM_SAMPLETYPE ‚ª short Œ^‚Ìê‡ƒNƒŠƒbƒsƒ“ƒO‚ªs‚í‚ê‚é.
-//		E‚±‚ÌŠÖ”‚Í‰¹Œ¹“à•”‚Ìƒ^ƒCƒ}[‚Æ‚Í“Æ—§‚µ‚Ä‚¢‚éD
-//		  Timer ‚Í Count ‚Æ GetNextEvent ‚Å‘€ì‚·‚é•K—v‚ª‚ ‚éD
+//		Stereo PCM ãƒ‡ãƒ¼ã‚¿ã‚’ nsamples åˆ†åˆæˆã—ï¼Œ dest ã§å§‹ã¾ã‚‹é…åˆ—ã«
+//		åŠ ãˆã‚‹(åŠ ç®—ã™ã‚‹)
+//		ãƒ»dest ã«ã¯ sample*2 å€‹åˆ†ã®é ˜åŸŸãŒå¿…è¦
+//		ãƒ»æ ¼ç´å½¢å¼ã¯ L, R, L, R... ã¨ãªã‚‹ï¼
+//		ãƒ»ã‚ãã¾ã§åŠ ç®—ãªã®ã§ï¼Œã‚ã‚‰ã‹ã˜ã‚é…åˆ—ã‚’ã‚¼ãƒ­ã‚¯ãƒªã‚¢ã™ã‚‹å¿…è¦ãŒã‚ã‚‹
+//		ãƒ»FM_SAMPLETYPE ãŒ short å‹ã®å ´åˆã‚¯ãƒªãƒƒãƒ”ãƒ³ã‚°ãŒè¡Œã‚ã‚Œã‚‹.
+//		ãƒ»ã“ã®é–¢æ•°ã¯éŸ³æºå†…éƒ¨ã®ã‚¿ã‚¤ãƒãƒ¼ã¨ã¯ç‹¬ç«‹ã—ã¦ã„ã‚‹ï¼
+//		  Timer ã¯ Count ã¨ GetNextEvent ã§æ“ä½œã™ã‚‹å¿…è¦ãŒã‚ã‚‹ï¼
 //	
 //	void Reset()
-//		‰¹Œ¹‚ğƒŠƒZƒbƒg(‰Šú‰»)‚·‚é
+//		éŸ³æºã‚’ãƒªã‚»ãƒƒãƒˆ(åˆæœŸåŒ–)ã™ã‚‹
 //
 //	void SetReg(uint reg, uint data)
-//		‰¹Œ¹‚ÌƒŒƒWƒXƒ^ reg ‚É data ‚ğ‘‚«‚Ş
+//		éŸ³æºã®ãƒ¬ã‚¸ã‚¹ã‚¿ reg ã« data ã‚’æ›¸ãè¾¼ã‚€
 //	
 //	uint GetReg(uint reg)
-//		‰¹Œ¹‚ÌƒŒƒWƒXƒ^ reg ‚Ì“à—e‚ğ“Ç‚İo‚·
-//		“Ç‚İ‚Ş‚±‚Æ‚ªo—ˆ‚éƒŒƒWƒXƒ^‚Í PSG, ADPCM ‚Ìˆê•”CID(0xff) ‚Æ‚©
+//		éŸ³æºã®ãƒ¬ã‚¸ã‚¹ã‚¿ reg ã®å†…å®¹ã‚’èª­ã¿å‡ºã™
+//		èª­ã¿è¾¼ã‚€ã“ã¨ãŒå‡ºæ¥ã‚‹ãƒ¬ã‚¸ã‚¹ã‚¿ã¯ PSG, ADPCM ã®ä¸€éƒ¨ï¼ŒID(0xff) ã¨ã‹
 //	
 //	uint ReadStatus()/ReadStatusEx()
-//		‰¹Œ¹‚ÌƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^‚ğ“Ç‚İo‚·
-//		ReadStatusEx ‚ÍŠg’£ƒXƒe[ƒ^ƒXƒŒƒWƒXƒ^‚Ì“Ç‚İo‚µ(OPNA)
-//		busy ƒtƒ‰ƒO‚Íí‚É 0
+//		éŸ³æºã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿ã‚’èª­ã¿å‡ºã™
+//		ReadStatusEx ã¯æ‹¡å¼µã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ¬ã‚¸ã‚¹ã‚¿ã®èª­ã¿å‡ºã—(OPNA)
+//		busy ãƒ•ãƒ©ã‚°ã¯å¸¸ã« 0
 //	
 //	bool ReadIRQ()
-//		IRQ o—Í‚ğ“Ç‚İo‚·
+//		IRQ å‡ºåŠ›ã‚’èª­ã¿å‡ºã™
 //	
 //	bool Count(uint32 t)
-//		‰¹Œ¹‚Ìƒ^ƒCƒ}[‚ğ t [clock] i‚ß‚éD
-//		‰¹Œ¹‚Ì“à•”ó‘Ô‚É•Ï‰»‚ª‚ ‚Á‚½(timer ƒI[ƒo[ƒtƒ[)
-//		true ‚ğ•Ô‚·
+//		éŸ³æºã®ã‚¿ã‚¤ãƒãƒ¼ã‚’ t [clock] é€²ã‚ã‚‹ï¼
+//		éŸ³æºã®å†…éƒ¨çŠ¶æ…‹ã«å¤‰åŒ–ãŒã‚ã£ãŸæ™‚(timer ã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼)
+//		true ã‚’è¿”ã™
 //
 //	uint32 GetNextEvent()
-//		‰¹Œ¹‚Ìƒ^ƒCƒ}[‚Ì‚Ç‚¿‚ç‚©‚ªƒI[ƒo[ƒtƒ[‚·‚é‚Ü‚Å‚É•K—v‚È
-//		ŠÔ[clock]‚ğ•Ô‚·
-//		ƒ^ƒCƒ}[‚ª’â~‚µ‚Ä‚¢‚éê‡‚Í ULONG_MAX ‚ğ•Ô‚·c ‚Æv‚¤
+//		éŸ³æºã®ã‚¿ã‚¤ãƒãƒ¼ã®ã©ã¡ã‚‰ã‹ãŒã‚ªãƒ¼ãƒãƒ¼ãƒ•ãƒ­ãƒ¼ã™ã‚‹ã¾ã§ã«å¿…è¦ãª
+//		æ™‚é–“[clock]ã‚’è¿”ã™
+//		ã‚¿ã‚¤ãƒãƒ¼ãŒåœæ­¢ã—ã¦ã„ã‚‹å ´åˆã¯ ULONG_MAX ã‚’è¿”ã™â€¦ ã¨æ€ã†
 //	
 //	void SetVolumeFM(int db_l, int db_r)/SetVolumePSG(int db_l, int db_r) ...
-//		Še‰¹Œ¹‚Ì‰¹—Ê‚ğ{|•ûŒü‚É’²ß‚·‚éD•W€’l‚Í 0.
-//		’PˆÊ‚Í–ñ 1/2 dBC—LŒø”ÍˆÍ‚ÌãŒÀ‚Í 20 (10dB)
+//		å„éŸ³æºã®éŸ³é‡ã‚’ï¼‹ï¼æ–¹å‘ã«èª¿ç¯€ã™ã‚‹ï¼æ¨™æº–å€¤ã¯ 0.
+//		å˜ä½ã¯ç´„ 1/2 dBï¼Œæœ‰åŠ¹ç¯„å›²ã®ä¸Šé™ã¯ 20 (10dB)
 //
 namespace FM
 {
@@ -112,9 +112,9 @@ namespace FM
 		int		fmvolume_l;
 		int		fmvolume_r;
 		
-		uint	clock;				// OPN ƒNƒƒbƒN
-		uint	rate;				// FM ‰¹Œ¹‡¬ƒŒ[ƒg
-		uint	psgrate;			// FMGen  o—ÍƒŒ[ƒg
+		uint	clock;				// OPN ã‚¯ãƒ­ãƒƒã‚¯
+		uint	rate;				// FM éŸ³æºåˆæˆãƒ¬ãƒ¼ãƒˆ
+		uint	psgrate;			// FMGen  å‡ºåŠ›ãƒ¬ãƒ¼ãƒˆ
 		uint	status;
 		bool	interrupt;
 		Channel4* csmch;
@@ -176,7 +176,7 @@ namespace FM
 		int		ReadRAMN();
 		int		DecodeADPCMBSample(uint);
 		
-	// FM ‰¹Œ¹ŠÖŒW
+	// FM éŸ³æºé–¢ä¿‚
 		uint8	pan[6];
 		uint8	fnum2[9];
 		
@@ -192,40 +192,40 @@ namespace FM
 		uint	fnum[6];
 		uint	fnum3[3];
 		
-	// ADPCM ŠÖŒW
+	// ADPCM é–¢ä¿‚
 		uint8*	adpcmbuf;		// ADPCM RAM
-		uint	adpcmmask;		// ƒƒ‚ƒŠƒAƒhƒŒƒX‚É‘Î‚·‚éƒrƒbƒgƒ}ƒXƒN
-		uint	adpcmnotice;	// ADPCM Ä¶I—¹‚É‚½‚Âƒrƒbƒg
+		uint	adpcmmask;		// ãƒ¡ãƒ¢ãƒªã‚¢ãƒ‰ãƒ¬ã‚¹ã«å¯¾ã™ã‚‹ãƒ“ãƒƒãƒˆãƒã‚¹ã‚¯
+		uint	adpcmnotice;	// ADPCM å†ç”Ÿçµ‚äº†æ™‚ã«ãŸã¤ãƒ“ãƒƒãƒˆ
 		uint	startaddr;		// Start address
 		uint	stopaddr;		// Stop address
-		uint	memaddr;		// Ä¶’†ƒAƒhƒŒƒX
+		uint	memaddr;		// å†ç”Ÿä¸­ã‚¢ãƒ‰ãƒ¬ã‚¹
 		uint	limitaddr;		// Limit address/mask
-		int		adpcmlevel;		// ADPCM ‰¹—Ê
+		int		adpcmlevel;		// ADPCM éŸ³é‡
 		int		adpcmvolume_l;
 		int		adpcmvolume_r;
 		int		adpcmvol_l;
 		int		adpcmvol_r;
-		uint	deltan;			// ‡™N
-		int		adplc;			// ü”g”•ÏŠ·—p•Ï”
-		int		adpld;			// ü”g”•ÏŠ·—p•Ï”·•ª’l
-		uint	adplbase;		// adpld ‚ÌŒ³
-		int		adpcmx;			// ADPCM ‡¬—p x
-		int		adpcmd;			// ADPCM ‡¬—p ‡™
-		int		adpcmout_l;		// ADPCM ‡¬Œã‚Ìo—Í
-		int		adpcmout_r;		// ADPCM ‡¬Œã‚Ìo—Í
+		uint	deltan;			// âŠ¿N
+		int		adplc;			// å‘¨æ³¢æ•°å¤‰æ›ç”¨å¤‰æ•°
+		int		adpld;			// å‘¨æ³¢æ•°å¤‰æ›ç”¨å¤‰æ•°å·®åˆ†å€¤
+		uint	adplbase;		// adpld ã®å…ƒ
+		int		adpcmx;			// ADPCM åˆæˆç”¨ x
+		int		adpcmd;			// ADPCM åˆæˆç”¨ âŠ¿
+		int		adpcmout_l;		// ADPCM åˆæˆå¾Œã®å‡ºåŠ›
+		int		adpcmout_r;		// ADPCM åˆæˆå¾Œã®å‡ºåŠ›
 		int		apout0_l;			// out(t-2)+out(t-1)
 		int		apout0_r;			// out(t-2)+out(t-1)
 		int		apout1_l;			// out(t-1)+out(t)
 		int		apout1_r;			// out(t-1)+out(t)
 
-		uint	adpcmreadbuf;	// ADPCM ƒŠ[ƒh—pƒoƒbƒtƒ@
-		bool	adpcmplay;		// ADPCM Ä¶’†
+		uint	adpcmreadbuf;	// ADPCM ãƒªãƒ¼ãƒ‰ç”¨ãƒãƒƒãƒ•ã‚¡
+		bool	adpcmplay;		// ADPCM å†ç”Ÿä¸­
 		int8	granuality;		
 		bool	adpcmmask_;
 
-		uint8	control1;		// ADPCM ƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^‚P
-		uint8	control2;		// ADPCM ƒRƒ“ƒgƒ[ƒ‹ƒŒƒWƒXƒ^‚Q
-		uint8	adpcmreg[8];	// ADPCM ƒŒƒWƒXƒ^‚Ìˆê•”•ª
+		uint8	control1;		// ADPCM ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿ï¼‘
+		uint8	control2;		// ADPCM ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ãƒ¬ã‚¸ã‚¹ã‚¿ï¼’
+		uint8	adpcmreg[8];	// ADPCM ãƒ¬ã‚¸ã‚¹ã‚¿ã®ä¸€éƒ¨åˆ†
 
 		int		rhythmmask_;
 
@@ -306,25 +306,25 @@ namespace FM
 	private:
 		struct Rhythm
 		{
-			uint8	pan;		// ‚Ï‚ñ
-			int8	level;		// ‚¨‚ñ‚è‚å‚¤
-			int		volume_l;		// ‚¨‚ñ‚è‚å‚¤‚¹‚Á‚Ä‚¢
-			int		volume_r;		// ‚¨‚ñ‚è‚å‚¤‚¹‚Á‚Ä‚¢
-			int16*	sample;		// ‚³‚ñ‚Õ‚é
-			uint	size;		// ‚³‚¢‚¸
-			uint	pos;		// ‚¢‚¿
-			uint	step;		// ‚·‚Ä‚Á‚Õ‚¿
-			uint	rate;		// ‚³‚ñ‚Õ‚é‚Ì‚ê[‚Æ
+			uint8	pan;		// ã±ã‚“
+			int8	level;		// ãŠã‚“ã‚Šã‚‡ã†
+			int		volume_l;		// ãŠã‚“ã‚Šã‚‡ã†ã›ã£ã¦ã„
+			int		volume_r;		// ãŠã‚“ã‚Šã‚‡ã†ã›ã£ã¦ã„
+			int16*	sample;		// ã•ã‚“ã·ã‚‹
+			uint	size;		// ã•ã„ãš
+			uint	pos;		// ã„ã¡
+			uint	step;		// ã™ã¦ã£ã·ã¡
+			uint	rate;		// ã•ã‚“ã·ã‚‹ã®ã‚Œãƒ¼ã¨
 		};
 	
 		void	RhythmMix(Sample* buffer, uint count);
 
-	// ƒŠƒYƒ€‰¹Œ¹ŠÖŒW
+	// ãƒªã‚ºãƒ éŸ³æºé–¢ä¿‚
 		Rhythm	rhythm[6];
-		int8	rhythmtl;		// ƒŠƒYƒ€‘S‘Ì‚Ì‰¹—Ê
+		int8	rhythmtl;		// ãƒªã‚ºãƒ å…¨ä½“ã®éŸ³é‡
 		int		rhythmtvol_l;		
 		int		rhythmtvol_r;		
-		uint8	rhythmkey;		// ƒŠƒYƒ€‚ÌƒL[
+		uint8	rhythmkey;		// ãƒªã‚ºãƒ ã®ã‚­ãƒ¼
 	};
 
 	//	YM2610/B(OPNB) ---------------------------------------------------
@@ -355,32 +355,32 @@ namespace FM
 	private:
 		struct ADPCMA
 		{
-			uint8	pan;		// ‚Ï‚ñ
-			int8	level;		// ‚¨‚ñ‚è‚å‚¤
-			int		volume_l;		// ‚¨‚ñ‚è‚å‚¤‚¹‚Á‚Ä‚¢
-			int		volume_r;		// ‚¨‚ñ‚è‚å‚¤‚¹‚Á‚Ä‚¢
-			uint	pos;		// ‚¢‚¿
-			uint	step;		// ‚·‚Ä‚Á‚Õ‚¿
+			uint8	pan;		// ã±ã‚“
+			int8	level;		// ãŠã‚“ã‚Šã‚‡ã†
+			int		volume_l;		// ãŠã‚“ã‚Šã‚‡ã†ã›ã£ã¦ã„
+			int		volume_r;		// ãŠã‚“ã‚Šã‚‡ã†ã›ã£ã¦ã„
+			uint	pos;		// ã„ã¡
+			uint	step;		// ã™ã¦ã£ã·ã¡
 
-			uint	start;		// ŠJn
-			uint	stop;		// I—¹
-			uint	nibble;		// Ÿ‚Ì 4 bit
-			int		adpcmx;		// •ÏŠ·—p
-			int		adpcmd;		// •ÏŠ·—p
+			uint	start;		// é–‹å§‹
+			uint	stop;		// çµ‚äº†
+			uint	nibble;		// æ¬¡ã® 4 bit
+			int		adpcmx;		// å¤‰æ›ç”¨
+			int		adpcmd;		// å¤‰æ›ç”¨
 		};
 	
 		int		DecodeADPCMASample(uint);
 		void	ADPCMAMix(Sample* buffer, uint count);
 		static void InitADPCMATable();
 		
-	// ADPCMA ŠÖŒW
+	// ADPCMA é–¢ä¿‚
 		uint8*	adpcmabuf;		// ADPCMA ROM
 		int		adpcmasize;
 		ADPCMA	adpcma[6];
-		int8	adpcmatl;		// ADPCMA ‘S‘Ì‚Ì‰¹—Ê
+		int8	adpcmatl;		// ADPCMA å…¨ä½“ã®éŸ³é‡
 		int		adpcmatvol_l;		
 		int		adpcmatvol_r;		
-		uint8	adpcmakey;		// ADPCMA ‚ÌƒL[
+		uint8	adpcmakey;		// ADPCMA ã®ã‚­ãƒ¼
 		int		adpcmastep;
 		uint8	adpcmareg[32];
  
@@ -416,7 +416,7 @@ namespace FM
 		uint	fnum3[3];
 		uint8	fnum2[6];
 		
-	// üŒ`•âŠÔ—pƒ[ƒN
+	// ç·šå½¢è£œé–“ç”¨ãƒ¯ãƒ¼ã‚¯
 		int32	mixc, mixc1;
 		
 		Channel4 ch[3];

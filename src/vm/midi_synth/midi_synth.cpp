@@ -47,7 +47,7 @@ struct Voice {
 };
 class SF2Synth {
 public:
-	SF2Synth() : ok_(false), sr_(44100) { Reset(); }
+	SF2Synth() : ok_(false), gm_only_(false), sr_(44100) { Reset(); }
 	bool Load(const std::string& path) {
 		ok_ = false; FILE* fp = fopen(path.c_str(), "rb"); if (!fp) return false;
 		fseek(fp, 0, SEEK_END); long sz = ftell(fp); fseek(fp, 0, SEEK_SET);
@@ -139,6 +139,7 @@ public:
 		ok_ = !presets_.empty(); Reset(); return ok_;
 	}
 	void SetRate(int r) { if (r > 0) sr_ = r; }
+	void SetGmOnly(bool gm) { gm_only_ = gm; if (gm) { for (int c = 0; c < 16; c++) bank_[c] = (c == 9) ? 128 : 0; } }
 	void Reset() {
 		memset(v_, 0, sizeof(v_));
 		for (int c = 0; c < 16; c++) { bank_[c] = (c == 9) ? 128 : 0; prog_[c] = 0; vol_[c] = 100; expr_[c] = 127; pan_[c] = 64; bend_[c] = 0; }
@@ -151,7 +152,7 @@ public:
 			for (int i = 0; i < 64; i++) if (v_[i].active && v_[i].ch == ch && v_[i].note == (d1 & 127)) v_[i].rel = true;
 		} else if (cmd == 0xB0) {
 			switch (d1 & 127) {
-				case 0: if (ch != 9) bank_[ch] = d2 & 127; break;
+				case 0: if (ch != 9 && !gm_only_) bank_[ch] = d2 & 127; break;
 				case 7: vol_[ch] = d2 & 127; break;
 				case 10: pan_[ch] = d2 & 127; break;
 				case 11: expr_[ch] = d2 & 127; break;
@@ -159,7 +160,7 @@ public:
 				case 121: expr_[ch] = 127; bend_[ch] = 0; break;
 				case 123: for (int i = 0; i < 64; i++) if (v_[i].active && v_[i].ch == ch) v_[i].rel = true; break;
 			}
-		} else if (cmd == 0xC0) prog_[ch] = d1 & 127;
+		} else if (cmd == 0xC0) prog_[ch] = (ch == 9 && gm_only_) ? 0 : (d1 & 127);
 		else if (cmd == 0xE0) bend_[ch] = (((d2 & 127) << 7 | (d1 & 127)) - 8192) / 4096.0f;
 	}
 	void Mix(int32_t* dst, int frames) {
@@ -192,7 +193,7 @@ public:
 private:
 	struct Preset { uint16_t bank, prog; std::vector<Zone> zones; };
 	void NoteOn(int ch, int note, int vel) {
-		int bk = (ch == 9) ? 128 : bank_[ch], pg = prog_[ch];
+		int bk = (ch == 9) ? 128 : (gm_only_ ? 0 : bank_[ch]), pg = (ch == 9 && gm_only_) ? 0 : prog_[ch];
 		const Preset *pr = nullptr, *fb = nullptr;
 		for (size_t i = 0; i < presets_.size(); i++) {
 			if (presets_[i].bank == bk && presets_[i].prog == pg) { pr = &presets_[i]; break; }
@@ -224,7 +225,7 @@ private:
 			vc.rMul = powf(0.001f, 1.0f / ((z.rel < 0.01f ? 0.01f : z.rel) * sr_));
 		}
 	}
-	bool ok_; int sr_; std::vector<int16_t> pcm_; std::vector<sfSmpl> shdr_; std::vector<Preset> presets_;
+	bool ok_, gm_only_; int sr_; std::vector<int16_t> pcm_; std::vector<sfSmpl> shdr_; std::vector<Preset> presets_;
 	Voice v_[64]; int bank_[16], prog_[16], vol_[16], expr_[16], pan_[16]; float bend_[16];
 };
 class NullRep : public MT32Emu::ReportHandler { public: void showLCDMessage(const char*) {} };
@@ -241,34 +242,32 @@ struct XM6MidiSynth::Impl {
 };
 XM6MidiSynth::XM6MidiSynth() : impl_(new Impl()) {}
 XM6MidiSynth::~XM6MidiSynth() { Cleanup(); delete impl_; }
-void XM6MidiSynth::SetOutputRate(int r) { if (r > 0) impl_->rate = r; }
-void XM6MidiSynth::SetMode(int m) { impl_->mode = m; }
+void XM6MidiSynth::SetOutputRate(int r) { if (r > 0) { impl_->rate = r; impl_->sf.SetRate(r); } }
+void XM6MidiSynth::SetMode(int m) { impl_->mode = m; impl_->sf.SetGmOnly(m == 2); }
 void XM6MidiSynth::Reset() {
 	impl_->rs = 0; impl_->mlen = impl_->mexp = 0; impl_->syx = false;
 	impl_->prv[0] = impl_->prv[1] = 0; impl_->lp[0] = impl_->lp[1] = 0.0f; impl_->ph = 0;
-	impl_->sf.Reset();
-	// 【修正理由】MIDIモード変更＋コールドスタート時にMT-32エンジンの持続発音(ノートオン状態)が残って
-	// 「びー」という連続音が鳴り続けるのを防ぐため、全16chへ All Sound Off / All Notes Off を送出する。
+	impl_->sf.Reset(); impl_->sf.SetGmOnly(impl_->mode == 2);
 	if (impl_->mt_ok && impl_->parser) {
 		for (int ch = 0; ch < 16; ch++) {
-			uint8_t msg[9] = {
-				(uint8_t)(0xB0 | ch), 120, 0, // All Sound Off
-				(uint8_t)(0xB0 | ch), 123, 0, // All Notes Off
-				(uint8_t)(0xB0 | ch), 121, 0  // Reset All Controllers
-			};
+			uint8_t msg[9] = { (uint8_t)(0xB0 | ch), 120, 0, (uint8_t)(0xB0 | ch), 123, 0, (uint8_t)(0xB0 | ch), 121, 0 };
 			impl_->parser->parseStream(msg, sizeof(msg));
 		}
 	}
 }
-
 void XM6MidiSynth::Init(const char* rom_dir, int out_rate) {
-	Cleanup(); impl_->rate = out_rate > 0 ? out_rate : 44100; impl_->sf.SetRate(44100);
+	Cleanup(); impl_->rate = out_rate > 0 ? out_rate : 44100; impl_->sf.SetRate(impl_->rate);
 	if (!rom_dir || !rom_dir[0]) return;
-	std::string base = rom_dir; if (base.back() != '/') base += "/";
-	std::string mdir = base + "MIDI";
+	std::string base = rom_dir;
+	while (base.size() > 1 && (base.back() == '/' || base.back() == '\\')) base.pop_back();
+	size_t ppos = base.find_last_of("/\\");
+	std::string common_mdir = (ppos != std::string::npos && ppos > 0) ? (base.substr(0, ppos) + "/MIDI") : "";
+	std::string mdir = base + "/MIDI";
 	std::string cp = mdir + "/MT32_CONTROL.ROM", pp = mdir + "/MT32_PCM.ROM";
-	if (!fexists(cp)) cp = base + "MT32_CONTROL.ROM";
-	if (!fexists(pp)) pp = base + "MT32_PCM.ROM";
+	if (!fexists(cp)) cp = base + "/MT32_CONTROL.ROM";
+	if (!fexists(pp)) pp = base + "/MT32_PCM.ROM";
+	if (!fexists(cp) && !common_mdir.empty()) cp = common_mdir + "/MT32_CONTROL.ROM";
+	if (!fexists(pp) && !common_mdir.empty()) pp = common_mdir + "/MT32_PCM.ROM";
 	if (fexists(cp) && fexists(pp)) {
 		impl_->cs = new MT32Emu::FileStream(); impl_->ps = new MT32Emu::FileStream();
 		if (impl_->cs->open(cp.c_str()) && impl_->ps->open(pp.c_str())) {
@@ -280,8 +279,10 @@ void XM6MidiSynth::Init(const char* rom_dir, int out_rate) {
 			}
 		}
 	}
-	std::string sp = find_sf2(mdir); if (sp.empty()) sp = find_sf2(rom_dir);
-	if (!sp.empty()) impl_->sf_ok = impl_->sf.Load(sp);
+	std::string sp = find_sf2(mdir);
+	if (sp.empty()) sp = find_sf2(base);
+	if (sp.empty() && !common_mdir.empty()) sp = find_sf2(common_mdir);
+	if (!sp.empty()) { impl_->sf_ok = impl_->sf.Load(sp); impl_->sf.SetRate(impl_->rate); impl_->sf.SetGmOnly(impl_->mode == 2); }
 }
 void XM6MidiSynth::Cleanup() {
 	delete impl_->parser; impl_->parser = nullptr; if (impl_->mt) { impl_->mt->close(); delete impl_->mt; impl_->mt = nullptr; }
@@ -293,7 +294,7 @@ void XM6MidiSynth::Cleanup() {
 void XM6MidiSynth::SendByte(uint8_t d) {
 	if (impl_->mode == 0) return;
 	if (impl_->mode == 1 && impl_->mt_ok && impl_->parser) { impl_->parser->parseStream(&d, 1); return; }
-	if (!impl_->sf_ok || d >= 0xF8) return;
+	if ((impl_->mode != 2 && impl_->mode != 3) || !impl_->sf_ok || d >= 0xF8) return;
 	if (d == 0xF0) { impl_->syx = true; impl_->mlen = 0; return; }
 	if (d == 0xF7) { impl_->syx = false; impl_->mlen = 0; return; }
 	if (impl_->syx) return;
@@ -311,26 +312,19 @@ void XM6MidiSynth::SendByte(uint8_t d) {
 void XM6MidiSynth::MixAudio(int32_t* dst, int frames) {
 	if (!dst || frames <= 0 || impl_->mode == 0) return;
 	if (impl_->mode == 1 && impl_->mt_ok && impl_->mt) {
-		// 【根本修正】need に +4 の余剰サンプルを足すと、次フレームで prv(1サンプル)以外が捨てられ
-		// 毎フレーム(約55Hz周期で)波形がジャンプして「ザラザラ・ブツブツ」というノイズが発生していた。
-		// 消費する整数サンプル数(need = floor(ph + frames * step))のみを厳密に生成し、
-		// 最後の境界サンプル src[need] を prv に保持して次フレーム先頭へ連続連結することで段差をゼロにする。
-		const double step = 32000.0 / 44100.0;
+		const double out_sr = (impl_->rate > 0) ? (double)impl_->rate : 44100.0;
+		const double step = 32000.0 / out_sr;
 		double end_p = impl_->ph + (double)frames * step;
 		int need = (int)end_p;
 		size_t req_sz = (size_t)(need + 2) * 2;
 		if (impl_->mt_buf.size() < req_sz) impl_->mt_buf.resize(req_sz);
 		MT32Emu::Bit16s* src = impl_->mt_buf.data();
 		src[0] = impl_->prv[0]; src[1] = impl_->prv[1];
-		if (need > 0) {
-			impl_->mt->render(src + 2, (unsigned int)need);
-		}
+		if (need > 0) impl_->mt->render(src + 2, (unsigned int)need);
 		double p = impl_->ph;
 		for (int i = 0; i < frames; i++) {
-			int idx = (int)p;
-			if (idx > need) idx = need;
+			int idx = (int)p; if (idx > need) idx = need;
 			double fr = p - (double)idx;
-			// 32kHz->44.1kHz補間後の折り返し高調波(ザラつき)を抑える1次ローパスフィルタ(α=0.65)
 			float raw_l = (float)(src[idx * 2 + 0] * (1.0 - fr) + src[(idx + 1) * 2 + 0] * fr) * (2.0f / 7.0f);
 			float raw_r = (float)(src[idx * 2 + 1] * (1.0 - fr) + src[(idx + 1) * 2 + 1] * fr) * (2.0f / 7.0f);
 			impl_->lp[0] += 0.65f * (raw_l - impl_->lp[0]);
@@ -339,11 +333,9 @@ void XM6MidiSynth::MixAudio(int32_t* dst, int frames) {
 			dst[i * 2 + 1] += (int32_t)impl_->lp[1];
 			p += step;
 		}
-		impl_->prv[0] = src[need * 2 + 0];
-		impl_->prv[1] = src[need * 2 + 1];
+		impl_->prv[0] = src[need * 2 + 0]; impl_->prv[1] = src[need * 2 + 1];
 		impl_->ph = end_p - (double)need;
-	} else if (impl_->mode == 2 && impl_->sf_ok) {
-		// GS音源(SF2)も同様に補間高調波のザラつきを1次ローパスフィルタ(α=0.72)で滑らかに整える
+	} else if ((impl_->mode == 2 || impl_->mode == 3) && impl_->sf_ok) {
 		size_t req_sz = (size_t)frames * 2;
 		if (impl_->mt_buf.size() < req_sz * 2) impl_->mt_buf.resize(req_sz * 2);
 		int32_t* tmp = (int32_t*)impl_->mt_buf.data();

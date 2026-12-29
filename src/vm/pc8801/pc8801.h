@@ -178,7 +178,7 @@
 #define USE_COMPACT_DISC	1
 #endif
 #define USE_KEY_LOCKED
-// slow enough for N88-“ú–{ŒêBASIC
+// slow enough for N88-æ—¥æœ¬èªžBASIC
 #define USE_AUTO_KEY		8
 #define USE_AUTO_KEY_RELEASE	10
 #define USE_AUTO_KEY_NUMPAD

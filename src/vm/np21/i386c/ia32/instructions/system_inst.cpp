@@ -275,7 +275,7 @@ MOV_CdRd(void)
 			 * 31 = PG (pageing)
 			 */
 
-			/* ‰ºŠª p.182 Š„‚èž‚Ý 13 - ˆê”Ê•ÛŒì—áŠO */
+			/* ä¸‹å·» p.182 å‰²ã‚Šè¾¼ã¿ 13 - ä¸€èˆ¬ä¿è­·ä¾‹å¤– */
 			if ((src & (CPU_CR0_PE|CPU_CR0_PG)) == (UINT32)CPU_CR0_PG) {
 				EXCEPTION(GP_EXCEPTION, 0);
 			}
@@ -375,7 +375,7 @@ MOV_CdRd(void)
 				if (src & 0xfffff800) {
 					EXCEPTION(GP_EXCEPTION, 0);
 				}
-				if ((src & ~reg) != CPU_CR4_DE) { // XXX: debug extention‚ÍŒx‚µ‚È‚¢
+				if ((src & ~reg) != CPU_CR4_DE) { // XXX: debug extentionã¯è­¦å‘Šã—ãªã„
 					ia32_warning("MOV_CdRd: CR4 <- 0x%08x", src);
 				}
 			}
@@ -1101,7 +1101,7 @@ RDMSR(void)
 	//	break;
 	default:
 		CPU_EDX = CPU_EAX = 0;
-		//EXCEPTION(GP_EXCEPTION, 0); // XXX: ‚Æ‚è‚ ‚¦‚¸’Ê‚·
+		//EXCEPTION(GP_EXCEPTION, 0); // XXX: ã¨ã‚Šã‚ãˆãšé€šã™
 		break;
 	}
 }
@@ -1127,9 +1127,9 @@ WRMSR(void)
 	case 0x176:
 		i386msr.reg.ia32_sysenter_eip = ((UINT64)CPU_EDX << 32) | ((UINT64)CPU_EAX);
 		break;
-		/* MTRR ‚Ö‚Ì‘‚«ž‚ÝŽž tlb_flush_all(); */
+		/* MTRR ã¸ã®æ›¸ãè¾¼ã¿æ™‚ tlb_flush_all(); */
 	default:
-		//EXCEPTION(GP_EXCEPTION, 0); // XXX: ‚Æ‚è‚ ‚¦‚¸’Ê‚·
+		//EXCEPTION(GP_EXCEPTION, 0); // XXX: ã¨ã‚Šã‚ãˆãšé€šã™
 		break;
 	}
 }
@@ -1149,7 +1149,7 @@ RDTSC(void)
 	CPU_EAX = li.LowPart;
 #else
 	if(/*np2cfg.consttsc*/0){
-		// CPUƒNƒƒbƒN‚ÉˆË‘¶‚µ‚È‚¢ƒJƒEƒ“ƒ^’l‚É‚·‚é
+		// CPUã‚¯ãƒ­ãƒƒã‚¯ã«ä¾å­˜ã—ãªã„ã‚«ã‚¦ãƒ³ã‚¿å€¤ã«ã™ã‚‹
 		UINT64 tsc_tmp;
 		if(CPU_REMCLOCK != -1){
 			tsc_tmp = CPU_MSR_TSC - CPU_REMCLOCK; //* pccore.maxmultiple / pccore.multiple;
@@ -1159,7 +1159,7 @@ RDTSC(void)
 		CPU_EDX = ((tsc_tmp >> 32) & 0xffffffff);
 		CPU_EAX = (tsc_tmp & 0xffffffff);
 	}else{
-		// CPUƒNƒƒbƒN‚ÉˆË‘¶‚·‚éƒJƒEƒ“ƒ^’l‚É‚·‚é
+		// CPUã‚¯ãƒ­ãƒƒã‚¯ã«ä¾å­˜ã™ã‚‹ã‚«ã‚¦ãƒ³ã‚¿å€¤ã«ã™ã‚‹
 		static UINT64 tsc_last = 0;
 		static UINT64 tsc_cur = 0;
 		UINT64 tsc_tmp;
@@ -1210,19 +1210,19 @@ MOV_RdTd(void)
 	ia32_panic("MOV_RdTd: not implemented yet!");
 }
 
-// ’†“r”¼’[•ƒm[ƒ`ƒFƒbƒN’ˆÓ
+// ä¸­é€”åŠç«¯ï¼†ãƒŽãƒ¼ãƒã‚§ãƒƒã‚¯æ³¨æ„
 void
 SYSENTER(void)
 {
-	// SEP‚È‚µ‚È‚çUD(–³ŒøƒIƒyƒR[ƒh—áŠO)‚ð”­¶‚³‚¹‚é
+	// SEPãªã—ãªã‚‰UD(ç„¡åŠ¹ã‚ªãƒšã‚³ãƒ¼ãƒ‰ä¾‹å¤–)ã‚’ç™ºç”Ÿã•ã›ã‚‹
 	if(!(i386cpuid.cpu_feature & CPU_FEATURE_SEP)){
 		EXCEPTION(UD_EXCEPTION, 0);
 	}
-	// ƒvƒƒeƒNƒgƒ‚[ƒhƒ`ƒFƒbƒN
+	// ãƒ—ãƒ­ãƒ†ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰ãƒã‚§ãƒƒã‚¯
 	if (!CPU_STAT_PM) {
 		EXCEPTION(GP_EXCEPTION, 0);
 	}
-	// MSRƒŒƒWƒXƒ^ƒ`ƒFƒbƒN
+	// MSRãƒ¬ã‚¸ã‚¹ã‚¿ãƒã‚§ãƒƒã‚¯
 	if (i386msr.reg.ia32_sysenter_cs == 0) {
 		EXCEPTION(GP_EXCEPTION, 0);
 	}
@@ -1239,23 +1239,23 @@ SYSENTER(void)
 	CPU_STAT_USER_MODE = (CPU_STAT_CPL == 3) ? CPU_MODE_USER : CPU_MODE_SUPERVISER;
 }
 
-// ’†“r”¼’[•ƒm[ƒ`ƒFƒbƒN’ˆÓ
+// ä¸­é€”åŠç«¯ï¼†ãƒŽãƒ¼ãƒã‚§ãƒƒã‚¯æ³¨æ„
 void
 SYSEXIT(void)
 {
-	// SEP‚È‚µ‚È‚çUD(–³ŒøƒIƒyƒR[ƒh—áŠO)‚ð”­¶‚³‚¹‚é
+	// SEPãªã—ãªã‚‰UD(ç„¡åŠ¹ã‚ªãƒšã‚³ãƒ¼ãƒ‰ä¾‹å¤–)ã‚’ç™ºç”Ÿã•ã›ã‚‹
 	if(!(i386cpuid.cpu_feature & CPU_FEATURE_SEP)){
 		EXCEPTION(UD_EXCEPTION, 0);
 	}
-	// ƒvƒƒeƒNƒgƒ‚[ƒhƒ`ƒFƒbƒN
+	// ãƒ—ãƒ­ãƒ†ã‚¯ãƒˆãƒ¢ãƒ¼ãƒ‰ãƒã‚§ãƒƒã‚¯
 	if (!CPU_STAT_PM) {
 		EXCEPTION(GP_EXCEPTION, 0);
 	}
-	// MSRƒŒƒWƒXƒ^ƒ`ƒFƒbƒN
+	// MSRãƒ¬ã‚¸ã‚¹ã‚¿ãƒã‚§ãƒƒã‚¯
 	if (i386msr.reg.ia32_sysenter_cs == 0) {
 		EXCEPTION(GP_EXCEPTION, 0);
 	}
-	// “ÁŒ ƒŒƒxƒ‹ƒ`ƒFƒbƒN
+	// ç‰¹æ¨©ãƒ¬ãƒ™ãƒ«ãƒã‚§ãƒƒã‚¯
 	if (CPU_STAT_CPL != 0) {
 		VERBOSE(("SYSENTER: CPL(%d) != 0", CPU_STAT_CPL));
 		EXCEPTION(GP_EXCEPTION, 0);

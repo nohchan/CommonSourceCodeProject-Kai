@@ -198,12 +198,13 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
     add_fn(joy_p, g_objc.registerName("setSubmenu:"), joy_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), joy_p);
 
-    // 4b. MIDI 音源サブメニュー (なし / MT-32 / SC-55)
+    // 4b. MIDI 音源サブメニュー (なし / MT-32 / GM / SC-55[GS])
     objc_id midi_p = make_nsmenu_item("MIDI 音源 (変更後リセット推奨)", 0, handler_obj);
     objc_id midi_s = new_menu("MIDIMode");
-    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("なし (内蔵 FM + ADPCM)", 350, handler_obj, (cur_midi == 0) ? 1 : 0));
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("なし (内蔵音源のみ)", 350, handler_obj, (cur_midi == 0) ? 1 : 0));
     add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (MT-32 / LA音源)", 351, handler_obj, (cur_midi == 1) ? 1 : 0));
-    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (SC-55 / GS音源)", 352, handler_obj, (cur_midi == 2) ? 1 : 0));
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (GM音源)", 352, handler_obj, (cur_midi == 2) ? 1 : 0));
+    add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (SC-55 / GS音源)", 353, handler_obj, (cur_midi == 3) ? 1 : 0));
     add_fn(midi_p, g_objc.registerName("setSubmenu:"), midi_s);
     add_fn(main_menu, g_objc.registerName("addItem:"), midi_p);
 
@@ -256,6 +257,160 @@ static int show_x68k_native_menu(bool wp0, bool wp1, int cur_ram, int cur_clock,
 
     printf("[MENU] Selected tag = %d\n", g_nsmenu_selected_tag);
     fflush(stdout);
+    return g_nsmenu_selected_tag;
+}
+// 【設計意図】全111機種・Android APK共通のネイティブ NSMenu 仕様構造体
+// CPU種別とクロック周波数を独立した項目に分離し、サウンドボードはレ点(チェック)のON/OFFで直感的に切り替える
+struct CommonMenuSpec {
+    bool has_fd1, has_fd2, wp0, wp1;
+    int cpu_arch_cnt, cur_cpu_arch;
+    const char* const* cpu_arch_labels;
+    int cpu_clk_cnt, cur_cpu_clk;
+    const char* const* cpu_clk_labels;
+    int mon_cnt, cur_mon;
+    const char* const* mon_labels;
+    bool has_scanline, cur_scanline;
+    bool has_sound_toggle, sound_enabled;
+    const char* sound_label;
+    bool has_midi;
+    int cur_midi;
+    bool has_special_reset;
+};
+
+static int show_common_native_menu(const CommonMenuSpec& sp) {
+    if (!g_objc.init()) return 0;
+    auto alloc_fn  = (objc_id(*)(objc_cls, objc_sel))g_objc.msgSend_ptr;
+    auto init_fn   = (objc_id(*)(objc_id, objc_sel, objc_id))g_objc.msgSend_ptr;
+    auto add_fn    = (void(*)(objc_id, objc_sel, objc_id))g_objc.msgSend_ptr;
+    auto bool_fn   = (void(*)(objc_id, objc_sel, signed char))g_objc.msgSend_ptr;
+    auto get_id_fn = (objc_id(*)(objc_id, objc_sel))g_objc.msgSend_ptr;
+
+    static objc_cls handler_cls = nullptr;
+    static objc_id handler_obj = nullptr;
+    if (!handler_cls) {
+        handler_cls = g_objc.getClass("CSCPContextMenuHandler");
+        if (!handler_cls) {
+            handler_cls = g_objc.allocateClassPair(g_objc.getClass("NSObject"), "CSCPContextMenuHandler", 0);
+            g_objc.addMethod(handler_cls, g_objc.registerName("menuAction:"), (void*)nsmenu_item_action, "v@:@");
+            g_objc.registerClassPair(handler_cls);
+        }
+        handler_obj = alloc_fn(handler_cls, g_objc.registerName("new"));
+    }
+    auto new_menu = [&](const char* title) -> objc_id {
+        objc_id m = init_fn(alloc_fn(g_objc.getClass("NSMenu"), g_objc.registerName("alloc")),
+            g_objc.registerName("initWithTitle:"), nsstr(title));
+        bool_fn(m, g_objc.registerName("setAutoenablesItems:"), (signed char)0);
+        return m;
+    };
+
+    g_nsmenu_selected_tag = 0;
+    objc_id main_menu = new_menu("CSCP");
+
+    if (sp.has_fd1) {
+        add_fn(main_menu, g_objc.registerName("addItem:"),
+            make_nsmenu_item("FD1 ライトプロテクト (Write Protect)", 101, handler_obj, sp.wp0 ? 1 : 0));
+    }
+    if (sp.has_fd2) {
+        add_fn(main_menu, g_objc.registerName("addItem:"),
+            make_nsmenu_item("FD2 ライトプロテクト (Write Protect)", 102, handler_obj, sp.wp1 ? 1 : 0));
+    }
+    if (sp.has_fd1 || sp.has_fd2) {
+        add_nsmenu_sep(main_menu);
+    }
+
+    // 1) CPU 種別切替サブメニュー (80386 / V30 等の複数CPU搭載機種のみ表示)
+    if (sp.cpu_arch_cnt > 1) {
+        objc_id arch_p = make_nsmenu_item("CPU 切替 (変更後リセット)", 0, handler_obj);
+        objc_id arch_s = new_menu("CPUArch");
+        for (int i = 0; i < sp.cpu_arch_cnt && i < 8; i++) {
+            char buf[64];
+            const char* lbl = (sp.cpu_arch_labels && sp.cpu_arch_labels[i]) ? sp.cpu_arch_labels[i] : nullptr;
+            if (!lbl) { snprintf(buf, sizeof(buf), "CPU %d", i); lbl = buf; }
+            add_fn(arch_s, g_objc.registerName("addItem:"), make_nsmenu_item(lbl, 200 + i, handler_obj, (sp.cur_cpu_arch == i) ? 1 : 0));
+        }
+        add_fn(arch_p, g_objc.registerName("setSubmenu:"), arch_s);
+        add_fn(main_menu, g_objc.registerName("addItem:"), arch_p);
+    }
+
+    // 2) 動作クロック切替サブメニュー (20MHz / 16MHz / 10MHz / 8MHz 等)
+    if (sp.cpu_clk_cnt > 1) {
+        objc_id clk_p = make_nsmenu_item("動作クロック (変更後リセット)", 0, handler_obj);
+        objc_id clk_s = new_menu("CPUClock");
+        for (int i = 0; i < sp.cpu_clk_cnt && i < 8; i++) {
+            char buf[64];
+            const char* lbl = (sp.cpu_clk_labels && sp.cpu_clk_labels[i]) ? sp.cpu_clk_labels[i] : nullptr;
+            if (!lbl) { snprintf(buf, sizeof(buf), "Clock %d", i); lbl = buf; }
+            add_fn(clk_s, g_objc.registerName("addItem:"), make_nsmenu_item(lbl, 220 + i, handler_obj, (sp.cur_cpu_clk == i) ? 1 : 0));
+        }
+        add_fn(clk_p, g_objc.registerName("setSubmenu:"), clk_s);
+        add_fn(main_menu, g_objc.registerName("addItem:"), clk_p);
+    }
+
+    // 3) ディスプレイ / 走査周波数サブメニュー
+    if (sp.mon_cnt > 0 || sp.has_scanline) {
+        objc_id mon_p = make_nsmenu_item("ディスプレイ / 走査周波数", 0, handler_obj);
+        objc_id mon_s = new_menu("MonitorType");
+        for (int i = 0; i < sp.mon_cnt && i < 8; i++) {
+            char buf[64];
+            const char* lbl = (sp.mon_labels && sp.mon_labels[i]) ? sp.mon_labels[i] : nullptr;
+            if (!lbl) { snprintf(buf, sizeof(buf), "Monitor Mode %d", i); lbl = buf; }
+            add_fn(mon_s, g_objc.registerName("addItem:"), make_nsmenu_item(lbl, 250 + i, handler_obj, (sp.cur_mon == i) ? 1 : 0));
+        }
+        if (sp.has_scanline) {
+            if (sp.mon_cnt > 0) add_nsmenu_sep(mon_s);
+            add_fn(mon_s, g_objc.registerName("addItem:"), make_nsmenu_item("スキャンライン (Scanline)", 290, handler_obj, sp.cur_scanline ? 1 : 0));
+        }
+        add_fn(mon_p, g_objc.registerName("setSubmenu:"), mon_s);
+        add_fn(main_menu, g_objc.registerName("addItem:"), mon_p);
+    }
+
+    // 4) 内蔵サウンドボード (レ点あり=有効 / レ点なし=無効 の直感的なトグル項目)
+    if (sp.has_sound_toggle) {
+        const char* slbl = sp.sound_label ? sp.sound_label : "内蔵サウンドボード";
+        add_fn(main_menu, g_objc.registerName("addItem:"), make_nsmenu_item(slbl, 300, handler_obj, sp.sound_enabled ? 1 : 0));
+    }
+
+    // 5) 共通 MIDI 音源サブメニュー (MT-32 / GM / SC-55)
+    if (sp.has_midi) {
+        objc_id midi_p = make_nsmenu_item("MIDI 音源 (変更後リセット)", 0, handler_obj);
+        objc_id midi_s = new_menu("MIDIMode");
+        add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("なし (内蔵音源のみ)", 350, handler_obj, (sp.cur_midi == 0) ? 1 : 0));
+        add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (MT-32 / LA音源)", 351, handler_obj, (sp.cur_midi == 1) ? 1 : 0));
+        add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (GM音源)", 352, handler_obj, (sp.cur_midi == 2) ? 1 : 0));
+        add_fn(midi_s, g_objc.registerName("addItem:"), make_nsmenu_item("あり (SC-55 / GS音源)", 353, handler_obj, (sp.cur_midi == 3) ? 1 : 0));
+        add_fn(midi_p, g_objc.registerName("setSubmenu:"), midi_s);
+        add_fn(main_menu, g_objc.registerName("addItem:"), midi_p);
+    }
+
+    if (sp.cpu_arch_cnt > 1 || sp.cpu_clk_cnt > 1 || sp.mon_cnt > 0 || sp.has_scanline || sp.has_sound_toggle || sp.has_midi) {
+        add_nsmenu_sep(main_menu);
+    }
+
+    add_fn(main_menu, g_objc.registerName("addItem:"), make_nsmenu_item("コールドリセット (再起動)", 501, handler_obj));
+    if (sp.has_special_reset) {
+        add_fn(main_menu, g_objc.registerName("addItem:"), make_nsmenu_item("スペシャルリセット (NMI)", 502, handler_obj));
+    }
+
+    objc_id nsapp  = alloc_fn(g_objc.getClass("NSApplication"), g_objc.registerName("sharedApplication"));
+    objc_id cur_ev = get_id_fn(nsapp, g_objc.registerName("currentEvent"));
+    objc_id ns_win = get_id_fn(nsapp, g_objc.registerName("keyWindow"));
+    objc_id view   = ns_win ? get_id_fn(ns_win, g_objc.registerName("contentView")) : nullptr;
+    if (cur_ev && view) {
+        ((void(*)(objc_cls, objc_sel, objc_id, objc_id, objc_id))g_objc.msgSend_ptr)(
+            g_objc.getClass("NSMenu"), g_objc.registerName("popUpContextMenu:withEvent:forView:"),
+            main_menu, cur_ev, view);
+        objc_id distant_past = alloc_fn(g_objc.getClass("NSDate"), g_objc.registerName("distantPast"));
+        objc_id def_mode = nsstr("kCFRunLoopDefaultMode");
+        auto next_ev_fn = (objc_id(*)(objc_id, objc_sel, unsigned long long, objc_id, objc_id, signed char))g_objc.msgSend_ptr;
+        auto send_ev_fn = (void(*)(objc_id, objc_sel, objc_id))g_objc.msgSend_ptr;
+        for (int i = 0; i < 8; i++) {
+            objc_id ev = next_ev_fn(nsapp,
+                g_objc.registerName("nextEventMatchingMask:untilDate:inMode:dequeue:"),
+                0xFFFFFFFFFFFFFFFFULL, distant_past, def_mode, (signed char)1);
+            if (!ev) break;
+            send_ev_fn(nsapp, g_objc.registerName("sendEvent:"), ev);
+        }
+    }
     return g_nsmenu_selected_tag;
 }
 #endif

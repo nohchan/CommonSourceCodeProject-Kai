@@ -2435,6 +2435,10 @@ void EMU::is_floppy_disk_protected(int drv, bool value)
 {
 	if(drv < USE_FLOPPY_DISK) {
 		vm->is_floppy_disk_protected(drv, value);
+		// 【修正理由】全70機種・Android APK共通でライトプロテクト解除状態をwritable_disks.txtへ永続化する
+		if(floppy_disk_status[drv].path[0] != _T('\0')) {
+			cscp_set_disk_writable_allowed(floppy_disk_status[drv].path, !value);
+		}
 	}
 }
 

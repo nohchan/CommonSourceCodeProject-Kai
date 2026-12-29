@@ -1,6 +1,52 @@
 #include "Android/osd.h"
 #include "emu.h"
 #include <SDL.h>
+#include <vector>
+#ifdef USE_MIDI
+#include "vm/midi_synth/midi_synth.h"
+static XM6MidiSynth* g_common_midi = nullptr;
+static int g_common_midi_mode = 0;
+
+// 右クリックメニューや起動時INI復元から共通MIDIモード(0:なし, 1:MT-32, 2:GM, 3:SC-55[GS])を切り替えるAPI
+extern "C" int cscp_get_common_midi_mode() {
+    return g_common_midi_mode;
+}
+extern "C" void cscp_set_common_midi_mode(int mode) {
+    if (mode < 0 || mode > 3) mode = 0;
+    g_common_midi_mode = mode;
+    if (g_common_midi) {
+        g_common_midi->SetMode(mode);
+        g_common_midi->Reset();
+    }
+}
+extern "C" void cscp_reset_common_midi() {
+    if (g_common_midi) g_common_midi->Reset();
+}
+
+void OSD::initialize_midi() {
+    if (!g_common_midi) {
+        g_common_midi = new XM6MidiSynth();
+    }
+    // 各機種のROMフォルダ(~/Downloads/emulator/<CONFIG_NAME>ROM)配下のMIDI/、無ければ共通MIDI/を自動検索
+    const _TCHAR* rom_dir = get_application_path();
+    g_common_midi->Init(rom_dir, sound_rate > 0 ? sound_rate : 44100);
+    g_common_midi->SetMode(g_common_midi_mode);
+}
+
+void OSD::release_midi() {
+    if (g_common_midi) {
+        delete g_common_midi;
+        g_common_midi = nullptr;
+    }
+}
+
+void OSD::send_to_midi(uint8_t data) {
+    if (g_common_midi && g_common_midi_mode > 0) {
+        g_common_midi->SendByte(data);
+    }
+}
+#endif
+
 
 static SDL_AudioDeviceID g_audio_dev = 0;
 
@@ -13,6 +59,10 @@ void OSD::initialize(int rate, int samples) {
     }
     sound_rate = rate;
     sound_samples = samples;
+#ifdef USE_MIDI
+    // 【修正理由】全USE_MIDI機種で共通MIDI音源(MT-32/GM/GS)を確実に初期化し、SF2/ROMをロードする(全機種共通)
+    initialize_midi();
+#endif
     set_vm_screen_size(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_WIDTH_ASPECT, WINDOW_HEIGHT_ASPECT);
 
     SDL_AudioSpec want, have;
@@ -29,6 +79,10 @@ void OSD::initialize(int rate, int samples) {
 }
 
 void OSD::release() {
+#ifdef USE_MIDI
+    // 【修正理由】終了時に共通MIDI音源インスタンスとSoundFont/ROMメモリを確実に解放する(全機種共通)
+    release_midi();
+#endif
     if (g_audio_dev != 0) {
         SDL_CloseAudioDevice(g_audio_dev);
         g_audio_dev = 0;
@@ -91,15 +145,47 @@ void OSD::update_sound(int* extra_frames) {
     // 強制ポーズを入れると再蓄積まで約140msの完全無音(ブツ切り)が発生し、特にMIDI再生時に途切れが目立っていた。
     // 常時約4〜8パケット(約90〜180ms)の十分な先読みキューを途切れなく供給し続けることで滑らかな連続再生を実現する。
     static bool s_audio_started = false;
-    while (SDL_GetQueuedAudioSize(g_audio_dev) < packet_bytes * 8) {
+    const bool is_x68k = (strcmp(CONFIG_NAME, "x68000") == 0);
+    // 【修正理由】X68000は1024サンプル(約23ms)単位のため従来の8パケット(約185ms)先読みを維持し、
+    // PC-98等の他機種は1パケットが約100ms(5546サンプル)と大きいため、上限を約110ms・開始閾値を1パケットに抑えて
+    // PCM効果音の発音遅延(従来800ms)を最小化する(全機種共通・X68000の音響設定は完全保護)
+    uint32_t max_queue_bytes = is_x68k
+        ? (packet_bytes * 8)
+        : (uint32_t)((sound_rate > 0 ? (sound_rate / 9) : 4800) * 2 * sizeof(int16_t));
+    if (max_queue_bytes < packet_bytes) max_queue_bytes = packet_bytes;
+    uint32_t start_queue_bytes = is_x68k ? (packet_bytes * 3) : packet_bytes;
+
+    while (SDL_GetQueuedAudioSize(g_audio_dev) < max_queue_bytes) {
         int16_t* sound_buffer = (int16_t*)vm->create_sound(extra_frames);
         if (!sound_buffer) break;
+#ifdef USE_MIDI
+        // 【修正理由】PC-98等のUSE_MIDI機種でVM内蔵音源PCMへ共通MIDI音源(MT-32/GM/GS)の波形を加算ミキシングする。
+        // X68000側で調整済みのXM6MidiSynth本体(midi_synth.cpp)は変更せず、共通ミキサー側で2.2倍増幅して
+        // FM/86PCM内蔵音源と釣り合うBGM音量バランスを確保する(全USE_MIDI機種共通)
+        static std::vector<int16_t> s_mix_pcm;
+        static std::vector<int32_t> s_midi_tmp;
+        if (g_common_midi && g_common_midi_mode > 0 && sound_samples > 0) {
+            size_t total_ch = (size_t)sound_samples * 2;
+            if (s_mix_pcm.size() < total_ch) s_mix_pcm.resize(total_ch);
+            if (s_midi_tmp.size() < total_ch) s_midi_tmp.resize(total_ch);
+            memset(s_midi_tmp.data(), 0, total_ch * sizeof(int32_t));
+            g_common_midi->MixAudio(s_midi_tmp.data(), sound_samples);
+            for (size_t i = 0; i < total_ch; i++) {
+                int32_t m = (s_midi_tmp[i] * 11) / 5; // 2.2倍ゲイン補正
+                int32_t v = (int32_t)sound_buffer[i] + m;
+                if (v > 32767) v = 32767;
+                else if (v < -32768) v = -32768;
+                s_mix_pcm[i] = (int16_t)v;
+            }
+            sound_buffer = s_mix_pcm.data();
+        }
+#endif
         if (!sound_muted) {
             SDL_QueueAudio(g_audio_dev, sound_buffer, packet_bytes);
         }
     }
     uint32_t queued = SDL_GetQueuedAudioSize(g_audio_dev);
-    if (!s_audio_started && queued >= packet_bytes * 3) {
+    if (!s_audio_started && queued >= start_queue_bytes) {
         s_audio_started = true;
         SDL_PauseAudioDevice(g_audio_dev, 0);
     }

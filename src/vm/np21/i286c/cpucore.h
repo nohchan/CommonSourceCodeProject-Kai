@@ -271,7 +271,7 @@ typedef struct {							// for ver0.73
 } I286EXT;
 
 typedef struct {
-	I286STAT	s;							// STATsaveÇ≥ÇÍÇÈìz
+	I286STAT	s;							// STATsave„Åï„Çå„ÇãÂ•¥
 	I286EXT		e;
 } I286CORE;
 

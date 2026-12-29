@@ -444,7 +444,7 @@ void PSUB::tv_remocon_code_send()
 #endif
 #ifdef TVKEY_WIN_DEBUG
 	char msgbuf[1024];
-	sprintf(msgbuf, "REMOTE_CODE : %02X\nƒCƒ“ƒ^ƒtƒF[ƒX€”õ‚¨‚Á‚¯[\nMZ-2531‚Í‚Ü‚½Œã‚Å", remote_code);
+	sprintf(msgbuf, "REMOTE_CODE : %02X\nã‚¤ãƒ³ã‚¿ãƒ•ã‚§ãƒ¼ã‚¹æº–å‚™ãŠã£ã‘ãƒ¼\nMZ-2531ã¯ã¾ãŸå¾Œã§", remote_code);
 	MessageBoxA(NULL, (LPCSTR)msgbuf, "remote control", MB_OK);
 #endif
 	// remote code send time
@@ -455,7 +455,7 @@ void PSUB::tv_remocon_code_send()
 	register_event(this, EVENT_REMOTE_SEND, sendtime_usec, false, &time_remote_send_id);
 
 #if 0
-	// –{—ˆ‚Í DISPLAY ƒNƒ‰ƒX‚Å‘—M‚µ‚ÄADISPLAY ƒNƒ‰ƒX‚Åˆ—‚·‚×‚«
+	// æœ¬æ¥ã¯ DISPLAY ã‚¯ãƒ©ã‚¹ã§é€ä¿¡ã—ã¦ã€DISPLAY ã‚¯ãƒ©ã‚¹ã§å‡¦ç†ã™ã¹ã
 	// dipplay ->write_signal(SIG_REMOE_RECEIVE, remote_code, 1);
 #else
 #ifdef USE_TV_CONTROL
