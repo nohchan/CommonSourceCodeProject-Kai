@@ -1659,10 +1659,16 @@ void FASTCALL Render::Palette()
 			// 3. 以前は i==0x100 に対して無条件で REND_COLOR0 を付与していたため、
 			//    $0001等の黒幕設定が常に透明化されて背面レイヤが透けて見えていた。
 			// =====================================================================
+			// =====================================================================
+			// テキスト・BG・スプライト共通パレット0番($E82200 = $100)の透明色仕様
+			// 【X68000実機VIPSハードウェア仕様・全機種/Android APK共通】
+			// 1. X68000実機VIPSでは、パレット$100($E82200)は設定値($0000/非ゼロ)に関わらず
+			//    レイヤ間プライオリティ合成においては常に透明(REND_COLOR0: 下位レイヤ透過)となる。
+			// 2. これにより、最前面BG0窓の内側をパレット0で抜いて背面グラフィック(pal[020]=$683F等)
+			//    やテキストを表示する演出(グラナダOP等)が実機通りに機能する。
+			// =====================================================================
 			if (i == 0x100) {
-				if (data == 0) {
-					render.paldata[i] |= REND_COLOR0;
-				}
+				render.paldata[i] |= REND_COLOR0;
 				// 0x100はBG・スプライトにも必ず影響
 				sp = TRUE;
 			}
@@ -3311,15 +3317,40 @@ void FASTCALL Render::Mix(int y)
 		return ((px & REND_COLOR0) != 0) || ((px & 0x00ffffff) == 0);
 	};
 
+	// =========================================================================
+	// X68000実機VIPS仕様: レイヤ表示有効時(mixtype >= 1)の全透過画素バックドロップカラー
+	// 【修正理由・X68000実機ハードウェア仕様】
+	// 1. X68000実機VIPSでは、レイヤ表示が有効(mixtype >= 1)な状態で全レイヤ画素が
+	//    透明(パレット0番/REND_COLOR0 または $0000)となった場合の最終背景色には、
+	//    テキスト/スプライトパレット0番($E82200 = paldata[0x100])ではなく、
+	//    グラフィックパレット0番($E82000 = paldata[0]、システムポートのコントラスト反映済み)が
+	//    バックドロップカラーとして出力される。
+	// 2. グラナダOPのホワイトアウト頂点(F=07866..07926: 1.10秒間)では、レイヤ有効(mix=1)のまま
+	//    全画素を透明にし pal[0]=$FFFF(白) を設定して真っ白な余韻を保っているため、
+	//    ここを黒(0)固定にすると 1.10 秒間の真っ黒画面が発生していた。
+	// 3. 一方、シーン切替中の空色($683F)が設定される paldata[0x100] は使用せず、
+	//    かつ全レイヤ表示OFF(mixtype == 0)時は引き続き無信号黒(0)を出力するため、
+	//    シーン切替時の青フラッシュ再発も完全に防止できる。
+	// =========================================================================
+	const DWORD backdrop = (render.mixtype != 0 && render.paldata) ? (render.paldata[0] & 0x00ffffff) : 0;
+
 	switch (render.mixtype) {
-		case 0:
-			RendMix00(q, render.drawflag + (y << 6), render.mixlen);
+		case 0: {
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				if (q[x] != backdrop) { q[x] = backdrop; df[x >> 4] = TRUE; }
+			}
 			apply_15khz_scanline();
 			return;
+		}
 
 		case 1: {
 			const DWORD *sp0 = get_line(0, tmp0);
-			RendMix01(q, sp0, render.drawflag + (y << 6), render.mixlen);
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				DWORD c = is_vips_trans(sp0[x]) ? backdrop : (sp0[x] & 0x00ffffff);
+				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+			}
 			apply_15khz_scanline();
 			return;
 		}
@@ -3340,9 +3371,13 @@ void FASTCALL Render::Mix(int y)
 			// =========================================================================
 			const DWORD *sp0 = NULL;
 			const DWORD *sp1 = NULL;
+			// X68000実機VIPS仕様: 512x512 256色x2面モード(grptype==2)ではスクロール座標は下位9bit(& 0x1ff)が有効。
+			// CRTCのR12/R13(grpx[0]/grpy[0])のみ10bit(& 0x3ff)保持するため、必ず & 0x1ff で正規化して同一座標判定する。
 			bool use_256_split = (render.grptype == 2) && render.grpgv &&
-				((render.grpx[0] != render.grpx[1]) || (render.grpy[0] != render.grpy[1]) ||
-				 (render.grpx[2] != render.grpx[3]) || (render.grpy[2] != render.grpy[3]));
+				(((render.grpx[0] & 0x1ff) != (render.grpx[1] & 0x1ff)) ||
+				 ((render.grpy[0] & 0x1ff) != (render.grpy[1] & 0x1ff)) ||
+				 ((render.grpx[2] & 0x1ff) != (render.grpx[3] & 0x1ff)) ||
+				 ((render.grpy[2] & 0x1ff) != (render.grpy[3] & 0x1ff)));
 			if (use_256_split) {
 				auto build_256_split_line = [&](int page_base, DWORD *dst) {
 					if (!(g_dbg_layer_mask & 4)) {
@@ -3380,8 +3415,8 @@ void FASTCALL Render::Mix(int y)
 			}
 			BOOL *df = render.drawflag + (y << 6);
 			for (int x = 0; x < render.mixlen; x++) {
-				bool tr = ((sp0[x] & REND_COLOR0) != 0) || ((sp0[x] & 0x00ffffff) == 0);
-				DWORD c = (!tr ? sp0[x] : sp1[x]) & 0x00ffffff;
+				DWORD raw = !is_vips_trans(sp0[x]) ? sp0[x] : sp1[x];
+				DWORD c = is_vips_trans(raw) ? backdrop : (raw & 0x00ffffff);
 				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
 			}
 			apply_15khz_scanline();
@@ -3412,7 +3447,7 @@ void FASTCALL Render::Mix(int y)
 						if (bg) c = ((c & 0xfefefe) >> 1) + ((bg & 0xfefefe) >> 1);
 					}
 				} else {
-					c = s[x];
+					c = !is_vips_trans(s[x]) ? s[x] : backdrop;
 				}
 				c &= 0x00ffffff;
 				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
@@ -3421,11 +3456,16 @@ void FASTCALL Render::Mix(int y)
 			return;
 		}
 
-		case 4:
+		case 4: {
 			MixGrp(y, buf);
-			RendMix01(q, buf, render.drawflag + (y << 6), render.mixlen);
+			BOOL *df = render.drawflag + (y << 6);
+			for (int x = 0; x < render.mixlen; x++) {
+				DWORD c = is_vips_trans(buf[x]) ? backdrop : (buf[x] & 0x00ffffff);
+				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
+			}
 			apply_15khz_scanline();
 			break;
+		}
 
 		case 7:
 		case 8: {
@@ -3451,8 +3491,10 @@ void FASTCALL Render::Mix(int y)
 					}
 				} else if (!is_vips_trans(s[x])) {
 					c = s[x];
-				} else {
+				} else if (!is_vips_trans(t[x])) {
 					c = t[x];
+				} else {
+					c = backdrop;
 				}
 				c &= 0x00ffffff;
 				if (q[x] != c) { q[x] = c; df[x >> 4] = TRUE; }
@@ -3505,9 +3547,12 @@ void FASTCALL Render::MixGrp(int y, DWORD *buf)
 			// ※256色モードで4プレーン独立スクロールが使われている場合は Plane0+1 / Plane2+3 を個別座標で合成する
 			const DWORD *p = NULL;
 			const DWORD *q = NULL;
+			// X68000実機VIPS仕様: 512x512 256色x2面モード(grptype==2)ではスクロール座標の下位9bit(& 0x1ff)で同一座標判定する。
 			bool split2 = (render.grptype == 2) && render.grpgv &&
-				((render.grpx[0] != render.grpx[1]) || (render.grpy[0] != render.grpy[1]) ||
-				 (render.grpx[2] != render.grpx[3]) || (render.grpy[2] != render.grpy[3]));
+				(((render.grpx[0] & 0x1ff) != (render.grpx[1] & 0x1ff)) ||
+				 ((render.grpy[0] & 0x1ff) != (render.grpy[1] & 0x1ff)) ||
+				 ((render.grpx[2] & 0x1ff) != (render.grpx[3] & 0x1ff)) ||
+				 ((render.grpy[2] & 0x1ff) != (render.grpy[3] & 0x1ff)));
 			if (split2) {
 				auto build_split = [&](int page_base, DWORD *dst) {
 					if (!(g_dbg_layer_mask & 4)) { for (int x=0;x<render.mixlen;x++) dst[x]=REND_COLOR0; return; }
@@ -3705,6 +3750,7 @@ void FASTCALL Render::Process()
 	// 更新
 	render.first = render.last;
 }
+
 
 
 
