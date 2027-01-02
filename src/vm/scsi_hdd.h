@@ -54,6 +54,8 @@ public:
 	uint32_t physical_block_size();
 	uint32_t logical_block_size();
 	uint32_t max_logical_block_addr();
+	uint32_t get_surfaces();
+	uint32_t get_sectors();
 	bool read_buffer(int length);
 	bool write_buffer(int length);
 	double get_seek_time(uint64_t new_position, uint64_t length);

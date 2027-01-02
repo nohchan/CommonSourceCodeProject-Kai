@@ -1611,6 +1611,8 @@ void android_main(struct android_app *state) {
     if (bfp) { fprintf(bfp, "M1: before new EMU\n"); fflush(bfp); }
 
     emu = new EMU(state);
+    // 【仕様・修正理由】起動時の設定復元でROM未搭載のHDDがスキップされた場合は立ち上げ時の警告を抑止する。
+    emu->message_count = 0;
     engine.emu_initialized = true;
     if (bfp) { fprintf(bfp, "M2: after new EMU\n"); fflush(bfp); }
 
@@ -1763,8 +1765,15 @@ void android_main(struct android_app *state) {
             if (update_fps_time <= current_time) {
                 if (update_fps_time != 0) {
                     if (emu->message_count > 0) {
-                        //        SetWindowText(hWnd, create_string(_T("%s - %s"), _T(DEVICE_NAME), emu->message));
-                        emu->message_count--;
+                        // 【仕様・修正理由】対応する拡張ROM不足でHDDマウントが拒否された場合、
+                        // Androidのトースト/ダイアログでユーザーへ即座に警告を通知する。
+                        if (strstr(emu->message, "ROM が無いため") != NULL) {
+                            showTemporaryDialog(state, emu->message);
+                            emu->message_count = 0;
+                        } else {
+                            //        SetWindowText(hWnd, create_string(_T("%s - %s"), _T(DEVICE_NAME), emu->message));
+                            emu->message_count--;
+                        }
                     } else if (now_skip) {
                         //        int ratio = (int)(100.0 * (double)total_frames / emu->get_frame_rate() + 0.5);
                         //        SetWindowText(hWnd, create_string(_T("%s - Skip Frames (%d %%)"), _T(DEVICE_NAME), ratio));
@@ -7785,6 +7794,9 @@ void setFileSelectIcon(struct engine *engine) {
 #endif
 #ifdef USE_HARD_DISK
     for (int drive=0; drive<USE_HARD_DISK; drive++) {
+        // 【仕様・修正理由】拡張ROM (SCSI.ROM/SASI.ROM/IDE.ROM) が未搭載のドライブは
+        // Android画面上のHDDアイコン自体を生成せず、誤操作や誤認を防止する。
+        if (!emu->is_hard_disk_connected(drive)) continue;
         fileSelectIconData[id].fileSelectType = HARD_DISK;
         fileSelectIconData[id].driveNo = drive;
         glIcons.resize(glIcons.size() + 1);
@@ -7856,12 +7868,10 @@ void setFileSelectIcon(struct engine *engine) {
     }
 #endif
 #ifdef USE_HARD_DISK
-    fileSelectIconData[index].fileSelectType = HARD_DISK;
-    fileSelectIconData[index].driveNo = 0;
-    index++;
-    if (USE_HARD_DISK >= 2) {
+    for (int drive = 0; drive < USE_HARD_DISK && drive < 2; drive++) {
+        if (!emu->is_hard_disk_connected(drive)) continue;
         fileSelectIconData[index].fileSelectType = HARD_DISK;
-        fileSelectIconData[index].driveNo = 1;
+        fileSelectIconData[index].driveNo = drive;
         index++;
     }
 #endif

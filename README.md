@@ -103,7 +103,7 @@
 - Project wiki: <https://github.com/medamap/CommonSourceCodeProject/wiki>
 - GPLv2 text: [`license/COPYING.txt`](license/COPYING.txt)
 - LGPL-2.1 text (for `src/vm/pc6001/`): [`src/vm/pc6001/license.txt`](src/vm/pc6001/license.txt) *(or see GNU LGPL v2.1)*
-- Note: Proprietary Roland MT-32 ROMs (MT32_CONTROL.ROM, MT32_PCM.ROM) and SoundFont (.sf2) files are not included in this repository.
+- Proprietary Roland MT-32 ROMs (MT32_CONTROL.ROM, MT32_PCM.ROM) and SoundFont (.sf2) files are not included in this repository.
 
 ## Build Requirements for X68000 (`src/vm/x68000/xm6/`)
 

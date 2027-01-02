@@ -123,6 +123,26 @@ uint32_t SCSI_HDD::max_logical_block_addr()
 	return 0;
 }
 
+// マウント中ハードディスクイメージの実際のヘッド数 (surfaces) を返す
+uint32_t SCSI_HDD::get_surfaces()
+{
+	HARDDISK *unit = disk[get_logical_unit_number()];
+	if(unit != NULL && unit->mounted()) {
+		return unit->surfaces;
+	}
+	return 0;
+}
+
+// マウント中ハードディスクイメージの実際の1トラックあたりセクタ数 (sectors) を返す
+uint32_t SCSI_HDD::get_sectors()
+{
+	HARDDISK *unit = disk[get_logical_unit_number()];
+	if(unit != NULL && unit->mounted()) {
+		return unit->sectors;
+	}
+	return 0;
+}
+
 bool SCSI_HDD::read_buffer(int length)
 {
 	if(!(command[0] == SCSI_CMD_READ6 || command[0] == SCSI_CMD_READ10 || command[0] == SCSI_CMD_READ12)) {

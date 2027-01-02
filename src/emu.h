@@ -499,6 +499,8 @@ public:
 	bool create_blank_hard_disk(const _TCHAR* file_path, int sector_size, int sectors, int surfaces, int cylinders);
 	void open_hard_disk(int drv, const _TCHAR* file_path);
 	void close_hard_disk(int drv);
+	// 【仕様・修正理由】VM側の拡張ROM有無に基づき、指定HDDドライブが利用可能かをUI層へ通知する
+	bool is_hard_disk_connected(int drv);
 	bool is_hard_disk_inserted(int drv);
 	uint32_t is_hard_disk_accessed();
 	const _TCHAR* get_hard_disk_path(int drv) { return hard_disk_status[drv].path; }

@@ -341,6 +341,14 @@ uint32_t I286::read_debug_reg(const _TCHAR *reg)
 		return CPU_DL;
 	} else if(_tcsicmp(reg, _T("DH")) == 0) {
 		return CPU_DH;
+	} else if(_tcsicmp(reg, _T("CS")) == 0) {
+		return CPU_CS;
+	} else if(_tcsicmp(reg, _T("DS")) == 0) {
+		return CPU_DS;
+	} else if(_tcsicmp(reg, _T("ES")) == 0) {
+		return CPU_ES;
+	} else if(_tcsicmp(reg, _T("SS")) == 0) {
+		return CPU_SS;
 	}
 	return 0;
 }

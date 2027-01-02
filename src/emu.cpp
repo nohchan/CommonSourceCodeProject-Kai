@@ -2119,12 +2119,12 @@ void EMU::update_media()
 #ifdef USE_HARD_DISK
 	for(int drv = 0; drv < USE_HARD_DISK; drv++) {
 		if(hard_disk_status[drv].wait_count != 0 && --hard_disk_status[drv].wait_count == 0) {
-			vm->open_hard_disk(drv, hard_disk_status[drv].path);
 #if USE_HARD_DISK > 1
 			out_message(_T("HD%d: %s"), drv + BASE_HARD_DISK_NUM, hard_disk_status[drv].path);
 #else
 			out_message(_T("HD: %s"), hard_disk_status[drv].path);
 #endif
+			vm->open_hard_disk(drv, hard_disk_status[drv].path);
 		}
 	}
 #endif
@@ -2650,12 +2650,12 @@ void EMU::open_hard_disk(int drv, const _TCHAR* file_path)
 			out_message(_T("HD: Unmounted"));
 #endif
 		} else if(hard_disk_status[drv].wait_count == 0) {
-			vm->open_hard_disk(drv, file_path);
 #if USE_HARD_DISK > 1
 			out_message(_T("HD%d: %s"), drv + BASE_HARD_DISK_NUM, file_path);
 #else
 			out_message(_T("HD: %s"), file_path);
 #endif
+			vm->open_hard_disk(drv, file_path);
 		}
 		my_tcscpy_s(hard_disk_status[drv].path, _MAX_PATH, file_path);
 		my_tcscpy_s(config.last_hard_disk_path[drv], _MAX_PATH, file_path);
@@ -2673,6 +2673,17 @@ void EMU::close_hard_disk(int drv)
 		out_message(_T("HD: Unmounted"));
 #endif
 		config.last_hard_disk_path[drv][0] = '\0';
+	}
+}
+
+// 【仕様・修正理由】ハードディスクドライブの接続(有効)状態をVMへ問い合わせる。
+// 対応する拡張ROM (SCSI.ROM/SASI.ROM/IDE.ROM) が無い場合は false を返し、UI側で非表示とする。
+bool EMU::is_hard_disk_connected(int drv)
+{
+	if(drv < USE_HARD_DISK) {
+		return vm->is_hard_disk_connected(drv);
+	} else {
+		return false;
 	}
 }
 

@@ -233,6 +233,15 @@ public:
 	{
 		return 0;
 	}
+	// 【ハードウェア仕様】接続されたHDDイメージの実際のヘッド数(surfaces)・セクタ数(sectors)を取得する
+	virtual uint32_t get_surfaces()
+	{
+		return 0;
+	}
+	virtual uint32_t get_sectors()
+	{
+		return 0;
+	}
 	virtual double get_seek_time(uint64_t new_position, uint64_t length)
 	{
 		return seek_time;

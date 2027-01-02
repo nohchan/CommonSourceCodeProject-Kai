@@ -114,6 +114,31 @@
 #endif
 #endif
 
+
+// 【ハードウェア・イメージ自動判別仕様】
+// セットされた HDD イメージファイルのヘッダ・拡張子から SASI (256B/セクタ) か SCSI (512B/セクタ) かを判定する。
+static int detect_pc98_hdd_sector_size(const _TCHAR* file_path)
+{
+	if(file_path == NULL || file_path[0] == _T('\0')) return 0;
+	FILEIO *fio = new FILEIO();
+	int sec_size = 0;
+	if(fio->Fopen(file_path, FILEIO_READ_BINARY)) {
+		uint8_t hdr[32] = {0};
+		if(fio->Fread(hdr, sizeof(hdr), 1) == 1) {
+			if(check_file_extension(file_path, _T(".hdi"))) {
+				sec_size = (int)(hdr[16] | (hdr[17] << 8) | (hdr[18] << 16) | (hdr[19] << 24));
+			} else if(check_file_extension(file_path, _T(".thd"))) {
+				sec_size = 256;
+			} else if(check_file_extension(file_path, _T(".nhd")) || check_file_extension(file_path, _T(".hds")) || check_file_extension(file_path, _T(".hdn"))) {
+				sec_size = 512;
+			}
+		}
+		fio->Fclose();
+	}
+	delete fio;
+	return sec_size;
+}
+
 // ----------------------------------------------------------------------------
 // initialize
 // ----------------------------------------------------------------------------
@@ -271,26 +296,40 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	noise_head_down = new NOISE(this, emu);
 	noise_head_up = new NOISE(this, emu);
 #if defined(SUPPORT_SASI_IF)
-	sasi_host = new SCSI_HOST(this, emu);
-	sasi_hdd = new SASI_HDD(this, emu);
-	sasi_hdd->set_device_name(_T("SASI Hard Disk Drive"));
-	sasi_hdd->scsi_id = 0;
-	sasi_hdd->bytes_per_sec = 625 * 1024; // 625KB/s
-	for(int i = 0; i < USE_HARD_DISK; i++) {
-		sasi_hdd->set_disk_handler(i, new HARDDISK(emu));
+	// SASI.ROM が存在する場合のみ SASI インターフェースを生成・有効化する (ROM 未配置時は SASI 無効)
+	if(FILEIO::IsFileExisting(create_local_path(_T("SASI.ROM")))) {
+		sasi_host = new SCSI_HOST(this, emu);
+		sasi_hdd = new SASI_HDD(this, emu);
+		sasi_hdd->set_device_name(_T("SASI Hard Disk Drive"));
+		sasi_hdd->scsi_id = 0;
+		sasi_hdd->bytes_per_sec = 625 * 1024; // 625KB/s
+		for(int i = 0; i < USE_HARD_DISK; i++) {
+			sasi_hdd->set_disk_handler(i, new HARDDISK(emu));
+		}
+		sasi_hdd->set_context_interface(sasi_host);
+		sasi_host->set_context_target(sasi_hdd);
+	} else {
+		sasi_host = NULL;
+		sasi_hdd = NULL;
 	}
-	sasi_hdd->set_context_interface(sasi_host);
-	sasi_host->set_context_target(sasi_hdd);
 #endif
 #if defined(SUPPORT_SCSI_IF)
-	scsi_host = new SCSI_HOST(this, emu);
-	for(int i = 0; i < USE_HARD_DISK; i++) {
-		scsi_hdd[i] = new SCSI_HDD(this, emu);
-		scsi_hdd[i]->set_device_name(_T("SCSI Hard Disk Drive #%d"), i + 1);
-		scsi_hdd[i]->scsi_id = i;
-		scsi_hdd[i]->set_disk_handler(0, new HARDDISK(emu));
-		scsi_hdd[i]->set_context_interface(scsi_host);
-		scsi_host->set_context_target(scsi_hdd[i]);
+	// SCSI.ROM が存在する場合のみ PC-9801-55 SCSI インターフェースを生成・有効化する (ROM 未配置時は SCSI 無効)
+	if(FILEIO::IsFileExisting(create_local_path(_T("SCSI.ROM")))) {
+		scsi_host = new SCSI_HOST(this, emu);
+		for(int i = 0; i < USE_HARD_DISK; i++) {
+			scsi_hdd[i] = new SCSI_HDD(this, emu);
+			scsi_hdd[i]->set_device_name(_T("SCSI Hard Disk Drive #%d"), i + 1);
+			scsi_hdd[i]->scsi_id = i;
+			scsi_hdd[i]->set_disk_handler(0, new HARDDISK(emu));
+			scsi_hdd[i]->set_context_interface(scsi_host);
+			scsi_host->set_context_target(scsi_hdd[i]);
+		}
+	} else {
+		scsi_host = NULL;
+		for(int i = 0; i < USE_HARD_DISK; i++) {
+			scsi_hdd[i] = NULL;
+		}
 	}
 #endif
 	gdc_chr = new UPD7220(this, emu);
@@ -344,13 +383,15 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	mouse = new MOUSE(this, emu);
 	serial = new SERIAL(this, emu);
 #if defined(SUPPORT_SASI_IF)
-	sasi = new SASI(this, emu);
+	sasi = (sasi_host != NULL) ? new SASI(this, emu) : NULL;
 #endif
 #if defined(SUPPORT_SCSI_IF)
-	scsi = new SCSI(this, emu);
+	scsi = (scsi_host != NULL) ? new SCSI(this, emu) : NULL;
 #endif
 #if defined(SUPPORT_IDE_IF)
-	ide = new IDE(this, emu);
+	// 【修正理由】IDE.ROM が存在する場合のみ IDE インターフェースを生成・有効化する
+	// (ROM 未配置時に無条件生成すると、後の dma->set_context_ch0(ide) が SCSI/SASI の DMA CH.0 接続を上書き破壊するため)
+	ide = FILEIO::IsFileExisting(create_local_path(_T("IDE.ROM"))) ? new IDE(this, emu) : NULL;
 #endif
 	
 #if defined(SUPPORT_320KB_FDD_IF)
@@ -422,6 +463,14 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	dma->set_context_cpu(cpu);
 #endif
 	dma->set_context_memory(memory);
+#if defined(SUPPORT_24BIT_ADDRESS) || defined(SUPPORT_32BIT_ADDRESS)
+	// PC-9801VX/RA/XL/RL 等の 24bit/32bit DMA 搭載機では、各チャンネルの初期アドレスインクリメントを
+	// 16MB 連続空間 (0x00ff) に設定し、64KB 境界またぎの大型 DMA 転送時のラップアラウンド破壊を防ぐ
+	dma->write_signal(SIG_I8237_MASK0, 0x00ff, 0xffff);
+	dma->write_signal(SIG_I8237_MASK1, 0x00ff, 0xffff);
+	dma->write_signal(SIG_I8237_MASK2, 0x00ff, 0xffff);
+	dma->write_signal(SIG_I8237_MASK3, 0x00ff, 0xffff);
+#endif
 	// dma ch.0: sasi
 	// dma ch.1: memory refresh
 #if defined(SUPPORT_2HD_FDD_IF)
@@ -580,40 +629,52 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	floppy->set_context_pic(pic);
 	
 #if defined(SUPPORT_SASI_IF)
-//	sasi_host->set_context_irq(sasi, SIG_SASI_IRQ, 1);
-//	sasi_host->set_context_drq(sasi, SIG_SASI_DRQ, 1);
-	sasi_host->set_context_bsy(sasi, SIG_SASI_BSY, 1);
-	sasi_host->set_context_cd (sasi, SIG_SASI_CXD, 1);
-	sasi_host->set_context_io (sasi, SIG_SASI_IXO, 1);
-	sasi_host->set_context_msg(sasi, SIG_SASI_MSG, 1);
-	sasi_host->set_context_req(sasi, SIG_SASI_REQ, 1);
-	sasi_host->set_context_ack(sasi, SIG_SASI_ACK, 1);
+	if(sasi != NULL) {
+		sasi_host->set_context_bsy(sasi, SIG_SASI_BSY, 1);
+		sasi_host->set_context_cd (sasi, SIG_SASI_CXD, 1);
+		sasi_host->set_context_io (sasi, SIG_SASI_IXO, 1);
+		sasi_host->set_context_msg(sasi, SIG_SASI_MSG, 1);
+		sasi_host->set_context_req(sasi, SIG_SASI_REQ, 1);
+		sasi_host->set_context_ack(sasi, SIG_SASI_ACK, 1);
 #ifdef _PC98XA
-//	dma->set_context_ch3(sasi_host);
-	dma->set_context_ch3(sasi);
-	dma->set_context_tc3(sasi, SIG_SASI_TC, 1);
+		dma->set_context_ch3(sasi);
+		dma->set_context_tc3(sasi, SIG_SASI_TC, 1);
 #else
-//	dma->set_context_ch0(sasi_host);
-	dma->set_context_ch0(sasi);
-	dma->set_context_tc0(sasi, SIG_SASI_TC, 1);
+		dma->set_context_ch0(sasi);
+		dma->set_context_tc0(sasi, SIG_SASI_TC, 1);
 #endif
-	sasi->set_context_host(sasi_host);
-	sasi->set_context_hdd(sasi_hdd);
-	sasi->set_context_dma(dma);
-	sasi->set_context_pic(pic);
+		sasi->set_context_host(sasi_host);
+		sasi->set_context_hdd(sasi_hdd);
+		sasi->set_context_dma(dma);
+		sasi->set_context_pic(pic);
 #if !defined(SUPPORT_HIRESO)
-	sasi->set_context_pio(pio_sys);
+		sasi->set_context_pio(pio_sys);
 #endif
+	}
 #endif
 #if defined(SUPPORT_SCSI_IF)
-	dma->set_context_ch0(scsi);
-	scsi->set_context_dma(dma);
-	scsi->set_context_pic(pic);
+	if(scsi != NULL) {
+		// SCSI.ROM 搭載時のみ DMA CH.0、PIC、SCSI_HOST(REQ/BSY信号連動)、MEMBUS(ROMバンク切替)、各 SCSI_HDD を接続する
+		scsi_host->set_context_req(scsi, SIG_SCSI_REQ, 1);
+		scsi_host->set_context_bsy(scsi, SIG_SCSI_BSY, 1);
+		dma->set_context_ch0(scsi);
+		dma->set_context_tc0(scsi, SIG_SCSI_TC, 1);
+		scsi->set_context_host(scsi_host);
+		scsi->set_context_dma(dma);
+		scsi->set_context_pic(pic);
+		scsi->set_context_mem(memory);
+		for(int i = 0; i < USE_HARD_DISK && i < 4; i++) {
+			scsi->set_context_hdd(i, scsi_hdd[i]);
+		}
+	}
 #endif
 #if defined(SUPPORT_IDE_IF)
-	dma->set_context_ch0(ide);
-	ide->set_context_dma(dma);
-	ide->set_context_pic(pic);
+	// 【修正理由】IDE.ROM 搭載時のみ DMA CH.0 および PIC へ接続する (未搭載時は SCSI/SASI の DMA CH.0 接続を維持)
+	if(ide != NULL) {
+		dma->set_context_ch0(ide);
+		ide->set_context_dma(dma);
+		ide->set_context_pic(pic);
+	}
 #endif
 	
 #if defined(SUPPORT_CMT_IF)
@@ -772,15 +833,23 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 #endif
 	
 #if defined(SUPPORT_SASI_IF)
-	io->set_iomap_single_rw(0x0080, sasi);
-	io->set_iomap_single_rw(0x0082, sasi);
+	if(sasi != NULL) {
+		io->set_iomap_single_rw(0x0080, sasi);
+		io->set_iomap_single_rw(0x0082, sasi);
+	}
 #endif
 #if defined(SUPPORT_SCSI_IF)
-	io->set_iomap_single_rw(0x0cc0, scsi);
-	io->set_iomap_single_rw(0x0cc2, scsi);
-	io->set_iomap_single_rw(0x0cc4, scsi);
+	if(scsi != NULL) {
+		// SCSI.ROM 搭載時のみ PC-9801-55 SCSI ボードの I/O ポート (0x0CC0〜0x0CC6) を有効化する
+		io->set_iomap_single_rw(0x0cc0, scsi);
+		io->set_iomap_single_rw(0x0cc2, scsi);
+		io->set_iomap_single_rw(0x0cc4, scsi);
+		io->set_iomap_single_rw(0x0cc6, scsi);
+	}
 #endif
 #if defined(SUPPORT_IDE_IF)
+	// 【修正理由】IDE.ROM 搭載時のみ IDE I/O ポート (0x0640〜0x074E) を有効化する
+	if(ide != NULL) {
 	io->set_iomap_single_rw(0x0640, ide);
 	io->set_iomap_single_rw(0x0642, ide);
 	io->set_iomap_single_rw(0x0644, ide);
@@ -791,6 +860,7 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	io->set_iomap_single_rw(0x064e, ide);
 	io->set_iomap_single_rw(0x074c, ide);
 	io->set_iomap_single_rw(0x074e, ide);
+	}
 #endif
 	
 	io->set_iomap_alias_rw(0x00a0, gdc_gfx, 0);
@@ -1268,16 +1338,43 @@ VM::VM(EMU* parent_emu) : VM_TEMPLATE(parent_emu)
 	fdc->get_disk_handler(1)->drive_num = 1;
 #endif
 #if defined(USE_HARD_DISK)
+	// 【修正理由】既定のハードディスクイメージパス設定:
+	// - ドライブ番号 0 が HDD1 ("SCSI0.DAT" / "SASI0.DAT" / "IDE0.DAT")、1 が HDD2 ("SCSI1.DAT" / "SASI1.DAT" / "IDE1.DAT") に対応する。
+	// - 対応する ROM (SCSI.ROM / SASI.ROM / IDE.ROM) が存在し、該当インターフェースが有効な場合のみ既定パスを設定する。
 	for(int drv = 0; drv < USE_HARD_DISK; drv++) {
 		if(!(config.last_hard_disk_path[drv][0] != _T('\0') && FILEIO::IsFileExisting(config.last_hard_disk_path[drv]))) {
 #if defined(SUPPORT_SASI_IF)
-			create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("SASI%d.DAT"), drv);
+			if(sasi != NULL) create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("SASI%d.DAT"), drv);
 #endif
 #if defined(SUPPORT_SCSI_IF)
-			create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("SCSI%d.DAT"), drv);
+			if(scsi != NULL) create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("SCSI%d.DAT"), drv);
 #endif
 #if defined(SUPPORT_IDE_IF)
-			create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("IDE%d.DAT"), drv);
+			if(ide != NULL) create_local_path(config.last_hard_disk_path[drv], _MAX_PATH, _T("IDE%d.DAT"), drv);
+#endif
+		}
+	}
+	// 【修正理由】起動時にセットされている HDD1 の種別を判定し、SASI/SCSI の有効ROM・DMA CH.0・DIP SW 2-6 を自動設定する
+	if(config.last_hard_disk_path[0][0] != _T('\0') && FILEIO::IsFileExisting(config.last_hard_disk_path[0])) {
+		config.dipswitch &= ~0x00200000;
+		int init_sec = detect_pc98_hdd_sector_size(config.last_hard_disk_path[0]);
+		bool has_sasi = false, has_scsi = false;
+#if defined(SUPPORT_SASI_IF)
+		has_sasi = (sasi != NULL);
+#endif
+#if defined(SUPPORT_SCSI_IF)
+		has_scsi = (scsi != NULL);
+#endif
+		if(has_sasi && has_scsi) {
+			bool use_sasi = (init_sec == 256);
+#if defined(SUPPORT_SASI_IF)
+			memory->set_sasi_bios_enabled(use_sasi);
+			if(use_sasi) dma->set_context_ch0(sasi);
+#endif
+#if defined(SUPPORT_SCSI_IF)
+			memory->set_scsi_bios_enabled(!use_sasi);
+			if(!use_sasi) dma->set_context_ch0(scsi);
+		dma->set_context_tc0(scsi, SIG_SCSI_TC, 1);
 #endif
 		}
 	}
@@ -1361,6 +1458,25 @@ void VM::reset()
 	
 #if 1
 	port_a  = ~(config.dipswitch >> 16) & 0xff;
+#if defined(USE_HARD_DISK)
+	{
+		bool has_hdd_rom = false;
+#if defined(SUPPORT_SASI_IF)
+		if(sasi != NULL) has_hdd_rom = true;
+#endif
+#if defined(SUPPORT_SCSI_IF)
+		if(scsi != NULL) has_hdd_rom = true;
+#endif
+#if defined(SUPPORT_IDE_IF)
+		if(ide != NULL) has_hdd_rom = true;
+#endif
+		if(!has_hdd_rom) {
+			// SASI.ROM / SCSI.ROM / IDE.ROM のいずれも未搭載時は DIP SW 2-6 (bit5) を OFF にし、
+			// 本体 ITF.ROM による誤解を招く HDD/SCSI スキャン画面の表示を抑止する
+			port_a &= ~0x20;
+		}
+	}
+#endif
 #else
 	port_a  = 0x00;
 	port_a |= 0x80; // DIP SW 2-8, 1 = GDC 2.5MHz, 0 = GDC 5MHz
@@ -1476,6 +1592,7 @@ void VM::reset()
 
 void VM::run()
 {
+	
 #if defined(_PC98DO) || defined(_PC98DOPLUS)
 	if(boot_mode != 0) {
 		pc88event->drive();
@@ -1863,14 +1980,69 @@ DISK *VM::get_floppy_disk_handler(int drv)
 void VM::open_hard_disk(int drv, const _TCHAR* file_path)
 {
 	if(drv < USE_HARD_DISK) {
+		int detected_sec_size = detect_pc98_hdd_sector_size(file_path);
+
+		bool has_sasi_if = false;
 #if defined(SUPPORT_SASI_IF)
-		sasi_hdd->open(drv, file_path, 256);
+		if(sasi_hdd != NULL) has_sasi_if = true;
 #endif
+		bool has_scsi_if = false;
 #if defined(SUPPORT_SCSI_IF)
-		scsi_hdd[drv]->open(0, file_path, 512);
+		if(scsi_hdd[drv] != NULL) has_scsi_if = true;
 #endif
 #if defined(SUPPORT_IDE_IF)
-		ide_hdd[drv]->open(0, file_path, 512);
+		if(ide != NULL) has_scsi_if = true;
+#endif
+		bool open_as_sasi = has_sasi_if && ((detected_sec_size == 256) || (detected_sec_size == 0 && !has_scsi_if));
+		bool open_as_scsi = has_scsi_if && ((detected_sec_size == 512) || (detected_sec_size == 0));
+
+		if(!open_as_sasi && !open_as_scsi) {
+			config.last_hard_disk_path[drv][0] = _T('\0');
+			if(detected_sec_size == 512 && !has_scsi_if) {
+				emu->out_message(_T("SCSI.ROM が無いため SCSI HDD をセットできません"));
+			} else if(detected_sec_size == 256 && !has_sasi_if) {
+				emu->out_message(_T("SASI.ROM が無いため SASI HDD をセットできません"));
+			}
+		}
+
+		if(open_as_sasi || open_as_scsi) {
+			// HDD イメージセット時に DIP SW 2-6 (内部HD有効: ポート0x31 bit5=1) を自動有効化
+			config.dipswitch &= ~0x00200000;
+		}
+
+		if(drv == 0) {
+#if defined(SUPPORT_SASI_IF)
+			if(sasi != NULL) {
+				memory->set_sasi_bios_enabled(open_as_sasi);
+				if(open_as_sasi) dma->set_context_ch0(sasi);
+			}
+#endif
+#if defined(SUPPORT_SCSI_IF)
+			if(scsi != NULL) {
+				memory->set_scsi_bios_enabled(open_as_scsi);
+				if(open_as_scsi) dma->set_context_ch0(scsi);
+		dma->set_context_tc0(scsi, SIG_SCSI_TC, 1);
+			}
+#endif
+		}
+
+#if defined(SUPPORT_SASI_IF)
+		if(sasi_hdd != NULL) {
+			if(open_as_sasi) sasi_hdd->open(drv, file_path, 256);
+			else sasi_hdd->close(drv);
+		}
+#endif
+#if defined(SUPPORT_SCSI_IF)
+		if(scsi_hdd[drv] != NULL) {
+			if(open_as_scsi) scsi_hdd[drv]->open(0, file_path, 512);
+			else scsi_hdd[drv]->close(0);
+		}
+#endif
+#if defined(SUPPORT_IDE_IF)
+		if(ide != NULL) {
+			if(open_as_scsi) ide_hdd[drv]->open(0, file_path, 512);
+			else ide_hdd[drv]->close(0);
+		}
 #endif
 	}
 }
@@ -1879,28 +2051,46 @@ void VM::close_hard_disk(int drv)
 {
 	if(drv < USE_HARD_DISK) {
 #if defined(SUPPORT_SASI_IF)
-		sasi_hdd->close(drv);
+		if(sasi_hdd != NULL) sasi_hdd->close(drv);
 #endif
 #if defined(SUPPORT_SCSI_IF)
-		scsi_hdd[drv]->close(0);
+		if(scsi_hdd[drv] != NULL) scsi_hdd[drv]->close(0);
 #endif
 #if defined(SUPPORT_IDE_IF)
-		ide_hdd[drv]->close(0);
+		if(ide != NULL) ide_hdd[drv]->close(0);
 #endif
 	}
+}
+
+bool VM::is_hard_disk_connected(int drv)
+{
+	if(drv < USE_HARD_DISK) {
+#if defined(SUPPORT_SASI_IF)
+		if(sasi_hdd != NULL) return true;
+#endif
+#if defined(SUPPORT_SCSI_IF)
+		if(scsi_hdd[drv] != NULL) return true;
+#endif
+#if defined(SUPPORT_IDE_IF)
+		if(ide != NULL) return true;
+#endif
+	}
+	return false;
 }
 
 bool VM::is_hard_disk_inserted(int drv)
 {
 	if(drv < USE_HARD_DISK) {
+		// 【修正理由】SASI.ROM と SCSI.ROM が同時に搭載されている場合、sasi_hdd->mounted(drv) の結果が false でも
+		// 早期 return せず、後続の scsi_hdd[drv] / ide_hdd[drv] のマウント状態も続けて確認する。
 #if defined(SUPPORT_SASI_IF)
-		return sasi_hdd->mounted(drv);
+		if(sasi_hdd != NULL && sasi_hdd->mounted(drv)) return true;
 #endif
 #if defined(SUPPORT_SCSI_IF)
-		return scsi_hdd[drv]->mounted(0);
+		if(scsi_hdd[drv] != NULL && scsi_hdd[drv]->mounted(0)) return true;
 #endif
 #if defined(SUPPORT_IDE_IF)
-		return ide_hdd[drv]->mounted(0);
+		if(ide != NULL && ide_hdd[drv]->mounted(0)) return true;
 #endif
 	}
 	return false;
@@ -1912,17 +2102,17 @@ uint32_t VM::is_hard_disk_accessed()
 	
 	for(int drv = 0; drv < USE_HARD_DISK; drv++) {
 #if defined(SUPPORT_SASI_IF)
-		if(sasi_hdd->accessed(drv)) {
+		if(sasi_hdd != NULL && sasi_hdd->accessed(drv)) {
 			status |= 1 << drv;
 		}
 #endif
 #if defined(SUPPORT_SCSI_IF)
-		if(scsi_hdd[drv]->accessed(0)) {
+		if(scsi_hdd[drv] != NULL && scsi_hdd[drv]->accessed(0)) {
 			status |= 1 << drv;
 		}
 #endif
 #if defined(SUPPORT_IDE_IF)
-		if(ide_hdd[drv]->accessed(0)) {
+		if(ide != NULL && ide_hdd[drv]->accessed(0)) {
 			status |= 1 << drv;
 		}
 #endif

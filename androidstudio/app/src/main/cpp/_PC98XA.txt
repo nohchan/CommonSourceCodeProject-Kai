@@ -100,6 +100,7 @@ add_library(native-activity SHARED
         ../../../../../src/vm/pc9801/mouse.cpp
         ../../../../../src/vm/pc9801/pc9801.cpp
         ../../../../../src/vm/pc9801/sasi.cpp
+        ../../../../../src/vm/pc9801/scsi.cpp
         ../../../../../src/vm/pc9801/serial.cpp
         ../../../../../src/vm/pcm1bit.cpp
         ../../../../../src/vm/prnfile.cpp

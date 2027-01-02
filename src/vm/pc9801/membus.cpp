@@ -85,6 +85,9 @@ void MEMBUS::initialize()
 	if(!read_bios(_T("IPL.ROM"), bios, sizeof(bios))) {
 		read_bios(_T("BIOS.ROM"), bios, sizeof(bios));
 	}
+#if defined(SUPPORT_BIOS_RAM)
+	memcpy(ram + 0x100000 - sizeof(bios), bios, sizeof(bios));
+#endif
 #if defined(SUPPORT_ITF_ROM)
 	memset(itf, 0xff, sizeof(itf));
 	read_bios(_T("ITF.ROM"), itf, sizeof(itf));
@@ -128,9 +131,14 @@ void MEMBUS::initialize()
 	update_sasi_bios();
 #endif
 #if defined(SUPPORT_SCSI_IF)
+	// 【ハードウェア仕様】SCSI.ROM (最大16KB: 4KB x 4バンク) を読み込む。ファイルが存在しない場合は未搭載扱いとする。
+	// 純正 4KB ROM は DC000h-DCFFFh のみ使用し、8KB〜32KB 拡張 ROM (PC-9801-55互換等) は
+	// DC000h-DCFFFh に先頭4KB (0000h-0FFFh) を常駐させ、DD000h-DDFFFh にバンク切替領域 (初期バンク1: 1000h-1FFFh) を割り当てる。
 	memset(scsi_bios, 0xff, sizeof(scsi_bios));
 	memset(scsi_bios_ram, 0x00, sizeof(scsi_bios_ram));
-	scsi_bios_selected = (read_bios(_T("SCSI.ROM"), scsi_bios, sizeof(scsi_bios)) != 0);
+	scsi_bios_bank = 0;
+	scsi_bios_enabled = (read_bios(_T("SCSI.ROM"), scsi_bios, sizeof(scsi_bios)) != 0);
+	scsi_bios_selected = scsi_bios_enabled;
 	scsi_bios_ram_selected = false;
 	update_scsi_bios();
 #endif
@@ -152,6 +160,13 @@ void MEMBUS::initialize()
 void MEMBUS::reset()
 {
 	MEMORY::reset();
+#if !defined(SUPPORT_HIRESO) && defined(SUPPORT_SCSI_IF)
+	if(scsi_bios_enabled) {
+		// SCSI.ROM (0x1065) が起動時に INT 1Bh ベクタ (0x006C) を DC00:007E へフックできるよう
+		// 拡張ディスク BIOS セグメントテーブル (0x04B0-0x04BF) をゼロ初期化しておく
+		memset(ram + 0x04b0, 0, 16);
+	}
+#endif
 	
 	// BIOS/ITF
 #if defined(SUPPORT_BIOS_RAM)
@@ -172,7 +187,7 @@ void MEMBUS::reset()
 	
 #if defined(SUPPORT_24BIT_ADDRESS) || defined(SUPPORT_32BIT_ADDRESS)
 #if !defined(SUPPORT_HIRESO)
-	dma_access_ctrl = 0xfe; // bit2 = 1, bit0 = 0
+	dma_access_ctrl = 0xfa; // bit2 = 0 (24bit/32bit DMA 空間を有効化し HMA/拡張メモリへの DMA 破壊を防止)
 	window_80000h = 0x80000;
 	window_a0000h = 0xa0000;
 #else
@@ -274,6 +289,11 @@ void MEMBUS::write_io8(uint32_t addr, uint32_t data)
 		break;
 #endif
 #if !defined(SUPPORT_HIRESO)
+	case 0x0091:
+		if(data == 0x0e || data == 0x10) {
+			window_80000h = (data & 0xfe) << 16;
+		}
+		break;
 	case 0x0461:
 #else
 	case 0x0091:
@@ -312,9 +332,16 @@ void MEMBUS::write_io8(uint32_t addr, uint32_t data)
 		}
 #endif
 #if defined(SUPPORT_SCSI_IF)
-		if(scsi_bios_selected != ((data & 0x20) != 0)) {
-			scsi_bios_selected = ((data & 0x20) != 0);
-			update_scsi_bios();
+		{
+			// PC-9801-55 SCSI ボードは Cバス外部拡張ボードのため、マザーボード側 ITF.ROM が
+			// 0x053D (内蔵 ROM バンク切替) の bit5=0 を書き込んでも SCSI.ROM のマップを維持する。
+			// また SCSI.ROM が存在しない場合は絶対に有効化しない。
+			bool has_scsi_rom = scsi_bios_enabled && (scsi_bios[0x09] == 0x55 && scsi_bios[0x0a] == 0xaa);
+			bool next_sel = has_scsi_rom ? true : ((data & 0x20) != 0 && has_scsi_rom);
+			if(scsi_bios_selected != next_sel) {
+				scsi_bios_selected = next_sel;
+				update_scsi_bios();
+			}
 		}
 #endif
 #if defined(SUPPORT_IDE_IF)
@@ -537,12 +564,11 @@ void MEMBUS::update_bios()
 		if(bios_ram_selected) {
 			set_memory_rw(0x100000 - sizeof(bios), 0xfffff, ram + 0x100000 - sizeof(bios));
 		} else {
-#endif
-			set_memory_r(0x100000 - sizeof(bios), 0xfffff, bios);
-//			unset_memory_w(0x100000 - sizeof(bios), 0xfffff);
-#if defined(SUPPORT_BIOS_RAM)
-			set_memory_w(0x100000 - sizeof(bios), 0xfffff, ram + 0x100000 - sizeof(bios));
+			set_memory_r(0x100000 - sizeof(bios), 0xfffff, ram + 0x100000 - sizeof(bios));
+			unset_memory_w(0x100000 - sizeof(bios), 0xfffff);
 		}
+#else
+		set_memory_r(0x100000 - sizeof(bios), 0xfffff, bios);
 #endif
 #if defined(SUPPORT_ITF_ROM)
 	}
@@ -565,6 +591,16 @@ void MEMBUS::update_sound_bios()
 }
 
 #if defined(SUPPORT_SASI_IF)
+void MEMBUS::set_sasi_bios_enabled(bool enabled)
+{
+	bool has_rom = (sasi_bios[0x09] == 0x55 && sasi_bios[0x0a] == 0xaa) || (sasi_bios[0x00] != 0xff);
+	bool next_sel = enabled && has_rom;
+	if(sasi_bios_selected != next_sel) {
+		sasi_bios_selected = next_sel;
+		update_sasi_bios();
+	}
+}
+
 void MEMBUS::update_sasi_bios()
 {
 	if(sasi_bios_selected) {
@@ -583,15 +619,56 @@ void MEMBUS::update_sasi_bios()
 #if defined(SUPPORT_SCSI_IF)
 void MEMBUS::update_scsi_bios()
 {
+	// 【ハードウェア仕様】どんな純正/互換 SCSI.ROM でも動作させるための汎用マッピング:
+	// - 0xDC000-0xDCFFF: 常に ROM 先頭 4KB (0x0000-0x0FFF) またはワーク RAM を常駐固定する
+	// - 0xDD000-0xDDFFF: 8KB 以上の拡張 SCSI.ROM (0x1000以降に有効データあり) が読み込まれている場合のみ、
+	//   BD_BANK_CTRL (0x30) bit7..6 で指定された 4KB バンク (0〜3: 0x0000〜0x3FFF) を割り当てる。
+	//   4KB の純正 ROM の場合は 0xDD000-0xDDFFF を未マップのまま残し、他ボードとの競合を防ぐ。
 	if(scsi_bios_selected) {
 		if(scsi_bios_ram_selected) {
 			set_memory_rw(0xdc000, 0xdcfff, scsi_bios_ram);
 		} else {
-			set_memory_r(0xdc000, 0xdcfff, scsi_bios);
+			set_memory_r(0xdc000, 0xdcfff, scsi_bios + ((scsi_bios_bank & 0x03) * 0x1000));
 			unset_memory_w(0xdc000, 0xdcfff);
+		}
+		bool has_ext_bank = false;
+		for(int i = 0x1000; i < 0x4000; i++) {
+			if(scsi_bios[i] != 0xff) {
+				has_ext_bank = true;
+				break;
+			}
+		}
+		if(has_ext_bank) {
+			set_memory_r(0xdd000, 0xddfff, scsi_bios + 0x1000);
+			unset_memory_w(0xdd000, 0xddfff);
+		} else {
+			unset_memory_rw(0xdd000, 0xddfff);
 		}
 	} else {
 		unset_memory_rw(0xdc000, 0xdcfff);
+		unset_memory_rw(0xdd000, 0xddfff);
+	}
+}
+
+void MEMBUS::set_scsi_bios_enabled(bool enabled)
+{
+	bool has_rom = (scsi_bios[0x09] == 0x55 && scsi_bios[0x0a] == 0xaa) || (scsi_bios[0x00] != 0xff);
+	scsi_bios_enabled = enabled && has_rom;
+	if(scsi_bios_selected != scsi_bios_enabled) {
+		scsi_bios_selected = scsi_bios_enabled;
+		update_scsi_bios();
+	}
+}
+
+void MEMBUS::set_scsi_bios_bank(uint8_t bank)
+{
+	// PC-9801-55 ボード制御レジスタ (0x30) の bit7..6 で指定される ROM バンク番号 (0〜3) を反映
+	uint8_t next_bank = bank & 0x03;
+	if(scsi_bios_bank != next_bank) {
+		scsi_bios_bank = next_bank;
+		if(scsi_bios_selected && !scsi_bios_ram_selected) {
+			update_scsi_bios();
+		}
 	}
 }
 #endif
@@ -654,6 +731,7 @@ bool MEMBUS::process_state(FILEIO* state_fio, bool loading)
 #endif
 #if defined(SUPPORT_SCSI_IF)
 	state_fio->StateArray(scsi_bios_ram, sizeof(scsi_bios_ram), 1);
+	state_fio->StateValue(scsi_bios_bank);
 	state_fio->StateValue(scsi_bios_selected);
 	state_fio->StateValue(scsi_bios_ram_selected);
 #endif

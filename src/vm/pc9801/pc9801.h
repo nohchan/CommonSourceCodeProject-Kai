@@ -172,7 +172,9 @@
 	#if !defined(SUPPORT_HIRESO)
 		#define SUPPORT_NEC_EMS
 	#endif
+	// PC-9801-27 (SASI) および PC-9801-55 (SCSI) の両インターフェースを有効化
 	#define SUPPORT_SASI_IF
+	#define SUPPORT_SCSI_IF
 #endif
 
 #if defined(HAS_I286)
@@ -265,7 +267,7 @@
 #define USE_FLOPPY_DISK		2
 #endif
 #define USE_DIPSWITCH
-#define DIPSWITCH_DEFAULT_HI	(4 | 8 | 16)
+#define DIPSWITCH_DEFAULT_HI	(4 | 8 | 16 | 128)
 #define DIPSWITCH_DEFAULT	(DIPSWITCH_DEFAULT_LO | (DIPSWITCH_DEFAULT_HI << 16))
 #if defined(SUPPORT_SASI_IF) || defined(SUPPORT_SCSI_IF) || defined(SUPPORT_IDE_IF)
 #define USE_HARD_DISK		2
@@ -405,10 +407,14 @@ class PCM1BIT;
 class SASI_HDD;
 class SCSI_HOST;
 #define SCSI_HOST_AUTO_ACK
-#elif defined(SUPPORT_SCSI_IF)
+#define SCSI_DEV_IMMEDIATE_SELECT
+#endif
+#if defined(SUPPORT_SCSI_IF)
 class SCSI_HDD;
 class SCSI_HOST;
+#ifndef SCSI_HOST_AUTO_ACK
 #define SCSI_HOST_AUTO_ACK
+#endif
 #endif
 class TMS3631;
 class UPD1990A;
@@ -655,6 +661,7 @@ public:
 #if defined(USE_HARD_DISK)
 	void open_hard_disk(int drv, const _TCHAR* file_path);
 	void close_hard_disk(int drv);
+	bool is_hard_disk_connected(int drv);
 	bool is_hard_disk_inserted(int drv);
 	uint32_t is_hard_disk_accessed();
 #endif

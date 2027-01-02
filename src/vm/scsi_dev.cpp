@@ -166,11 +166,9 @@ void SCSI_DEV::write_signal(int id, uint32_t data, uint32_t mask)
 					buffer->write(data_bus);
 					break;
 				}
-				if(phase == SCSI_PHASE_DATA_OUT || phase == SCSI_PHASE_DATA_IN) {
-					set_req_delay(0, data_req_delay); // thanks Mr.Sato
-				} else {
-					set_req_delay(0, 0.1);
-				}
+				// ACK 立ち上がりを受けたら即座に REQ をネゲートし、直後の ACK 立ち下がりで
+				// スケジュールされる次バイト/次フェーズの REQ=1 立ち上がりエッジを確実に発生させる
+				set_req(0);
 			} else if(prev_status && !ack_status) {
 				// H -> L
 				if(atn_pending) {
@@ -273,6 +271,8 @@ void SCSI_DEV::write_signal(int id, uint32_t data, uint32_t mask)
 						break;
 						
 					case SCSI_PHASE_STATUS:
+						// Command Complete 完了時に確実に Bus Free へ遷移させるため command_index を非0にする
+						if(command_index == 0) command_index = 1;
 						// create message data table
 						remain = 1;
 						buffer->clear();
@@ -282,25 +282,73 @@ void SCSI_DEV::write_signal(int id, uint32_t data, uint32_t mask)
 						set_phase_delay(SCSI_PHASE_MESSAGE_IN, 1.0);
 						break;
 						
-					case SCSI_PHASE_MESSAGE_OUT:
-						if((buffer->read() & 0xb8) == 0x80) {
-							// identify, change to command phase
-							memset(command, 0, sizeof(command));
-							command_index = 0;
-							set_phase_delay(SCSI_PHASE_COMMAND, 10.0);
+					case SCSI_PHASE_MESSAGE_OUT: {
+						// 【SCSI-2 プロトコル仕様】Message Out フェーズでは、イニシエータが ATN=1 を維持している間
+						// Identify (0x80) に続けて Extended Message (SDTR: 01 03 01 period offset) を連続送信する。
+						// ATN=1 の間は次バイトの REQ を要求して受信を継続し、ATN=0 になった時点で一括解釈する。
+						if(atn_status) {
+							set_req_delay(1, 1.0);
+							break;
+						}
+						uint8_t msg0 = buffer->read();
+						if((msg0 & 0xb8) == 0x80) {
+							if(buffer->count() >= 5 && buffer->read_not_remove(0) == 0x01 && buffer->read_not_remove(1) == 0x03 && buffer->read_not_remove(2) == 0x01) {
+								// Identify + SDTR (Synchronous Data Transfer Request) 受信時は、
+								// Message In フェーズへ遷移して非同期転送 (offset = 0) の SDTR 応答を返却する
+								(void)buffer->read(); // 0x01 (Extended Message)
+								(void)buffer->read(); // 0x03 (Length)
+								(void)buffer->read(); // 0x01 (SDTR Code)
+								uint8_t period = buffer->read();
+								(void)buffer->read(); // 要求オフセット
+								buffer->clear();
+								buffer->write(0x01);
+								buffer->write(0x03);
+								buffer->write(0x01);
+								buffer->write(period);
+								buffer->write(0x00); // 非同期モード (offset = 0) を応答
+								remain = 5;
+								set_dat(buffer->read());
+								set_phase_delay(SCSI_PHASE_MESSAGE_IN, 10.0);
+							} else {
+								// Identify メッセージ単独の場合はそのまま Command フェーズへ遷移
+								memset(command, 0, sizeof(command));
+								command_index = 0;
+								set_phase_delay(SCSI_PHASE_COMMAND, 10.0);
+							}
+						} else if(msg0 == 0x01 && buffer->count() >= 4 && buffer->read_not_remove(0) == 0x03 && buffer->read_not_remove(1) == 0x01) {
+							// SDTR メッセージ単独受信時も同様に非同期 SDTR 応答を返却する
+							(void)buffer->read();
+							(void)buffer->read();
+							uint8_t period = buffer->read();
+							(void)buffer->read();
+							buffer->clear();
+							buffer->write(0x01);
+							buffer->write(0x03);
+							buffer->write(0x01);
+							buffer->write(period);
+							buffer->write(0x00);
+							remain = 5;
+							set_dat(buffer->read());
+							set_phase_delay(SCSI_PHASE_MESSAGE_IN, 10.0);
 						} else {
-							// abort, change to bus free phase
+							// Abort 等その他メッセージ時は Bus Free フェーズへ遷移
 							set_phase_delay(SCSI_PHASE_BUS_FREE, 10.0);
 						}
 						break;
+					}
 						
 					case SCSI_PHASE_MESSAGE_IN:
 						if(--remain > 0) {
 							// request to read next data
 							set_dat(buffer->read());
 							set_req_delay(1, 1.0);
+						} else if(command_index == 0 && selected) {
+							// 【SCSI-2 プロトコル仕様】SDTR 応答メッセージ送信完了後 (コマンド未受信時) は
+							// バスを解放せず、続いて CDB を受け取るため Command フェーズへ遷移する
+							memset(command, 0, sizeof(command));
+							set_phase_delay(SCSI_PHASE_COMMAND, 10.0);
 						} else {
-							// change to bus free phase
+							// コマンド実行後の Command Complete (0x00) 完了時は Bus Free フェーズへ遷移
 							set_phase_delay(SCSI_PHASE_BUS_FREE, 1.0);
 						}
 						break;
@@ -536,8 +584,8 @@ void SCSI_DEV::start_command()
 		// start position
 		position = (command[1] & 0x1f) * 0x10000 + command[2] * 0x100 + command[3];
 		position *= physical_block_size();
-		// transfer length
-		remain = 36;
+		// transfer length (CDB バイト4の Allocation Length に従って転送長を制限する)
+		remain = (command[4] > 0 && command[4] < 36) ? command[4] : 36;
 		// create inquiry data table
 		buffer->clear();
 		buffer->write(device_type);
@@ -593,6 +641,69 @@ void SCSI_DEV::start_command()
 		// change to data in phase
 		set_dat(buffer->read());
 		set_phase_delay(SCSI_PHASE_DATA_IN, 10.0);
+		break;
+
+	case 0x1a: // MODE SENSE(6)
+		{
+			// PC-9801 SCSI.ROM (0x19E9 / 0x1A1E) が HDD ジオメトリ取得のために発行する
+			// MODE SENSE(6) コマンド (Page 0x03: Format Device / Page 0x04: Rigid Disk Geometry) に応答する
+			uint8_t page_code = command[2] & 0x3f;
+			uint32_t blocks = max_logical_block_addr() + 1;
+			uint32_t blk_size = logical_block_size() > 0 ? logical_block_size() : 512;
+			// ディスクイメージヘッダから取得した実ジオメトリ (H, S) を優先使用し、
+			// 未設定イメージ (0) の場合のみ汎用デフォルト (8ヘッド, 33セクタ) を使用する
+			uint32_t img_h = get_surfaces();
+			uint32_t img_s = get_sectors();
+			uint8_t heads = (img_h > 0 && img_h <= 255) ? (uint8_t)img_h : 8;
+			uint8_t sectors = (img_s > 0 && img_s <= 255) ? (uint8_t)img_s : 33;
+			uint32_t cylinders = (blocks > 0) ? (blocks / (heads * sectors)) : 1024;
+			if(cylinders == 0) cylinders = 1;
+			uint8_t page_data[26] = {0};
+			// Mode Parameter Header (4バイト)
+			page_data[0] = 0x19; // Mode Data Length (後続25バイト)
+			page_data[1] = 0x00; // Medium Type
+			page_data[2] = 0x00; // Device-Specific Parameter
+			page_data[3] = 0x08; // Block Descriptor Length (8バイト)
+			// Block Descriptor (8バイト: 総ブロック数 + ブロック長)
+			page_data[4] = 0x00;
+			page_data[5] = (blocks >> 16) & 0xff;
+			page_data[6] = (blocks >>  8) & 0xff;
+			page_data[7] = (blocks >>  0) & 0xff;
+			page_data[8] = 0x00;
+			page_data[9]  = (blk_size >> 16) & 0xff;
+			page_data[10] = (blk_size >>  8) & 0xff;
+			page_data[11] = (blk_size >>  0) & 0xff;
+			if(page_code == 0x03) {
+				// Page 0x03: Format Device Page (SCSI-2 標準12バイト形式)
+				// SCSI.ROM 0x19FF ([bp+0x27] = offset 23) に Sectors per Track を格納する
+				page_data[12] = 0x03;
+				page_data[13] = 0x0c; // Page Length (12バイト)
+				page_data[14] = 0x00;
+				page_data[15] = 0x01; // Tracks per Zone
+				page_data[22] = 0x00;
+				page_data[23] = sectors; // Sectors per Track ([bp+0x27])
+				page_data[24] = 0x00;    // ([bp+0x28])
+			} else if(page_code == 0x04) {
+				// Page 0x04: Rigid Disk Geometry Page
+				// SCSI.ROM 0x1A30 ([bp+0x21] = offset 17) に Number of Heads を格納する
+				page_data[12] = 0x04;
+				page_data[13] = 0x0c; // Page Length (12バイト)
+				page_data[14] = (cylinders >> 16) & 0xff;
+				page_data[15] = (cylinders >>  8) & 0xff;
+				page_data[16] = (cylinders >>  0) & 0xff;
+				page_data[17] = heads; // Number of Heads ([bp+0x21])
+			} else {
+				page_data[12] = page_code;
+				page_data[13] = 0x0c;
+			}
+			remain = (command[4] > 0 && command[4] < 26) ? command[4] : 26;
+			buffer->clear();
+			for(int i = 0; i < remain; i++) {
+				buffer->write(page_data[i]);
+			}
+			set_dat(buffer->read());
+			set_phase_delay(SCSI_PHASE_DATA_IN, 10.0);
+		}
 		break;
 		
 	case SCSI_CMD_FORMAT:

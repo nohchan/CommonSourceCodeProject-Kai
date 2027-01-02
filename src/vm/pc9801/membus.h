@@ -74,10 +74,13 @@ private:
 	void update_sasi_bios();
 #endif
 #if defined(SUPPORT_SCSI_IF)
-	uint8_t scsi_bios[0x1000];
+	// PC-9801-55 SCSI 拡張 ROM は 4KB x 最大4バンク (計16KB) を 0xDC000-0xDCFFF にバンク切替でマップする
+	uint8_t scsi_bios[0x4000];
 	uint8_t scsi_bios_ram[0x1000];
+	uint8_t scsi_bios_bank;
 	bool scsi_bios_selected;
 	bool scsi_bios_ram_selected;
+	bool scsi_bios_enabled;
 	void update_scsi_bios();
 #endif
 #if defined(SUPPORT_IDE_IF)
@@ -134,6 +137,13 @@ public:
 	{
 		d_display = device;
 	}
+#if !defined(SUPPORT_HIRESO) && defined(SUPPORT_SASI_IF)
+	void set_sasi_bios_enabled(bool enabled);
+#endif
+#if !defined(SUPPORT_HIRESO) && defined(SUPPORT_SCSI_IF)
+	void set_scsi_bios_bank(uint8_t bank);
+	void set_scsi_bios_enabled(bool enabled);
+#endif
 };
 
 #endif

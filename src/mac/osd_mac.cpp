@@ -131,6 +131,12 @@ void OSD::update_input() {
             key_status[i]--;
         }
     }
+#ifdef USE_MOUSE
+    // 全機種共通: ホスト側相対マウス入力バッファ(input_mouse_status)をVM参照用(mouse_status)へ転送し、移動量をクリア
+    memcpy(mouse_status, input_mouse_status, sizeof(mouse_status));
+    input_mouse_status[0] = 0;
+    input_mouse_status[1] = 0;
+#endif
 }
 
 void OSD::update_sound(int* extra_frames) {

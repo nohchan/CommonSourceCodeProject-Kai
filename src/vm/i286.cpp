@@ -164,7 +164,18 @@ int I286::run(int icount)
 
 void I286::write_signal(int id, uint32_t data, uint32_t mask)
 {
+	// =========================================================================
+	// VM初期化順序によるNULL参照クラッシュ防止ガード（PC-98XA / PC-9801VX等のI286機種共通）
+	// 【仕様・修正理由】
+	// VMの initialize() 順によっては、I286::initialize() で opaque (i80286_state) が
+	// 生成されるより先に PIC 等の周辺デバイスから割り込み・A20信号が通知される場合がある。
+	// その際に cpustate == nullptr のまま set_irq_line() を呼ぶと EXC_BAD_ACCESS で
+	// 起動直後に異常終了するため、未初期化時は安全にスキップする。
+	// =========================================================================
 	cpu_state *cpustate = (cpu_state *)opaque;
+	if(cpustate == nullptr) {
+		return;
+	}
 	
 	if(id == SIG_CPU_NMI) {
 		set_irq_line(cpustate, INPUT_LINE_NMI, (data & mask) ? HOLD_LINE : CLEAR_LINE);
@@ -181,7 +192,11 @@ void I286::write_signal(int id, uint32_t data, uint32_t mask)
 
 void I286::set_intr_line(bool line, bool pending, uint32_t bit)
 {
+	// I286::initialize() 完了前の割り込みライン初期クリア通知によるNULL参照を防止
 	cpu_state *cpustate = (cpu_state *)opaque;
+	if(cpustate == nullptr) {
+		return;
+	}
 	set_irq_line(cpustate, INPUT_LINE_IRQ, line ? HOLD_LINE : CLEAR_LINE);
 }
 
@@ -339,6 +354,14 @@ uint32_t I286::read_debug_reg(const _TCHAR *reg)
 		return cpustate->regs.b[DL];
 	} else if(_tcsicmp(reg, _T("DH")) == 0) {
 		return cpustate->regs.b[DH];
+	} else if(_tcsicmp(reg, _T("CS")) == 0) {
+		return cpustate->sregs[CS];
+	} else if(_tcsicmp(reg, _T("DS")) == 0) {
+		return cpustate->sregs[DS];
+	} else if(_tcsicmp(reg, _T("ES")) == 0) {
+		return cpustate->sregs[ES];
+	} else if(_tcsicmp(reg, _T("SS")) == 0) {
+		return cpustate->sregs[SS];
 	}
 	return 0;
 }

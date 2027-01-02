@@ -117,6 +117,9 @@ public:
 	
 	virtual bool is_floppy_disk_connected(int drv) { return true; }
 	virtual bool is_quick_disk_connected(int drv) { return true; }
+	// 【仕様・修正理由】指定されたハードディスクドライブがハードウェア(拡張ROM)として有効か返す。
+	// 既定値 true により既存の全機種との互換性を保ちつつ、ROM未搭載時にドライブ非接続と判定できる。
+	virtual bool is_hard_disk_connected(int drv) { return true; }
 	
 	virtual bool is_floppy_disk_inserted(int drv) { return false; }
 	virtual bool is_quick_disk_inserted(int drv) { return false; }

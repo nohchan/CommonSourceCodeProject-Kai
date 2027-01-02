@@ -23,11 +23,33 @@ static std::string base_name(const std::string& p) {
 }
 
 
+// =========================================================================
+// ファイルパスから拡張子を取得し、大文字・小文字を区別しないよう小文字正規化する
+// 【仕様・修正理由】
+// ・全機種共通のドラッグ＆ドロップ（D&D）判定および保存ダイアログ拡張子補完で、
+//   ".XDF" / ".D88" / ".HDF" / ".ROM" 等の大文字・混在拡張子を小文字へ統一する。
+// ・".D88.GZ" や ".xdf.gz" のような gzip 圧縮二重拡張子の場合は、末尾の ".gz" を
+//   取り除いた本来のメディア拡張子（".d88" / ".xdf" 等）を返すことで、
+//   fileio.cpp の自動展開機能と連携して正しくメディア種別を判定できるようにする。
+// =========================================================================
 static std::string get_ext_lower(const char* p) {
-    const char* d = p ? strrchr(p, '.') : nullptr;
-    if (!d) return "";
-    std::string e = d;
-    std::transform(e.begin(), e.end(), e.begin(), ::tolower);
+    if (!p) return "";
+    std::string path(p);
+    // パス区切り以降のファイル名部分のみを対象にする（ディレクトリ名中のドット誤認防止）
+    size_t slash = path.find_last_of("/\\");
+    std::string fname = (slash == std::string::npos) ? path : path.substr(slash + 1);
+    size_t dot = fname.find_last_of('.');
+    if (dot == std::string::npos) return "";
+    std::string e = fname.substr(dot);
+    std::transform(e.begin(), e.end(), e.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+    if (e == ".gz" && dot > 0) {
+        std::string inner = fname.substr(0, dot);
+        size_t dot2 = inner.find_last_of('.');
+        if (dot2 != std::string::npos) {
+            e = inner.substr(dot2);
+            std::transform(e.begin(), e.end(), e.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+        }
+    }
     return e;
 }
 
@@ -211,8 +233,22 @@ static const std::map<std::string, std::vector<KanaStroke>>& get_romaji_table_ji
     return tbl;
 }
 
+// =========================================================================
+// ローマ字→かな変換テーブル取得（JISかな配列ベース）
+// 【仕様・修正理由】
+// ・以前は X68000 以外の全機種に X1 50音配列テーブルを返していたため、
+//   PC-9801RA や PC-88 / FM-7 / MSX 等でローマ字入力すると誤った文字（変なカナ）になっていた。
+// ・USE_AUTO_KEY 搭載機種では EMU::key_char()（全機種共通エンジン）を優先使用し、
+//   X68000 等の USE_AUTO_KEY 非搭載機種では JISかな配列テーブルを使用する。
+// =========================================================================
+// =========================================================================
+// 機種別キー配列判定（X1系のみ50音配列、PC-9801/X68000/PC-88/FM-7/MSX等はJISかな配列）
+// 【仕様・修正理由】
+// ・X1系以外はJISかな配列のため、X1のみ50音テーブル、その他全機種はJISかなテーブルを返す。
+// =========================================================================
+static inline bool is_x1_50on_machine() { return (strncmp(CONFIG_NAME, "x1", 2) == 0); }
 static const std::map<std::string, std::vector<KanaStroke>>& get_romaji_table() {
-    if (strcmp(CONFIG_NAME, "x68000") == 0) return get_romaji_table_jis();
+    if (!is_x1_50on_machine()) return get_romaji_table_jis();
     static const std::map<std::string, std::vector<KanaStroke>> tbl = {
         {"A", {{0x31,false}}},
         {"I", {{0x32,false}}},
@@ -483,15 +519,35 @@ static bool translate_jis_kana_to_x1b(int vk, bool is_shift, KanaStroke& out) {
 }
 
 static bool translate_jis_kana_to_vm(int vk, bool is_shift, KanaStroke& out) {
-    if (strcmp(CONFIG_NAME, "x68000") == 0) { out = {vk, is_shift}; return true; }
-    return translate_jis_kana_to_x1b(vk, is_shift, out);
+    // X1系のみ50音配列変換、PC-9801/X68000/PC-88/FM-7/MSX等はJISかな配列のまま送信
+    if (is_x1_50on_machine()) return translate_jis_kana_to_x1b(vk, is_shift, out);
+    out = {vk, is_shift};
+    return true;
+}
+
+// =========================================================================
+// 全機種共通 ローマ字かな入力ハンドラ（Shift+かな でON/OFF）
+// 【仕様・修正理由】
+// ・EMU::key_char() の非同期オートキーは実機のカナロック(0x15)と食い違い英字や変なカナが
+//   混ざるため使用せず、全70機種共通で同期テーブル＋g_key_queue を使用する。
+// =========================================================================
+static void set_mac_romaji_mode(EMU* emu, bool enable) {
+    (void)emu;
+    if (g_romaji_mode == enable) return;
+    g_romaji_mode = enable;
+    g_romaji_buf.clear();
+    config.romaji_to_kana = false;
+    if (enable && !g_kana_locked) {
+        g_kana_locked = true;
+        g_key_queue.push_back({0x15, false, 2});
+    }
 }
 
 static bool process_romaji_key(EMU* emu, int vk) {
-    if (vk == 0xBD) { // '-' 長音
-        g_romaji_buf.clear();
-        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0xDC : 0xBA, strcmp(CONFIG_NAME, "x68000") != 0);
-        return true;
+    bool is_x1 = is_x1_50on_machine();
+    if (vk == 0xBD) { g_romaji_buf.clear(); send_vk_tap(emu, is_x1 ? 0xBA : 0xDC, is_x1); return true; }
+    if (vk == 0xBC || vk == 0xBE || vk == 0xBF || vk == 0xDB || vk == 0xDD) {
+        g_romaji_buf.clear(); send_vk_tap(emu, vk, true); return true;
     }
     if (vk < 'A' || vk > 'Z') {
         if (vk == 0x08 && !g_romaji_buf.empty()) { g_romaji_buf.pop_back(); return true; }
@@ -500,14 +556,12 @@ static bool process_romaji_key(EMU* emu, int vk) {
     }
     char ch = (char)vk;
     const auto& tbl = get_romaji_table();
-    // 子音重ね (例: KK -> ッ + K)
     if (g_romaji_buf.size() == 1 && g_romaji_buf[0] == ch && ch != 'N' && ch != 'A' && ch != 'I' && ch != 'U' && ch != 'E' && ch != 'O') {
-        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0x5A : 0x43, true); // ッ
+        send_vk_tap(emu, is_x1 ? 0x43 : 0x5A, true); // ッ
         return true;
     }
-    // 撥音 N + 子音 (例: NK -> ン + K)
     if (g_romaji_buf == "N" && ch != 'A' && ch != 'I' && ch != 'U' && ch != 'E' && ch != 'O' && ch != 'Y' && ch != 'N') {
-        send_vk_tap(emu, strcmp(CONFIG_NAME, "x68000") == 0 ? 0x59 : 0xE2, false); // ン
+        send_vk_tap(emu, is_x1 ? 0xE2 : 0x59, false); // ン
         g_romaji_buf.clear();
     }
     g_romaji_buf.push_back(ch);
@@ -517,7 +571,6 @@ static bool process_romaji_key(EMU* emu, int vk) {
         g_romaji_buf.clear();
         return true;
     }
-    // 前方一致がなければバッファリセットして単体再評価
     bool prefix_ok = false;
     for (const auto& kv : tbl) {
         if (kv.first.rfind(g_romaji_buf, 0) == 0) { prefix_ok = true; break; }
@@ -926,14 +979,32 @@ static int  g_mouse_hold_r = 0;
 
 static void send_x68k_mouse(int dx, int dy, bool l, bool r) {
     void* xh = get_x68k_handle();
-    if (!xh) return;
-    typedef void (*MouseFn)(void*, int, int, bool, bool);
-    static MouseFn fn = (MouseFn)dlsym(RTLD_DEFAULT, "xm6_mouse_move");
-    if (fn) fn(xh, dx, dy, l, r);
+    if (xh) {
+        typedef void (*MouseFn)(void*, int, int, bool, bool);
+        static MouseFn fn = (MouseFn)dlsym(RTLD_DEFAULT, "xm6_mouse_move");
+        if (fn) fn(xh, dx, dy, l, r);
+        return;
+    }
+#ifdef USE_MOUSE
+    // X68000以外の全USE_MOUSE機種 (PC-9801 / PC-8801 / X1 / FM-7 等) 共通の相対マウス入力転送
+    if (emu && emu->get_osd()) {
+        int32_t* mb = emu->get_osd()->get_input_mouse_buffer();
+        if (mb) {
+            mb[0] += dx;
+            mb[1] += dy;
+            mb[2] = (l ? 1 : 0) | (r ? 2 : 0);
+        }
+    }
+#else
+    (void)dx; (void)dy; (void)l; (void)r;
+#endif
 }
 
 static void set_mouse_capture(SDL_Window* window, bool enable) {
-    if (strcmp(CONFIG_NAME, "x68000") != 0) return;
+    bool is_x68k = (strcmp(CONFIG_NAME, "x68000") == 0);
+#ifndef USE_MOUSE
+    if (!is_x68k) return;
+#endif
     if (g_mouse_captured == enable) return;
     g_mouse_captured = enable;
     if (!enable) {
@@ -1018,6 +1089,13 @@ static void open_context_menu(SDL_Window* w) {
         sp.has_scanline = true;
         sp.cur_scanline = config.scan_line;
 #endif
+#if defined(_PC9801) || defined(_PC9801E) || defined(_PC9801F) || defined(_PC9801M) || defined(_PC9801U) || defined(_PC9801VF) || defined(_PC9801VM) || defined(_PC9801VX) || defined(_PC9801RA) || defined(_PC98XL) || defined(_PC98XL2) || defined(_PC98RL) || defined(_PC98DO) || defined(_PC98DOPLUS)
+        sp.has_pc98_gdc = true;
+        sp.cur_gdc_5mhz = ((config.dipswitch & 0x800000) != 0);
+#endif
+#ifdef USE_MOUSE
+        sp.has_mouse = true;
+#endif
 #ifdef USE_SOUND_TYPE
         // 【設計意図】サウンドボードは5択ではなく「レ点あり=有効(0) / レ点なし=無効(USE_SOUND_TYPE-1)」の1項目チェックで直感化する
         sp.has_sound_toggle = true;
@@ -1076,6 +1154,15 @@ static void open_context_menu(SDL_Window* w) {
             if (emu) emu->update_config();
         }
 #endif
+        if (tag == 295 || tag == 296) {
+            // PC-9801 GDC クロック切替 (bit23 = 0x800000: 0=2.5MHz, 1=5MHz)
+            if (tag == 296) config.dipswitch |= 0x800000;
+            else config.dipswitch &= ~0x800000;
+            if (emu) emu->reset();
+        }
+        if (tag == 402) {
+            set_mouse_capture(w, true);
+        }
 #ifdef USE_SOUND_TYPE
         if (tag == 300) {
             // レ点ONで標準FM音源(0)、レ点OFFでサウンドボードなし(USE_SOUND_TYPE - 1)へ切替
@@ -1257,6 +1344,9 @@ int main(int argc, char* argv[]) {
 #endif
     restore_x68k_from_ini(argc >= 2, argc >= 3);
     restore_common_from_ini(argc >= 2, argc >= 3);
+    // 【仕様・修正理由】起動時の .ini 自動復元でROM未搭載のHDDがスキップされた場合はサイレントに無視し、
+    // 立ち上げ直後に警告ダイアログがポップアップするのを防止する(手動D&D/選択時のみ警告を表示)。
+    if (emu) emu->message_count = 0;
     save_mac_ini();
 
     std::string title = "CSCP Mac [" + help + "]";
@@ -1315,9 +1405,15 @@ int main(int argc, char* argv[]) {
                     send_x68k_mouse(0, 0, eff_l, eff_r);
                 } else {
                     if (ev.button.button == SDL_BUTTON_RIGHT) open_context_menu(window);
+#ifdef USE_MOUSE
+                    else if (ev.button.button == SDL_BUTTON_LEFT) {
+                        set_mouse_capture(window, true);
+                    }
+#else
                     else if (ev.button.button == SDL_BUTTON_LEFT && strcmp(CONFIG_NAME, "x68000") == 0) {
                         set_mouse_capture(window, true);
                     }
+#endif
                 }
             } else if (ev.type == SDL_MOUSEBUTTONUP) {
                 if (g_mouse_captured) {
@@ -1341,7 +1437,7 @@ int main(int argc, char* argv[]) {
                 // マウスキャプチャ切替/解除 (Cmdを使わないためmacOSのウィンドウ最小化と競合しない)
                 // ・Option + M または F12: キャプチャ ON/OFF トグル
                 // ・Ctrl + Option 同時押し: キャプチャ即座に解除
-                if (strcmp(CONFIG_NAME, "x68000") == 0 && ev.key.repeat == 0) {
+                if (ev.key.repeat == 0) {
                     if ((is_opt && !is_cmd && !is_ctrl && sc == SDL_SCANCODE_M) ||
                         (!is_cmd && (sc == SDL_SCANCODE_F12 || sym == SDLK_F12))) {
                         set_mouse_capture(window, !g_mouse_captured);
@@ -1516,16 +1612,11 @@ int main(int argc, char* argv[]) {
                     if (vk == 0x15) {
                         if (rep) continue;
                         if (is_shift) {
-                            g_romaji_mode = !g_romaji_mode;
-                            g_romaji_buf.clear();
-                            if (g_romaji_mode && !g_kana_locked) {
-                                g_kana_locked = true;
-                                g_key_queue.push_back({0x15, false, 2});
-                            }
+                            set_mac_romaji_mode(emu, !g_romaji_mode);
                             printf("[ROMAJI-KANA] %s\n", g_romaji_mode ? "ON (Shift+Kana)" : "OFF");
                         } else {
+                            if (g_romaji_mode) set_mac_romaji_mode(emu, false);
                             g_kana_locked = !g_kana_locked;
-                            if (!g_kana_locked) { g_romaji_mode = false; g_romaji_buf.clear(); }
                             printf("[KANA] %s (0x15)\n", g_kana_locked ? "ON" : "OFF");
                             g_key_queue.push_back({0x15, false, 2});
                         }
@@ -1581,6 +1672,15 @@ int main(int argc, char* argv[]) {
                     emu->key_up(vk, ext);
                 }
             } else if (ev.type == SDL_DROPFILE) {
+                // =========================================================================
+                // 全機種共通ドラッグ＆ドロップ（D&D）メディア振り分け処理
+                // 【仕様・修正理由】
+                // ・get_ext_lower() により拡張子を小文字正規化（.gz 二重拡張子も展開後拡張子で判定）し、
+                //   大文字（.XDF / .D88 / .HDF / .ROM / .TAP 等）・小文字・混在のいずれでも
+                //   全機種の対応ドライブへ確実に挿入する。
+                // ・FD専用拡張子を判定することで、FDとカートリッジの両方を備える機種（MSX/PC-88/FM-7等）でも
+                //   FDイメージがカートリッジに誤認識されたり、逆に未知の拡張子がFDに誤挿入されるのを防ぐ。
+                // =========================================================================
                 char* d = ev.drop.file; std::string ext = get_ext_lower(d);
                 const Uint8* dks = SDL_GetKeyboardState(NULL);
                 bool cg_shift = false;
@@ -1590,23 +1690,59 @@ int main(int argc, char* argv[]) {
                     if (fn) cg_shift = (fn(1) & 0x00020000ULL) != 0;
                 }
                 bool sft = (cg_shift || dks[SDL_SCANCODE_LSHIFT] || dks[SDL_SCANCODE_RSHIFT] || ((SDL_GetModState() & KMOD_SHIFT) != 0)); bool ok = false;
+                // FD専用拡張子判定（disk.cpp / emu.cpp 対応全形式・大文字小文字共通）
+                bool is_fd_ext = (ext==".d88"||ext==".d8e"||ext==".d77"||ext==".1dd"||ext==".td0"||ext==".imd"||
+                                  ext==".dsk"||ext==".nfd"||ext==".fdi"||ext==".hdm"||ext==".hd5"||ext==".hd4"||
+                                  ext==".hdb"||ext==".dd9"||ext==".dd6"||ext==".xdf"||ext==".dim"||ext==".2d"||
+                                  ext==".sf7"||ext==".dup"||ext==".2hd"||ext==".tfd"||ext==".vfd");
 #ifdef USE_HARD_DISK
-                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd")) { int hd = (sft && USE_HARD_DISK >= 2) ? 1 : 0; emu->open_hard_disk(hd, d); g_hdd_fullpath[hd] = d; hdd_name[hd] = base_name(d); save_mac_ini(); ok = true; }
+                if (!ok && (ext==".hdf"||ext==".hds"||ext==".nhd"||ext==".vhd"||ext==".hdd"||ext==".hdi")) {
+                    int hd = (sft && USE_HARD_DISK >= 2) ? 1 : 0;
+                    emu->open_hard_disk(hd, d); g_hdd_fullpath[hd] = d; hdd_name[hd] = base_name(d); save_mac_ini(); ok = true;
+                }
 #endif
 #ifdef USE_COMPACT_DISC
-                if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds")) { emu->open_compact_disc(0, d); g_cd_fullpath = d; cd_name = base_name(d); ok = true; }
+                // CD-ROMイメージ判定（.img はFD非搭載機種またはFD専用拡張子でない場合CDとして扱う）
+                if (!ok && (ext==".iso"||ext==".cue"||ext==".ccd"||ext==".mds"||ext==".sub"||ext==".cdm"||
+                            (!is_fd_ext && ext==".img"))) {
+                    emu->open_compact_disc(0, d); g_cd_fullpath = d; cd_name = base_name(d); save_mac_ini(); ok = true;
+                }
 #endif
 #ifdef USE_QUICK_DISK
-                if (!ok && (ext==".qdf"||ext==".q20")) { emu->open_quick_disk(0, d); g_qd_fullpath = d; qd_name = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
+                if (!ok && (ext==".qdf"||ext==".q20")) {
+                    emu->open_quick_disk(0, d); g_qd_fullpath = d; qd_name = base_name(d);
+                    std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; }
+                    save_mac_ini(); ok = true;
+                }
 #endif
 #ifdef USE_TAPE
-                if (!ok && (ext==".tap"||ext==".t88"||ext==".p6"||ext==".mzt"||ext==".cmt"||ext==".wav"||ext==".cas")) { emu->play_tape(0, d); g_tape_fullpath = d; tape_name = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_tape_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
+                // カセットテープイメージ判定（datarec.cpp / 各機種CMT対応全形式）
+                if (!ok && (ext==".tap"||ext==".t88"||ext==".t77"||ext==".p6"||ext==".p6t"||ext==".mzt"||ext==".mzf"||
+                            ext==".m12"||ext==".mtw"||ext==".mti"||ext==".cmt"||ext==".wav"||ext==".cas"||ext==".tzx")) {
+                    emu->play_tape(0, d); g_tape_fullpath = d; tape_name = base_name(d);
+                    std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_tape_dir = pd; g_last_media_dir = pd; }
+                    save_mac_ini(); ok = true;
+                }
 #endif
 #ifdef USE_CART
-                if (!ok && (ext==".rom"||ext==".bin"||ext==".col"||ext==".sg"||ext==".sms"||ext==".mx1"||ext==".mx2")) { int cd = (sft && USE_CART >= 2) ? 1 : 0; emu->open_cart(cd, d); g_cart_fullpath[cd] = d; cart_name[cd] = base_name(d); ok = true; }
+                // カートリッジ / ROM / メモリイメージ判定（全機種対応拡張子）
+                if (!ok && (ext==".rom"||ext==".bin"||ext==".hex"||ext==".col"||ext==".sg"||ext==".sc"||
+                            ext==".sms"||ext==".gg"||ext==".mx1"||ext==".mx2"||ext==".n80"||ext==".nes"||
+                            ext==".sfc"||ext==".smc"||ext==".gb"||ext==".gbc"||ext==".pce"||ext==".md"||
+                            ext==".gen"||ext==".32x"||ext==".ngp"||ext==".ws"||ext==".wsc"||ext==".lnx"||
+                            ext==".vec"||ext==".a26"||ext==".int"||ext==".o2"||ext==".crt"||ext==".ic1"||ext==".ic2")) {
+                    int cd = (sft && USE_CART >= 2) ? 1 : 0;
+                    emu->open_cart(cd, d); g_cart_fullpath[cd] = d; cart_name[cd] = base_name(d); save_mac_ini(); ok = true;
+                }
 #endif
 #ifdef USE_FLOPPY_DISK
-                if (!ok) { int fd = (sft && USE_FLOPPY_DISK >= 2) ? 1 : 0; emu->open_floppy_disk(fd, d, 0); g_fd_fullpath[fd] = d; fd_name[fd] = base_name(d); std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; } save_mac_ini(); ok = true; }
+                // フロッピーディスクイメージ判定（明示的FD拡張子、または .img 等の汎用ディスクイメージ）
+                if (!ok && (is_fd_ext || ext==".img" || ext==".dat")) {
+                    int fd = (sft && USE_FLOPPY_DISK >= 2) ? 1 : 0;
+                    emu->open_floppy_disk(fd, d, 0); g_fd_fullpath[fd] = d; fd_name[fd] = base_name(d);
+                    std::string pd = get_parent_dir(d); if (!pd.empty()) { g_last_fd_dir = pd; g_last_media_dir = pd; }
+                    save_mac_ini(); ok = true;
+                }
 #endif
                 SDL_free(d);
             }
@@ -1645,19 +1781,22 @@ int main(int argc, char* argv[]) {
             {
                 uint32_t hacc = emu->is_hard_disk_accessed(); int cnt = (USE_HARD_DISK >= 2) ? 2 : 1;
                 const char* hb = "HD";
-#if defined(SUPPORT_SCSI_IF)
-                hb = "SCSI";
-#elif defined(SUPPORT_SASI_IF)
-                hb = "SASI";
-#elif defined(SUPPORT_IDE_IF)
-                hb = "IDE";
-#endif
                 void* xh = get_x68k_handle();
                 if (xh) { static auto gt = (int(*)(void*))dlsym(RTLD_DEFAULT, "xm6_get_hdd_type"); if (gt) hb = (gt(xh)==1)?"SCSI":"SASI"; }
                 for (int i = 0; i < cnt; i++) {
-                    bool ins = emu->is_hard_disk_inserted(i); if (!ins && !hdd_name[i].empty()) hdd_name[i].clear();
+                    // 【仕様・修正理由】SASI.ROM/SCSI.ROM/IDE.ROM が全て未搭載の環境では
+                    // タイトルバーから HD1/HD2 表示を除外し、HDD利用可能と誤認させないようにする。
+                    if (!emu->is_hard_disk_connected(i)) continue;
+                    bool ins = emu->is_hard_disk_inserted(i);
+                    if (!ins) {
+                        if (!hdd_name[i].empty()) hdd_name[i].clear();
+                    } else if (hdd_name[i].empty()) {
+                        // 【仕様・修正理由】自動マウント時や遅延マウント完了時でもタイトルバーに実HDDファイル名を表示する
+                        if (!g_hdd_fullpath[i].empty()) hdd_name[i] = base_name(g_hdd_fullpath[i]);
+                        else if (config.last_hard_disk_path[i][0] != '\0') { g_hdd_fullpath[i] = config.last_hard_disk_path[i]; hdd_name[i] = base_name(config.last_hard_disk_path[i]); }
+                    }
                     const char* led = (ins && ((hacc & (1 << i)) != 0)) ? "🔴" : (ins ? "🟢" : "⚪");
-                    char buf[128]; snprintf(buf, sizeof(buf), i==0 ? " | %s%d(3):[%s]%s" : " | %s%d(S+3):[%s]%s", hb, i+1, led, ins?hdd_name[i].c_str():"---"); st += buf;
+                    char buf[128]; snprintf(buf, sizeof(buf), i==0 ? " | %s%d(3):[%s]%s" : " | %s%d(S+3):[%s]%s", hb, i+1, led, ins?(hdd_name[i].empty()?"HDD":hdd_name[i].c_str()):"---"); st += buf;
                 }
             }
 #endif
@@ -1815,6 +1954,31 @@ int main(int argc, char* argv[]) {
             bool eff_l = g_mouse_btn_l || ((ms & SDL_BUTTON_LMASK) != 0) || (g_mouse_hold_l > 0);
             bool eff_r = g_mouse_btn_r || ((ms & SDL_BUTTON_RMASK) != 0) || (g_mouse_hold_r > 0);
             send_x68k_mouse(0, 0, eff_l, eff_r);
+        }
+        // 【仕様・修正理由】SASI専用環境にSCSIイメージをセットした場合など、対応する拡張ROM不足で
+        // マウントが拒否された際は macOS ネイティブ警告ダイアログを1回表示してユーザーへ明示する。
+        if (emu && emu->message_count > 0 && strstr(emu->message, "ROM が無いため") != NULL) {
+            emu->message_count = 0;
+            char dlg_cmd[1024];
+            snprintf(dlg_cmd, sizeof(dlg_cmd),
+                "osascript -e 'tell application \"System Events\" to activate' "
+                "-e 'display dialog \"%s\" buttons {\"OK\"} default button \"OK\" with title \"CSCP Mac\" with icon caution' >/dev/null 2>&1",
+                emu->message);
+            system(dlg_cmd);
+            focus_sdl_window(window);
+        }
+        if (emu && emu->message_count > 0 && strstr(emu->message, "ROM が無いため") != NULL) {
+            emu->message_count = 0;
+            for (int hd = 0; hd < 2; hd++) {
+                if (!emu->is_hard_disk_inserted(hd)) { g_hdd_fullpath[hd].clear(); hdd_name[hd].clear(); }
+            }
+            char dlg_cmd[1024];
+            snprintf(dlg_cmd, sizeof(dlg_cmd),
+                "osascript -e 'tell application \"System Events\" to activate' "
+                "-e 'display dialog \"%s\" buttons {\"OK\"} default button \"OK\" with title \"CSCP Mac\" with icon caution' >/dev/null 2>&1",
+                emu->message);
+            system(dlg_cmd);
+            focus_sdl_window(window);
         }
         // 一時停止中はVM進行を止め画面再合成のみ行う
         int run_frames = 1;

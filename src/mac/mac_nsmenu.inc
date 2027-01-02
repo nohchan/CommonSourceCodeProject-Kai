@@ -270,6 +270,8 @@ struct CommonMenuSpec {
     int mon_cnt, cur_mon;
     const char* const* mon_labels;
     bool has_scanline, cur_scanline;
+    bool has_pc98_gdc, cur_gdc_5mhz;
+    bool has_mouse;
     bool has_sound_toggle, sound_enabled;
     const char* sound_label;
     bool has_midi;
@@ -346,8 +348,8 @@ static int show_common_native_menu(const CommonMenuSpec& sp) {
         add_fn(main_menu, g_objc.registerName("addItem:"), clk_p);
     }
 
-    // 3) ディスプレイ / 走査周波数サブメニュー
-    if (sp.mon_cnt > 0 || sp.has_scanline) {
+    // 3) ディスプレイ / 走査周波数 / GDCクロックサブメニュー
+    if (sp.mon_cnt > 0 || sp.has_scanline || sp.has_pc98_gdc) {
         objc_id mon_p = make_nsmenu_item("ディスプレイ / 走査周波数", 0, handler_obj);
         objc_id mon_s = new_menu("MonitorType");
         for (int i = 0; i < sp.mon_cnt && i < 8; i++) {
@@ -359,6 +361,11 @@ static int show_common_native_menu(const CommonMenuSpec& sp) {
         if (sp.has_scanline) {
             if (sp.mon_cnt > 0) add_nsmenu_sep(mon_s);
             add_fn(mon_s, g_objc.registerName("addItem:"), make_nsmenu_item("スキャンライン (Scanline)", 290, handler_obj, sp.cur_scanline ? 1 : 0));
+        }
+        if (sp.has_pc98_gdc) {
+            add_nsmenu_sep(mon_s);
+            add_fn(mon_s, g_objc.registerName("addItem:"), make_nsmenu_item("GDC クロック: 2.5MHz (標準)", 295, handler_obj, !sp.cur_gdc_5mhz ? 1 : 0));
+            add_fn(mon_s, g_objc.registerName("addItem:"), make_nsmenu_item("GDC クロック: 5MHz (高速)", 296, handler_obj, sp.cur_gdc_5mhz ? 1 : 0));
         }
         add_fn(mon_p, g_objc.registerName("setSubmenu:"), mon_s);
         add_fn(main_menu, g_objc.registerName("addItem:"), mon_p);
@@ -382,7 +389,12 @@ static int show_common_native_menu(const CommonMenuSpec& sp) {
         add_fn(main_menu, g_objc.registerName("addItem:"), midi_p);
     }
 
-    if (sp.cpu_arch_cnt > 1 || sp.cpu_clk_cnt > 1 || sp.mon_cnt > 0 || sp.has_scanline || sp.has_sound_toggle || sp.has_midi) {
+    if (sp.has_mouse) {
+        add_fn(main_menu, g_objc.registerName("addItem:"),
+            make_nsmenu_item("マウスキャプチャ開始 (Option+M / F12)", 402, handler_obj, 0));
+    }
+
+    if (sp.cpu_arch_cnt > 1 || sp.cpu_clk_cnt > 1 || sp.mon_cnt > 0 || sp.has_scanline || sp.has_pc98_gdc || sp.has_mouse || sp.has_sound_toggle || sp.has_midi) {
         add_nsmenu_sep(main_menu);
     }
 
